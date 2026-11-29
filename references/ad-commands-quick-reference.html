@@ -137,9 +137,10 @@
   .subhead-lite.sl-orange{color:var(--accent);background:var(--accent-soft)}
   .ff-body{padding:14px 16px 4px}
 
-/* Keep the session setup heading readable on light and dark themes. */
-html[data-app-theme="parchment"] .cfg h2,html[data-app-theme="paper"] .cfg h2{color:#000!important;font-weight:700!important}
-html[data-app-theme="dusk"] .cfg h2{color:var(--text)!important;font-weight:700!important}
+/* Keep the session setup heading black and bold in every app theme. */
+html[data-app-theme] .cfg h2{color:#000!important;font-weight:700!important}
+/* Keep the setup hint as a normal full-width paragraph; prevent narrow-column word wrapping. */
+html[data-app-theme] .cfg .hint{display:block!important;width:100%!important;max-width:none!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;line-height:1.5!important}
 
 /* OSCP Exam OS shared appearance layer — keeps the original reference content and interactions. */
 html[data-app-theme="parchment"]{
