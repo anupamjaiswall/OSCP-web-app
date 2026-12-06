@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:d3d894074b1435f189fdd0e26f29d3f36e0e161c23010656a18177fc93d23c8b -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:e9e5bf1847de5d059270f299e709e0f32713c675a2206d70845ec439a97a8196 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -19,7 +19,7 @@
 | `60-finish/09-reporting-exam-references.html` | Finish — reporting, evidence, passer notes | Reporting and documentation, exam references (52,155 bytes) |
 | `60-finish/10-penelope-shell-handler.html` | Finish — reporting, evidence, passer notes | Penelope shell handler — conservative OSCP mode (3,055 bytes) |
 | `60-finish/11-2026-passer-synthesis.html` | Finish — reporting, evidence, passer notes | 2026 passer synthesis — exam-time operating lessons (12,270 bytes) |
-| `60-finish/12-online-resources.html` | Finish — reporting, evidence, passer notes | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (20,880 bytes) |
+| `60-finish/12-online-resources.html` | Finish — reporting, evidence, passer notes | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (19,475 bytes) |
 
 ## Inlined into index.html — AD reference pages
 

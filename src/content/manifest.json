@@ -143,8 +143,8 @@
       "sha256": "353fc79cba5072e88b5d58740aa33db60a8449d396c799a661ab5d40ebe3b2b8"
     },
     "60-finish/12-online-resources.html": {
-      "bytes": 20880,
-      "sha256": "0fbf4801ca77fb97ea4488ee633ad708b82254d05323cadb90612fe8bd5952d2"
+      "bytes": 19475,
+      "sha256": "3df915438b3b43e4bc0ea03d0a2224d45278e6f5e27c3c6ec5f852d6049b38b2"
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 549450,

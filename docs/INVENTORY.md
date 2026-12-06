@@ -1,20 +1,20 @@
 # Generated inventory
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:d3d894074b1435f189fdd0e26f29d3f36e0e161c23010656a18177fc93d23c8b by tools/build/generate-inventory.mjs -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:e9e5bf1847de5d059270f299e709e0f32713c675a2206d70845ec439a97a8196 by tools/build/generate-inventory.mjs -->
 
 > Generated from the tree at build time by `tools/build/generate-inventory.mjs` (Round 2 #600 / #800). Do not hand-edit; every number below is measured from the source files, `build-report.json`, and `build-manifest.json` at generation time. Together with `src/data/build-report.json` this file is the single source of truth for doc numbers — hand-quoted numbers elsewhere rot.
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,660,406 bytes (SHA-256 `1bed76850152f7283340dfd7bfc706d22424406e79944ea788c3faf4273e5c3f`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 39,594); hard limit 3,000,000 bytes (headroom 339,594). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Built artifact: 2,659,010 bytes (SHA-256 `2b54daa13fff69b6609a5a228d89a4e11c2b1cecc267d4656fa6fa48d8b837ce`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 40,990); hard limit 3,000,000 bytes (headroom 340,990). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
 - Ratchet cap `maxArtifactBytes` 2,660,406 bytes.
 
 ## Load order — single source (roast #573)
 
 - 39 scripts in `src/data/load-order.json` (late tail: last 6, derived from the template markers — see roast #743); 21 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 1,045,262 bytes (cap 1,045,262); core-app.js 376,023 bytes (cap 381,630); template 194,820 bytes (cap 194,820); reference payload 696,441 bytes (cap 696,441).
+- Total load-order JS: 1,045,262 bytes (cap 1,045,262); core-app.js 376,023 bytes (cap 381,630); template 194,820 bytes (cap 194,820); reference payload 695,036 bytes (cap 696,441).
 
 ### Scripts (load order, bytes)
 
