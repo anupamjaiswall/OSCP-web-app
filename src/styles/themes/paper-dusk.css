@@ -1,0 +1,230 @@
+/* V34.75 — Paper / Dusk design system. Final colour authority. Round 2 #745: .btn is
+   restyled in 7 places here (generic dusk+paper block, hover, primary/good/bad, pre
+   .copybtn, 3 paper blocks); effective colours per theme are asserted in contrast-audit.mjs. */
+[data-theme="dusk"]{
+ --bg:#1d1f21;--panel:#25282b;--panel2:#2d3032;--sunk:#181a1c;
+ --line:#414448;--text:#d8d5cc;--muted:#aaa79e;--accent:#8fb7a6;
+ --good:#9bbf8f;--warn:#d6a85a;--bad:#d1797f;--chip:#303633;
+ --shadow:none;--focus:#a5cbbc;--selection:#384b44;
+ color-scheme:dark;
+}
+/* The theme lives on html; override legacy hardcoded styling without
+   altering element structure, layout or existing search interaction. */
+html[data-theme] body{background:var(--bg);color:var(--text)}
+html[data-theme] :is(.top,.side,.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec,.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog){
+ background:var(--panel);border-color:var(--line);color:var(--text);box-shadow:none}
+html[data-theme] #readabilityPanel{background:var(--panel);border-color:var(--line);color:var(--text);box-shadow:none}
+html[data-theme] .top{background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:none}
+html[data-theme] .side{background:var(--panel);border-right:1px solid var(--line)}
+html[data-theme] :is(.btn,.quick,.opsTab,.chip,.signal,.opsTabs button,.kbd,.copybtn,.tagRefLink){
+ background:var(--panel2);color:var(--text);border-color:var(--line);box-shadow:none}
+html[data-theme] :is(.btn,.quick,.opsTab,.navbtn):hover{background:var(--sunk);color:var(--text);border-color:var(--accent)}
+html[data-theme] .navbtn{color:var(--muted)}
+html[data-theme] .navbtn.active{background:var(--panel2);color:var(--accent);box-shadow:none;border-left:2px solid var(--accent)}
+html[data-theme] :is(.navsep,.divider){background:var(--line)}
+html[data-theme] :is(.muted,.tiny,.readerLabel,.resultText,.score){color:var(--muted)}
+html[data-theme] :is(a,.reference a){color:var(--accent)}
+html[data-theme] :is(input,select,textarea,.searchbar input,#refReaderFilter,.paletteSearch){
+ background:var(--sunk);color:var(--text);border-color:var(--line)}
+html[data-theme] :is(input,select,textarea)::placeholder{color:var(--muted)}
+html[data-theme] :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+html[data-theme] :is(.btn,.quick,.card,.target,.result,.decoder,.chip,.reference details,.copybtn){border-radius:5px}
+html[data-theme] :is(.card,.target,.result,.decoder){border-left-color:var(--line)}
+html[data-theme] :is(.hero h1,.card h2,.card h3){color:var(--text)}
+html[data-theme] :is(.progress,.scoreBar,.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell,.v34NextCard,.v33ServiceCard,.indexCard){
+ background:var(--panel2);border-color:var(--line);color:var(--text)}
+html[data-theme] :is(.privacy,.rec.p1,.rec.p2,.rec.p3){background:var(--panel2);color:var(--text);border-color:var(--line)}
+html[data-theme] :is(.btn.primary,.btn.good,.btn.bad){background:var(--panel2);color:var(--accent);border-color:var(--line)}
+html[data-theme] :is(pre,#referenceView .reference pre){background:var(--sunk);color:var(--text);border:1px solid var(--line);box-shadow:none}
+html[data-theme] pre .copybtn{background:var(--panel2);color:var(--muted);border-color:var(--line);border-radius:4px}
+html[data-theme] pre .copybtn:hover{color:var(--accent);border-color:var(--accent)}
+html[data-theme] #referenceView .refReaderTocWrap{background:var(--panel);border-color:var(--line);box-shadow:none}
+html[data-theme] #referenceView .refReaderGroup{border-color:var(--line)}
+html[data-theme] #referenceView :is(.refReaderGroup>summary,.refReaderLink,.refReaderToolbar h1){color:var(--text)}
+html[data-theme] #referenceView .refReaderLink.active{background:var(--panel2);color:var(--accent);border-left-color:var(--accent)}
+html[data-theme] #referenceView .refReaderLink:hover{background:var(--panel2);color:var(--text)}
+html[data-theme] #referenceView .refReaderQuick .btn{background:var(--panel2);color:var(--text);border-color:var(--line)}
+html[data-theme] #referenceView .reference{background:var(--panel);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;font-size:16px;line-height:1.65;box-shadow:none}
+html[data-theme] #referenceView .reference :is(h1,h2,h3,h4){font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);line-height:1.35}
+/* A max-width measured in ch collapsed paragraphs to zero in some browser/font combinations.
+   Use a fixed maximum with the normal block auto width; never cap individual
+   letters or leave the reader dependent on glyph-size metrics. */
+html[data-theme] #referenceView .reference :is(p,li,dd,dt,blockquote){max-width:760px;line-height:1.65}
+html[data-theme] #referenceView .reference details{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+html[data-theme] #referenceView .reference summary{color:var(--text)}
+html[data-theme] #referenceView .reference details[open]>summary{color:var(--accent);border-color:var(--line)}
+html[data-theme] #referenceView .reference :not(pre)>code{background:var(--sunk);color:var(--text)}
+html[data-theme] #referenceView .reference table thead th{background:var(--panel2);color:var(--text)}
+html[data-theme] #referenceView .reference :is(th,td){border-color:var(--line);color:var(--text)}
+html[data-theme] #referenceView .reference tbody tr:nth-child(even){background:var(--panel2)}
+html[data-theme] #referenceView .reference tbody tr:hover{background:var(--sunk)}
+html[data-theme] #referenceView .reference blockquote{background:var(--panel2);color:var(--muted);border-left:2px solid var(--line)}
+html[data-theme] #referenceView .refExamQuickstart{background:var(--panel2);color:var(--text);border-color:var(--line);border-left-width:1px}
+html[data-theme] #referenceView .refExamQuickstart h3{color:var(--text)}
+html[data-theme] #referenceView .refExamQuickstart .quickLinks a{background:var(--panel);color:var(--accent);border-color:var(--line)}
+html[data-theme] #refFindBar{background:var(--panel2);color:var(--text);border-color:var(--line)}
+html[data-theme] #refFindCount{color:var(--muted)}
+html[data-theme] .toast{background:var(--panel);color:var(--text);border-color:var(--line)}
+html[data-theme] .badge{border-radius:4px}
+html[data-theme] .timer{color:var(--text)}
+html[data-theme] #referenceView .reference mark.refFindMark{background:#eed98c;color:#29261f!important}
+html[data-theme] #referenceView .reference mark.refFindMark.refFindCurrent{background:#e5b96e;color:#29261f!important}
+@media print{html[data-theme="dusk"] body,html[data-theme="dusk"] #referenceView .reference,html[data-theme="paper"] body,html[data-theme="paper"] #referenceView .reference{background:white!important;color:black!important}} /* R2 #712: quoted forms; unquoted html[data-theme] also matched parchment */
+
+
+/* V34.76 — dCode-inspired compact utility layout (original CSS, not copied).
+   Light blue/white workplace. Roast #202: the V34.75 warm-paper block
+   above was deleted — this later block overrode every variable in it.
+   Only color-scheme:light survived the merge (--shadow inherits none
+   from :root). Effective paper theme unchanged. */
+html[data-theme="paper"]{
+ --bg:#edf2f7;--panel:#ffffff;--panel2:#f1f5f9;--sunk:#e8eef5;
+ --line:#cbd7e3;--text:#233448;--muted:#596b7d;--accent:#205b91;
+ --good:#346f51;--warn:#865a18;--bad:#a2454e;--chip:#e6eef7;
+ --focus:#3075ae;--selection:#dceafa;
+ color-scheme:light;
+}
+html[data-theme="paper"] body{background:var(--bg)}
+html[data-theme="paper"] .top{
+ background:#244e76;color:#f6fbff;border-color:#193e61;
+ box-shadow:none;
+}
+html[data-theme="paper"] .top :is(.brand,.muted,.tiny){color:#f6fbff}
+html[data-theme="paper"] .top :is(.btn,.kbd){background:#315f88;color:#f8fbff;border-color:#6286a7}
+html[data-theme="paper"] .top .searchbar input{
+ background:#fff;color:#233448;border-color:#d5e0e9;
+}
+html[data-theme="paper"] .side{background:#f7f9fc;border-color:#cbd7e3}
+html[data-theme="paper"] .navbtn{color:#32485d;border-radius:3px}
+html[data-theme="paper"] .navbtn:hover{background:#e3ebf4;color:#1f568b}
+html[data-theme="paper"] .navbtn.active{
+ background:#e0ebf7;color:#164f87;border-left:3px solid #286da3;
+}
+html[data-theme="paper"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem){
+ background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:none;
+}
+html[data-theme="paper"] :is(.hero h1,.card h2,.card h3){color:#244e76}
+html[data-theme="paper"] :is(.btn,.quick,.opsTab,.signal){
+ background:#eef4fa;border:1px solid #c3d5e5;color:#244d72;border-radius:4px;
+}
+html[data-theme="paper"] :is(.btn,.quick,.opsTab,.signal):hover{
+ background:#dfeaf6;border-color:#75a3c8;color:#164b7d;
+}
+html[data-theme="paper"] :is(.btn.primary,.btn.good,.btn.bad){
+ background:#245d91;border-color:#1d527f;color:#fff;
+}
+html[data-theme="paper"] :is(input,select,textarea,.searchbar input){
+ background:#fff;border:1px solid #bfcedd;color:#233448;border-radius:4px;
+}
+html[data-theme="paper"] #referenceView .refReaderTocWrap{
+ background:#f5f8fc;border:1px solid var(--line);box-shadow:none;
+}
+html[data-theme="paper"] #referenceView .refReaderLink.active{
+ background:#dceaf7;border-left:3px solid #286da3;color:#164f87;
+}
+html[data-theme="paper"] #referenceView .reference{
+ background:#fff;color:#27384a;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ font-size:16px;line-height:1.65;
+}
+html[data-theme="paper"] #referenceView .reference :is(h1,h2,h3,h4){
+ color:#245783;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+html[data-theme="paper"] #referenceView .reference h2{
+ border-bottom:1px solid #c8d8e5;padding-bottom:8px;
+}
+html[data-theme="paper"] #referenceView .reference details{
+ background:#fff;border:1px solid #cbd7e3;border-radius:3px;
+}
+html[data-theme="paper"] #referenceView .reference details[open]{
+ background:#fbfdff;border-color:#a6c2dc;
+}
+html[data-theme="paper"] #referenceView .reference summary{color:#245783}
+html[data-theme="paper"] #referenceView .reference pre{
+ background:#f0f4f8;color:#263b50;border:1px solid #ccd9e4;
+}
+html[data-theme="paper"] #referenceView .reference :not(pre)>code{
+ background:#e9f0f7;color:#244e76;
+}
+html[data-theme="paper"] #referenceView .reference table thead th{
+ background:#e5eff8;color:#264b6b;
+}
+html[data-theme="paper"] #referenceView .reference tbody tr:nth-child(even){background:#f5f8fc}
+html[data-theme="paper"] #referenceView .reference tbody tr:hover{background:#e9f2fa}
+html[data-theme="paper"] #referenceView .reference blockquote{
+ background:#edf4fb;color:#38566d;border-left:3px solid #8fb5d3;
+}
+html[data-theme="paper"] #referenceView .refExamQuickstart{
+ background:#edf4fb;border:1px solid #c2d7e8;border-left:3px solid #518bb9;
+}
+html[data-theme="paper"] #referenceView .refExamQuickstart h3{color:#245783}
+html[data-theme="paper"] #referenceView .refExamQuickstart .quickLinks a{
+ background:#fff;color:#205b91;border-color:#c7d9e7;
+}
+html[data-theme="paper"] #refFindBar{background:#e8f2f9;color:#24445f;border-color:#c4d6e6}
+html[data-theme="paper"] :is(.badge,.chip){border-radius:3px}
+
+/* Visibility fix (3 Dec 2026): hardcoded light-on-dark colours that are
+   unreadable on the light paper background. The base rules were written
+   for the dark theme only; these overrides give them dark text on paper.
+   Parchment equivalents live in vintage-coverage.css. */
+html[data-theme="paper"] .readinessChip.good{color:#2c5f43;border-color:#2f7a55}
+html[data-theme="paper"] .readinessChip.warn{color:#6b4a08;border-color:#8a6d1a}
+html[data-theme="paper"] .v16Legacy{color:#5b3a8a;border-color:#8a6fc0}
+html[data-theme="paper"] :is(.unicodeDiff,.v15Runbook){background:#e8eef5;color:var(--text);border-color:#cbd7e3}
+html[data-theme="paper"] .serviceParseSummary:not(.good):not(.warn){background:var(--panel2);color:var(--text)}
+html[data-theme="paper"] .debtHigh{color:#2c5f43}
+html[data-theme="paper"] .debtWarn{color:#6b4a08}
+html[data-theme="paper"] #oscpCorruptPanel{background:#f6eed8;color:#5b4216;border-color:#c4ac6b}
+html[data-theme="paper"] .skipLink{background:#fff;color:#164b7d;border-color:#75a3c8}
+html[data-theme="paper"] .check{color:var(--text)}
+html[data-theme="paper"] .autoBadge{color:#1d4e89;border-color:#205b91}
+html[data-theme="paper"] .adEdgePlanBlock{background:#eef3f8;border-color:#cbd7e3}
+html[data-theme="paper"] .usernamePattern{background:#eef3f8;border-color:#cbd7e3}
+html[data-theme="paper"] .usernameGenNotice.warn{color:#6b4a08}
+html[data-theme="dusk"] .workStripCell.empty .v{color:#dbe2ea}
+
+
+/* V34.78: sidebar theme choice and legible exam state routes in all modes. */
+html[data-theme] .sideThemeControl{
+ display:flex;flex-direction:column;gap:5px;padding:10px 8px;margin-bottom:10px;
+ border-bottom:1px solid var(--line);
+}
+html[data-theme] .sideThemeControl label{font-size:12px;font-weight:650;color:var(--muted)}
+html[data-theme] .sideThemeControl select{
+ display:block;width:100%;max-width:none;min-height:38px;
+ background:var(--panel);color:var(--text);border:1px solid var(--line);
+ border-radius:4px;padding:7px 8px;font-size:13px;
+}
+html[data-theme] .stateRouteGrid .stateRoute{
+ background:var(--panel2);border:1px solid var(--line);color:var(--text);
+ box-shadow:none;border-radius:5px;
+}
+html[data-theme] .stateRouteGrid .stateRoute b{color:var(--text)}
+html[data-theme] .stateRouteGrid .stateRoute span{color:var(--muted)}
+html[data-theme] .stateRouteGrid .stateRoute:hover,
+html[data-theme] .stateRouteGrid .stateRoute:focus-visible{
+ background:var(--sunk);border-color:var(--accent);
+}
+html[data-theme] .stateRouteGrid .stateRoute.goodRoute{
+ background:var(--panel2);border-color:var(--good);color:var(--text);
+}
+html[data-theme] .stateRouteGrid .stateRoute.goodRoute b{color:var(--good)}
+html[data-theme] .stateRouteGrid .stateRoute.goodRoute span{color:var(--muted)}
+html[data-theme="paper"] .stateRouteGrid .stateRoute.goodRoute{
+ background:#e4f0e9;border-color:#8fbaa0;
+}
+html[data-theme="paper"] .stateRouteGrid .stateRoute.goodRoute b{color:#255c41}
+
+
+/* V34.79 — vintage consistency across all exam surfaces; one visible theme picker. */
+html[data-theme] #themeBtn[hidden]{display:none!important}
+
+
+
+/* Button fix (4 Dec 2026): uniform top-bar buttons, all 3 themes. Later
+   files shrank them three ways while .top was a fixed 62px
+   nowrap row: STUCK/BANK 94px tall, Show-all-views 144px, target pill
+   crushed to 20px, at 1300-1920px. These selectors outrank those ID rules
+   and restore base .btn metrics (covers parchment too). */
+html[data-theme] .top .btn,html[data-theme] .top #examStuckBtn,html[data-theme] .top #examBankBtn,html[data-theme] .top #readabilityBtn,html[data-theme] .top #examHelpBtn,html[data-theme] .top #v33TopCheck,html[data-theme] .top #stuckTopTimer,html[data-theme] .top #evidenceHeaderTimer,html[data-theme] #historyNavControls .btn{font-size:16px;padding:9px 12px;min-height:40px;white-space:nowrap;flex-shrink:0}
+html[data-theme] .topThemeControl select{font-size:14px;min-height:40px}

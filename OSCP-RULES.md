@@ -1,0 +1,185 @@
+# OSCP rules compliance check — build V34.80.1, checked 29 Nov 2026 (restructured copy)
+
+Checked against the current OffSec OSCP+ Exam Guide / FAQ as snapshot in the
+app (rules snapshot verified 24 Sep 2026; the app itself says the live official pages always
+override it) and OffSec's scaled-scoring announcement of 21 Oct 2026.
+**Re-verify against the live OffSec Exam Guide before the exam** — this
+re-verification instruction was issued 29 Nov 2026. Before every exam
+sitting, re-check the live guide (especially scoring, pass mark, and
+restricted tools), and record the date and result of each re-check in the
+log at the end of this file.
+Passer sources used for the restructure: Joshua Eom (100/100, first attempt,
+exam 9 Nov 2026) and Sheraz Khalid / r29k (first attempt, exam 23 Sep 2026).
+See `src/content/60-finish/11-2026-passer-synthesis.html` for their lessons.
+
+How each point was checked: `grep` over `src/app`, `src/features` and
+`src/content`, plus the automated gates in `npm run check` (`validate.mjs`
+checks CSP, remote runtime resources, IDs/anchors; `audit.mjs` checks for
+unsafe DOM primitives). Results below are for this restructured copy.
+
+## 1. No AI chatbot / no external help — PASS
+
+- No `fetch(`, `XMLHttpRequest`, `WebSocket` or `navigator.sendBeacon` in any
+  app JS (`src/app`, `src/features`). The only `WebSocket` uses are in the
+  headless-browser smoke tests under `tools/smoke/`, which drive a local
+  test browser, not the app.
+- No AI/LLM/chatbot feature, no ChatGPT/OpenAI/Anthropic code or keys. The
+  only AI mentions in the app are prohibitions: the rule lock ("AI/LLM/chatbot
+  tools are closed for both the exam and reporting phase"), the rule snapshot
+  ("AI/LLM chatbots during exam/reporting" forbidden), and the Penelope note
+  that its `--mcp` mode must not be used during OSCP.
+- `validate.mjs` enforces CSP `default-src 'none'`, `connect-src 'none'`,
+  `object-src 'none'`, `frame-src 'self'`, `form-action 'none'`,
+  `base-uri 'none'`, and rejects any runtime `<script src>`, stylesheet link
+  or `http(s)://` runtime resource in the built artifact.
+
+## 2. Fully offline, no network calls / fetches / CDNs — PASS
+
+- Built `index.html` is self-contained. No runtime imports,
+  fetches or CDNs; the only `http://` strings in app JS are command templates
+  using `$IP` / `$LHOST` placeholders (e.g. `python3 -m http.server`,
+  `curl http://$IP/`), never fetched by the app. (No byte count is given
+  here — artifact size is enforced by the ratchets in
+  `src/data/quality.json` and checked by `validate.mjs`; a stale number in
+  this file was wrong twice.)
+- 6 Dec 2026: the two full AD reference pages (BloodHound ACL abuse, AD
+  commands quick reference) are inlined into `index.html` as static iframe
+  `srcdoc` — the single file is now self-contained including them; before
+  6 Dec 2026 they were linked files outside it.
+- The curated links in `12-online-resources.html` are pre-exam research links
+  only; the app never loads them. External links there are `target="_blank"`
+  with `rel="noopener noreferrer"` (enforced by `tests/online-resources.mjs`).
+
+## 3. No auto-exploitation, no automated scanning/exploiting — PASS
+
+- The app gives copyable commands and decision trees; it never runs scans or
+  exploits. No `sqlmap`, automated exploitation, mass vulnerability scanning
+  or spoofing/poisoning feature exists. The rule snapshot explicitly forbids
+  "automatic exploitation such as SQLmap / SQLninja" and "mass vulnerability
+  scanners", and the Scope & Rule Guard warns on destinations outside the
+  configured scope and on unresolved placeholders.
+- The one "auto" match in the code is coverage measurement ("Auto-detected
+  from Command Journal + manual checkmarks. This measures methodology
+  coverage, not exploitation success") — not exploitation.
+
+## 4. No Metasploit reliance, not presented as a main path — PASS
+
+- Metasploit appears only as a restricted, one-target guard: the rule lock
+  ("Restricted Metasploit target is unused or one exact target is recorded;
+  no Metasploit pivoting"), the rule snapshot ("Metasploit restricted
+  modules/Meterpreter: one selected target; no Metasploit pivoting"), and the
+  Scope Guard's "Metasploit restricted-functionality target" selector
+  (default: not using restricted Metasploit). Passer advice in the synthesis
+  is to avoid it entirely. No workflow depends on it.
+
+## 5. No exam content, no machine spoilers, no live exam answers — PASS
+
+- No exam machine names, IPs, flags or answers anywhere in source or
+  content (grep for exam-machine / live-exam / exam-answer terms: no hits).
+  All targets, IPs and credentials are user-entered placeholders (`$IP`,
+  `$LHOST`, `10.10.10.x` examples). Proof guidance is generic: read
+  `proof.txt` at its original location in an interactive shell and screenshot
+  hostname + whoami + IP + flag in one window.
+
+## 6. No buffer overflow presented as exam-critical — PASS
+
+- `src/content/50-move/08-buffer-overflow.html` opens with: "the dedicated,
+  separately-scored BOF machine was removed from the OSCP exam in the Nov 2024
+  format change — it's no longer a guaranteed target … so this section stays
+  as reference. Just don't plan exam-day timing around 'guaranteed free
+  points from a BOF box.'" It lives in the Move phase, labelled reference-only
+  in `docs/CONTENT-MAP.md` and in the phase hub.
+
+## 7. No bonus-points / pass-predictor claims; scaled scoring from 1 Dec 2026 — PASS (fixed during this restructure)
+
+- **Found and fixed:** the app previously said "PASS = 70 / 100", "Official
+  pass threshold: 70/100", "3 · 70-point runway" with "Pass threshold reached
+  in this planner". For exams starting on or after 1 Dec 2026, 08:00 GMT,
+  OffSec uses equated scaled scoring (100–500, **400 passes**); the raw
+  points needed can be above or below 70, so a raw total is not a pass
+  guarantee. Fixed in `src/app/template.html` (Exam Board hero/chip, runway
+  card), `src/features/service-router/service-router.js` (planner wording),
+  `src/content/00-start-here/00-preface.html` and
+  `src/content/60-finish/09-reporting-exam-references.html` (70-point
+  combinations relabelled as pre-Dec 2026 raw-point arithmetic), and the
+  self-test label in `src/features/access-truth/handoff-access-truth.js`.
+- **Fixed 29 Nov 2026 (core unfreeze):** the frozen `src/app/core-app.js`
+  no longer contains `OSCP_PASS_TARGET = 70` or any 70-point pass threshold.
+  It now states scaled scoring from 1 Dec 2026 (400/500 passes) and shows
+  only raw points per machine (standalones 10 local + 10 privesc, AD
+  10/10/20). The optional raw-points planning target is user-configurable,
+  labelled "raw-points planning only", and a saved value is never
+  overwritten by the app. The Cockpit shows awarded raw points / points
+  possible for attempted machines plus machines attempted, with no
+  70 denominator, and a "scaled scoring — raw totals are planning only"
+  banner is shown on the Board, the Cockpit, and the Service Router. The
+  Service Router planner (`src/features/service-router/service-router.js`)
+  no longer scores against 70 and shows raw points per machine with no
+  total>=70 good state. The reporting reference
+  (`src/content/60-finish/09-reporting-exam-references.html` §§18.5, 20.3)
+  no longer uses 70 as a trigger: the 70-point combinations are labelled
+  pre-Dec raw-point examples only, with "attempt every machine and submit
+  even if raw looks low".
+- **Fixed 30 Nov 2026 (was: residual, disclosed):** `src/app/core-utils.js` now ships the generic
+  `examScore(ad, standalonePoints, passTarget=null)` utility — the default
+  is null, not 70 (scaled scoring from 1 Dec 2026: 400/500 passes, no
+  70/100 pass mark). The residual disclosed here is closed; the utility
+  remains a generic default parameter, not a pass claim in the UI.
+  `tests/run-tests.mjs` no longer asserts a
+  70-point threshold: it asserts raw-points arithmetic only, and
+  `tests/vm-harness.mjs` asserts the Service Router contains no `examScore(`
+  call and labels raw totals as planning-only. `tools/check/validate.mjs`
+  now asserts the FIXED state (no `examScore(ad,ss,70)` anywhere in the
+  built file; planner carries "Scaled scoring — raw totals are planning
+  only") instead of the old literal.
+- The BOF line was also removed from the Common Exam Mistakes list in §20.4 of the reporting reference and moved to a "BOF reference only" note there.
+- **OffSec rules snapshot:** verified 24 Sep 2026; the scaled-scoring
+  announcement (21 Oct 2026) is incorporated above. **Re-verify against
+  the live OffSec Exam Guide before the exam** — this re-verification
+  instruction was issued 29 Nov 2026 (see the log at the end of this file).
+- No bonus points are claimed anywhere; the preface and reporting pages state
+  "NO BONUS POINTS".
+
+## 8. Report / proof guidance only, reproducibility in mind — PASS
+
+- Reporting guidance stresses reproducing every step from notes, banking
+  proof immediately, one screenshot per milestone, and a 24-hour report
+  window. The app's Reliability Preflight, secret-free/encrypted backups,
+  recovery snapshots and evidence vault all serve reproducibility; the
+  report workflow warns when credential-shaped material is in free-text
+  fields. No feature writes or submits a report on the user's behalf.
+
+## Verdict
+
+No OffSec rule violation was found in the restructured copy after the
+scaled-scoring fixes above. This is a check of the app's own content and
+behaviour, not legal advice: the live OffSec Exam Guide and the proctor's
+instructions always override this offline reference, and the user must
+re-read the current guide before the exam.
+
+## Re-verification log (live OffSec Exam Guide)
+
+- Rules snapshot verified: 24 Sep 2026. Scaled-scoring announcement: 21 Oct 2026.
+- Instruction issued 29 Nov 2026: re-verify against the live OffSec Exam
+  Guide before the exam, and record each re-check here with its date.
+- Re-checks: _none recorded yet — add a dated line here after each check
+  (date, what was checked, result)._
+- 4 Dec 2026 re-check (tap-feedback feature, source-level; NOT a live-guide
+  re-read — the user must still re-read the live OffSec Exam Guide before
+  the exam): all 8 points PASS. New module `src/features/haptics/haptics.js`
+  adds no `fetch(`/XHR/WebSocket (pinned by a run-test), no runtime
+  imports, no external assets, no audio files — WebAudio oscillator +
+  `navigator.vibrate()` only, off by default, no feedback on page load.
+  No other point affected. No fix had to be reverted for rule reasons.
+- 6 Dec 2026 re-check (AD full-reference inline, source-level + Chrome 157
+  probe; NOT a live-guide re-read — the user must still re-read the live
+  OffSec Exam Guide before the exam): all 8 points PASS. The two full AD
+  reference pages are now inlined into `index.html` as static iframe
+  `srcdoc` attributes at build time — no `fetch(`/XHR/WebSocket, no runtime
+  imports, no external assets, no network/CDN, no AI chatbot, no
+  auto-exploitation, no pass predictor, BOF stays reference-only, no exam
+  content/spoilers; the pages' own scripts are unchanged third-party
+  reference code (command builders, tab switcher) running inside the
+  sandboxed iframe, and no app JS assigns `.srcdoc` (pinned by a run-test).
+  Rule 2 is now literally true: the single file is self-contained. No fix
+  had to be reverted for rule reasons.

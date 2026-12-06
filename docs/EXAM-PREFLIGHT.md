@@ -8,6 +8,31 @@ npm run browser-smoke
 npm run checksum
 ```
 
+## If the check is red (roast #776)
+
+`npm run check` runs 9 gates independently and reports every result, so
+read WHICH gate failed before deciding anything:
+
+- **Size-budget red (build throws, or validate reports the artifact over
+  the soft/hard limit): do not rebuild — use the committed `index.html`.**
+  Rebuilding cannot fix an over-budget artifact; it only reproduces the
+  throw. Verify the committed artifact with step 10 below (checksum AND
+  build-report headrooms) and proceed on it.
+- **Hygiene red (source-hygiene fails): do not trust the session stamp.**
+  A hygiene failure means the build identity or storage wiring is
+  unverified — do not carry session state across to the exam machine
+  until the gate is green.
+- **Ratchet red (core/JS/payload over a ratchet): the app still runs, but
+  the size budget is thinner than the ratchet allows — treat it like a
+  size-budget red and use the committed artifact.
+- **Any other gate red (audit, contrast-audit, checksum, content-map):
+  do not use the artifact until that gate is green — these gates prove
+  the code parses, the themes are readable, and the artifact is the one
+  that was built.
+- **Browser smoke red:** the app's own self-tests failed in Chrome — do
+  not take that build into the exam; fall back to the last build whose
+  smoke gate passed (see `tools/smoke/last-run.json`).
+
 Then perform this manual drill on the exact `index.html`:
 
 1. **Cold start:** open it in the same modern browser/profile you plan to use. Confirm the cockpit becomes responsive and the deep reference finishes loading.
@@ -19,7 +44,7 @@ Then perform this manual drill on the exact `index.html`:
 7. **Recovery:** export a secret-free full session. If you need secrets preserved, also export an encrypted backup and verify the passphrase.
 8. **Backup test:** use **Reliability Center → SOS Backup Integrity Check** on the exported file without restoring it.
 9. **Restore rehearsal:** on a disposable/test state, import a backup and verify targets, active-target context, report state and evidence metadata.
-10. **Artifact identity:** confirm the visible build badge matches the version you practiced with and keep the printed SHA-256.
+10. **Artifact identity:** confirm the visible build badge matches the version you practiced with, verify `index.html` against `index.html.sha256` (`npm run checksum` — the hash must match; a mismatch means the file is not the one that was built and verified), AND verify `src/data/build-report.json` shows non-negative `softHeadroom` and `hardHeadroom` — the checksum alone passes on an over-budget artifact (roast #784), so a green checksum with a negative headroom means the artifact is unshippable: use the committed artifact, do not rebuild. Keep the printed SHA-256.
 11. **Spare copy:** keep a second local copy of the same verified `index.html` in a separate folder.
 12. **Current rules:** immediately before the exam, re-read the current OffSec exam guide and proctor instructions.
 

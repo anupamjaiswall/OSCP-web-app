@@ -1,0 +1,50 @@
+{
+ "schema": "tooling-2026/v1",
+ "note": "Source of truth for the 4 reviewed 2026 tool additions. src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
+ "additions": [
+  {
+   "id": "penelope",
+   "reviewed": "2026-10-03",
+   "name": "Penelope (OSCP-safe mode)",
+   "category": "Shell Handling",
+   "tier": "conditional",
+   "trigger": "A raw listener works but you want stable session handling, logging, resize and multiple callbacks without changing the exploitation path.",
+   "command": "penelope -O -p $LPORT",
+   "fallback": "rlwrap -cAr nc -lvnp $LPORT; use socat only when PTY/TTY behavior needs it.",
+   "rule": "Use -O / --oscp-safe. Keep MCP and automatic-privesc/Traitor-style features out of the exam workflow; Meterpreter restrictions still apply independently."
+  },
+  {
+   "id": "rusthound-ce",
+   "reviewed": "2026-10-03",
+   "name": "RustHound-CE",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "You need BloodHound CE collection from Linux/Windows and bloodhound-ce-python or SharpHound is inconvenient or failing for a tooling reason.",
+   "command": "rusthound-ce -d $DOMAIN -i $DC_IP -u \"$USER@$DOMAIN\" -p \"$PASS\" -o loot/rusthound -z",
+   "fallback": "bloodhound-ce-python first from Kali; SharpHound from a Windows foothold; validate important edges manually with LDAP/PowerView/NetExec.",
+   "rule": "Collector output is graph evidence, not proof that an edge is exploitable. Validate the exact ACE/right/prerequisite before modifying AD."
+  },
+  {
+   "id": "smbclient-ng",
+   "reviewed": "2026-10-03",
+   "name": "smbclient-ng",
+   "category": "SMB",
+   "tier": "conditional",
+   "trigger": "You have authenticated SMB access and want faster interactive share browsing, tree/list/cat/get workflows or classic smbclient UX is slowing you down.",
+   "command": "smbclientng -H $IP -d \"$DOMAIN\" -u \"$USER\" -p \"$PASS\"",
+   "fallback": "smbclient remains the portable baseline; NetExec for auth/permissions; Impacket smbclient for Kerberos/DFS-specific behavior.",
+   "rule": "Packaging can expose smbclientng or smbclient-ng; verify local -h. List/read first and download only files needed for the objective."
+  },
+  {
+   "id": "rustscan",
+   "reviewed": "2026-10-03",
+   "name": "RustScan",
+   "category": "Discovery",
+   "tier": "conditional",
+   "trigger": "You already know Nmap well and want a fast port-discovery front-end on a target where ordinary Nmap discovery is the bottleneck.",
+   "command": "rustscan -a $IP -- -Pn -n",
+   "fallback": "Nmap remains the source of truth: full TCP discovery followed by focused -sC -sV on confirmed ports.",
+   "rule": "Treat RustScan only as a discovery accelerator. Save/re-run Nmap output and do not confuse a fast port list with service enumeration."
+  }
+ ]
+}

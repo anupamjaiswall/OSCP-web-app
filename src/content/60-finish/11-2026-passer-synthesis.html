@@ -1,0 +1,119 @@
+<h2 id="ref-21-2026-passer-synthesis">21. 2026 PASSER SYNTHESIS — EXAM-TIME OPERATING LESSONS</h2>
+<blockquote><p><strong>Anecdotal, not authority — UNVERIFIED except where a source is named:</strong> these patterns come from recent 2026 pass reports. A lesson counts as a pattern only where multiple candidates independently described it — and the five dated bullets in §21.6 are single-report anecdotes, not corroborated patterns, unless a source is named. Only the two named sources in §21.6 (Eom, exam 9 Nov 2026; r29k, exam 23 Sep 2026) are verifiable from this file; every other dated claim is labelled UNVERIFIED. The current OffSec Exam Guide, Candidate Handbook, proctor and Exam Control Panel always override community advice.</p></blockquote>
+
+<details id="ref-21-1-map-before-commit">
+<summary>🗺️ 21.1 Map Before You Commit</summary>
+<p><code>[PASSER:2026] [TIME:ROTATE] [ENUM:NMAP]</code></p>
+<ul>
+<li>Run clean discovery across every recorded target before deeply committing to the first promising clue.</li>
+<li>Separate <strong>open-port discovery</strong> from <strong>targeted fingerprinting</strong>. Confirm what is open first, then spend version/script time on those ports.</li>
+<li>Write every plausible lead before exploitation. Rank leads by evidence + prerequisite completeness + shortest likely path.</li>
+<li>Do not treat the first suspicious service/version as the answer. Finish the service map first.</li>
+</ul>
+<pre class="ref-code"><code class="language-text">OPENING MAP
+[ ] read control-panel objectives / point values
+[ ] full TCP discovery started/completed for every recorded target
+[ ] focused service/version scan only on confirmed opens
+[ ] justified UDP where evidence warrants it
+[ ] hostnames / vhosts / domain / DC / DNS / time recorded
+[ ] provided credentials validated carefully
+[ ] strongest 2-3 evidence-backed leads ranked
+</code></pre>
+</details>
+
+<details id="ref-21-2-fresh-eyes-reset">
+<summary>↺ 21.2 Fresh-Eyes Reset — Re-enumerate From Zero</summary>
+<p><code>[PASSER:2026] [STUCK:RESET] [OUTPUT:TRIAGE]</code></p>
+<p>A repeated 2026 pattern: when progress stopped, the breakthrough often came after stepping away, rotating, or rebuilding the target model from the beginning.</p>
+<pre class="ref-code"><code class="language-text">FRESH-EYES RESET
+1. Bank any earned proof first.
+2. Re-read raw scan output from line one.
+3. Touch every open service manually.
+4. Re-check exact tool errors / status codes.
+5. Re-run hostname / vhost / redirect / TLS-name discovery.
+6. If authenticated, enumerate the service from the inside.
+7. Re-run credential/material fan-out with local-vs-domain context explicit.
+8. If shell exists, re-enumerate identity, privileges, listeners, services/tasks and configs.
+9. If AD, restart at domain/DC/DNS/time and rebuild the graph from current credentials.
+10. Write the exact evidence required to return to any parked hypothesis.
+</code></pre>
+<p>One bounded evidence-producing retry is useful. Repeating the same hypothesis with a different tool is usually not.</p>
+</details>
+
+<details id="ref-21-3-enumeration-depth">
+<summary>🔎 21.3 Enumeration Means “Inside the Service,” Not Just a Banner</summary>
+<p><code>[PASSER:2026] [ENUM:DEPTH] [CREDS:FANOUT]</code></p>
+<ul>
+<li><strong>FTP:</strong> connect; list recursively where appropriate (listing only — retrieve only the exact justified file); inspect names, backups, configs and writable areas.</li>
+<li><strong>SMB:</strong> shares, readable files, writable shares, users/groups, sessions/logged-on users and scope of the credential.</li>
+<li><strong>Web:</strong> hostnames/vhosts, TLS names, source/JS/API, files/backups, auth/reset/session behavior, parameters and uploads.</li>
+<li><strong>Database:</strong> what can the current login actually read/write/execute; enumerate databases, permissions, linked/adjacent functionality and stored secrets/configs.</li>
+<li><strong>Unknown port:</strong> banner/connect manually first; identify protocol before searching for exploits.</li>
+<li><strong>Post-shell:</strong> manually establish identity, privileges, processes/listeners, services/tasks and unusual files before relying on bulk helper output.</li>
+</ul>
+<p>Recent passers repeatedly described missed output and incomplete service enumeration as bigger time sinks than lack of exotic exploits.</p>
+</details>
+
+<details id="ref-21-4-ad-restart-loop">
+<summary>🏰 21.4 AD Restart Loop — Context → Identity → Graph → New Material → Repeat</summary>
+<p><code>[PASSER:2026] [AD:FLOW] [PIVOT:FLOW]</code></p>
+<pre class="ref-code"><code class="language-text">DOMAIN / DC / DNS / TIME
+        ↓
+SMB + LDAP visibility / shares / users / groups / computers
+        ↓
+AS-REP / SPNs / password policy / sessions / local-admin rights
+        ↓
+BloodHound / ACL / delegation / other evidence-backed edges
+        ↓
+foothold / lateral movement / local privesc
+        ↓
+new password / hash / key / ticket / config / route
+        ↓
+RE-RUN visibility + graph with the NEW context
+</code></pre>
+<p>Do not let a working pivot become an assumption. Prove route → destination IP reachability → listener binding → DNS separately. Treat each newly reachable internal host as a fresh enumeration problem.</p>
+</details>
+
+<details id="ref-21-5-breaks-rotation-reproduction">
+<summary>🧠 21.5 Breaks, Rotation &amp; Reproduction</summary>
+<p><code>[PASSER:2026] [TIME:ROTATE] [EVIDENCE:PACKET]</code></p>
+<ul>
+<li>Breaks are part of exam operations, not lost time. OffSec's current guide explicitly says the exam window accounts for rest, food, drink and sleep.</li>
+<li>Community timeboxes vary. Treat them as safety rails, not rules. Rotate when evidence stops improving; stay while a path is producing concrete new facts.</li>
+<li>Before leaving a compromised target, make sure the path is reproducible from notes without relying on memory.</li>
+<li>When a passing score looks likely, protecting screenshots, proof submissions, commands, exploit sources and report reproducibility can be higher value than chasing optional points.</li>
+</ul>
+<pre class="ref-code"><code class="language-text">BEFORE ROTATING FROM A COMPROMISED TARGET
+[ ] earned proof banked correctly
+[ ] exact initial-access command/request recorded
+[ ] exact privilege-escalation prerequisite + trigger recorded
+[ ] exploit source URL / modified-code delta preserved
+[ ] screenshots readable and mapped to the target
+[ ] current notes can reproduce the compromise step-by-step
+[ ] return trigger written for anything unfinished
+</code></pre>
+</details>
+
+<details id="ref-21-6-2026-source-patterns">
+<summary>📚 21.6 What Recent Pass Reports Repeated</summary>
+<p><code>[PASSER:2026]</code></p>
+<p><strong>Sources — named and linked (roast #144 fix, 29 Nov 2026):</strong> the two named passers below are the verifiable sources for this file, taken from the restructure brief. Every other dated claim in this section is labelled <strong>UNVERIFIED — no named source or link in this file</strong> and stays anecdotal only. Do not quote an unverified bullet as evidence in the report.</p>
+<table class="ref-table"><thead><tr><th>Source</th><th>Exam date</th><th>Result</th><th>Link</th><th>What this file takes from them</th></tr></thead><tbody>
+<tr><td><strong>Joshua Eom</strong></td><td>9 Nov 2026</td><td>100/100, first attempt (~130h prep over 2.5 months)</td><td><a data-pre-exam-only href="https://jeom.dev/blog/2026-11-oscp-certification-review/" target="_blank" rel="noopener noreferrer">jeom.dev — OSCP certification review ↗</a> <span class="tiny">checked 29 Nov 2026</span></td><td>“Slow down and make sense of the information I was given”; 90-minute no-progress → pivot rule; AD saved for later (~4h after ~12h on standalones); breaks; PEN-200 challenge labs as closest to exam format; pivoting with ligolo-ng is all you need; avoided Metasploit entirely as a personal choice — the rules permit one-target use (see exam rules); this is preference, not a rule.</td></tr>
+<tr><td><strong>Sheraz Khalid (“r29k”)</strong></td><td>23 Sep 2026</td><td>First attempt pass</td><td><a data-pre-exam-only href="https://www.r29k.com/articles/certs/oscp-journey.html" target="_blank" rel="noopener noreferrer">r29k.com — OSCP journey ↗</a> <span class="tiny">checked 29 Nov 2026</span></td><td>“It is always enumeration… go back to step one”; 1h foothold / 1h privesc per machine, 20 minutes stuck → write it down and move on; AD first, rooted machine 1 in under an hour, then ~2h40 lost on one AD machine by breaking his own rule; “if it is not written down, it does not exist”; Proving Grounds over HTB for slower enumeration.</td></tr>
+<tr><td><strong>Supporting (not pass reports)</strong></td><td>—</td><td>—</td><td><a data-pre-exam-only href="https://hackerblueprint.com/blog/oscp-scaled-scoring" target="_blank" rel="noopener noreferrer">Hacker Blueprint — scaled scoring ↗</a> <span class="tiny">checked 29 Nov 2026</span> · <a data-pre-exam-only href="https://cipherssecurity.com/oscp-study-guide-free-resources-2026/" target="_blank" rel="noopener noreferrer">Ciphers Security — 2026 study guide ↗</a> <span class="tiny">checked 29 Nov 2026</span> · <a data-pre-exam-only href="https://kioptrix.com/oscp-time-management-plan/" target="_blank" rel="noopener noreferrer">Kioptrix — time management plan ↗</a> <span class="tiny">checked 29 Nov 2026</span></td><td>Scaled-scoring context; 20/90/180-minute time blocks; study-resource pointers. Not exam evidence.</td></tr>
+</tbody></table>
+<p>Links last checked 29 Nov 2026 (pre-exam only — do not open during the exam). Scoring: the in-app Service Router banner states the current rule — from 1 Dec 2026, 400/500 passes; the Hacker Blueprint link above is the source for that claim. The Eom and r29k write-ups are the only pass reports this file can name; the dated bullets below could not be matched to a named source in the brief, so each is marked UNVERIFIED.</p>
+
+<p><strong>Single unverified reports — do not treat as confirmed patterns:</strong></p>
+<ul>
+<li><strong>Passer synthesis, 1 Oct 2026 — first-attempt pass — UNVERIFIED, no named source or link:</strong> methodology was treated as the core exam tool; re-enumerating from square one broke an AD rabbit hole; all standalones were scanned before choosing where to start; breaks and documenting before continuing mattered.</li>
+<li><strong>6 Sep 2026, first-attempt / under 7h — UNVERIFIED, no named source or link:</strong> scan/map before exploitation, hard machine timeboxing as a personal heuristic, full re-walk of compromise paths, and reporting practice before exam day.</li>
+<li><strong>Recent 100/100 retake — UNVERIFIED, no named source, date or link:</strong> enumerate all open ports before choosing the suspected next step; write every lead, prioritize easy→hard, rotate when stuck, and manually test common service access before assuming a tool result is definitive.</li>
+<li><strong>Recent 90/100 — UNVERIFIED, no named source, date or link:</strong> methodology, frequent breaks, Ligolo, NetExec and BloodHound were emphasized; community replies also highlighted how a late-discovered pivot/setup failure can destroy AD time.</li>
+<li><strong>Jul 2026 retake / 90 — UNVERIFIED, no named source or link:</strong> careful reading of tool output was a major lesson; stronger AD preparation changed the result.</li>
+</ul>
+<p><strong>Reconciliation — 20 vs 90 minutes:</strong> r29k's “20 minutes stuck → write it down and move on” and Eom's “90-minute no-progress → pivot” are personal heuristics, not rules, and they contradict each other. The app's rule is 20 minutes with no new evidence → park it, 90 minutes → hard pivot (see §C13).</p>
+<p><strong>Machine order:</strong> r29k did AD first while Eom saved AD for later — opposite orders. Machine order is evidence-driven, not fixed: both passers followed their strongest signal first (see preface rule 2); do not copy either order blindly.</p>
+<p>This section intentionally excludes exam-specific spoilers and does not treat any single person's machine order, timebox, tool choice or difficulty rating as universal.</p>
+</details>

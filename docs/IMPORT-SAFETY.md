@@ -1,6 +1,6 @@
 # Import Safety
 
-Session, encrypted-session and target-only imports use one transactional owner in `src/js/26-v35-import-safety.js`.
+Session, encrypted-session and target-only imports use one transactional owner in `src/features/import-safety/import-safety.js`.
 
 The restore sequence is:
 
@@ -22,4 +22,4 @@ If the tab/browser crashes or the computer loses power during the restore itself
 
 ## Compatibility
 
-CI keeps representative session fixtures for schemas 1, 9, 16 and 19 and restores each through the current app. Newer-than-supported schema versions are rejected rather than guessed.
+CI keeps representative session fixtures for schemas 1, 9, 16, 17, 18 and 19 (`tests/fixtures/session-schema-v*.json` — v17/v18 added 30 Nov 2026, roast #747) and restores each through the current app in the browser smoke gate `tools/smoke/import-safety-smoke.mjs` — a real restore via `OSCP_IMPORT_SAFETY.restoreObject` in Chrome (the restoring gate; `tools/smoke/session-lifecycle-smoke.mjs` restores only the live payload, never the fixtures). `npm test` (`tests/import-safety.mjs`) validates structure only — parse, inspect, repair, and transactional-apply logic in a Node vm — it does not restore through the app. Do not cite `npm test` alone as restore coverage. Newer-than-supported schema versions are rejected rather than guessed.

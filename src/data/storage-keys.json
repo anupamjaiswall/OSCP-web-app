@@ -1,0 +1,128 @@
+{
+ "generatedBy": "tools/build/generate-inventory.mjs (roast #480 — canonical registry, generated from code)",
+ "build": "34.80.1",
+ "prefix": "oscp_v16_",
+ "keys": [
+  "oscp_v16___shape_test",
+  "oscp_v16_accessLadder",
+  "oscp_v16_activeTarget",
+  "oscp_v16_adEdgePlanner",
+  "oscp_v16_adFastPath",
+  "oscp_v16_adWinningSteps",
+  "oscp_v16_advanced_mode",
+  "oscp_v16_attemptLedger",
+  "oscp_v16_autosnapshots",
+  "oscp_v16_backupFreshMinutes",
+  "oscp_v16_backupReminderAt",
+  "oscp_v16_bankChecklist",
+  "oscp_v16_boardConfig",
+  "oscp_v16_credTested",
+  "oscp_v16_credentialRoute",
+  "oscp_v16_credentials",
+  "oscp_v16_evidenceTimer",
+  "oscp_v16_evidenceTimerLog",
+  "oscp_v16_evidenceVault",
+  "oscp_v16_examClock",
+  "oscp_v16_examRuleLock",
+  "oscp_v16_expertPrefs",
+  "oscp_v16_favorites",
+  "oscp_v16_freshness",
+  "oscp_v16_guardConfig",
+  "oscp_v16_lastExamStart",
+  "oscp_v16_lastExternalBackup",
+  "oscp_v16_lastSnapshotAt",
+  "oscp_v16_lastSubmissionState",
+  "oscp_v16_last_view",
+  "oscp_v16_linuxStrategy",
+  "oscp_v16_manualBackupAckAt",
+  "oscp_v16_migrated_from",
+  "oscp_v16_migrated_notice",
+  "oscp_v16_migrated_notice_dismissed",
+  "oscp_v16_migration_log",
+  "oscp_v16_persistSecrets",
+  "oscp_v16_preExam",
+  "oscp_v16_preflight",
+  "oscp_v16_revertState",
+  "oscp_v16_rubeusRoute",
+  "oscp_v16_ruleLockMsfTarget",
+  "oscp_v16_secret_lint_ack_v1",
+  "oscp_v16_settings",
+  "oscp_v16_stuckLedgerQueue",
+  "oscp_v16_stuckLog",
+  "oscp_v16_stuckTimer",
+  "oscp_v16_submissionState",
+  "oscp_v16_tapFeedback",
+  "oscp_v16_targets",
+  "oscp_v16_view_scrolls",
+  "oscp_v16_windowsStrategy"
+ ],
+ "families": [
+  "oscp_v16_preflightProbe_*"
+ ],
+ "perFile": {
+  "app/core-app.js": [
+   "activeTarget",
+   "autosnapshots",
+   "bankChecklist",
+   "boardConfig",
+   "credTested",
+   "credentials",
+   "evidenceTimer",
+   "evidenceTimerLog",
+   "evidenceVault",
+   "examClock",
+   "expertPrefs",
+   "favorites",
+   "freshness",
+   "guardConfig",
+   "lastExamStart",
+   "lastExternalBackup",
+   "lastSnapshotAt",
+   "lastSubmissionState",
+   "persistSecrets",
+   "preExam",
+   "preflight",
+   "revertState",
+   "settings",
+   "stuckLog",
+   "submissionState",
+   "tapFeedback",
+   "targets"
+  ],
+  "features/command-layer/command-stability.js": [
+   "__shape_test"
+  ],
+  "features/strategies/windows-strategy.js": [
+   "examRuleLock",
+   "windowsStrategy"
+  ],
+  "features/strategies/linux-strategy.js": [
+   "linuxStrategy"
+  ],
+  "features/strategies/ad-workbench.js": [
+   "adEdgePlanner",
+   "adFastPath",
+   "credentialRoute",
+   "rubeusRoute"
+  ],
+  "features/strategies/ad-strategy.js": [
+   "adWinningSteps"
+  ],
+  "features/privesc/privesc-unified.js": [
+   "linuxStrategy",
+   "windowsStrategy"
+  ],
+  "features/ad-tools/ad-hub.js": [
+   "adWinningSteps"
+  ],
+  "features/access-truth/handoff-access-truth.js": [
+   "accessLadder",
+   "credentials",
+   "targets"
+  ],
+  "features/exam-stuck/exam-stuck.js": [
+   "evidenceTimer"
+  ]
+ },
+ "note": "Canonical: every oscp_v16_ storage key used by the load-order JS appears here (STORE+ literals, direct oscp_v16_ literals, and bare-suffix arrays cleared/restored via STORE+k). tests/run-tests.mjs re-derives the set from code and asserts both directions. Backup / meter / clear / restore still derive their lists from code — this file is the audit point, not a runtime refactor."
+}
