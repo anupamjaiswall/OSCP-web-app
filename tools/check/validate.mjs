@@ -68,11 +68,16 @@ async function checkLinks(){
     const headers={'user-agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'};
     try{
       let res=await fetch(url,{method:'HEAD',redirect:'follow',signal:ctrl.signal,headers});
-      if(res.status===404||res.status===405||res.status===501){
+      if(res.status===400||res.status===404||res.status===405||res.status===501){
         // HEAD is a hint, GET is the verdict: some live hosts (e.g.
-        // portswigger.net/web-security) answer 404 to HEAD but 200 to GET.
+        // portswigger.net/web-security) answer 404 to HEAD but 200 to GET,
+        // and techcommunity.microsoft.com answers 400 to HEAD on a live
+        // post (6 Dec 2026, CI run 47632697808: the Certighost Defender
+        // post 4542861 HEADs 400 but GETs 200 — the URL is correct, the
+        // host rejects HEAD). A GET that also fails still fails the gate.
+        const headStatus=res.status;
         res=await fetch(url,{method:'GET',redirect:'follow',signal:ctrl.signal,headers});
-        if(res.status>=200&&res.status<400)viaGet.push(url+' (HEAD 404/405/501, GET '+res.status+')');
+        if(res.status>=200&&res.status<400)viaGet.push(url+' (HEAD '+headStatus+', GET '+res.status+')');
         try{await res.body?.cancel()}catch(_){}
       }
       return res.status;

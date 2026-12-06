@@ -183,3 +183,13 @@ re-read the current guide before the exam.
   sandboxed iframe, and no app JS assigns `.srcdoc` (pinned by a run-test).
   Rule 2 is now literally true: the single file is self-contained. No fix
   had to be reverted for rule reasons.
+- 6 Dec 2026 re-check (CI fixes for PR #21, source-level + Chrome 157
+  probe; NOT a live-guide re-read — the user must still re-read the live
+  OffSec Exam Guide before the exam): all 8 points PASS. Changes: CSS
+  layout only (privesc "Also check:" buttons wrap + grid track
+  minmax(0,1fr)), link-checker GET retry on HEAD 400 (tooling only),
+  deterministic build timestamps (tooling only). No app JS changed, no
+  content changed, no fetch(/XHR/WebSocket added (grep over src/app and
+  src/features clean), no network/CDN, no AI chatbot, no auto-exploitation,
+  no pass predictor, BOF stays reference-only, no exam content/spoilers,
+  CVE-2026 rows kept. No fix had to be reverted for rule reasons.

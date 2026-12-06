@@ -206,6 +206,13 @@
 .winStrategyStep h3{margin:0 0 6px;font-size:15px}
 .winStrategyWhy{font-size:14px;line-height:1.5;color:var(--muted);margin:5px 0 8px}
 .winStrategyCmd{white-space:pre-wrap;word-break:break-word;background:#0b1017;border-radius:8px;padding:10px;font-size:13px;line-height:1.5;max-height:270px;overflow:auto}
+/* 6 Dec 2026 (CI run 47632697808, PR #21): the "Also check:" buttons are
+   .btn (nowrap + flex-shrink:0), so a long label ("Sudo — configuration,
+   escapes & CVEs →") is one unbreakable ~335px run whose min-content forced
+   the 1fr grid track to 387px locally (414px in CI fonts) at a 390px
+   viewport. Wrapping the label alone is not enough — the item must also be
+   allowed to shrink to the row width. No methodology deleted. */
+.privescExtraRef{white-space:normal;flex-shrink:1;min-width:0;max-width:100%}
 .winStrategyBar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .winStrategyMetric{font-weight:900;font-size:24px}
 .winStrategyLabel{font-size:11px;color:var(--muted)}
@@ -350,7 +357,7 @@ body:not(.advancedMode) .advancedNav{display:none}
  .v15Debt{grid-template-columns:repeat(2,1fr)}
  .v15Disaster{grid-template-columns:1fr}
  .v15ChainRow{grid-template-columns:1fr}
- .winStrategyGrid,.adFastGrid,.adEdgePlanGrid{grid-template-columns:1fr}
+ .winStrategyGrid,.adFastGrid,.adEdgePlanGrid{grid-template-columns:minmax(0,1fr)} /* 6 Dec 2026 (CI run 47632697808, PR #21): bare 1fr is minmax(auto,1fr), so the widest card min-content (a nowrap button label) forced the track past the viewport at 390px; the zero minimum lets the track shrink to the container, same guard as the other grids in this file */
  .adQuickMap{grid-template-columns:repeat(2,minmax(0,1fr))}
  .toolGrid{grid-template-columns:1fr}
  .toolFilters{grid-template-columns:1fr 1fr}

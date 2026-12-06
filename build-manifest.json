@@ -1,7 +1,7 @@
 {
   "generated": "2026-11-29",
   "sourceDate": "2026-11-29",
-  "generatedAt": "2026-12-06T08:48:01.978Z",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
   "version": "34.80.1",
   "files": {
     "src/app/build-meta.js": "1e47090da730c4dc7497625fcaeb698ecf447dc4f9e435e7c09103d78555402d",
@@ -44,7 +44,7 @@
     "src/features/import-safety/import-safety.js": "8a8411fb72cd94a2e63a6a24234880c7a097f6a2703d26c7c733b78275f64d0b",
     "src/app/exam-freeze.js": "8380cb7eade80a32e4334466e1d61a6a7f1f54ec9dcd9d9129a5576e99b7965c",
     "src/styles/base.css": "281bc1dce287f76431143846854e6dec3bba0ebca69b55843b16fd718c780266",
-    "src/styles/base-layers.css": "c0dede82ca55994c7a32a3cd59920250fec82c24d0f0ee4f8410a366072568d8",
+    "src/styles/base-layers.css": "ca016d8d325ff352e6a1a9a14beb6d0778df0f398efa191fd576926304f8f0bc",
     "src/features/exam-stuck/exam-stuck.css": "39a96b9500f57542825ec68a704f6b077d647e4c7b11407448f6f3d87b901bed",
     "src/features/exam-bank/exam-bank.css": "6016c6bda2ca9680369b4936486270fa2ccbc8c9e85eb293521895080ac32937",
     "src/features/ad-tools/ad-username-generator.css": "f158bf48951c1180b6356a7318ab9ae4950b32792f7da4adedc2ec0b0e3856c5",
@@ -82,7 +82,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "c5ff6e4cb688298df9008387e332276ff517bf4ca405786faf2ec5fa8ed759b5",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "fe28b799155897567b4bf8f82f52b9399d8dd288b3f3dd2efbdb6bf3d96beeed",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "c0b91b9ede9c5300fa98d9ef2761e70ddd10dd122b57688b26827aa3992c3703",
+    "src/data/quality.json": "c4b5857564053f6e8cf801707f8b3c5eb9cbc2b6df377c86f0b82e54e50997c0",
     "src/data/load-order.json": "e323ad6f928d30ac08eba3e8fb17a02be455c97023720e9011e18814231bd647",
     "src/data/style-order.json": "806c59e3724ada525aba5b78d9fdb989730ea2783a7c1f1e7aaa6fdd44593d5a"
   }

@@ -231,8 +231,18 @@ fs.writeFileSync(path.join(root,'index.html.sha256'),sha+'  index.html\n');
 // Roast #616 (Round 2): a per-file JS size table, so the +54,461-byte
 // load-order growth is attributable instead of a single opaque total.
 // Roast #625/#661 (Round 2): build.json `date` is the SOURCE/version date
-// (2026-11-29); `builtAt` is the real build timestamp, `sourceDate` the
-// version date — a rebuild on a later date no longer claims 29 Nov.
+// (2026-11-29); `sourceDate` the version date.
+// 6 Dec 2026 (CI run 47632697808, PR #21): `builtAt` used to be the real
+// wall-clock build timestamp — but build-report.json and build-manifest.json
+// are COMMITTED, and the CI stale-artifact gate diffs them after a rebuild,
+// so a wall-clock stamp made EVERY rebuild dirty and the gate could never
+// pass on a PR or a main push. Both timestamps are therefore deterministic,
+// derived from the committed sourceDate (midnight UTC on the version date):
+// a rebuild with no source change now produces byte-identical files. The
+// real build time is not lost — the CI run log carries the wall-clock time.
+// (A build that claims a later date than the version date is still avoided:
+// the stamp is the version date, never today.)
+const buildStamp=new Date(meta.date+'T00:00:00.000Z').toISOString();
 const jsBytes=loadOrder.scripts.reduce((n,f)=>n+Buffer.byteLength(read('src/'+f)),0);
 const cssBytes=styleOrder.styles.reduce((n,f)=>n+Buffer.byteLength(read('src/'+f)),0);
 const jsMinBytes=loadOrder.scripts.reduce((n,f)=>n+Buffer.byteLength(minifyJs(read('src/'+f))),0);
@@ -241,7 +251,7 @@ const payloadMinBytes=Buffer.byteLength(referencePayload);
 const templateInlineCssBytes=(read('src/app/template.html').match(/<style[^>]*>([\s\S]*?)<\/style>/gi)||[]).reduce((n,b)=>n+Buffer.byteLength(b.replace(/<\/?style[^>]*>/gi,'')),0);
 const jsByFile=Object.fromEntries(loadOrder.scripts.map(f=>[f,Buffer.byteLength(read('src/'+f))]));
 const buildStatus=(softHeadroom<0||hardHeadroom<0)?'over-budget':'ok';
-const buildReport={version:meta.version,label:meta.label,date:meta.date,sourceDate:meta.date,builtAt:new Date().toISOString(),sessionSchema:meta.sessionSchema??null,
+const buildReport={version:meta.version,label:meta.label,date:meta.date,sourceDate:meta.date,builtAt:buildStamp,sessionSchema:meta.sessionSchema??null,
   bytes,sha256:sha,softHeadroom,hardHeadroom,status:buildStatus,shippable:buildStatus==='ok',
   sections:{jsBytes,cssBytes,templateBytes:Buffer.byteLength(read('src/app/template.html')),payloadBytes:Buffer.byteLength(referenceHtml),templateInlineCssBytes,adPayloadBytes:adPayloadSourceBytes},
   minified:{jsBytes:jsMinBytes,cssBytes:cssMinBytes,payloadBytes:payloadMinBytes,adPayloadBytes:adPayloadInlinedBytes},
@@ -255,8 +265,11 @@ fs.writeFileSync(path.join(root,'src/data/build-report.json'),JSON.stringify(bui
 // files and the four src/data/*.json files — an AD-file or config edit
 // used to change the app without changing the manifest.
 // Roast #625 (Round 2): `generated` was the source date; keep it as
-// `sourceDate` and add the real build timestamp as `generatedAt`.
-const sourceManifest={generated:meta.date,sourceDate:meta.date,generatedAt:new Date().toISOString(),version:meta.version,files:{}};
+// `sourceDate` and add the build timestamp as `generatedAt` — deterministic
+// (buildStamp, from the committed sourceDate) since 6 Dec 2026, so a
+// rebuild with no source change is byte-identical (CI stale-artifact gate,
+// run 47632697808); see the buildStamp note above.
+const sourceManifest={generated:meta.date,sourceDate:meta.date,generatedAt:buildStamp,version:meta.version,files:{}};
 for(const f of [...loadOrder.scripts.map(s=>'src/'+s),...styleOrder.styles.map(s=>'src/'+s),'src/app/template.html',...manifest.files.map(s=>'src/content/'+s),...adFiles,'src/data/build.json','src/data/quality.json','src/data/load-order.json','src/data/style-order.json']){
   sourceManifest.files[f]=createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex');
 }
