@@ -270,7 +270,14 @@ function renderReadiness(){
     }
   }
   const open=document.createElement('button');open.type='button';open.className='btn';
-  open.textContent='Open Reliability Preflight →';
+  /* 6 Dec 2026 (audit finding 2): the old label promised a "Preflight"
+     page but the click landed on Session backup. The real preflight is
+     the v33 dialog ("Exam app preflight", top-bar ✓ Preflight / Alt+F /
+     the Start card "Run app preflight →"); this strip's checks are
+     backup/storage/clock, which live in the Session view — and this
+     file's own fallback buttons already call the Session view the
+     "Reliability Center". Label now says where the click goes. */
+  open.textContent='Open Reliability Center (Session) →';
   open.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
   strip.append(open);
   }catch(e){

@@ -137,7 +137,7 @@ validate, checksum, content-map-check, inventory-check — see `docs/ARCHITECTUR
 § Audit policy for what each gate does; the full gate list is the
 `check` script in `package.json`). It fails on the soft size budget, on
 any ratchet regression, and on a missing or mismatched `index.html.sha256`.
-As of 6 Dec 2026 it passes: 10/10 gates (the owner decisions of 30 Nov 2026 and 6 Dec 2026 raised the limits; artifact 2,659,356
+As of 6 Dec 2026 it passes: 10/10 gates (the owner decisions of 30 Nov 2026 and 6 Dec 2026 raised the limits; artifact 2,659,874
 bytes is under the 2,700,000-byte soft limit) — see `docs/KNOWN-LIMITATIONS.md`.
 
 **Tests are Node-only by default:** `npm test` runs the Node suites (`tests/*.mjs`, including the vm harness `tests/vm-harness.mjs`); it does not open a browser. The browser gates are `npm run test:browser` (all 7 smoke gates) and the tmux runtime gate is `npm run tmux-runtime` (`bash tests/tmux-runtime.sh`).

@@ -95,7 +95,7 @@ Probe noise to know about (same as the 2 Dec pass, now quantified): `tagRefLink`
 
 ## 3 Dec 2026 "fix everything" pass — all post-exam items closed (local copy only; nothing pushed to GitHub)
 
-User instruction 2 Dec 2026 22:47 IST ("fix everything") authorised the items below, previously left as post-exam/design changes. All verified: `npm run check` 10/10, `npm test` 16/16 suites, 187 tests, 2,510 assertions, file + http-proxy browser smoke 7/7 in Chrome 157; built artifact 1,966,967 bytes, SHA-256 `1fc3c3b39c198c2509396136f4c515a5ae990223ae279f2a2f3a310d712d22cb`.
+User instruction 2 Dec 2026 22:47 IST ("fix everything") authorised the items below, previously left as post-exam/design changes. All verified: `npm run check` 10/10, `npm test` 16/16 suites, 187 tests, 2,510 assertions, file + http-proxy browser smoke 7/7 in Chrome 157; built artifact 1,966,967 bytes, SHA-256 `1fc3c3b39c198c2509396136f4c515a5ae990223ae279f2a2f3a310d712d22cb`. (Superseded 6 Dec 2026 — the 3 Dec figures above are that pass's own record, not the current state. Current, after the 6 Dec AD-inline, old-desk removal and PR #21 CI-fix passes: `npm test` 16/16 suites, 196 tests, 2,685 assertions; built artifact 2,659,874 bytes, SHA-256 `f9e5781edfe9e723d51591f7c7c1c40ecf59a4f6ac1c517ec1d5c864af51d085`; PR #21 CI run 47633947539 passed, merged to main, main run 47634180575 passed — see `RESTRUCTURE-NOTES.md` and `CHANGELOG.md`.)
 
 - **#648 theme unification — DONE.** One mechanism, `html[data-theme]`; JS switcher no longer toggles `body.themeLight`/`darkRef`; CDP probe 0 computed-style diffs across parchment/paper/dusk x screen/print.
 - **#716/#717 CSS splits — DONE.** comfort.css and base.css split, byte-preserving at split time, geometry-probe verified.
