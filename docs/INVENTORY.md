@@ -6,15 +6,15 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,659,874 bytes (SHA-256 `f9e5781edfe9e723d51591f7c7c1c40ecf59a4f6ac1c517ec1d5c864af51d085`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 40,126); hard limit 3,000,000 bytes (headroom 340,126). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,659,874 bytes.
+- Built artifact: 2,660,406 bytes (SHA-256 `1bed76850152f7283340dfd7bfc706d22424406e79944ea788c3faf4273e5c3f`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 39,594); hard limit 3,000,000 bytes (headroom 339,594). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,660,406 bytes.
 
 ## Load order — single source (roast #573)
 
 - 39 scripts in `src/data/load-order.json` (late tail: last 6, derived from the template markers — see roast #743); 21 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 1,043,707 bytes (cap 1,043,707); core-app.js 376,023 bytes (cap 381,630); template 194,820 bytes (cap 194,820); reference payload 696,441 bytes (cap 696,441).
+- Total load-order JS: 1,045,262 bytes (cap 1,045,262); core-app.js 376,023 bytes (cap 381,630); template 194,820 bytes (cap 194,820); reference payload 696,441 bytes (cap 696,441).
 
 ### Scripts (load order, bytes)
 
@@ -32,7 +32,7 @@
 - `features/privesc/privesc-unified.js` — 17,947
 - `features/ad-tools/ad-hub.js` — 15,904
 - `features/access-truth/handoff-access-truth.js` — 58,320
-- `features/navigation/navigation-reliability.js` — 74,858
+- `features/navigation/navigation-reliability.js` — 75,912
 - `features/ad-tools/ad-username-generator.js` — 9,126
 - `features/service-router/service-router-core.js` — 17,536
 - `features/service-router/service-router.js` — 9,932
@@ -48,7 +48,7 @@
 - `features/diagnostics/runtime-diagnostics.js` — 7,110
 - `features/diagnostics/exam-integration.js` — 27,149
 - `features/reference-find/reference-hydrator.js` — 4,135
-- `features/recovery/recovery-status.js` — 21,583
+- `features/recovery/recovery-status.js` — 22,084
 - `features/reference-find/reference-reader.js` — 9,299
 - `features/haptics/haptics.js` — 5,290
 - `features/reference-find/reference-find.js` — 11,403
@@ -61,7 +61,7 @@
 ### Styles (style order, bytes)
 
 - `src/styles/base.css` — 23,840
-- `src/styles/base-layers.css` — 29,163
+- `src/styles/base-layers.css` — 29,906
 - `src/features/exam-stuck/exam-stuck.css` — 1,235
 - `src/features/exam-bank/exam-bank.css` — 2,789
 - `src/features/ad-tools/ad-username-generator.css` — 1,527
@@ -79,8 +79,8 @@
 - `src/features/reference-find/reference-comfort.css` — 12,120
 - `src/features/reference-find/reference-comfort-light.css` — 22,081
 - `src/features/readability/readability.css` — 5,634
-- `src/styles/themes/paper-dusk.css` — 15,324
-- `src/styles/themes/vintage-coverage.css` — 23,439
+- `src/styles/themes/paper-dusk.css` — 15,756
+- `src/styles/themes/vintage-coverage.css` — 23,795
 
 ## Storage-key registry — canonical, generated from code (roast #480)
 
@@ -103,9 +103,9 @@
 
 ## CSS audit
 
-- Total CSS 168,056 bytes (cap 168,056, headroom 0); base.css 23,840 bytes + base-layers.css 29,163 bytes (caps 23,840 + 29,163, headroom 0); themes (comfort + paper-dusk + vintage) 72,964 bytes (cap 72,973, headroom 9). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 169,587 bytes (cap 169,587, headroom 0); base.css 23,840 bytes + base-layers.css 29,906 bytes (caps 23,840 + 29,906, headroom 0); themes (comfort + paper-dusk + vintage) 73,752 bytes (cap 73,761, headroom 9). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 29 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 5, `src/styles/base-layers.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/paper-dusk.css` 5, `src/styles/themes/vintage-coverage.css` 3.
-- Theme mechanisms (roast #648 — unified 2 Dec 2026, CDP-verified in all 3 themes screen+print): ONE mechanism, html[data-theme] (parchment/paper/dusk, set by reference-reader.js syncTheme); comfort.css uses `html[data-theme]` 360×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); paper-dusk.css uses `data-theme` 132×; vintage-coverage.css uses `data-theme` 124×. The JS switcher no longer toggles body.themeLight / #referenceRoot.darkRef either (removed R1 #648, 2 Dec 2026 — CDP-verified identical computed styles in all 3 themes screen+print, and the smoke now proves forcing those classes changes nothing); core-app.js no longer injects a .darkRef fallback style.
+- Theme mechanisms (roast #648 — unified 2 Dec 2026, CDP-verified in all 3 themes screen+print): ONE mechanism, html[data-theme] (parchment/paper/dusk, set by reference-reader.js syncTheme); comfort.css uses `html[data-theme]` 360×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); paper-dusk.css uses `data-theme` 133×; vintage-coverage.css uses `data-theme` 125×. The JS switcher no longer toggles body.themeLight / #referenceRoot.darkRef either (removed R1 #648, 2 Dec 2026 — CDP-verified identical computed styles in all 3 themes screen+print, and the smoke now proves forcing those classes changes nothing); core-app.js no longer injects a .darkRef fallback style.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.
 - 900px breakpoint (roast #660 / #704): 17 occurrences of `900px` across the CSS bundle (`src/styles/base.css` 5, `src/styles/base-layers.css` 4, `src/features/ad-tools/ad-username-generator.css` 1, `src/features/service-router/service-router.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/passer-research/passer-research.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-reader.css` 1, `src/features/reference-find/reference-comfort.css` 1, `src/features/readability/readability.css` 1), plus 3 occurrences in `src/app/template.html` (1 rule + 2 in comments). Canonical rule: since 2 Dec 2026 (roast #660) the ≤900px sidebar rule lives in base.css (end of file), single-sourced there with the nav-button rules, CDP-verified at 899/900/901px; the template no longer carries it (base.css #803 deleted the old horizontal-strip sidebar rules).
 - base.css + base-layers.css `@media` blocks (roast #711 — consolidation post-exam): 20 blocks across 14 distinct conditions: `@media(max-width:900px){` ×6, `@media print{` ×1, `@media(max-width:980px){` ×2, `@media(max-width:850px){` ×1, `@media block). */
@@ -113,7 +113,7 @@
 - base.css + base-layers.css top-level repeated selectors (roast #650): 0 — the premise (repeated .top/.main/.side blocks) is disproved by measurement; repeats live only inside different @media contexts, which is responsive design, not duplication.
 - Duplicate-check exemptions, scoped to named selectors (roast #641 / #642, 2 Dec 2026): `reference-comfort.css` is no longer exempt as a whole file from the same-file check — its 56 distinct repeated selectors (65 repeat occurrences across its 266 rules) are named one by one in `sameFileAllowlist` in `tools/check/source-hygiene.mjs`; the cross-file exemption is likewise named selectors in `allowCrossFile` there (24 comfort selectors / 8 readability selectors are also defined in another file, plus the reader/comfort component overlaps). Any other repeat fails the gate.
 - paper-dusk.css `.btn` rules (roast #745): 10 rules name `.btn` (generic, hover, primary/good/bad, reader-quick, and 3 paper rules); effective colours per theme are asserted by `tools/check/contrast-audit.mjs`. No consolidation — needs browser verification.
-- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 12,120 bytes + reference-comfort-light.css 22,081 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 23,840 bytes + base-layers.css 29,163 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
+- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 12,120 bytes + reference-comfort-light.css 22,081 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 23,840 bytes + base-layers.css 29,906 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
 
 ## Boot stages (roast #667)
 
@@ -142,7 +142,7 @@
 ## Smoke last-run (roast #556)
 
 - Last recorded smoke run: 2026-12-02 — status: "file mode passed in this VM (Chrome 157.0.8103.81, file://) via `npm run test:browser:file` — all 7 gates green on 2 Dec 2026; http mode still blocked in this VM by Chrome Local Network Access checks (ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS on http://127.0.0.1), runs in CI and via `npm run test:browser` on a machine with Chrome". Suites recorded (7): `browser-smoke.mjs`, `import-safety-smoke.mjs`, `passer-loop-smoke.mjs`, `reference-find-smoke.mjs`, `reliability-smoke.mjs`, `session-lifecycle-smoke.mjs`, `tooling-smoke.mjs`.
-- CI status: unknown — GitHub Actions API unqueryable from this VM (HTTP 403, 2 Dec 2026); CI writes this file on each main run.. The CI record is written by the workflow itself (the sync-generated job in `.github/workflows/ci.yml` records the main-branch run and commits this file); the VM never queries the GitHub Actions API for it — the API returned HTTP 403 from this VM on 2 Dec 2026, so a live query is not the mechanism and must not be retried. `tests/run-tests.mjs` verifies the record's shape and that its status is one of unknown/pass/fail. Update `tools/smoke/last-run.json` when a CI smoke run completes. The browser-gate tests in `run-tests.mjs` are smoke-presence only — execution is a CI gate.
+- CI status: pass — Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.. The CI record is written by the workflow itself (the sync-generated job in `.github/workflows/ci.yml` records the main-branch run and commits this file); the VM never queries the GitHub Actions API for it — the API returned HTTP 403 from this VM on 2 Dec 2026, so a live query is not the mechanism and must not be retried. `tests/run-tests.mjs` verifies the record's shape and that its status is one of unknown/pass/fail. Update `tools/smoke/last-run.json` when a CI smoke run completes. The browser-gate tests in `run-tests.mjs` are smoke-presence only — execution is a CI gate.
 
 ## Doc numbers (roast #800)
 

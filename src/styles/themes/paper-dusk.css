@@ -113,6 +113,13 @@ html[data-theme="paper"] :is(.btn,.quick,.opsTab,.signal):hover{
 html[data-theme="paper"] :is(.btn.primary,.btn.good,.btn.bad){
  background:#245d91;border-color:#1d527f;color:#fff;
 }
+/* 6 Dec 2026 (audit finding 5, paper theme — found by the fix probe's
+   re-measurement, the audit itself ran in parchment only): .topBarKey
+   ("Alt+0"/"Alt+B") inherits --muted #596b7d, which is ~1.2:1 on the
+   paper blue button surface #245d91 — effectively invisible. Lightened
+   to #dcebf8 (≈5.7:1 on #245d91); paper only, parchment/dusk keep
+   their own values. */
+html[data-theme="paper"] .topBarKey{color:#dcebf8}
 html[data-theme="paper"] :is(input,select,textarea,.searchbar input){
  background:#fff;border:1px solid #bfcedd;color:#233448;border-radius:4px;
 }

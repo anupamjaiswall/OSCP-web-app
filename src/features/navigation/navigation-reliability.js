@@ -456,8 +456,14 @@
        — both are driven here, and only an explicit tap on either flips
        the mode (opening the menu never calls setAdvancedMode). */
     const n=document.querySelectorAll('.navbtn[data-view].advancedNav').length||0;
-    const label=advanced?'Show simple views only':('Show all views ('+n+' more)');
-    for(const id of ['advancedToggle','advancedToggleMenu']){const b=document.getElementById(id);if(b){b.textContent=label;b.setAttribute('aria-pressed',String(advanced));}}
+    /* 6 Dec 2026 (audit finding 4): the old labels never fit the 168px
+       sidebar button — "Show all views (26 more)" needs 217px and the
+       text spilled ~50px past the button chrome (.btn is nowrap). The
+       visible label is now the short form that fits; the full label
+       with the count lives in the title attribute on both toggles. */
+    const label=advanced?'Show simple views':'Show all views';
+    const fullLabel=advanced?('Show simple views only — hides '+n+' views'):('Show all views ('+n+' more)');
+    for(const id of ['advancedToggle','advancedToggleMenu']){const b=document.getElementById(id);if(b){b.textContent=label;b.title=fullLabel+(id==='advancedToggleMenu'?' — same toggle as in the sidebar menu':'');b.setAttribute('aria-pressed',String(advanced));}}
     try{localStorage.setItem(MODE_STORE,advanced?'1':'0');}catch(e){}
   }
   document.getElementById('advancedToggle')?.addEventListener('click',()=>setAdvancedMode(!advanced));
@@ -910,16 +916,23 @@
       },window.OSCP_SEARCH_CORE?.SEARCH_INDEX_TIMEOUT_MS||5000);
     }else clearTimeout(__searchIndexTimer);
   }
-  /* #61: typing must NOT yank the view. Only Enter/Ctrl+K switches to the
-     search view; typing renders only while already on Search. */
+  /* #61 (revised 6 Dec 2026, audit finding 1): typing in the top bar now
+     renders live results. The original #61 rule — typing must NOT yank
+     the view, only Enter/Ctrl+K switches — meant a query typed from any
+     other view showed nothing until Enter, which the Chrome 157 audit
+     caught (zero results while typing; results only after Enter). The
+     core debounced handler (core-app.js scheduleSearchInput, 120 ms)
+     already switches to searchView and renders, so the wrapper now
+     passes the query through instead of dropping it; Enter, Esc and
+     Ctrl+K behaviour below is unchanged, and typing while already on
+     Search renders in place exactly as before. */
   if(typeof window.scheduleSearchInput==='function'&&!window.scheduleSearchInput.__oscpNoHijack){
     const baseSchedule=window.scheduleSearchInput;
     const wrappedSchedule=function(value){
       const q=String(value||'');
       const onSearch=document.getElementById('searchView')?.classList.contains('active');
       if(!q.trim()){if(onSearch)baseSchedule(value);return}
-      if(onSearch){baseSchedule(value);return}
-      return; /* stay on the current view until Enter/Ctrl+K */
+      baseSchedule(value); /* live: debounced switch to Search + render */
     };
     wrappedSchedule.__oscpNoHijack=true;
     window.scheduleSearchInput=wrappedSchedule;

@@ -99,7 +99,7 @@ async function main(){
     const offlineOk=await waitFor(async()=>{
       const x=await evalValue(`(async()=>{
         const i=document.getElementById('globalSearch');
-        if(!i.dataset.oscpOfflineProbed){i.value='kerberos';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));i.dataset.oscpOfflineProbed='1'} /* #61: typing alone never switches to Search — only Enter/Ctrl+K does. The input-only probe used to pass only via the reference-ready re-render race; Enter makes it deterministic. */
+        if(!i.dataset.oscpOfflineProbed){i.value='kerberos';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));i.dataset.oscpOfflineProbed='1'} /* 6 Dec 2026 (audit finding 1): typing now renders live results (debounced switch to Search); Enter is kept here too so this offline probe stays deterministic. */
         const results=document.querySelectorAll('#searchResults .result').length;
         if(!results)return false;
         window.switchView('serviceRouterView',{history:false});
@@ -542,8 +542,8 @@ async function main(){
     if(adIframesAgain.some(x=>x.chars<=1000))throw new Error('AD reference iframe lost its document after re-navigation: '+JSON.stringify(adIframesAgain));
 
     // Real interaction 1: typo-tolerant search must produce results after lazy reference hydration.
-    // #61: typing alone never switches to Search — only Enter/Ctrl+K does — so the
-    // smoke types the query and presses Enter, the real user flow. The stats line
+    // 6 Dec 2026 (audit finding 1): typing now renders live results, so the
+    // input event alone switches to Search; Enter is kept as well (same flow). The stats line
     // must name the query: results>0 alone used to pass vacuously on stale results.
     await evalValue(`(()=>{const i=document.getElementById('globalSearch');i.value='seimpersonte';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));return true})()`);
     const typoSearch=await waitFor(async()=>{
@@ -553,7 +553,7 @@ async function main(){
     if(!typoSearch)throw new Error('typo-tolerant browser search did not return a result');
 
     // Real interaction 1B: body-text search must open the exact collapsed reference section.
-    // Search view is already active from interaction 1, so typing renders directly (#61).
+    // Search view is already active from interaction 1, so typing renders directly.
     await evalValue(`(()=>{const i=document.getElementById('globalSearch');i.value='subdomain';i.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
     const subdomainSearch=await waitFor(async()=>{
       const x=await evalValue(`JSON.stringify({ready:window.OSCP_REFERENCE_READY===true,stats:document.getElementById('searchStats')?.textContent||'',first:document.querySelector('#searchResults [data-open]')?.dataset.open||'',hosts:!!document.querySelector('#searchResults [data-open="ref-2-2-etc-hosts-management"]')})`);
