@@ -1,8 +1,13 @@
-name: V34.73 build and validation
+name: V34.80 build and validation
 on:
   push:
     branches: [ main ]
   pull_request:
+  # Round 2 #700: weekly run — the link check and the smoke gates rot
+  # silently between pushes (external URLs 404, Chrome drifts). Mondays
+  # 03:00 UTC.
+  schedule:
+    - cron: '0 3 * * 1'
 
 permissions:
   contents: read
@@ -10,6 +15,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # Round 2 #678: the job used to have no timeout — a hung Chrome
+    # gate could burn the whole runner quota. 15 minutes bounds it.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -17,37 +25,50 @@ jobs:
           node-version: 22
       - name: Build, test, audit, validate
         run: npm run check
+      # Round 2 #618/#748: the gates below can run on the last good
+      # artifact (the committed index.html), so they run even when the
+      # build gate above fails — a red build must not hide a red smoke
+      # gate, and a red smoke gate must not hide behind a red build.
       - name: OSCP tmux configuration runtime gate
+        if: always()
         run: |
           if ! command -v tmux >/dev/null 2>&1; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq tmux
           fi
-          bash tests/tmux-runtime.sh
-      - name: Headless browser render gate
-        timeout-minutes: 2
-        run: npm run browser-smoke
-      - name: Reference find browser gate
-        timeout-minutes: 2
-        run: npm run reference-find-smoke
-      - name: Passer-loop browser gate
-        timeout-minutes: 2
-        run: npm run passer-loop-smoke
-      - name: Tooling browser gate
-        timeout-minutes: 2
-        run: npm run tooling-smoke
-      - name: Reliability safety browser gate
-        timeout-minutes: 2
-        run: npm run reliability-smoke
-      - name: Import safety browser gate
-        timeout-minutes: 2
-        run: npm run import-safety-smoke
-      - name: Session lifecycle dry-run
-        timeout-minutes: 2
-        run: npm run session-lifecycle-smoke
-      - name: Verify README version is committed on pull requests
-        if: github.event_name == 'pull_request'
+          npm run tmux-runtime
+      # Round 2 #702: one test:browser step instead of seven listed
+      # smoke steps — the list rotted (a new smoke file had to be added
+      # here as well as in package.json). Round 2 #725's "5 min per
+      # smoke step" is subsumed: the single step gets 10 minutes for
+      # all seven smokes (Chrome startup dominates; per-smoke timeouts
+      # live inside the smoke files, not here).
+      - name: Headless browser gates
+        if: always()
+        timeout-minutes: 10
+        run: time npm run test:browser
+      # Round 2 #699: the link check is its own step (it used to be
+      # reachable only via `npm run validate-links` locally) so a
+      # rotting external URL fails CI, not just a pre-exam manual run.
+      # if: always() — a dead link is independent of the build gate.
+      - name: Validate external links
+        if: always()
+        run: npm run validate-links
+      - name: Verify README version is committed
+        if: always()
         run: git diff --exit-code -- README.md
+      # Roast #619: a PR must commit the regenerated artifact, not just the
+      # source. `npm run check` above already rebuilt index.html (and its
+      # sha + build report + manifest); if the PR's committed artifact is
+      # stale, the rebuild changed it and this step fails. Rebuild locally
+      # (npm run build) and commit the result — do not hand-edit index.html.
+      # Roast #726 (already the case): this step has no event condition
+      # and the workflow triggers on pull_request, so it runs on PRs.
+      # Round 2 #737: CHANGELOG.md joins the diff list — a PR that
+      # bumps the version must also commit its changelog entry.
+      - name: Verify generated artifacts are committed (PR stale-artifact gate)
+        if: always()
+        run: git diff --exit-code -- index.html index.html.sha256 build-manifest.json src/data/build-report.json CHANGELOG.md
 
   sync-generated:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -62,14 +83,31 @@ jobs:
           node-version: 22
       - name: Rebuild generated artifacts
         run: npm run build
+      - name: Verify rebuilt artifacts before sync
+        run: npm run validate && npm run checksum
+      # Roast #556 (3 Dec 2026): CI status is recorded by the workflow
+      # itself, not by querying the GitHub Actions API from a machine —
+      # the API returned HTTP 403 from the VM on 1–2 Dec 2026 and must
+      # not be retried there. This job only runs when `verify` passed on
+      # main, so a record written here means the full gate suite passed;
+      # the file says "last known main run" and carries the run id, sha
+      # and date, so a stale record cannot be mistaken for a fresh one.
+      # A failed verify never reaches this job, so the previous record
+      # stays as the last known pass — that is honest, not a fresh pass.
+      - name: Record CI status (roast #556)
+        run: |
+          node -e "const fs=require('fs');fs.writeFileSync('tools/smoke/ci-status.json',JSON.stringify({status:'pass',checkedAt:new Date().toISOString().slice(0,10),source:'ci-workflow',workflow:'.github/workflows/ci.yml',runId:process.env.GITHUB_RUN_ID||null,sha:process.env.GITHUB_SHA||null,lastKnownRun:{runId:process.env.GITHUB_RUN_ID||null,sha:process.env.GITHUB_SHA||null,date:new Date().toISOString().slice(0,10)},reason:'Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.',note:'Last known main-branch CI result. A failed verify never reaches this job, so this record stays as the last known pass until the next green main run.'},null,1)+'\n')"
       - name: Sync generated artifacts on main
         run: |
-          if ! git diff --quiet -- index.html README.md; then
+          if ! git diff --quiet -- index.html index.html.sha256 build-manifest.json src/data/build-report.json README.md tools/smoke/ci-status.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add index.html README.md
-            git commit -m "build: sync V34.73 generated artifacts"
+            git add index.html index.html.sha256 build-manifest.json src/data/build-report.json README.md tools/smoke/ci-status.json
+            git commit -m "build: sync generated artifacts (V$(node -p "require('./package.json').version"))"
             git push
           fi
+      # Round 2 #737: CHANGELOG.md is checked clean after the sync too
+      # (the sync itself does not commit it — it is hand-written — but a
+      # build that modified it would be caught here, as with the rest).
       - name: Verify generated artifacts are clean after main sync
-        run: git diff --exit-code -- index.html README.md
+        run: git diff --exit-code -- index.html index.html.sha256 build-manifest.json src/data/build-report.json README.md CHANGELOG.md tools/smoke/ci-status.json

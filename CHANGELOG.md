@@ -1,3 +1,25 @@
+# Changelog
+
+## V34.80.1 — 2026-11-29
+
+### AD full references inlined into the single file (6 Dec 2026, local only — not published)
+- The two full AD reference pages — BloodHound ACL abuse, all edges (549,450 bytes source) and AD commands quick reference (139,951 bytes source) — are now inlined into `index.html` as static iframe `srcdoc` attributes injected at build time (`tools/build/build.mjs`). A lone `index.html` download contains them and works offline; no folder needed. The pages' own scripts (command builders, tab switcher, theme sync) run unchanged inside the sandboxed iframe; anchor deep-linking scrolls inside the iframe document and the fullscreen fallback opens a blob URL of the inlined document. No app JS assigns `.srcdoc` (banned dynamic sink — the value is a fixed build-time string).
+- Genuine savings before the limit raise (measured 6 Dec 2026): AD payload minified with the bundle minifiers — minifyHtml −6,158, minifyJs on inline scripts −7,475, minifyCss on inline `<style>` −2,497, non-attribution HTML comments stripped −3,209 (sinogear attribution kept) — 19,339 bytes saved; single-quoted srcdoc escaping adds 13,488 bytes (double quotes would have added ~63 KB). Inlined AD bytes: 683,550. No methodology, CVE-2026 row, checklist, gate or reference content deleted.
+- Limits raised with the user instruction of 6 Dec 2026 ("do it then, however it works"), following the 30 Nov 2026 precedent: hard 2,500,000 → 3,000,000, soft 2,000,000 → 2,700,000 (validator caps in `tools/check/validate.mjs` raised to match). Built artifact 2,659,356 bytes, SHA-256 `46e7f8c2a700b62f050dff451a78ec49a7ecaafb73925fb3f12ba1b3f59985d8` — headroom 40,644 soft / 340,644 hard. OSCP-rules hard gate: all 8 points PASS (re-check logged in `OSCP-RULES.md`).
+
+### Restructure + privesc/AD unification (29 Nov 2026, local only — not published)
+- Restructure by exam phase (Setup → Enumerate → Access → AD → Escalate → Move → Finish); one load order in `src/data/load-order.json` (38 scripts), one style order in `src/data/style-order.json` (19 styles).
+- Privilege escalation — One Place: Linux and Windows in one 12-step desk (`privesc-unified.js`); AD — One Place: 14-entry hub (`ad-hub.js`) — 12 checking steps mapping all 12 AD winning steps exactly once, plus 2 read-only entries (Rubeus route, rollback/close).
+- AD reference pages stay linked, not inlined (689 KB together, measured 30 Nov 2026); a condensed 11,867-byte AD cheat sheet is inlined in the single file instead. (Superseded 6 Dec 2026 — the full pages are now inlined; see the entry above.)
+- Measured sizes, 30 Nov 2026: artifact 1,847,250 bytes (V34.80.1, over the 1,750,000-byte hard limit by 97,250 — build throws, `npm run check` cannot pass until bytes are cut; coordinator decision); core-app.js 371,094; total load-order JS 1,012,425; reference payload 687,459. See `src/data/quality.json artifactSizeNote` for the dated growth record.
+
+### Build / size / tests / structure fix batch (roast points, 29 Nov 2026)
+- Deterministic offline minify (whitespace/comments only, no renaming) in `tools/build/minify.mjs`; build throws past the 1,750,000-byte hard limit; the 1,500,000-byte soft limit is a failing gate in `validate.mjs`.
+- Theme CSS deduped (parchment block, paper double definition); `index.html.sha256` written at build time.
+- New `tests/vm-harness.mjs`: the AD failure classifier and edge planner execute in a vm with fixtures; hub toggles are shown to change the old desks' stored state; template winning lines must match the JS single source of truth (`OSCP_WINNING_LINES`).
+- `tests/run-tests.mjs` runs to completion (failures are collected, not aborting) and the stale Nmap assertion was corrected to roast #136 (standardise the detail pass on `-sC -sV`).
+- Link-health check added as networked `npm run validate-links` (offline default `npm run check` unchanged); browser smoke now asserts each theme via `OSCP_THEME.setTheme`, AD iframe loads, and unified privesc/AD hub toggles.
+
 ## V34.80.0 — 2026-11-27
 
 ### Unify Active Directory reference appearance
@@ -38,8 +60,6 @@
 - Added explicit instructions in Start Here and the During Exam tmux runbook to execute `~/bin/target.sh <IP>` directly from a normal shell, without prefixing it with `tmux`.
 - Explained that `target.sh` creates and attaches to its own per-target tmux session, so users do not need to start a tmux server manually first.
 - Added troubleshooting for `no server running on /tmp/tmux-UID/default` when the script is incorrectly invoked as `tmux target.sh ...`, while preserving the per-target session, Night Ops theme, bindings and clipboard setup.
-
-# Changelog
 
 ## V34.74.0 — 2026-10-23
 
@@ -372,4 +392,4 @@
 
 ## Earlier V34 history
 
-Detailed earlier release notes remain available in repository history and in the reliability/research documentation under `docs/`, especially `docs/ARCHITECTURE.md` and `docs/RESEARCH-*.md`.
+Detailed earlier release notes remain available in repository history and in the reliability/research documentation under `docs/`, especially `docs/ARCHITECTURE.md` and `docs/archive/RESEARCH-*.md`.

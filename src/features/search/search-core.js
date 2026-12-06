@@ -1,0 +1,342 @@
+/* V34.41: typo-tolerant, exam-language-aware search scoring.
+   Roast fixes #63/#64/#65/#195 (aliases, short tokens, 2-edit tolerance,
+   did-you-mean, matched snippet): pure scoring helpers only — no DOM, no
+   timers, no listeners (run-tests asserts this file stays side-effect free). */
+(function(root){
+  'use strict';
+  /* #63: aliases for the most common exam terms — ports, tool names and the
+     top exam vocabulary. Old visible labels are kept as aliases too (#195),
+     e.g. 'credential matrix' / 'instant search' still find their view. */
+  const SEARCH_ALIASES=Object.freeze({
+    subdomain:['vhost','virtual host','dns','hosts'],
+    vhost:['subdomain','virtual host','hosts'],
+    privesc:['privilege escalation','sudo','suid','seimpersonate'],
+    sudo:['privesc','privilege escalation','suid','seimpersonate'],
+    'priv esc':['privilege escalation','sudo','suid','seimpersonate'],
+    foothold:['initial access','shell','rce'],
+    'reverse shell':['shell','callback','listener','penelope'],
+    revshell:['reverse shell','shell','listener','penelope'],
+    penelope:['shell handler','reverse shell','listener','oscp safe'],
+    'shell handler':['penelope','reverse shell','listener','netcat'],
+    listener:['reverse shell','penelope','netcat','callback'],
+    'oscp safe':['penelope','exam safe','listener'],
+    'password spray':['spray','credential reuse','kerbrute'],
+    spray:['password spray','credential reuse','kerbrute'],
+    lateral:['lateral movement','winrm','smb','rdp'],
+    pivot:['tunnel','port forward','ligolo','sshuttle','chisel'],
+    tunnel:['pivot','port forward','ligolo','sshuttle','chisel'],
+    bloodhound:['rusthound','sharphound','active directory'],
+    kerberoast:['kerberoasting','spn','tgs'],
+    kerb:['kerberos','kerberoast','kerberoasting','spn','tgs'],
+    kerberos:['kerberoast','kerberoasting','spn','tgs','asrep','kdc'],
+    asrep:['as-rep','asreproast','preauth'],
+    'as-rep':['asrep','asreproast','preauth'],
+    secretsdump:['ntds','sam','lsa','impacket'],
+    'web enum':['web enumeration','feroxbuster','gobuster','ffuf'],
+    upload:['file upload','transfer','certutil','powershell'],
+    transfer:['file transfer','upload','download','certutil'],
+    hosts:['/etc/hosts','vhost','subdomain','dns'],
+    nmap:['port scan','enumeration','ports','nmap scan'],
+    smb:['445','smbclient','crackmapexec','nxc','shares'],
+    '445':['smb','smbclient','shares','nxc'],
+    ssh:['22','ssh','scp','sftp'],
+    '22':['ssh','scp'],
+    sudo:['privesc','privilege escalation','gtfobins','sudo -l'],
+    suid:['privesc','privilege escalation','suid binary','gtfobins'],
+    '5985':['winrm','evil-winrm','5985'],
+    '5986':['winrm','evil-winrm','5985','powershell remoting'],
+    ad:['active directory','domain','ldap','kerberos'],
+    dc:['domain controller','active directory','ldap','kerberos'],
+    /* #489: web vulnerability classes — abbreviation ↔ full name. */
+    lfi:['local file inclusion','file inclusion','path traversal'],
+    'local file inclusion':['lfi','file inclusion'],
+    sqli:['sql injection','sql','injection'],
+    'sql injection':['sqli','sql'],
+    rfi:['remote file inclusion','file inclusion'],
+    xss:['cross-site scripting','cross site scripting','reflected','stored'],
+    ssrf:['server-side request forgery','server side request forgery'],
+    ssti:['server-side template injection','template injection'],
+    xxe:['xml external entity','xml','external entity'],
+    /* #490: Linux privesc vectors → desk step vocabulary. */
+    docker:['container','container escape','docker escape','privileged container'],
+    cron:['scheduled task','scheduled execution','crontab','systemd'],
+    systemd:['scheduled execution','cron','service','timer'],
+    nfs:['no_root_squash','mount','network file system'],
+    kernel:['cve','exploit','kernel exploit','privilege escalation'],
+    /* #491: AD tooling. */
+    mimikatz:['lsass','sekurlsa','dpapi','credential dumping'],
+    dcsync:['secretsdump','ntds','domain controller','credential dumping'],
+    psexec:['impacket','remote execution','lateral movement'],
+    wmiexec:['impacket','remote execution','wmi'],
+    responder:['llmnr','nbns','poisoning','ntlm'],
+    llmnr:['responder','nbns','poisoning'],
+    getnpusers:['asrep','as-rep','kerberos','preauth'],
+    ticketer:['golden ticket','silver ticket','kerberos','ticket'],
+    rubeus:['kerberos','ticket','tgs','golden ticket','silver ticket'],
+    getst:['kerberos','ticket','tgs'],
+    rbcd:['resource-based constrained delegation','delegation','active directory'],
+    'golden ticket':['krbtgt','kerberos','ticketer'],
+    'silver ticket':['kerberos','ticketer','service ticket'],
+    /* #492: common ports/services (top-30 exam ports). */
+    '21':['ftp','file transfer'],
+    ftp:['21','file transfer'],
+    '6379':['redis'],
+    redis:['6379','database'],
+    '27017':['mongo','mongodb'],
+    mongo:['27017','mongodb'],
+    mongodb:['27017','mongo'],
+    '2049':['nfs','mount'],
+    '1521':['oracle','tns'],
+    '5900':['vnc','remote desktop'],
+    vnc:['5900','remote desktop'],
+    '23':['telnet'],
+    telnet:['23'],
+    '873':['rsync'],
+    rsync:['873','file transfer'],
+    '3128':['proxy','squid'],
+    '9200':['elasticsearch'],
+    '1099':['rmi','java'],
+    rmi:['1099','java'],
+    '11211':['memcached'],
+    '69':['tftp'],
+    tftp:['69','file transfer'],
+    '500':['ike','ipsec','vpn'],
+    ike:['500','ipsec'],
+    '1194':['openvpn','vpn'],
+    '636':['ldaps','ldap','active directory'],
+    '3268':['ldap','active directory','global catalog'],
+    '3269':['ldaps','ldap','active directory'],
+    '110':['pop3','mail'],
+    '993':['imaps','mail'],
+    '995':['pop3s','mail'],
+    '25':['smtp','mail'],
+    smtp:['25','mail'],
+    '111':['rpc','rpcbind','portmapper'],
+    /* #493: enumeration/exploitation tools → purpose. */
+    gobuster:['directory enumeration','fuzzing','web enumeration'],
+    feroxbuster:['directory enumeration','fuzzing','web enumeration'],
+    ffuf:['fuzzing','directory enumeration','web enumeration'],
+    hydra:['brute force','login','password'],
+    john:['hashcat','password cracking','hash'],
+    hashcat:['john','password cracking','hash'],
+    burp:['web','proxy','interception'],
+    zap:['web','proxy','vulnerability scanner'],
+    nuclei:['vulnerability scanner','templates','web'],
+    msfvenom:['payload','shell','meterpreter'],
+    meterpreter:['msfvenom','shell','payload'],
+    /* #494: credential/secret material. */
+    dpapi:['lsass','credential','masterkey','vault'],
+    lsass:['mimikatz','sekurlsa','dpapi','credential dumping'],
+    keepass:['credential','password manager','dpapi'],
+    unattended:['credential','autounattend','sysprep','xml'],
+    gpp:['cpassword','group policy','credential'],
+    cpassword:['gpp','group policy','credential'],
+    ntlm:['pass-the-hash','hash','authentication','responder'],
+    pth:['pass-the-hash','ntlm','hash'],
+    'pass-the-hash':['pth','ntlm','hash'],
+    winrm:['5985','evil-winrm','5986','powershell remoting'],
+    '3389':['rdp','remote desktop','3389'],
+    rdp:['3389','remote desktop','xfreerdp'],
+    '88':['kerberos','kdc','active directory'],
+    '389':['ldap','active directory','389'],
+    ldap:['389','active directory','ldapsearch'],
+    '1433':['mssql','sql server'],
+    mssql:['1433','sql server'],
+    '3306':['mysql','mariadb'],
+    mysql:['3306','mariadb'],
+    '5432':['postgres','postgresql'],
+    '53':['dns','53'],
+    dns:['53','dns','zone transfer'],
+    '161':['snmp','161'],
+    snmp:['161','snmpwalk','community'],
+    '80':['http','web','80'],
+    '443':['https','http','web','443'],
+    http:['80','443','web','http'],
+    linpeas:['linux privesc','privilege escalation','linpeas.sh','enumeration'],
+    winpeas:['windows privesc','privilege escalation','winpeas.exe'],
+    nxc:['crackmapexec','smb','netexec','445'],
+    crackmapexec:['nxc','netexec','smb','445'],
+    adcs:['active directory certificate services','certipy','esc1','certificate'],
+    certipy:['adcs','certificate','esc1'],
+    'credential matrix':['credential ledger','credentials','credential debt'],
+    'credential ledger':['credential matrix','credentials','credential debt'],
+    'instant search':['search','search results'],
+    'bank proof':['proof','bank','evidence','local.txt','proof.txt'],
+    'exam clock':['clock','countdown','deadline'],
+    'session backup':['session snapshot','backup','recovery','export'],
+    'evidence vault':['evidence','vault','screenshots'],
+    'scope guard':['scope','rule guard','guard'],
+    /* R2-443: common privesc/tool shorthands + ports candidates actually type. */
+    potato:['seimpersonate','juicypotato','roguepotato','printspoofer'],
+    juicypotato:['seimpersonate','potato'],roguepotato:['seimpersonate','potato'],
+    printspoofer:['seimpersonate','potato'],unquoted:['unquoted service path','service','privilege escalation'],
+    alwaysinstallelevated:['always install elevated','msi','privilege escalation'],
+    gpo:['group policy','gpp','cpassword'],laps:['local administrator password solution','credential'],
+    pspy:['process monitoring','cron','scheduled task'],ntdsutil:['ntds','secretsdump','dcsync'],
+    'shadow credentials':['shadow creds','rbcd','certificate'], 'shadow creds':['shadow credentials','rbcd'],
+    esc1:['adcs','certificate','certipy'],dacl:['acl','access control','bloodhound'],
+    sddl:['acl','dacl','access control'],tty:['shell upgrade','pty','reverse shell'],
+    'shell upgrade':['tty','pty','reverse shell'],pwn:['exploit','privilege escalation'],
+    '8000':['http','web'], '8080':['http','web','proxy'], '8443':['https','web'],
+    '9000':['http','web'], '7000':['http','web'], '8888':['http','web']
+  });
+  /* #62/#66: one place for the search UI contract. */
+  const SEARCH_RESULT_LIMIT=60;
+  const SEARCH_INDEX_TIMEOUT_MS=5000;
+  function normSearch(value){
+    return String(value||'').toLowerCase().replace(/[^a-z0-9:_\-\[\]\.\/ ]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function withinOneEdit(a,b){
+    a=String(a||'');b=String(b||'');
+    if(a===b)return true;
+    if(Math.abs(a.length-b.length)>1)return false;
+    let i=0,j=0,edits=0;
+    while(i<a.length&&j<b.length){
+      if(a[i]===b[j]){i++;j++;continue}
+      if(++edits>1)return false;
+      if(a.length>b.length)i++;
+      else if(b.length>a.length)j++;
+      else{i++;j++}
+    }
+    if(i<a.length||j<b.length)edits++;
+    return edits<=1;
+  }
+  /* #64: 2-edit tolerance for longer tokens (bounded Levenshtein, early exit). */
+  function withinTwoEdits(a,b){
+    a=String(a||'');b=String(b||'');
+    if(a===b)return true;
+    if(Math.abs(a.length-b.length)>2)return false;
+    if(Math.min(a.length,b.length)<4)return withinOneEdit(a,b);
+    let prev=[],cur=[];
+    for(let j=0;j<=b.length;j++)prev[j]=j;
+    for(let i=1;i<=a.length;i++){
+      cur[0]=i;let rowMin=cur[0];
+      for(let j=1;j<=b.length;j++){
+        const cost=a[i-1]===b[j-1]?0:1;
+        cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+        if(cur[j]<rowMin)rowMin=cur[j];
+      }
+      if(rowMin>2)return false;
+      const tmp=prev;prev=cur;cur=tmp;
+    }
+    return prev[b.length]<=2;
+  }
+  function nearToken(queryToken,word){
+    queryToken=String(queryToken||'');word=String(word||'');
+    if(!queryToken||!word)return false;
+    /* #64: short tokens (smb, ad, dc, rce, lfi, sqli, kerb) — exact or prefix
+       match only, never fuzzy: a 1-edit match on a 3-letter token is noise. */
+    if(queryToken.length<4||word.length<4){
+      return word===queryToken||word.indexOf(queryToken)===0||queryToken.indexOf(word)===0;
+    }
+    if(withinTwoEdits(queryToken,word))return true;
+    const prefix=word.slice(0,Math.min(word.length,queryToken.length+1));
+    return prefix.length>=4&&withinTwoEdits(queryToken,prefix);
+  }
+  /* #485/#486/#487/#544: alias matching is word-boundary based, never raw
+     substring inclusion — 'wordpress' must not expand to RDP (key 'rdp'
+     sits inside it), '143' must not expand to MSSQL (key '1433'), '8009'
+     must not expand to HTTP (key '80'), and 'ad'/'dc' must not expand to
+     ADCS (key 'adcs'). Numeric keys match exactly only. Queries under 3
+     characters expand only on an exact key match (ports '22'/'80'/'88'
+     still work); a single keystroke must not re-rank the index toward
+     dozens of unrelated terms. #488: the match is two-way — a query that
+     equals (or word-matches) an alias *value* pulls in that entry's key
+     and siblings, so 'spn', 'gtfobins', 'rubeus' and friends expand too. */
+  function wordMatch(needle,haystack){
+    if(!needle||!haystack)return false;
+    if(needle===haystack)return true;
+    const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const re=new RegExp('(^|[^a-z0-9])'+escRe(needle)+'([^a-z0-9]|$)');
+    return re.test(haystack);
+  }
+  let _aliasCacheQ='',_aliasCacheList=[];
+  function aliasesFor(q){
+    q=normSearch(q);if(!q)return [];
+    if(q===_aliasCacheQ)return _aliasCacheList;
+    const out=[];
+    const isNumeric=/^\d+$/.test(q);
+    for(const [key,values] of Object.entries(SEARCH_ALIASES)){
+      let hit=false;
+      if(q===key)hit=true;
+      /* Short queries (<3 chars): exact key only — no expansion. */
+      else if(q.length>=3&&!isNumeric&&(wordMatch(key,q)||wordMatch(q,key)))hit=true;
+      if(hit)out.push(...values);
+      /* #488: reverse lookup — the query is one of this entry's values. */
+      for(const v of values){
+        const nv=normSearch(v);
+        if(nv===q)out.push(key,v);
+        else if(q.length>=3&&!isNumeric&&wordMatch(q,nv))out.push(key,v);
+      }
+    }
+    _aliasCacheQ=q;_aliasCacheList=[...new Set(out.map(normSearch).filter(x=>x&&x!==q))];
+    return _aliasCacheList;
+  }
+  function scoreTerm(title,tags,body,term,weight){
+    let score=0;
+    const hit=(hay,t)=>t.length<4?wordMatch(t,hay):hay.includes(t);
+    if(title===term)score+=100*weight;
+    if(hit(tags,term))score+=80*weight;
+    if(hit(title,term))score+=55*weight;
+    if(hit(body,term))score+=20*weight;
+    const toks=term.split(/\s+/).filter(Boolean);
+    const strongWords=[...new Set((title+' '+tags).split(/\s+/).filter(Boolean))];
+    for(const t of toks){
+      let direct=false;
+      /* Short tokens score on exact/prefix only (#64): '445' must not match
+         '4450' by fuzzy luck, but must match the literal port token. R2-445:
+         short tokens also need a word boundary ('ad' must not match 'shadow'). */
+      if(hit(tags,t)){score+=25*weight;direct=true}
+      if(hit(title,t)){score+=18*weight;direct=true}
+      if(hit(body,t)){score+=5*weight;direct=true}
+      if(!direct&&strongWords.some(w=>nearToken(t,w)))score+=12*weight;
+    }
+    return score;
+  }
+  function fuzzyScore(item,q){
+    q=normSearch(q);if(!q)return 0;
+    const _t=q.split(/\s+/).filter(Boolean);if(_t.length>8)q=_t.slice(0,8).join(' ');
+    const title=normSearch(item?.title),tags=normSearch((item?.tags||[]).join(' ')),body=normSearch(item?.text);
+    let score=scoreTerm(title,tags,body,q,1);
+    for(const alias of aliasesFor(q))score+=scoreTerm(title,tags,body,alias,0.34);
+    return Math.round(score*100)/100;
+  }
+  /* #62: matched snippet — text centred on the first match, not the first
+     520 characters of the body. Returns '' when there is no match. */
+  function snippetFor(text,term,radius){
+    const raw=String(text||'').replace(/\s+/g,' ').trim();
+    if(!raw)return '';
+    const r=Math.max(20,Number(radius)||80);
+    const needle=normSearch(term);
+    if(!needle)return raw.slice(0,r*2);
+    const hay=normSearch(raw);
+    let at=-1;
+    for(const t of needle.split(/\s+/).filter(Boolean)){
+      const i=hay.indexOf(t);
+      if(i>=0&&(at<0||i<at))at=i;
+    }
+    if(at<0)return raw.slice(0,r*2)+(raw.length>r*2?' …':'');
+    const start=Math.max(0,at-r),end=Math.min(raw.length,at+needle.length+r);
+    return (start>0?'… ':'')+raw.slice(start,end)+(end<raw.length?' …':'');
+  }
+  /* #64/#65: did-you-mean for zero-result queries. `candidates` is a list of
+     known words (titles + tags + alias keys); the caller supplies it so this
+     pure module never touches the DOM or the reference index. Returns up to
+     `limit` suggestions, closest first, never the query itself. */
+  function didYouMean(query,candidates,limit){
+    const q=normSearch(query);
+    if(!q||!Array.isArray(candidates))return [];
+    const words=[...new Set(candidates.map(normSearch).filter(Boolean).flatMap(w=>w.split(/\s+/)))];
+    const scored=[];
+    for(const w of words){
+      if(!w||w===q)continue;
+      /* Short query: prefix first, then 1-edit matches ('smv' -> 'smb'). */
+      if(q.length<4){if(w.indexOf(q)===0)scored.push([w,0]);else if(withinOneEdit(q,w))scored.push([w,1]);continue}
+      if(withinTwoEdits(q,w))scored.push([w,0]);
+      else if(w.indexOf(q)===0||q.indexOf(w)===0)scored.push([w,1]);
+    }
+    scored.sort((a,b)=>a[1]-b[1]||a[0].length-b[0].length||(a[0]<b[0]?-1:1));
+    return [...new Set(scored.map(x=>x[0]))].slice(0,Math.max(1,Number(limit)||3));
+  }
+  root.OSCP_SEARCH_CORE=Object.freeze({norm:normSearch,withinOneEdit,withinTwoEdits,nearToken,aliasesFor,fuzzyScore,snippetFor,didYouMean,SEARCH_ALIASES,SEARCH_RESULT_LIMIT,SEARCH_INDEX_TIMEOUT_MS});
+})(typeof window!=='undefined'?window:globalThis);

@@ -1,0 +1,280 @@
+/* V34.68 — Entire-app light palette. COLOR OVERRIDES ONLY.
+   Keep every V34.66 reader column, shortcut width and word-wrapping rule. */
+html:is([data-theme="parchment"],[data-theme="paper"]) body{
+ --bg:#f3f6f2;--panel:#ffffff;--panel2:#e9f0eb;
+ --text:#21343e;--muted:#506471;--line:#c9d8d0;
+ --accent:#145c70;--good:#216f51;--warn:#755112;--bad:#933f46;
+ --chip:#e1eae5;--shadow:0 3px 14px rgba(43,66,62,.09);
+ background:var(--bg);color:var(--text);
+ color-scheme:light;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .top{background:rgba(248,250,247,.98);border-bottom-color:var(--line);color:var(--text)}
+html:is([data-theme="parchment"],[data-theme="paper"]) .brand{color:#243c46}
+html:is([data-theme="parchment"],[data-theme="paper"]) .side{background:#ecf2ed;border-right-color:var(--line);color:var(--text)}
+html:is([data-theme="parchment"],[data-theme="paper"]) .side .navSectionLabel,html:is([data-theme="parchment"],[data-theme="paper"]) .side .tiny{color:#536874}
+html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn{color:#344e57}
+html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn:hover{background:#dce9e2;color:#203940}
+html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn.active{background:#cfe6db;color:#164e53;box-shadow:inset 3px 0 0 #207263}
+html:is([data-theme="parchment"],[data-theme="paper"]) .navsep{background:var(--line)}
+html:is([data-theme="parchment"],[data-theme="paper"]) .main{color:var(--text)}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.card,.result,.target,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec){
+ background:var(--panel);border-color:var(--line);color:var(--text);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.card,.result,.target,.decoder,.boardCard){box-shadow:var(--shadow)}
+html:is([data-theme="parchment"],[data-theme="paper"]) .main :is(.hero h1,.card h2,.card h3){color:#224c56}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.muted,.tiny,.readerLabel,.resultText,.score,.recWhy,.timelineTime,.opsMetricLabel){color:var(--muted)}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.quick,.btn,.opsTab,.signal,.chip,.opsTabs button,.shortcut,.methodTreeTabs .btn){
+ background:var(--panel2);color:var(--text);border-color:var(--line);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.btn,.quick,.opsTab,.signal):hover{background:#dce9e2;border-color:#88ada1;color:#183b43}
+html:is([data-theme="parchment"],[data-theme="paper"]) .btn.primary{background:#d1e9df;border-color:#83b7a5;color:#164b43}
+html:is([data-theme="parchment"],[data-theme="paper"]) .btn.good{background:#d9f0e2;border-color:#8ebca4;color:#205f43}
+html:is([data-theme="parchment"],[data-theme="paper"]) .btn.bad{background:#f7e1e0;border-color:#cea19e;color:#81383a}
+html:is([data-theme="parchment"],[data-theme="paper"]) .chip{color:#36545e}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,select,textarea,.searchbar input,#refReaderFilter){
+ background:#ffffff;color:#21343e;border-color:#b7ccc2;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,select,textarea,.searchbar input):focus{border-color:#267a84}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,textarea)::placeholder{color:#60737a;opacity:1}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.field label,.decoder dt,.readerLabel){color:#526974}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(a,.quick a){color:#145c70}
+html:is([data-theme="parchment"],[data-theme="paper"]) .progress,html:is([data-theme="parchment"],[data-theme="paper"]) .scoreBar{background:#d9e6df;border-color:#b9cec4}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell){
+ background:#f7faf7;color:#21343e;border-color:var(--line);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.credTable th,.credTable td,.serviceTable th,.serviceTable td,.preflightTable th,.preflightTable td){border-color:#cbdad3;color:var(--text)}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.credTable th,.credTable td:first-child,.credTable th:first-child){background:#e9f1ec}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.privacy,.rec.p1){background:#e3f0e9;color:#245c48}
+html:is([data-theme="parchment"],[data-theme="paper"]) .rec.p2{background:#f7efda;color:#67511e}
+html:is([data-theme="parchment"],[data-theme="paper"]) .rec.p3{background:#f8e9e8;color:#853d42}
+html:is([data-theme="parchment"],[data-theme="paper"]) pre{background:#eaf0ec;color:#23404b;border-color:#bdcec7}
+html:is([data-theme="parchment"],[data-theme="paper"]) .copybtn{background:#d7e7de;color:#205364;border-color:#a7c4b8}
+html:is([data-theme="parchment"],[data-theme="paper"]) #readabilityPanel{background:#ffffff;color:#21343e;border-color:#b9cdc3;box-shadow:0 12px 32px rgba(31,52,49,.18)}
+html:is([data-theme="parchment"],[data-theme="paper"]) #readabilityPanel .readerGroup{border-top-color:#ccdbd3}
+html:is([data-theme="parchment"],[data-theme="paper"]) .readerButtons .btn.active,html:is([data-theme="parchment"],[data-theme="paper"]) .methodTreeTabs .btn.active{background:#d1e9df;border-color:#7eae9d;color:#174e48}
+html:is([data-theme="parchment"],[data-theme="paper"]) .methodTreeTabs{background:rgba(246,249,245,.98);border-color:#bdcec5}
+html:is([data-theme="parchment"],[data-theme="paper"]) .toast,html:is([data-theme="parchment"],[data-theme="paper"]) .runtimeDiagError{background:#ffffff;color:#20343e;border-color:#b4cac0}
+html:is([data-theme="parchment"],[data-theme="paper"]) .badge{background:#e5f2e8;border-color:#8dbca4;color:#236448}
+/* Full reference toolbar and LEFT reference index follow Day notes too. */
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderToolbar{color:var(--text)}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderToolbar h1{color:#224c56}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocWrap{background:#edf4ee;border-color:#c0d3c8;box-shadow:0 3px 12px rgba(28,53,43,.06)}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocHeader{color:#25424b}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocHeader span{color:#566b73}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderGroup{border-top-color:#ccdcd1}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderGroup>summary{color:#285562}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink{color:#365660}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink:hover,html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink:focus-visible{background:#d9ebe0;color:#174c4d}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink.active{background:#c9e4d6;color:#174d47;border-left-color:#347e6b}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView #refReaderFilter{background:#ffffff;color:#253f49;border-color:#adc7bb}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderQuick .btn{background:#ffffff;color:#285361;border-color:#c4d9cd}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderQuick .btn:hover{background:#daece2;color:#174a49}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView:fullscreen{background:#f3f6f2}
+html:is([data-theme="parchment"],[data-theme="paper"]) #refFindBar{background:#eaf2ec;color:#233a44;border-color:#bccfc5}
+html:is([data-theme="parchment"],[data-theme="paper"]) #refFindCount{color:#435d67}
+html:is([data-theme="parchment"],[data-theme="paper"]) .tagRefLink{color:#185b67;background:#dcece4;border-color:#b3d0c1}
+/* Reader pre blocks are light only in day mode; no layout or wrapping changes. */
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference pre{background:#e7eee9;color:#203c48;border-color:#bdcec6}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference pre code{background:transparent;color:inherit}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference .copybtn{background:#d2e5dc;color:#224f60;border-color:#a9c6b8}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference :not(pre)>code{background:#dfebe3;color:#264a59}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference mark.refFindMark{background:#ffe8a0;color:#222d30}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference mark.refFindMark.refFindCurrent{background:#ffc477;color:#222d30}
+@media print{html:is([data-theme="parchment"],[data-theme="paper"]) body{background:#fff;color:#111}}
+
+
+/* Auxiliary exam surfaces share Light mode; backdrop scrims remain translucent
+   so the open dialog is visually distinguishable. */
+html:is([data-theme="parchment"],[data-theme="paper"]) .activeWorkStrip,html:is([data-theme="parchment"],[data-theme="paper"]) #refNavigator{
+ background:rgba(248,251,248,.98);color:#21343e;border-color:#c0d2c8;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #refNavigator .refCrumbHome{color:#145c70}
+html:is([data-theme="parchment"],[data-theme="paper"]) #refNavigator #refBreadcrumbCurrent{color:#203843}
+html:is([data-theme="parchment"],[data-theme="paper"]) #refNavigator .btn.active{background:#d2e9dc;color:#164f49;border-color:#7fbaa5}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog){
+ background:#ffffff;color:#21343e;border-color:#bbcfc4;
+ box-shadow:0 18px 56px rgba(30,48,47,.19);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.examHelpRule,.workStateGrid textarea,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div){
+ background:#f1f6f2;color:#21343e;border-color:#c5d7cc;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .workStateGrid label{color:#344f5a}
+html:is([data-theme="parchment"],[data-theme="paper"]) .paletteSearch input{background:transparent;color:#21343e}
+html:is([data-theme="parchment"],[data-theme="paper"]) .paletteItem{color:#21343e}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.paletteItem:hover,.paletteItem.active,.indexCard:hover,.indexCard:focus-visible){background:#e1eee6;border-color:#8cb8a7;color:#204d4c}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.paletteKind,.indexCard .indexMeta,.workStripCell .k){color:#536974}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.indexCard .indexTag,.v33Endpoint,.v34NextMeta){color:#205c70}
+html:is([data-theme="parchment"],[data-theme="paper"]) .v33ServicePart b{color:#294c58}
+html:is([data-theme="parchment"],[data-theme="paper"]) .v34NextRank{background:#d9eae0;color:#2a5863}
+html:is([data-theme="parchment"],[data-theme="paper"]) .v34NextGuard,html:is([data-theme="parchment"],[data-theme="paper"]) .examResetRule{background:#f6eed8;color:#69511e}
+html:is([data-theme="parchment"],[data-theme="paper"]) .examBankDanger{background:#f8e6e5;color:#843f43}
+html:is([data-theme="parchment"],[data-theme="paper"]) .examBankClosureStatus.pending{background:#f8efd6;color:#755314;border-color:#c4ac6b}
+html:is([data-theme="parchment"],[data-theme="paper"]) .examBankClosureStatus.complete{background:#ddf0e5;color:#236345;border-color:#89bfa2}
+html:is([data-theme="parchment"],[data-theme="paper"]) .examBankClosureItem:has(input:checked){background:#e1f0e7;border-color:#8ebba7}
+html:is([data-theme="parchment"],[data-theme="paper"]) .examBankCommand{background:#e5eee8;color:#254554;border-color:#b4cbc0}
+html:is([data-theme="parchment"],[data-theme="paper"]) .examBankRuleNote{background:#e5eff1;color:#31545f;border-left-color:#5e9cb3}
+html:is([data-theme="parchment"],[data-theme="paper"]) .examHelpKey kbd{background:#e4ece6;color:#2c4e58;border-color:#bacbc5}
+html:is([data-theme="parchment"],[data-theme="paper"]) .v33PreflightSummary.pass{background:#dff0e5;color:#236344}
+html:is([data-theme="parchment"],[data-theme="paper"]) .v33PreflightSummary.warn{background:#f6eed8;color:#755314}
+html:is([data-theme="parchment"],[data-theme="paper"]) .v33PreflightSummary.fail{background:#f7e5e4;color:#843f43}
+html:is([data-theme="parchment"],[data-theme="paper"]) .graphShell{background:#edf3f0}
+
+
+/* V34.73 — low-glare, fully coordinated light workspace.
+   Scoped to the light theme: dark mode, layout, scroll and code wrapping stay intact. */
+html:is([data-theme="parchment"],[data-theme="paper"]) body{
+ --bg:#e9eef0; --panel:#f7f9f8; --panel2:#e1e9e9;
+ --text:#223541; --muted:#506570; --line:#c4d2d4;
+ --accent:#176579; --chip:#dce8e7;
+ --shadow:0 3px 14px rgba(33,56,66,.065);
+ background:var(--bg);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .top{
+ background:rgba(231,239,241,.97);border-bottom-color:#b7cbd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .side{
+ background:#e0e9eb;border-right-color:#b9cbd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn:hover{background:#cfdee2;color:#183d4d}
+html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn.active{
+ background:#c5dee0;color:#145569;
+ box-shadow:inset 3px 0 0 #277b88;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .main{background:transparent}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.card,.result,.target,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec){
+ background:#f7f9f8;border-color:#c7d5d6;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.quick,.btn,.opsTab,.signal,.chip,.opsTabs button,.methodTreeTabs .btn){
+ background:#e2ebeb;border-color:#c1d2d4;color:#244451;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.btn,.quick,.opsTab,.signal):hover{
+ background:#d0e1e3;border-color:#8eb2b9;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .btn.primary{background:#c7e1e5;border-color:#83acb5;color:#164c5b}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,select,textarea,.searchbar input,#refReaderFilter){
+ background:#f2f6f6;color:#223541;border-color:#b6cacf;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,select,textarea,.searchbar input):focus{
+ background:#f8fbfb;border-color:#347f90;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .kbd{background:#dbe7e8;color:#4b6570;border-color:#b7cbd0}
+html:is([data-theme="parchment"],[data-theme="paper"]) pre{
+ background:#dfe9eb;color:#233e4a;border-color:#b9ccd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .copybtn{background:#ccdee0;color:#204e5b;border-color:#a4c0c4}
+html:is([data-theme="parchment"],[data-theme="paper"]) .progress,html:is([data-theme="parchment"],[data-theme="paper"]) .scoreBar{background:#d1dfe1}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell){
+ background:#edf3f2;border-color:#c4d3d4;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocWrap{
+ background:#e1eced;border-color:#b9ccd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink:hover,html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink:focus-visible{
+ background:#cee0e1;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink.active{
+ background:#c0dfe0;color:#184e5c;border-left-color:#317988;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderQuick .btn{
+ background:#edf4f3;border-color:#b9d0d0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference{
+ background:#eef3f1;color:#213944;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference details{
+ background:#f7faf8;border-color:#c2d3d1;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference table thead th{background:#d8e6e4}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference tbody tr:nth-child(even){background:#e6eeeb}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference tbody tr:hover{background:#d8e8e5}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference pre{
+ background:#dbe6e8;color:#213b49;border-color:#b5cbd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refExamQuickstart{
+ background:#ddebe7;border-color:#afc9c2;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #refFindBar{background:#dfebea;border-color:#b8cdce}
+html:is([data-theme="parchment"],[data-theme="paper"]) #readabilityPanel,html:is([data-theme="parchment"],[data-theme="paper"]) :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog){
+ background:#f1f6f5;color:#213944;border-color:#bdd0d1;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div){
+ background:#e8f0ef;border-color:#c1d2d1;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .toast{background:#edf5f3;border-color:#a9c5c4}
+/* A consciously light print mode remains white for paper and ink. */
+@media print{
+ html:is([data-theme="parchment"],[data-theme="paper"]) body,html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference{background:#fff;color:#172127}
+}
+
+
+/* V34.74 — cohesive daylight theme: cool canvas, warm reading surfaces,
+   more distinguishable hierarchy and accessible focus indicators.
+   No layout, dimensions, clipboard behaviour or night-theme selectors changed. */
+html:is([data-theme="parchment"],[data-theme="paper"]) body{
+ --bg:#e8eef0;--panel:#f8faf9;--panel2:#e2ebec;
+ --text:#243642;--muted:#526773;--line:#bfd0d3;
+ --accent:#166477;--chip:#dce9e8;
+ --shadow:0 2px 9px rgba(30,57,65,.07);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .top{
+ background:rgba(240,245,245,.98);
+ border-bottom:1px solid #b7cbd0;
+ box-shadow:0 1px 9px rgba(25,53,60,.045);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .side{background:#dfe9eb;border-right:1px solid #b5c9cf}
+html:is([data-theme="parchment"],[data-theme="paper"]) .side .navSectionLabel{color:#4e6671;letter-spacing:.04em}
+html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn.active{
+ background:#c5dfe0;color:#134d5a;
+ box-shadow:inset 3px 0 0 #247d8c;
+ font-weight:650;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) .main :is(.hero h1,.card h2,.card h3){color:#214b59}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem){
+ background:#f8faf9;border-color:#c7d6d7;
+ box-shadow:0 2px 10px rgba(31,57,63,.055);
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.btn,.quick,.opsTab,.signal,.chip){
+ background:#e4edec;color:#244554;border-color:#bfd0d2;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.btn,.quick,.opsTab,.signal):hover{background:#d3e4e4;border-color:#82afb7}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(button,a,input,select,textarea,summary):focus-visible{
+ outline:3px solid #328b99;outline-offset:2px;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,select,textarea,.searchbar input){
+ background:#f5f8f7;border-color:#b3cbd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocWrap{
+ background:#e4eeee;border-color:#b9cdd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference{background:#f1f4ef;color:#243941}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference details{
+ background:#fafbf8;border-color:#ccd8d2;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference details[open]{
+ background:#f7faf6;border-color:#aac8c4;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference :is(h1,h2,h3){color:#225569}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference blockquote{
+ background:#e3eeea;border-left-color:#5b998f;color:#385963;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference pre{
+ background:#e0e9e9;color:#213c49;border-color:#b6cbd0;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference table thead th{
+ background:#dce9e5;color:#29434b;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference tbody tr:nth-child(even){background:#eaf1ec}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference tbody tr:hover{background:#dbe9e5}
+html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink.active{
+ background:#c6e3e0;border-left-color:#2a7f88;color:#175260;
+}
+html:is([data-theme="parchment"],[data-theme="paper"]) #refFindBar{background:#e3eeee;border-color:#b5cdd0}
+html:is([data-theme="parchment"],[data-theme="paper"]) :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog,#readabilityPanel){
+ background:#f5f8f6;border-color:#bacfd0;
+}
+@media print{
+ html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference,html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference details{background:#fff}
+}
+
+/* Explicit card hook retained for theme regression coverage. */
+html:is([data-theme="parchment"],[data-theme="paper"]) .card{background:#f8faf9;border-color:#c7d6d7;color:#243642}

@@ -1,0 +1,4 @@
+{
+  "app": "OSCP-V19",
+  "version": 19,
+  "targets": [{"id":"fixture-v19-truncated","ip":"10.10.10.19","host":"truncated","role":"linux","status":{"foothold":true},"notes":"deliberately truncated mid-obje

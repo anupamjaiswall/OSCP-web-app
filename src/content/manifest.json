@@ -1,17 +1,158 @@
 {
+  "phases": [
+    {
+      "phase": "00-start-here",
+      "title": "Setup — Start here",
+      "files": [
+        "00-preface.html",
+        "01-cockpit.html"
+      ]
+    },
+    {
+      "phase": "10-enumerate",
+      "title": "Enumerate",
+      "files": [
+        "02-enumeration.html"
+      ]
+    },
+    {
+      "phase": "20-access",
+      "title": "Access — web, credentials, shells",
+      "files": [
+        "03-web-access-credentials.html"
+      ]
+    },
+    {
+      "phase": "30-active-directory",
+      "title": "Active Directory (40 points)",
+      "files": [
+        "04-active-directory.html",
+        "ad-cheat-sheet.html"
+      ]
+    },
+    {
+      "phase": "40-escalate",
+      "title": "Escalate — privilege escalation",
+      "files": [
+        "05-post-exploitation.html",
+        "06-privilege-escalation.html"
+      ]
+    },
+    {
+      "phase": "50-move",
+      "title": "Move — pivot, transfer, execution",
+      "files": [
+        "07-pivot-transfer-execution.html",
+        "08-buffer-overflow.html"
+      ]
+    },
+    {
+      "phase": "60-finish",
+      "title": "Finish — reporting, evidence, passer notes",
+      "files": [
+        "09-reporting-exam-references.html",
+        "10-penelope-shell-handler.html",
+        "11-2026-passer-synthesis.html",
+        "12-online-resources.html"
+      ]
+    }
+  ],
   "files": [
-    "00-preface.html",
-    "01-cockpit.html",
-    "02-enumeration.html",
-    "03-web-access-credentials.html",
-    "04-active-directory.html",
-    "05-post-exploitation.html",
-    "06-privilege-escalation.html",
-    "07-pivot-transfer-execution.html",
-    "08-buffer-overflow.html",
-    "09-reporting-exam-references.html",
-    "10-penelope-shell-handler.html",
-    "11-2026-passer-synthesis.html",
-    "12-online-resources.html"
-  ]
+    "00-start-here/00-preface.html",
+    "00-start-here/01-cockpit.html",
+    "10-enumerate/02-enumeration.html",
+    "20-access/03-web-access-credentials.html",
+    "30-active-directory/04-active-directory.html",
+    "30-active-directory/ad-cheat-sheet.html",
+    "40-escalate/05-post-exploitation.html",
+    "40-escalate/06-privilege-escalation.html",
+    "50-move/07-pivot-transfer-execution.html",
+    "50-move/08-buffer-overflow.html",
+    "60-finish/09-reporting-exam-references.html",
+    "60-finish/10-penelope-shell-handler.html",
+    "60-finish/11-2026-passer-synthesis.html",
+    "60-finish/12-online-resources.html"
+  ],
+  "scopes": {
+    "00-start-here/00-preface.html": "ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop",
+    "00-start-here/01-cockpit.html": "Cockpit — the 20-second operating loop and exam-day state",
+    "10-enumerate/02-enumeration.html": "Enumeration — host discovery, service fingerprinting and scan discipline",
+    "20-access/03-web-access-credentials.html": "Web application attacks, credentials and shells",
+    "30-active-directory/04-active-directory.html": "Active Directory — full attack chain (40 points)",
+    "30-active-directory/ad-cheat-sheet.html": "AD cheat sheet, condensed — winning line, 14 edge plans, Kerberoast/AS-REP, credential and Rubeus routes, LAPS/gMSA/DCSync, rollback",
+    "40-escalate/05-post-exploitation.html": "Post-shell enumeration — Linux and Windows",
+    "40-escalate/06-privilege-escalation.html": "Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index",
+    "50-move/07-pivot-transfer-execution.html": "Pivot, transfer and execution — lateral movement",
+    "50-move/08-buffer-overflow.html": "Buffer overflow, Windows x86 — reference only, no standalone BOF machine in the current exam",
+    "60-finish/09-reporting-exam-references.html": "Reporting and documentation, exam references",
+    "60-finish/10-penelope-shell-handler.html": "Penelope shell handler — conservative OSCP mode",
+    "60-finish/11-2026-passer-synthesis.html": "2026 passer synthesis — exam-time operating lessons",
+    "60-finish/12-online-resources.html": "Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links)"
+  },
+  "sizes": {
+    "00-start-here/00-preface.html": {
+      "bytes": 43854,
+      "sha256": "0e63ec4c102cc406253140a044b7c3501c49d042bf8a3e0f5d045261dd8a646e"
+    },
+    "00-start-here/01-cockpit.html": {
+      "bytes": 30904,
+      "sha256": "29d25b2500b21f40a44b88013668fc7123da4361b29bcfb269344e0e82f4df6d"
+    },
+    "10-enumerate/02-enumeration.html": {
+      "bytes": 123791,
+      "sha256": "288b7cd75ec4abed6defccf700ef1ef99b9fa1107f3517da4d12a091c64836bd"
+    },
+    "20-access/03-web-access-credentials.html": {
+      "bytes": 89942,
+      "sha256": "2f3533cb59b2e2f0b4231061c9c00c3bb48ee690158648ff4255cbdbe156b3ab"
+    },
+    "30-active-directory/04-active-directory.html": {
+      "bytes": 82396,
+      "sha256": "241b73f049503d77a89a36e2f710ee99e1c9f27a861ff4f929e8849c9390de19"
+    },
+    "30-active-directory/ad-cheat-sheet.html": {
+      "bytes": 11803,
+      "sha256": "7be51513d7d8918d17f9b2cefef74ed4c0b633730935e3530d6e9fd87edcc137"
+    },
+    "40-escalate/05-post-exploitation.html": {
+      "bytes": 14272,
+      "sha256": "5762c69d7d3ce9ac6c5394bef0e4d465938d1d53bfb637e41b1d7faf773784ca"
+    },
+    "40-escalate/06-privilege-escalation.html": {
+      "bytes": 153611,
+      "sha256": "fa8cad431f46a3c276c534fcb393bfe6b9af82e8310de744b38cc6578d2695e9"
+    },
+    "50-move/07-pivot-transfer-execution.html": {
+      "bytes": 41226,
+      "sha256": "1c8fcaa90f6baeb41f90bf1ed3955d8fc6be199a890a64e70e7daee7c8e68dc0"
+    },
+    "50-move/08-buffer-overflow.html": {
+      "bytes": 16282,
+      "sha256": "aa4df23b5846a6625b4b09462786221e0a1fc4571d63a412fe1d58985f606e4a"
+    },
+    "60-finish/09-reporting-exam-references.html": {
+      "bytes": 52155,
+      "sha256": "11ea2145cebf195a56681ac7e7c5648a93783d2369b7d3006dff3bc3449c3f33"
+    },
+    "60-finish/10-penelope-shell-handler.html": {
+      "bytes": 3055,
+      "sha256": "aede322d5828062cf8b510dc4a257537df08e3bf24e83269853af792fa827824"
+    },
+    "60-finish/11-2026-passer-synthesis.html": {
+      "bytes": 12270,
+      "sha256": "353fc79cba5072e88b5d58740aa33db60a8449d396c799a661ab5d40ebe3b2b8"
+    },
+    "60-finish/12-online-resources.html": {
+      "bytes": 20880,
+      "sha256": "0fbf4801ca77fb97ea4488ee633ad708b82254d05323cadb90612fe8bd5952d2"
+    },
+    "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
+      "bytes": 549450,
+      "sha256": "c5ff6e4cb688298df9008387e332276ff517bf4ca405786faf2ec5fa8ed759b5"
+    },
+    "src/content/30-active-directory/ad-commands-quick-reference.html": {
+      "bytes": 139951,
+      "sha256": "fe28b799155897567b4bf8f82f52b9399d8dd288b3f3dd2efbdb6bf3d96beeed"
+    }
+  }
 }

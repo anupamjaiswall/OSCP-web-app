@@ -1,0 +1,25 @@
+{
+  "styles": [
+    "styles/base.css",
+    "styles/base-layers.css",
+    "features/exam-stuck/exam-stuck.css",
+    "features/exam-bank/exam-bank.css",
+    "features/ad-tools/ad-username-generator.css",
+    "features/service-router/service-router.css",
+    "features/command-layer/method-tree.css",
+    "features/bracket-links/bracket-links.css",
+    "features/exam-navigator/exam-navigator.css",
+    "features/command-layer/command-layer.css",
+    "features/scratch/scratch-architecture.css",
+    "features/passer-research/passer-research.css",
+    "features/competitive-core/competitive-core.css",
+    "features/diagnostics/runtime-diagnostics.css",
+    "features/diagnostics/exam-integration.css",
+    "features/reference-find/reference-reader.css",
+    "features/reference-find/reference-comfort.css",
+    "features/reference-find/reference-comfort-light.css",
+    "features/readability/readability.css",
+    "styles/themes/paper-dusk.css",
+    "styles/themes/vintage-coverage.css"
+  ]
+}
