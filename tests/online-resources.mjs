@@ -17,9 +17,11 @@ function test(name,fn){try{fn();console.log('✓ '+name)}catch(e){failures.push(
 const html=fs.readFileSync(new URL('../src/content/60-finish/12-online-resources.html',import.meta.url),'utf8');
 const manifest=JSON.parse(fs.readFileSync(new URL('../src/content/manifest.json',import.meta.url),'utf8'));
 
-// Round 2 #686: the full list is 26, not 17 — the old list missed
+// Round 2 #686: the full list is 25, not 17 — the old list missed
 // the pinned-tree links (the bare PayloadsAllTheThings URL is present
 // as the prefix of its pinned /tree/08ea40e link).
+// (6 Dec 2026: was 26 — one URL was removed at the user's
+// request, so the required list is now 25.)
 const required=[
  'https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide',
  'https://help.offsec.com/hc/en-us/articles/4412170923924-OSCP-Exam-FAQ',
@@ -45,8 +47,7 @@ const required=[
  'https://www.revshells.com/',
  'https://www.exploit-db.com/',
  'https://packetstorm.news/',
- 'https://nvd.nist.gov/vuln/search',
- 'https://oscpdb.vercel.app/'
+ 'https://nvd.nist.gov/vuln/search'
 ];
 // Round 2 #735: strip HTML comments before matching links — a
 // commented-out <a> is not a link and must not count toward the repeat
@@ -59,7 +60,7 @@ test('online resources are part of the generated reference',()=>{
   assert.match(html,/id="ref-22-online-resources"/,'online resource desk anchor must remain stable');
 });
 
-test('all 26 required URLs are present, with no duplicates in the required set',()=>{
+test('all 25 required URLs are present, with no duplicates in the required set',()=>{
   for(const url of required)assert.ok(html.includes(url),'missing required online resource: '+url);
   assert.equal(new Set(required).size,required.length,'required URL list must not contain duplicates');
 });
@@ -75,7 +76,7 @@ test('link list is bounded, HTTPS-only, with a capped repeat budget (roast #563)
   assert.ok(links.length>=26&&links.length<=40,'resource list must stay within its stated band (26–40 links), got '+links.length);
   const urls=links.map(m=>m[1]);
   const external=urls.filter(u=>/^https?:\/\//.test(u));
-  assert.ok(new Set(external).size>=25,'at least 25 distinct external resources, got '+new Set(external).size);
+  assert.ok(new Set(external).size>=24,'at least 24 distinct external resources, got '+new Set(external).size); // was 25 before the 6 Dec 2026 removal of one resource
   for(const u of external)assert.ok(u.startsWith('https://'),'non-HTTPS resource link: '+u);
   const repeats=links.length-new Set(urls).size;
   assert.ok(repeats<=10,'deliberate cross-reference repeats must stay bounded, got '+repeats+' extra links');
@@ -96,12 +97,10 @@ test('exam safety warnings stay explicit',()=>{
   assert.match(html,/installed <code>-h\/-{2}help<\/code>/,'installed help should remain syntax authority');
 });
 
-test('OSCPDB stays a pre-exam research resource, not an exam-time AI dependency',()=>{
-  assert.match(html,/\[ONLINE:OSCPDB\]/,'OSCPDB search tag must remain available');
-  assert.match(html,/pre-exam research resource/i,'OSCPDB must stay pre-exam rather than an exam-time AI dependency');
-  assert.match(html,/AI Reasoning/i,'OSCPDB AI boundary warning must remain visible');
-  assert.match(html,/does not make every feature exam-safe/i,'OSCPDB must not be presented as an OffSec whitelist');
-});
+// (6 Dec 2026: the pre-exam repository-discovery test was deleted
+// with its section, at the user's request to remove that resource
+// entirely. The AI/LLM chatbot prohibition itself is still asserted
+// by the 'exam safety warnings stay explicit' test above.)
 
 // Round 2 #685: opener isolation is a property of every external link
 // in the app, not just this file. Scan every fragment, the two AD files

@@ -193,3 +193,16 @@ re-read the current guide before the exam.
   src/features clean), no network/CDN, no AI chatbot, no auto-exploitation,
   no pass predictor, BOF stays reference-only, no exam content/spoilers,
   CVE-2026 rows kept. No fix had to be reverted for rule reasons.
+- 6 Dec 2026 re-check (removal of one online-resource section, §22.9,
+  source-level + Chrome 157 file and http-proxy smokes; NOT a live-guide
+  re-read — the user must still re-read the live OffSec Exam Guide before
+  the exam): all 8 points PASS. Changes: one `<details>` section, its
+  link and its search tag deleted from `12-online-resources.html`, plus
+  its URL and locking test removed from `tests/online-resources.mjs`.
+  Nothing added: no fetch(/XHR/WebSocket in app JS (grep over src/app and
+  src/features clean; the 2 `fetch(` strings in the artifact are the known
+  inert escaped XSS-payload examples in reference content), no network/CDN,
+  no AI chatbot, no auto-exploitation, no pass predictor, BOF stays
+  reference-only, no exam content/spoilers, CVE-2026 rows kept, no other
+  online resource removed. The AI/LLM chatbot prohibition is unchanged.
+  No fix had to be reverted for rule reasons.

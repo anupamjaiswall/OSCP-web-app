@@ -1,5 +1,9 @@
 # Changelog
 
+## OSCPDB removed entirely (6 Dec 2026, at the user's request)
+- Removed every OSCPDB reference from the app: §22.9 "OSCPDB — Pre-Exam Repository Discovery" in `src/content/60-finish/12-online-resources.html` (including the `https://oscpdb.vercel.app/` link and the `[ONLINE:OSCPDB]` tag), the OSCPDB mention in that file's intro blockquote (reworded to keep the AI/LLM chatbot prohibition, which stays), the OSCPDB URL from the required-links list in `tests/online-resources.mjs`, and the test that locked the OSCPDB section in place. The required-links list is now 25 URLs (was 26) and the distinct-external-resources floor is now 24 (was 25) — re-baselined to the removal, not weakened. The built `index.html` contains 0 occurrences of "oscpdb".
+- The V34.56.0 entry below is kept as history: it records that OSCPDB was once added. Nothing else was removed — no methodology, CVE-2026 row, reference page, checklist, gate or other online resource.
+
 ## V34.80.1 — 2026-11-29
 
 ### PR #21 CI fixes, merge to main, Pages from main (6 Dec 2026, published via GitHub Pages from main)
