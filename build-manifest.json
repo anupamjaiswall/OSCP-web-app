@@ -79,10 +79,10 @@
     "src/content/60-finish/10-penelope-shell-handler.html": "aede322d5828062cf8b510dc4a257537df08e3bf24e83269853af792fa827824",
     "src/content/60-finish/11-2026-passer-synthesis.html": "353fc79cba5072e88b5d58740aa33db60a8449d396c799a661ab5d40ebe3b2b8",
     "src/content/60-finish/12-online-resources.html": "3df915438b3b43e4bc0ea03d0a2224d45278e6f5e27c3c6ec5f852d6049b38b2",
-    "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "c5ff6e4cb688298df9008387e332276ff517bf4ca405786faf2ec5fa8ed759b5",
+    "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "dcbc5476ac52a04267d0409db79572d58db61b52498a87826ec586019f0ffb7d",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "fe28b799155897567b4bf8f82f52b9399d8dd288b3f3dd2efbdb6bf3d96beeed",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "c6d3cb1f1056ee75824d13ed780d7756244d8bbc9d279a824cf0ae9ad558dec6",
+    "src/data/quality.json": "d9aaf5f6182a12be614ec6b69b922f4a9b09a1fd0bf0e31a15160f9dd9a860b3",
     "src/data/load-order.json": "e323ad6f928d30ac08eba3e8fb17a02be455c97023720e9011e18814231bd647",
     "src/data/style-order.json": "806c59e3724ada525aba5b78d9fdb989730ea2783a7c1f1e7aaa6fdd44593d5a"
   }

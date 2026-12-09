@@ -37,8 +37,8 @@
     color:var(--muted);cursor:pointer;transition:border-color .12s,color .12s,background .12s;}
   .tabbtn .n{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;
     padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.06);}
-  .tabbtn:hover{color:#fff;border-color:#555;}
-  .tabbtn.active{color:#fff;background:rgba(94,200,216,.1);border-color:var(--step);}
+  .tabbtn:hover{color:var(--text);border-color:#555;}
+  .tabbtn.active{color:var(--text);background:rgba(94,200,216,.1);border-color:var(--step);}
   .tabbtn.active .n{background:rgba(94,200,216,.22);color:var(--step);}
   .tabbtn[data-tab="windows"].active{background:rgba(188,140,255,.1);border-color:var(--purple);}
   .tabbtn[data-tab="windows"].active .n{background:rgba(188,140,255,.22);color:var(--purple);}
@@ -50,9 +50,9 @@
   pre .c{color:#6e7681;} pre .cmd{color:var(--green);} pre .flag{color:#5ec8d8;} pre .var{color:#e3b341;} pre .str{color:#a5d6ff;}
   table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.87rem;}
   th,td{border:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:top;}
-  th{background:var(--panel2);color:#fff;font-weight:600;}
+  th{background:var(--panel2);color:var(--text);font-weight:600;}
   tr:nth-child(even) td{background:rgba(255,255,255,.015);}
-  .muted{color:var(--muted);} strong.k{color:#fff;}
+  .muted{color:var(--muted);} strong.k{color:var(--text);}
   .sig-banner{text-align:center;font-family:"SF Mono",SFMono-Regular,ui-monospace,"Cascadia Code","Fira Code",Consolas,monospace;text-transform:uppercase;}
   .sig-banner .sig-line1{color:var(--muted);font-size:.78rem;letter-spacing:3px;}
   .sig-banner .sig-line2{color:var(--user);font-weight:700;font-size:1.05rem;letter-spacing:4px;margin-top:4px;}
@@ -84,16 +84,16 @@
   .objsec h2{font-size:1.45rem;margin:10px 0 4px;}
   .objsec .objnote{color:var(--muted);font-size:.9rem;margin:0 0 18px;}
   .edge{margin:26px 0;padding:16px 18px;background:var(--panel);border:1px solid var(--border);border-radius:10px;}
-  .edge h3{margin:0 0 4px;font-size:1.05rem;color:#fff;}
+  .edge h3{margin:0 0 4px;font-size:1.05rem;color:var(--text);}
   .edge .edgewhat{color:var(--muted);font-size:.88rem;margin:0 0 10px;}
   .outcome{display:inline-block;font-size:.82rem;font-weight:600;padding:4px 12px;border-radius:7px;background:var(--panel2);border:1px solid var(--border);color:var(--text);margin:4px 0 14px;}
-  .outcome strong{color:#fff;}
+  .outcome strong{color:var(--text);}
   .gen{position:relative;margin:10px 0;}
   .gen .lbl{display:flex;align-items:flex-start;gap:8px;font-size:.82rem;color:var(--text);margin:0 0 6px;font-weight:500;line-height:1.4;}
-  .gen .lbl b{color:#fff;}
+  .gen .lbl b{color:var(--text);}
   .gen pre{margin:0;}
   .gen .copy{position:absolute;top:28px;right:9px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-size:.7rem;padding:3px 9px;border-radius:6px;cursor:pointer;font-family:inherit;}
-  .gen .copy:hover{color:#fff;border-color:#888;}
+  .gen .copy:hover{color:var(--text);border-color:#888;}
   .gen .copy.ok{color:var(--green);border-color:var(--green);}
   .ph{color:var(--red);}
   .ph.prior{color:var(--yellow);}  /* an earlier step in THIS chain already printed this value */
@@ -134,7 +134,7 @@
   .lv-dot.r{background:var(--red);} .lv-dot.g{background:var(--green);}
   .cfgsec{border-top:1px solid var(--border);margin-top:18px;padding-top:16px;}
   .cfgsec:first-of-type{border-top:none;margin-top:0;padding-top:0;}
-  .cfgsec-h{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;color:#fff;margin-bottom:10px;}
+  .cfgsec-h{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:10px;}
   .cfgsec-h .muted{font-weight:400;}
   .cfgsec .note{color:var(--muted);font-size:.82rem;margin:0;}
   .cfg .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 16px;}
@@ -149,11 +149,11 @@
   .ddsel:focus{outline:none;border-color:var(--purple);}
   .cfg .btnrow{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;}
   .cfg .btnrow button{background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-size:.76rem;padding:6px 14px;border-radius:7px;cursor:pointer;font-family:inherit;}
-  .cfg .btnrow button:hover{color:#fff;border-color:var(--domain);}
+  .cfg .btnrow button:hover{color:var(--text);border-color:var(--domain);}
 
   /* lookup table */
   .lookup td{vertical-align:middle;}
-  .lookup a{color:#fff;text-decoration:none;font-weight:600;}
+  .lookup a{color:var(--text);text-decoration:none;font-weight:600;}
   .lookup a:hover{text-decoration:underline;}
 
   nav.toc{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:20px 0;}
@@ -236,7 +236,7 @@ html[data-app-theme] .wrap{box-sizing:border-box}
 <!-- ============ CONFIG PANEL ============ -->
 <section class="cfg">
   <h2>⚡ Fill once</h2>
-  <p class="hint">Fill in <strong style="color:#fff">either</strong> the hash <strong style="color:#fff">or</strong> the plaintext for "Controlled user" — every command below picks whichever one you gave it and adjusts its own flags automatically (plaintext wins if you fill both). Bracketed text inside a generated command is always one of the three colors below — same meaning everywhere on this page, panel field or command line.</p>
+  <p class="hint">Fill in <strong style="color:var(--text)">either</strong> the hash <strong style="color:var(--text)">or</strong> the plaintext for "Controlled user" — every command below picks whichever one you gave it and adjusts its own flags automatically (plaintext wins if you fill both). Bracketed text inside a generated command is always one of the three colors below — same meaning everywhere on this page, panel field or command line.</p>
   <div class="legend">
     <span class="lk"><span class="lv-dot r"></span> <strong style="color:var(--red)">Red</strong> = a real value — go find it (BloodHound / nxc / your recon). You don't make this up. As a panel label: that field is still empty.</span>
     <span class="lk"><span class="lv-dot y"></span> <strong style="color:var(--yellow)">Yellow</strong> = an earlier step in this exact chain already gave you this — scroll up, it's sitting in that step's own output.</span>
@@ -599,7 +599,7 @@ html[data-app-theme] .wrap{box-sizing:border-box}
   </div>
   </div>
 
-  <p style="margin:18px 0 4px;font-weight:600;color:#fff;font-size:.92rem;">Chain A — RBCD <span class="muted" style="font-weight:400">(needs MachineAccountQuota &gt; 0) — 5 steps, step 5 has two interchangeable exec options</span></p>
+  <p style="margin:18px 0 4px;font-weight:600;color:var(--text);font-size:.92rem;">Chain A — RBCD <span class="muted" style="font-weight:400">(needs MachineAccountQuota &gt; 0) — 5 steps, step 5 has two interchangeable exec options</span></p>
     <p class="outcome">💻 <strong>Outcome:</strong> SYSTEM shell on the target (or loot, if the target is the DC)</p>
 <div class="stepgroup">
   <div class="gen"><div class="lbl method"><span class="tag">Chain A</span><span class="ltext">step 1 of 5 — create a computer account you control <span class="muted">(only if step 0 showed quota &gt; 0)</span></span></div><button class="copy" type="button">copy</button><pre id="g-c-rbcd-1"></pre></div>
@@ -610,7 +610,7 @@ html[data-app-theme] .wrap{box-sizing:border-box}
   <div class="gen"><div class="lbl fallback"><span class="tag">Fallback</span><span class="ltext">for step 5 — psexec blocked/AV-flagged? Same ticket, lighter-touch DCOM-based exec instead</span></div><button class="copy" type="button">copy</button><pre id="g-c-rbcd-5alt"></pre></div>
   </div>
 
-  <p style="margin:18px 0 4px;font-weight:600;color:#fff;font-size:.92rem;">Chain B — Shadow Credentials <span class="muted" style="font-weight:400">(no quota needed) — 3 steps, then branch on what the target actually is</span></p>
+  <p style="margin:18px 0 4px;font-weight:600;color:var(--text);font-size:.92rem;">Chain B — Shadow Credentials <span class="muted" style="font-weight:400">(no quota needed) — 3 steps, then branch on what the target actually is</span></p>
     <p class="outcome">💻 <strong>Outcome:</strong> SYSTEM shell on the target (or loot, if the target is the DC)</p>
 <div class="stepgroup">
   <div class="gen"><div class="lbl step"><span class="tag">Step 0</span><span class="ltext">before you write anything — list the keys already on this target, so the new DeviceID is identifiable</span></div><button class="copy" type="button">copy</button><pre id="g-c-shadow-0"></pre></div>
@@ -976,7 +976,7 @@ Test-Path "\\<span class="ph">&lt;dc-ip&gt;</span>\c$" -Credential $cred</pre></
   </div>
   </div>
 
-  <p style="margin:18px 0 4px;font-weight:600;color:#fff;font-size:.92rem;">Chain A — RBCD <span class="muted" style="font-weight:400">(needs MachineAccountQuota &gt; 0) — 5 steps, step 5 has two interchangeable exec options</span></p>
+  <p style="margin:18px 0 4px;font-weight:600;color:var(--text);font-size:.92rem;">Chain A — RBCD <span class="muted" style="font-weight:400">(needs MachineAccountQuota &gt; 0) — 5 steps, step 5 has two interchangeable exec options</span></p>
   <p class="outcome">💻 <strong>Outcome:</strong> SYSTEM shell on the target (or loot, if the target is the DC)</p>
   <div class="stepgroup">
   <div class="gen"><div class="lbl method"><span class="tag">Chain A</span><span class="ltext">step 1 of 5 — create a computer account you control <span class="muted">(only if step 0 showed quota &gt; 0)</span></span></div><button class="copy" type="button">copy</button><pre id="wg-c-rbcd-1"></pre></div>
@@ -987,7 +987,7 @@ Test-Path "\\<span class="ph">&lt;dc-ip&gt;</span>\c$" -Credential $cred</pre></
   <div class="gen"><div class="lbl fallback"><span class="tag">Fallback</span><span class="ltext">for step 5 — no Sysinternals staged on the box? Same ticket, native WMI exec instead</span></div><button class="copy" type="button">copy</button><pre id="wg-c-rbcd-5alt"></pre></div>
   </div>
 
-  <p style="margin:18px 0 4px;font-weight:600;color:#fff;font-size:.92rem;">Chain B — Shadow Credentials <span class="muted" style="font-weight:400">(no quota needed) — 2 steps, then branch on what the target actually is</span></p>
+  <p style="margin:18px 0 4px;font-weight:600;color:var(--text);font-size:.92rem;">Chain B — Shadow Credentials <span class="muted" style="font-weight:400">(no quota needed) — 2 steps, then branch on what the target actually is</span></p>
   <p class="outcome">💻 <strong>Outcome:</strong> SYSTEM shell on the target (or loot, if the target is the DC)</p>
   <div class="stepgroup">
   <div class="gen"><div class="lbl step"><span class="tag">Step 0</span><span class="ltext">before you write anything — list the keys already on this target, so the new DeviceID is identifiable</span></div><button class="copy" type="button">copy</button><pre id="wg-c-shadow-0"></pre></div>
