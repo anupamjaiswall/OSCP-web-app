@@ -9006,7 +9006,7 @@ grep -q "$IP" /etc/hosts || echo "$IP domain.local dc01.domain.local" | sudo tee
 curl -H "Host: $DOMAIN" http://$IP/   # $DOMAIN from the cert/banner (§4.5) — never fuzz a hardcoded domain.local
 
 # Vhost discovery
-gobuster vhost -u http://$IP -d "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
+gobuster vhost -u http://$IP --domain "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
 ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://$IP -H "Host: FUZZ.$DOMAIN" -fs 0
 </code></pre></details><hr/><h2 id="ref-3-nmap-port-scanning">3. NMAP &amp; PORT SCANNING</h2><details id="ref-3-1-nmap-workflow-fast-default-adaptive-rate"><summary>🔍 3.1 Nmap Workflow — Reliable Two-Pass Baseline</summary><p><code>[SCAN:RELIABLE] [OUTPUT:TRIAGE]</code></p><blockquote><p><strong>Exam default:</strong> discover open ports first, then fingerprint only those ports. If the port map looks suspiciously sparse, stop noisy enumeration against that host and repeat a clean discovery pass before assuming the service is absent.</p></blockquote><pre class="ref-code"><code class="language-bash"># STEP 0: Create output directory once
 mkdir -p scans/nmap
@@ -9455,7 +9455,7 @@ curl -s "$WEB_URL/server-status"        # Apache status
 
 # ── VHOST / SUBDOMAIN DISCOVERY ──
 # If domain name is known:
-gobuster vhost -u "$WEB_URL" -d "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
+gobuster vhost -u "$WEB_URL" --domain "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
 BASE=$(curl -so /dev/null -w '%{size_download}' "$WEB_URL/")
 test -n "$BASE" || echo "WARNING: baseline empty (host down / wrong vhost?) — fix the URL before fuzzing"
 ffuf -u "$WEB_URL/" -H "Host: FUZZ.$DOMAIN" \

@@ -67,7 +67,7 @@
     "src/app/template.html": "56441f531cc5d442ca73fd8b245f5388ff728cf3071d1f24074369a8f5987424",
     "src/content/00-start-here/00-preface.html": "0e63ec4c102cc406253140a044b7c3501c49d042bf8a3e0f5d045261dd8a646e",
     "src/content/00-start-here/01-cockpit.html": "29d25b2500b21f40a44b88013668fc7123da4361b29bcfb269344e0e82f4df6d",
-    "src/content/10-enumerate/02-enumeration.html": "288b7cd75ec4abed6defccf700ef1ef99b9fa1107f3517da4d12a091c64836bd",
+    "src/content/10-enumerate/02-enumeration.html": "ad056a333dc1900d007835f275861be3b41a86fdce4d7de362dd212451c203ad",
     "src/content/20-access/03-web-access-credentials.html": "2f3533cb59b2e2f0b4231061c9c00c3bb48ee690158648ff4255cbdbe156b3ab",
     "src/content/30-active-directory/04-active-directory.html": "241b73f049503d77a89a36e2f710ee99e1c9f27a861ff4f929e8849c9390de19",
     "src/content/30-active-directory/ad-cheat-sheet.html": "7be51513d7d8918d17f9b2cefef74ed4c0b633730935e3530d6e9fd87edcc137",
@@ -82,7 +82,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "dcbc5476ac52a04267d0409db79572d58db61b52498a87826ec586019f0ffb7d",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "fe28b799155897567b4bf8f82f52b9399d8dd288b3f3dd2efbdb6bf3d96beeed",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "d9aaf5f6182a12be614ec6b69b922f4a9b09a1fd0bf0e31a15160f9dd9a860b3",
+    "src/data/quality.json": "51ab7e75c0c95073ed0e54a2e2876f643ad4905835ceb3a95090987d16c9e763",
     "src/data/load-order.json": "e323ad6f928d30ac08eba3e8fb17a02be455c97023720e9011e18814231bd647",
     "src/data/style-order.json": "806c59e3724ada525aba5b78d9fdb989730ea2783a7c1f1e7aaa6fdd44593d5a"
   }
