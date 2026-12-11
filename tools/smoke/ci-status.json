@@ -1,1 +1,15 @@
-{"checkedAt":"2026-12-06","lastKnownRun":{"date":"2026-12-06","runId":47634180575,"sha":"9ce8c3795817561b5f94547c8ff8527bc29db3da"},"note":"Last known main-branch CI result. A failed verify never reaches this job, so this record stays as the last known pass until the next green main run.","reason":"Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.","runId":47634180575,"sha":"9ce8c3795817561b5f94547c8ff8527bc29db3da","source":"ci-workflow","status":"pass","workflow":".github/workflows/ci.yml"}
+{
+ "status": "pass",
+ "checkedAt": "2026-12-11",
+ "source": "ci-workflow",
+ "workflow": ".github/workflows/ci.yml",
+ "runId": "48832360583",
+ "sha": "66cc28dbd7624424eb97b11151149518527d1969",
+ "lastKnownRun": {
+  "runId": "48832360583",
+  "sha": "66cc28dbd7624424eb97b11151149518527d1969",
+  "date": "2026-12-11"
+ },
+ "reason": "Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.",
+ "note": "Last known main-branch CI result. A failed verify never reaches this job, so this record stays as the last known pass until the next green main run."
+}
