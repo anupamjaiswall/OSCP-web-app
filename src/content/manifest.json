@@ -5,7 +5,8 @@
       "title": "Setup — Start here",
       "files": [
         "00-preface.html",
-        "01-cockpit.html"
+        "01-cockpit.html",
+        "hinglish-me-seekho.html"
       ]
     },
     {
@@ -60,6 +61,7 @@
   "files": [
     "00-start-here/00-preface.html",
     "00-start-here/01-cockpit.html",
+    "00-start-here/hinglish-me-seekho.html",
     "10-enumerate/02-enumeration.html",
     "20-access/03-web-access-credentials.html",
     "30-active-directory/04-active-directory.html",
@@ -76,6 +78,7 @@
   "scopes": {
     "00-start-here/00-preface.html": "ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop",
     "00-start-here/01-cockpit.html": "Cockpit — the 20-second operating loop and exam-day state",
+    "00-start-here/hinglish-me-seekho.html": "Hinglish me Seekho — poora exam methodology Roman Hinglish me (study page; commands English, baaki pages se exact)",
     "10-enumerate/02-enumeration.html": "Enumeration — host discovery, service fingerprinting and scan discipline",
     "20-access/03-web-access-credentials.html": "Web application attacks, credentials and shells",
     "30-active-directory/04-active-directory.html": "Active Directory — full attack chain (40 points)",
@@ -97,6 +100,10 @@
     "00-start-here/01-cockpit.html": {
       "bytes": 30904,
       "sha256": "29d25b2500b21f40a44b88013668fc7123da4361b29bcfb269344e0e82f4df6d"
+    },
+    "00-start-here/hinglish-me-seekho.html": {
+      "bytes": 11902,
+      "sha256": "6ca1518621078664d6aae9284fd264e8166d07865d6c90b07dcc4708c3aa3e4a"
     },
     "10-enumerate/02-enumeration.html": {
       "bytes": 123803,

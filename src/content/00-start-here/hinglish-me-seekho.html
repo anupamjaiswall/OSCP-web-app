@@ -1,0 +1,121 @@
+<hr/>
+<h2 id="ref-hinglish-me-seekho">🇮🇳 HINGLISH ME SEEKHO — EXAM METHODOLOGY, AASAAN BHASHA ME</h2>
+<p><code>[HINGLISH:SEEKHO] [WORKFLOW:LOOP]</code></p>
+<blockquote>
+<p><strong>Ye page kiske liye hai:</strong> poora exam ek hi jagah, Hinglish me samjhaya hua — taaki padhne me aasani ho. Samajhna Hinglish me hai, par <strong>commands bilkul English me hain aur app ke baaki pages se waise ke waise liye gaye hain</strong> — command kabhi translate nahi hoti. Kisi topic ki gehrai chahiye to usi phase ke asli page par jao; ye page sirf raasta dikhata hai, baaki pages ka badal nahi hai.</p>
+</blockquote>
+<details id="ref-hinglish-exam-kya-hai" open>
+<summary>🎯 1. Exam kya hai — pehle ye samjho</summary>
+<ul>
+<li><strong>Samay:</strong> 23 ghante 45 minute haathon se kaam (hands-on), phir 24 ghante report likhne aur upload karne ke liye.</li>
+<li><strong>Machines:</strong> 3 standalone machines, aur ek Active Directory set jo 40 points ka hai (pehli machine, doosri machine, phir domain controller). AD set lagbhag lazmi hai — sirf standalones se pass mushkil hai.</li>
+<li><strong>Scoring:</strong> 1 December 2026 se scaled scoring hai — 100 se 500 ke scale par <strong>400 pass</strong> hai, aur bonus points nahi hain. Purani "70/100" wali baat ab current nahi hai; use pass ka hisaab mat samjho. Har machine try karo, har point bank karo, report zaroor submit karo.</li>
+<li><strong>Metasploit:</strong> sirf ek machine par. Isliye manual tareeka pehle seekho; Metasploit ko aakhri sahara rakho, pehla raasta nahi.</li>
+<li><strong>AI tools exam me banned hain</strong> — exam ke dauraan bhi, report likhte waqt bhi. Google allowed hai. Isi liye ye app aur tumhari apni notes hi exam hall me tumhare saath hongi; jo aadat yahan banaoge, wahi wahan kaam aayegi.</li>
+<li><strong>Rules ki poori baat</strong> is app ke rules wale hisse me hai (<a href="#ref-2026-exam-rules-read-before-using-any-tool">2026 exam rules</a>). Exam se pehle live OffSec Exam Guide khud padhna — woh is offline page se upar hai, hamesha.</li>
+</ul>
+</details>
+<details id="ref-hinglish-sabse-badi-aadat">
+<summary>🧭 2. Sabse badi aadat — enumeration discipline</summary>
+<p>OSCP knowledge ka exam nahi hai, <strong>enumeration discipline</strong> ka exam hai. Zyada tar log isliye nahi fail hote ki technique nahi aati; isliye fail hote hain ki ek rabbit hole me ghanton ghus gaye, ya ek open port, ek UDP service, ek SMB share check karna bhool gaye.</p>
+<ul>
+<li><strong>Pehle poori enumeration, phir ek validated raasta.</strong> Saare ports, saari services, jo dikha woh likho — phir sabse mazboot signal wale raaste par jao.</li>
+<li><strong>Output padho.</strong> Das tools chalana progress nahi hai; unka output padhna aur samajhna progress hai.</li>
+<li><strong>Rabbit hole rule:</strong> ek jagah 1 ghante se zyada atak gaye aur koi naya evidence nahi mila (naya port, credential, file, privilege, ya validated vulnerability) — to move on karo, doosri machine ya doosra raasta dekho. Wapas baad me aana, taaze dimaag ke saath.</li>
+<li><strong>Har credential ek nayi attack surface hai.</strong> Naya username/password mile to use turant sahi services par test karo.</li>
+<li><strong>Har naya shell ek nayi enumeration hai.</strong> Shell milte hi users, privileges, services, internal ports, routes aur credentials dobara dekho.</li>
+<li><strong>Points turant bank karo.</strong> Flag mile to screenshot lo aur control panel me submit karo, usi waqt — baad ke liye mat chhodo.</li>
+</ul>
+</details>
+<details id="ref-hinglish-phases">
+<summary>🪜 3. Phases ek-ek karke — Setup → Enumerate → Access → AD → Escalate → Move → Finish</summary>
+<h3>Setup — maksad: galti ki gunjaish khatm karna</h3>
+<p>Har machine ka alag session, alag folder, alag IP variable. Ek global IP har jagah mat ghumao — galat machine par scan chalana sabse bekaar galti hai. Scan ya listener se pehle variables check karo.</p>
+<pre class="ref-code"><code class="language-bash">ip -4 -o addr show dev tun0  # run again after connecting the exam VPN
+printf 'TARGET=%s IP=%s LHOST=%s LPORT=%s DOMAIN=%s DC=%s\n' \
+ "$TARGET" "$IP" "$LHOST" "$LPORT" "$DOMAIN" "$DC"
+pwd</code></pre>
+<h3>Enumerate — maksad: poori tasveer, phir detail</h3>
+<p>Pehle saare TCP ports, phir sirf khule ports par detail scan, phir targeted UDP. Port ka pattern hi batata hai machine kya hai — guess mat karo, evidence dekho.</p>
+<pre class="ref-code"><code class="language-bash">test -n "$IP" &amp;&amp; mkdir -p scans/nmap &amp;&amp; sudo nmap -Pn -n -p- --open -oA scans/nmap/tcp-all "$IP"
+test -n "$ports" &amp;&amp; sudo nmap -Pn -n -sC -sV -p "$ports" -oA scans/nmap/tcp-detail "$IP"
+sudo nmap -Pn -n -sU --open -p 53,69,111,123,137,161,500,1194 --max-retries 2 -oA scans/nmap/udp-targeted "$IP"</code></pre>
+<h3>Access — maksad: pehla foothold, sabse simple raaste se</h3>
+<p>Web machine hai to content discovery aur vhost check pehle; listener hamesha taiyaar rakho. Foothold app-level flaw se aata hai — LFI, RCE, upload, SQLi, auth bypass — exotic CVE se nahi.</p>
+<pre class="ref-code"><code class="language-bash">gobuster dir -u "$WEB_URL" \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -x php,html,txt,asp,aspx,jsp,py,rb,bak,old,zip,gz,sql,json,xml,config \
+  -t 50 -o scans/web/gobuster.txt
+ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://$IP -H "Host: FUZZ.$DOMAIN" -fs 0
+rlwrap -cAr nc -nvlp $LPORT</code></pre>
+<h3>AD — maksad: ek identity se doosri identity, DC tak</h3>
+<p>AD ka poora loop agle section me hai. Yahan bas itna: pehle credential se SMB/LDAP visibility, phir Kerberos wale raaste, phir BloodHound graph.</p>
+<pre class="ref-code"><code class="language-bash">nxc smb "$DC_IP" -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN" --shares
+nxc ldap "$DC_IP" -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN" --users
+impacket-GetUserSPNs "$DOMAIN/$AUTH_USER" -dc-ip "$DC_IP" -request -outputfile kerberoast.txt  # password prompt; safe if password contains @/: (the prompt handles it)
+impacket-GetNPUsers "$DOMAIN/" -dc-ip "$DC_IP" -request -no-pass -usersfile loot/valid-users.txt -outputfile asrep.txt
+bloodhound-ce-python -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN" -dc "$DC" -ns "$DC_IP" -c All --zip</code></pre>
+<h3>Escalate — maksad: low user se root/Administrator, saboot ke saath</h3>
+<p>Shell milte hi pehle situational awareness: main kaun hun, kya privileges hain, kya saved credentials hain. Phir jo vector evidence dikhaye, wahi chalao.</p>
+<pre class="ref-code"><code class="language-bash">id; whoami; hostname; cat /etc/os-release; uname -a
+sudo -l
+whoami /all
+whoami /priv
+cmdkey /list</code></pre>
+<h3>Move — maksad: andar ke network tak pahunch</h3>
+<p>Ek machine compromise ho to doosri machine aksar seedha dikhti nahi; tunnel/pivot se internal subnet ko apni Kali tak lao, phir wahan ki enumeration dobara shuru karo.</p>
+<pre class="ref-code"><code class="language-bash">interface_create --name ligolo
+tunnel_start --tun ligolo
+interface_add_route --name ligolo --route $INTERNAL_SUBNET
+ip route | grep ligolo</code></pre>
+<h3>Finish — maksad: points ko report me badalna</h3>
+<p>Har machine ke liye exact commands, IPs aur screenshots sahi order me rakho. Flag milte hi bank karo; report aakhri raat ka kaam nahi, saath-saath ka kaam hai. Detail section 6 me hai.</p>
+</details>
+<details id="ref-hinglish-ad-loop">
+<summary>🔁 4. AD loop — ek hi chakkar, DC tak</summary>
+<p>AD set koi fixed script nahi hai, ek <strong>loop</strong> hai. Wahi chakkar baar-baar ghumta hai jab tak domain controller na mile:</p>
+<ol>
+<li><strong>Foothold</strong> lo — pehli machine par entry, jo bhi raasta evidence de.</li>
+<li><strong>Local admin</strong> bano us machine par.</li>
+<li><strong>Next domain identity loot karo</strong> — credential, hash, ticket, ya readable script/share me pada secret.</li>
+<li><strong>Nayi identity se re-enumerate karo</strong> — SMB shares, LDAP users/groups, BloodHound graph dobara dekho. Nayi identity matlab nayi attack surface.</li>
+<li><strong>Ek validated edge</strong> chuno — jo raasta saboot ke saath dikhe, wahi lo, doosri machine tak.</li>
+<li><strong>Repeat</strong> — phir local admin, phir next identity, phir re-enumerate… DC tak.</li>
+</ol>
+<p><strong>Koi technique pehle se assume mat karo.</strong> Ek set me Kerberoast hoga, doosre me ACL edge, teesre me AD CS, chauthe me readable script ya SMB share me credential. Jo mile, wahi raasta hai. SMB null session walk karna, har <code>.ps1</code> file padhna aur secrets ke liye grep karna fluent rakho — credential-free foothold aksar yahin chhupa hota hai.</p>
+</details>
+<details id="ref-hinglish-cve-triage">
+<summary>📰 5. Nayi headline CVE aaye to — 60-second triage</summary>
+<p>Har nayi badi CVE par ye chaar sawaal poochho. Ek bhi "nahi" aaye to note karo aur aage badho; chaaron "haan" aayein to 20-minute cap ke saath test karo.</p>
+<ol>
+<li><strong>Kya exam box CVE se pehle bana ho sakta hai?</strong> Machine CVE se pehle bani hai to intended raasta kahin aur hai.</li>
+<li><strong>Exact vulnerable stack proven hai kya?</strong> Version aur config dekha hai, ya sirf ek open port? Sirf port saboot nahi hai.</li>
+<li><strong>Preconditions haath me hain kya?</strong> Credential, delegation, service account — jo chahiye woh maujood hai, ya sirf ummeed hai?</li>
+<li><strong>Exploit ko samajh kar modify kar sakte ho kya?</strong> Ready-made one-click PoC chalana rules ka risk hai; jo samjho wahi chalao.</li>
+</ol>
+<p>Do taaza misaalein: <strong>NemesIIS</strong> sawaal 1–2 par fail hota hai (exam machine us CVE se pehle ki hai, aur exact classic ASP.NET stack proven nahi hota). <strong>CVE-2026-118148</strong> (AD SPN hijack) sawaal 3 par fail hota hai (sMSA service aur delegated Create Computer rights exam set me lagbhag nahi milte). Dono triage bait hain — note karo, intended chain par raho.</p>
+</details>
+<details id="ref-hinglish-report">
+<summary>📝 6. Report likhna — points wahi milte hain jo saboot ke saath hon</summary>
+<ul>
+<li>Har machine ke liye <strong>screenshots, exact commands aur IPs sahi order me</strong> rakho — jo command chalayi, wahi likho, yaad se dobara mat banao.</li>
+<li>Flag milte hi screenshot lo aur control panel me submit karo; report ke liye evidence usi waqt bank karo.</li>
+<li><strong>Report order aur IP check manual hai</strong> — ye apne aap verify nahi hota. Submit karne se pehle khud ek-ek machine ka order aur IP control panel se mila kar dekho.</li>
+<li>Report bhi exam ka hissa hai: wahan bhi AI tools banned hain, to notes aise rakho ki bina kisi ki madad ke report ban jaye.</li>
+</ul>
+</details>
+<details id="ref-hinglish-exam-day-checklist">
+<summary>✅ 7. Exam-day short checklist</summary>
+<ul>
+<li>[ ] VPN connect, <code>tun0</code> IP confirm, har machine ka alag session/folder taiyaar.</li>
+<li>[ ] Saari machines ki initial enumeration pehle — phir sabse mazboot signal wale raaste par jao.</li>
+<li>[ ] Har machine: full TCP scan, detail scan, targeted UDP. Output padha, likha.</li>
+<li>[ ] Ek jagah 1 ghanta, koi naya evidence nahi → move on, baad me wapas.</li>
+<li>[ ] Naya credential/shell → turant re-enumerate. AD me loop yaad rakho: foothold → local admin → next identity → re-enumerate → ek edge → repeat.</li>
+<li>[ ] Metasploit sirf ek machine ke liye bacha kar rakho; AI tools bilkul nahi.</li>
+<li>[ ] Flag mila → screenshot + control panel submit, usi waqt.</li>
+<li>[ ] Neend aur break plan me rakho — thaka dimaag rabbit hole me ghusta hai.</li>
+<li>[ ] Report: screenshots, exact commands, IPs sahi order me; order/IP check khud manual karke submit karo.</li>
+</ul>
+<p class="tiny">Ye page study ke liye hai. Exam ke din live OffSec Exam Guide, Exam Control Panel aur proctor ki baat is page se upar hai.</p>
+</details>
