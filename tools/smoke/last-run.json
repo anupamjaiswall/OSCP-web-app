@@ -1,25 +1,27 @@
 {
- "chrome": "157.0.8103.81",
- "lastRun": "2026-12-02",
- "mode": "file",
- "note": "Recorded last-run date for roast #556. File mode is the supported path in this VM; http mode needs a normal Chrome machine or CI. Update this file when a CI smoke run completes. File-mode run 2 Dec 2026: all 7 gates green in Chrome 157.0.8103.81 (file://). CI status half still not queryable from this VM: GitHub Actions API returned HTTP 403 on 2 Dec 2026 (same as 1 Dec) — do not retry with changed arguments or another endpoint.",
- "results": {
-  "browser-smoke": "pass",
-  "import-safety-smoke": "pass",
-  "passer-loop-smoke": "pass",
-  "reference-find-smoke": "pass",
-  "reliability-smoke": "pass",
-  "session-lifecycle-smoke": "pass",
-  "tooling-smoke": "pass"
- },
- "smokeFiles": [
-  "browser-smoke.mjs",
-  "import-safety-smoke.mjs",
-  "passer-loop-smoke.mjs",
-  "reference-find-smoke.mjs",
-  "reliability-smoke.mjs",
-  "session-lifecycle-smoke.mjs",
-  "tooling-smoke.mjs"
- ],
- "status": "file mode passed in this VM (Chrome 157.0.8103.81, file://) via `npm run test:browser:file` — all 7 gates green on 2 Dec 2026; http mode still blocked in this VM by Chrome Local Network Access checks (ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS on http://127.0.0.1), runs in CI and via `npm run test:browser` on a machine with Chrome"
+  "chrome": "157.0.8103.81",
+  "lastRun": "2026-12-11",
+  "mode": "file + http-proxy (plain HTTP runs in CI)",
+  "note": "All 8 smokes (incl. hinglish-smoke) passed in file and http-proxy modes on 11 Dec 2026 with the full Hinglish build; plain HTTP mode runs in CI (Chrome local-network block in this VM).",
+  "results": {
+    "browser-smoke": "pass",
+    "import-safety-smoke": "pass",
+    "passer-loop-smoke": "pass",
+    "reference-find-smoke": "pass",
+    "reliability-smoke": "pass",
+    "session-lifecycle-smoke": "pass",
+    "tooling-smoke": "pass",
+    "hinglish-smoke": "pass"
+  },
+  "smokeFiles": [
+    "browser-smoke.mjs",
+    "hinglish-smoke.mjs",
+    "import-safety-smoke.mjs",
+    "passer-loop-smoke.mjs",
+    "reference-find-smoke.mjs",
+    "reliability-smoke.mjs",
+    "session-lifecycle-smoke.mjs",
+    "tooling-smoke.mjs"
+  ],
+  "status": "file mode passed in this VM (Chrome 157.0.8103.81, file://) via `npm run test:browser:file` \u2014 all 7 gates green on 2 Dec 2026; http mode still blocked in this VM by Chrome Local Network Access checks (ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS on http://127.0.0.1), runs in CI and via `npm run test:browser` on a machine with Chrome"
 }

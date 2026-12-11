@@ -1,0 +1,50 @@
+{
+ "schema": "tooling-2026/v1",
+ "note": "Source of truth for the 4 reviewed 2026 tool additions. src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
+ "additions": [
+  {
+   "id": "penelope",
+   "reviewed": "2026-10-03",
+   "name": "Penelope (OSCP-safe mode)",
+   "category": "Shell Handling",
+   "tier": "conditional",
+   "trigger": "Raw listener kaam karta hai, lekin exploitation path badle bina stable session handling, logging, resize aur multiple callbacks chahiye.",
+   "command": "penelope -O -p $LPORT",
+   "fallback": "rlwrap -cAr nc -lvnp $LPORT; socat sirf tab use karo jab PTY/TTY behavior ke liye zaroorat ho.",
+   "rule": "-O / --oscp-safe use karo. MCP aur automatic-privesc/Traitor-style features exam workflow se bahar rakho; Meterpreter restrictions alag se phir bhi laagu hain."
+  },
+  {
+   "id": "rusthound-ce",
+   "reviewed": "2026-10-03",
+   "name": "RustHound-CE",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "Linux/Windows se BloodHound CE collection chahiye aur bloodhound-ce-python ya SharpHound tooling wajah se mushkil hai ya fail ho raha hai.",
+   "command": "rusthound-ce -d $DOMAIN -i $DC_IP -u \"$USER@$DOMAIN\" -p \"$PASS\" -o loot/rusthound -z",
+   "fallback": "Pehle Kali se bloodhound-ce-python; Windows foothold se SharpHound; important edges LDAP/PowerView/NetExec se manually validate karo.",
+   "rule": "Collector output graph evidence hai, is baat ka proof nahi ki edge exploitable hai. AD modify karne se pehle exact ACE/right/prerequisite validate karo."
+  },
+  {
+   "id": "smbclient-ng",
+   "reviewed": "2026-10-03",
+   "name": "smbclient-ng",
+   "category": "SMB",
+   "tier": "conditional",
+   "trigger": "Authenticated SMB access hai aur faster interactive share browsing, tree/list/cat/get workflows chahiye, ya classic smbclient UX tumhe slow kar raha hai.",
+   "command": "smbclientng -H $IP -d \"$DOMAIN\" -u \"$USER\" -p \"$PASS\"",
+   "fallback": "smbclient portable baseline rehta hai; auth/permissions ke liye NetExec; Kerberos/DFS-specific behavior ke liye Impacket smbclient.",
+   "rule": "Packaging smbclientng ya smbclient-ng de sakta hai; local -h verify karo. Pehle list/read karo aur sirf objective ke liye zaroori files download karo."
+  },
+  {
+   "id": "rustscan",
+   "reviewed": "2026-10-03",
+   "name": "RustScan",
+   "category": "Discovery",
+   "tier": "conditional",
+   "trigger": "Tum Nmap achhi tarah jaante ho aur aise target par fast port-discovery front-end chahiye jahan ordinary Nmap discovery bottleneck hai.",
+   "command": "rustscan -a $IP -- -Pn -n",
+   "fallback": "Nmap hi source of truth rehta hai: full TCP discovery, uske baad confirmed ports par focused -sC -sV.",
+   "rule": "RustScan ko sirf discovery accelerator samjho. Nmap output save/re-run karo aur fast port list ko service enumeration mat samjho."
+  }
+ ]
+}

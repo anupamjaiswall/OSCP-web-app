@@ -1,0 +1,119 @@
+<h2 id="ref-21-2026-passer-synthesis">21. 2026 PASSER SYNTHESIS — EXAM KE SAMAY KAAM KARNE KE SABAK</h2>
+<blockquote><p><strong>Ye sirf anubhav-kathayein hain, authority nahi — jahan source ka naam nahi hai wahan UNVERIFIED:</strong> ye patterns haal ke 2026 pass reports se aaye hain. Koi sabak tabhi pattern mana gaya hai jab kai candidates ne use alag-alag bataya ho — aur §21.6 ke paanch date wale bullets single-report anubhav hain, pakke patterns nahi, jab tak source ka naam na diya ho. Is file se sirf §21.6 ke do named sources (Eom, exam 9 Nov 2026; r29k, exam 23 Sep 2026) verify ho sakte hain; baaki har date wale daave par UNVERIFIED laga hai. Current OffSec Exam Guide, Candidate Handbook, proctor aur Exam Control Panel hamesha community ki salah se upar rehte hain.</p></blockquote>
+
+<details id="ref-21-1-map-before-commit">
+<summary>🗺️ 21.1 Pehle Poora Map Banao, Phir Kisi Ek Par Jamo</summary>
+<p><code>[PASSER:2026] [TIME:ROTATE] [ENUM:NMAP]</code></p>
+<ul>
+<li>Pehle ummeed-jagane wale clue par gehrai se jamne se pehle, har recorded target par saaf discovery chalao.</li>
+<li><strong>Open-port discovery</strong> ko <strong>targeted fingerprinting</strong> se alag rakho. Pehle pakka karo ki kya open hai, phir unhi ports par version/script ka samay lagao.</li>
+<li>Exploitation se pehle har sambhav lead likh lo. Leads ko evidence + prerequisites kitne poore hain + sabse chhota sambhav raasta — is hisaab se rank karo.</li>
+<li>Pehli shak-wali service/version ko hi jawab mat maan lo. Pehle service map poora karo.</li>
+</ul>
+<pre class="ref-code"><code class="language-text">SHURUAAT KA MAP
+[ ] control-panel ke objectives / point values padhe
+[ ] har recorded target ke liye full TCP discovery shuru/poori ki
+[ ] focused service/version scan sirf pakke khule ports par kiya
+[ ] jahan saboot maange wahan justified UDP
+[ ] hostnames / vhosts / domain / DC / DNS / time record kiye
+[ ] diye gaye credentials dhyaan se validate kiye
+[ ] saboot par khade sabse mazboot 2-3 leads rank kiye
+</code></pre>
+</details>
+
+<details id="ref-21-2-fresh-eyes-reset">
+<summary>↺ 21.2 Fresh-Eyes Reset — Zero Se Dobara Enumerate Karo</summary>
+<p><code>[PASSER:2026] [STUCK:RESET] [OUTPUT:TRIAGE]</code></p>
+<p>2026 ka ek baar-baar dikha pattern: jab progress ruk gayi, to breakthrough aksar thoda hatne, target badalne, ya target ka model shuru se dobara banane ke baad aaya.</p>
+<pre class="ref-code"><code class="language-text">TAAZA NAZAR SE RESET
+1. Pehle kamaya hua koi bhi proof bank karo.
+2. Raw scan output pehli line se phir padho.
+3. Har open service ko haath se chhoo kar dekho.
+4. Exact tool errors / status codes phir check karo.
+5. Hostname / vhost / redirect / TLS-name discovery phir chalao.
+6. Agar authenticated ho, to service ko andar se enumerate karo.
+7. Credential/material fan-out phir chalao, local-banaam-domain context saaf rakho.
+8. Agar shell hai, to identity, privileges, listeners, services/tasks aur configs phir enumerate karo.
+9. Agar AD hai, to domain/DC/DNS/time se phir shuru karo aur abhi ke credentials se graph phir banao.
+10. Kisi parked hypothesis par wapas jaane ke liye zaroori exact saboot likho.
+</code></pre>
+<p>Ek seemit, evidence paida karne wali dobara koshish kaam ki hoti hai. Wahi hypothesis dusre tool se dohrana aam taur par kaam ka nahi hota.</p>
+</details>
+
+<details id="ref-21-3-enumeration-depth">
+<summary>🔎 21.3 Enumeration Matlab “Service Ke Andar”, Sirf Banner Nahi</summary>
+<p><code>[PASSER:2026] [ENUM:DEPTH] [CREDS:FANOUT]</code></p>
+<ul>
+<li><strong>FTP:</strong> connect karo; jahan sahi ho wahan recursively list karo (sirf listing — sirf wahi exact file nikalo jiski wajah pakki ho); naam, backups, configs aur writable jagahen dekho.</li>
+<li><strong>SMB:</strong> shares, padhi ja sakne wali files, writable shares, users/groups, sessions/logged-on users aur credential ka scope.</li>
+<li><strong>Web:</strong> hostnames/vhosts, TLS names, source/JS/API, files/backups, auth/reset/session ka behavior, parameters aur uploads.</li>
+<li><strong>Database:</strong> current login asal me kya read/write/execute kar sakta hai; databases, permissions, linked/adjacent functionality aur stored secrets/configs enumerate karo.</li>
+<li><strong>Unknown port:</strong> pehle manually banner/connect karo; exploits dhoondhne se pehle protocol pehchano.</li>
+<li><strong>Post-shell:</strong> bulk helper output par bharosa karne se pehle identity, privileges, processes/listeners, services/tasks aur ajeeb files manually pakki karo.</li>
+</ul>
+<p>Haal ke passers ne baar-baar bataya ki chhoota hua output aur adhoori service enumeration, exotic exploits ki kami se bade time sink the.</p>
+</details>
+
+<details id="ref-21-4-ad-restart-loop">
+<summary>🏰 21.4 AD Restart Loop — Context → Identity → Graph → Naya Material → Dobara</summary>
+<p><code>[PASSER:2026] [AD:FLOW] [PIVOT:FLOW]</code></p>
+<pre class="ref-code"><code class="language-text">DOMAIN / DC / DNS / SAMAY
+        ↓
+SMB + LDAP ki visibility / shares / users / groups / computers
+        ↓
+AS-REP / SPNs / password policy / sessions / local-admin rights dekho
+        ↓
+BloodHound / ACL / delegation / other evidence-backed edges
+        ↓
+foothold / lateral movement / local privesc ka raasta
+        ↓
+naya password / hash / key / ticket / config / route
+        ↓
+NAYE context ke saath visibility + graph PHIR CHALAO
+</code></pre>
+<p>Chalte hue pivot ko assumption mat banne do. Route → destination IP tak pahunch → listener binding → DNS, inhe alag-alag prove karo. Har naye reachable internal host ko ek nayi enumeration problem ki tarah lo.</p>
+</details>
+
+<details id="ref-21-5-breaks-rotation-reproduction">
+<summary>🧠 21.5 Breaks, Rotation &amp; Dobara Kar Paana</summary>
+<p><code>[PASSER:2026] [TIME:ROTATE] [EVIDENCE:PACKET]</code></p>
+<ul>
+<li>Breaks exam ke kaam ka hissa hain, barbaad samay nahi. OffSec ki current guide saaf kehti hai ki exam window me aaram, khana, peena aur neend ka hisaab rakha gaya hai.</li>
+<li>Community ke timeboxes alag-alag hote hain. Unhe safety rails samjho, rules nahi. Jab evidence behtar hona band ho jaye to rotate karo; jab tak koi raasta pakke naye facts de raha hai, wahi ruke raho.</li>
+<li>Compromised target chhodne se pehle pakka kar lo ki raasta notes se dobara kiya ja sakta hai, yaad par bharosa kiye bina.</li>
+<li>Jab passing score sambhav lagne lage, to screenshots, proof submissions, commands, exploit sources aur report ko dobara kar paane ki suraksha, optional points ke peeche bhaagne se zyada keemti ho sakti hai.</li>
+</ul>
+<pre class="ref-code"><code class="language-text">COMPROMISE HUE TARGET SE ROTATE KARNE SE PEHLE
+[ ] kamaya proof sahi se bank kiya
+[ ] exact initial-access command/request record kiya
+[ ] exact privilege-escalation prerequisite + trigger record kiya
+[ ] exploit source URL / badle hue code ka farq sambhal kar rakha
+[ ] screenshots padhne yogya hain aur target se jude hain
+[ ] abhi ke notes se compromise step-by-step dobara ho sakta hai
+[ ] adhoori cheez ke liye wapas aane ka trigger likha hai
+</code></pre>
+</details>
+
+<details id="ref-21-6-2026-source-patterns">
+<summary>📚 21.6 Haal Ke Pass Reports Ne Kya Dohraya</summary>
+<p><code>[PASSER:2026]</code></p>
+<p><strong>Sources — naam aur link ke saath (roast #144 fix, 29 Nov 2026):</strong> neeche diye do named passers hi is file ke verifiable sources hain, jo restructure brief se liye gaye hain. Is section ka baaki har date wala daava <strong>UNVERIFIED — is file me koi named source ya link nahi</strong> labelled hai aur sirf anubhav-katha hi rehta hai. Report me kisi unverified bullet ko evidence ki tarah quote mat karo.</p>
+<table class="ref-table"><thead><tr><th>Source</th><th>Exam ki date</th><th>Result</th><th>Link</th><th>Ye file unse kya leti hai</th></tr></thead><tbody>
+<tr><td><strong>Joshua Eom</strong></td><td>9 Nov 2026</td><td>100/100, pehli koshish (2.5 mahine me ~130h taiyaari)</td><td><a data-pre-exam-only href="https://jeom.dev/blog/2026-11-oscp-certification-review/" target="_blank" rel="noopener noreferrer">jeom.dev — OSCP certification review ↗</a> <span class="tiny">29 Nov 2026 ko check kiya</span></td><td>“Slow down and make sense of the information I was given”; 90-minute tak koi progress nahi → pivot wala rule; AD baad ke liye rakha (standalones par ~12h ke baad ~4h); breaks; PEN-200 challenge labs exam format ke sabse kareeb; ligolo-ng se pivoting hi kaafi hai; Metasploit bilkul nahi use kiya, ye personal choice thi — rules one-target use ki ijazat dete hain (exam rules dekho); ye pasand hai, rule nahi.</td></tr>
+<tr><td><strong>Sheraz Khalid (“r29k”)</strong></td><td>23 Sep 2026</td><td>Pehli koshish me pass</td><td><a data-pre-exam-only href="https://www.r29k.com/articles/certs/oscp-journey.html" target="_blank" rel="noopener noreferrer">r29k.com — OSCP journey ↗</a> <span class="tiny">29 Nov 2026 ko check kiya</span></td><td>“It is always enumeration… go back to step one”; har machine par 1h foothold / 1h privesc, 20 minute atke → likh lo aur aage badho; AD pehle, machine 1 ek ghante se kam me root, phir apna hi rule todkar ek AD machine par ~2h40 barbaad; “if it is not written down, it does not exist”; dheemi enumeration ke liye HTB se behtar Proving Grounds.</td></tr>
+<tr><td><strong>Sahayak (pass reports nahi)</strong></td><td>—</td><td>—</td><td><a data-pre-exam-only href="https://hackerblueprint.com/blog/oscp-scaled-scoring" target="_blank" rel="noopener noreferrer">Hacker Blueprint — scaled scoring ↗</a> <span class="tiny">29 Nov 2026 ko check kiya</span> · <a data-pre-exam-only href="https://cipherssecurity.com/oscp-study-guide-free-resources-2026/" target="_blank" rel="noopener noreferrer">Ciphers Security — 2026 study guide ↗</a> <span class="tiny">29 Nov 2026 ko check kiya</span> · <a data-pre-exam-only href="https://kioptrix.com/oscp-time-management-plan/" target="_blank" rel="noopener noreferrer">Kioptrix — time management plan ↗</a> <span class="tiny">29 Nov 2026 ko check kiya</span></td><td>Scaled-scoring ka context; 20/90/180-minute ke time blocks; study-resource ke ishare. Ye exam ka evidence nahi hai.</td></tr>
+</tbody></table>
+<p>Links aakhiri baar 29 Nov 2026 ko check kiye gaye (sirf exam se pehle — exam ke dauraan mat kholo). Scoring: app ke andar Service Router banner current rule batata hai — 1 Dec 2026 se 400/500 par pass; upar wala Hacker Blueprint link is daave ka source hai. Eom aur r29k ke write-ups hi woh pass reports hain jinka naam ye file le sakti hai; neeche wale date wale bullets brief me kisi named source se match nahi ho paye, isliye har ek par UNVERIFIED laga hai.</p>
+
+<p><strong>Single unverified reports — inhe pakke patterns mat samjho:</strong></p>
+<ul>
+<li><strong>Passer synthesis, 1 Oct 2026 — pehli koshish me pass — UNVERIFIED, koi named source ya link nahi:</strong> methodology ko hi core exam tool mana gaya; zero se dobara enumerate karne se ek AD rabbit hole toota; kahan se shuru karein ye chunne se pehle saare standalones scan kiye gaye; breaks aur aage badhne se pehle document karna mahatvapurna raha.</li>
+<li><strong>6 Sep 2026, pehli koshish / 7h se kam — UNVERIFIED, koi named source ya link nahi:</strong> exploitation se pehle scan/map, personal heuristic ke taur par hard machine timeboxing, compromise paths ko poora dobara chalna, aur exam wale din se pehle reporting ki practice.</li>
+<li><strong>Haal ka 100/100 retake — UNVERIFIED, koi named source, date ya link nahi:</strong> shak-wala agla step chunne se pehle saare open ports enumerate karo; har lead likho, easy→hard priority do, atko to rotate karo, aur tool ke result ko pakka maan-ne se pehle common service access manually test karo.</li>
+<li><strong>Haal ka 90/100 — UNVERIFIED, koi named source, date ya link nahi:</strong> methodology, baar-baar breaks, Ligolo, NetExec aur BloodHound par zor diya gaya; community replies ne ye bhi ujagar kiya ki der se pata chali pivot/setup failure AD ka samay kaise barbaad kar sakti hai.</li>
+<li><strong>Jul 2026 retake / 90 — UNVERIFIED, koi named source ya link nahi:</strong> tool output ko dhyaan se padhna ek bada sabak tha; mazboot AD taiyaari ne result badal diya.</li>
+</ul>
+<p><strong>Suljhaya gaya antar — 20 vs 90 minute:</strong> r29k ka “20 minute atke → likh lo aur aage badho” aur Eom ka “90-minute tak koi progress nahi → pivot” personal heuristics hain, rules nahi, aur ye ek-dusre se takrate hain. App ka rule hai: 20 minute tak koi naya evidence nahi → use park karo, 90 minute → hard pivot (§C13 dekho).</p>
+<p><strong>Machine ka order:</strong> r29k ne AD pehle kiya jabki Eom ne AD baad ke liye rakha — bilkul ulta order. Machine ka order evidence par based hota hai, fixed nahi: dono passers ne pehle apne sabse mazboot signal ka peecha kiya (preface rule 2 dekho); kisi bhi order ko aankh band karke copy mat karo.</p>
+<p>Ye section jaan-boojhkar exam-specific spoilers ko bahar rakhta hai aur kisi ek vyakti ke machine order, timebox, tool choice ya difficulty rating ko sabke liye lagu nahi maanta.</p>
+</details>

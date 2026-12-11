@@ -159,7 +159,7 @@ CI rebuilds `index.html` and fails on drift.
   generation from the tree (roast #600/#800): load/style order, storage-key
   registry, migration blocks, and every CSS measurement. The file itself is
   regenerated at build time by `tools/build/build.mjs`.
-- Runtime cover is the browser smoke gate (`npm run test:browser`, 7 smokes)
+- Runtime cover is the browser smoke gate (`npm run test:browser`, 8 smokes incl. hinglish-smoke)
   and the vm harness (`tests/vm-harness.mjs`).
 
 Reliability beats architectural purity: behavioral rewrites should be incremental and test-covered.

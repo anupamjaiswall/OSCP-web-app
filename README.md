@@ -11,7 +11,8 @@ An offline-first OSCP exam workspace designed to be the main reference open duri
 ## Open the app
 
 - **Local first (the supported path):** download `index.html` alone and open it locally in a modern browser — since 6 Dec 2026 the single file contains everything, including the full BloodHound ACL abuse reference and AD commands quick reference (inlined as static iframe `srcdoc`, 683,550 bytes in the artifact) plus the condensed AD cheat sheet. No folder or repository download is needed. (Before 6 Dec 2026 the two full AD pages were linked iframes that needed the whole repository.)
-- GitHub Pages: https://anupamjaiswall.github.io/OSCP-web-app/ — **not yet published**: the repository has not been pushed to GitHub (owner decision, 29 Nov 2026), so this URL does not serve the app yet. It will work once the repo is published; until then, open the app locally as above.
+- GitHub Pages: https://anupamjaiswall.github.io/OSCP-web-app/ (published 6 Dec 2026, Pages from `main`).
+- **Hinglish version (11 Dec 2026, owner option 1):** the whole app in Roman Hinglish as a separate single file, `hinglish.html` — https://anupamjaiswall.github.io/OSCP-web-app/hinglish.html — built from the `src-hinglish/` overlay by `npm run build:hinglish`. Commands stay byte-exact English (parity-gated by `npm run hinglish-parity`); CSS/data are shared with the English build. The English app's top bar links to it ("🇮🇳 Hinglish version", relative href) and the Hinglish build links back ("English version"); offline, keep both files in the same folder so the cross-links work.
 
 ## Where things live (restructured 29 Nov 2026)
 
@@ -130,17 +131,17 @@ npm run checksum
 
 `npm run build` regenerates `index.html` and synchronizes the README version line from `src/data/build.json`.
 
-`npm run check` runs `tools/check/run-check.mjs`, which runs all 10 gates
+`npm run check` runs `tools/check/run-check.mjs`, which runs all 12 gates
 independently and reports every result even when an earlier gate fails
 (build, test, source-hygiene, ratchet-check, audit, contrast-audit,
-validate, checksum, content-map-check, inventory-check — see `docs/ARCHITECTURE.md`
+validate, checksum, content-map-check, inventory-check, hinglish-parity, build-hinglish — see `docs/ARCHITECTURE.md`
 § Audit policy for what each gate does; the full gate list is the
 `check` script in `package.json`). It fails on the soft size budget, on
 any ratchet regression, and on a missing or mismatched `index.html.sha256`.
 As of 6 Dec 2026 it passes: 10/10 gates (the owner decisions of 30 Nov 2026 and 6 Dec 2026 raised the limits; artifact 2,659,874
 bytes is under the 2,700,000-byte soft limit) — see `docs/KNOWN-LIMITATIONS.md`.
 
-**Tests are Node-only by default:** `npm test` runs the Node suites (`tests/*.mjs`, including the vm harness `tests/vm-harness.mjs`); it does not open a browser. The browser gates are `npm run test:browser` (all 7 smoke gates) and the tmux runtime gate is `npm run tmux-runtime` (`bash tests/tmux-runtime.sh`).
+**Tests are Node-only by default:** `npm test` runs the Node suites (`tests/*.mjs`, including the vm harness `tests/vm-harness.mjs`); it does not open a browser. The browser gates are `npm run test:browser` (all 8 smoke gates, incl. hinglish-smoke) and the tmux runtime gate is `npm run tmux-runtime` (`bash tests/tmux-runtime.sh`).
 
 **Browser smoke was NOT run in this VM** (no Chrome/Chromium here). `npm run test:browser` must run on Chrome/CI before any release; record the run (date, machine, Node, Chrome versions) and never claim it passed here. Node checks exit 0 here (`npm test` 16/16 suites, `npm run check` 10/10 gates, 1 Dec 2026); browser/tmux gates are not run here.
 

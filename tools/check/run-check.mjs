@@ -23,6 +23,11 @@ const gates=[
   ['checksum','node',['tools/build/checksum.mjs']],
   ['content-map-check','node',['tools/check/generate-content-map.mjs','--check']],
   ['inventory-check','node',['tools/build/generate-inventory.mjs','--check']],
+  // Hinglish version (11 Dec 2026, owner option 1): parity proves the
+  // overlay differs from English only in prose (commands/IDs/hrefs exact);
+  // the Hinglish build proves hinglish.html assembles cleanly.
+  ['hinglish-parity','node',['tools/check/hinglish-parity.mjs']],
+  ['build-hinglish','node',['tools/build/build-hinglish.mjs']],
 ];
 const results=[];
 for(const [name,cmd,args] of gates){

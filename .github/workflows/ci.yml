@@ -68,7 +68,7 @@ jobs:
       # bumps the version must also commit its changelog entry.
       - name: Verify generated artifacts are committed (PR stale-artifact gate)
         if: always()
-        run: git diff --exit-code -- index.html index.html.sha256 build-manifest.json src/data/build-report.json CHANGELOG.md
+        run: git diff --exit-code -- index.html index.html.sha256 hinglish.html hinglish.html.sha256 build-manifest.json src/data/build-report.json CHANGELOG.md
 
   sync-generated:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -82,7 +82,7 @@ jobs:
         with:
           node-version: 22
       - name: Rebuild generated artifacts
-        run: npm run build
+        run: npm run build && npm run build:hinglish
       - name: Verify rebuilt artifacts before sync
         run: npm run validate && npm run checksum
       # Roast #556 (3 Dec 2026): CI status is recorded by the workflow
@@ -99,10 +99,10 @@ jobs:
           node -e "const fs=require('fs');fs.writeFileSync('tools/smoke/ci-status.json',JSON.stringify({status:'pass',checkedAt:new Date().toISOString().slice(0,10),source:'ci-workflow',workflow:'.github/workflows/ci.yml',runId:process.env.GITHUB_RUN_ID||null,sha:process.env.GITHUB_SHA||null,lastKnownRun:{runId:process.env.GITHUB_RUN_ID||null,sha:process.env.GITHUB_SHA||null,date:new Date().toISOString().slice(0,10)},reason:'Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.',note:'Last known main-branch CI result. A failed verify never reaches this job, so this record stays as the last known pass until the next green main run.'},null,1)+'\n')"
       - name: Sync generated artifacts on main
         run: |
-          if ! git diff --quiet -- index.html index.html.sha256 build-manifest.json src/data/build-report.json README.md tools/smoke/ci-status.json; then
+          if ! git diff --quiet -- index.html index.html.sha256 hinglish.html hinglish.html.sha256 build-manifest.json src/data/build-report.json README.md tools/smoke/ci-status.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add index.html index.html.sha256 build-manifest.json src/data/build-report.json README.md tools/smoke/ci-status.json
+            git add index.html index.html.sha256 hinglish.html hinglish.html.sha256 build-manifest.json src/data/build-report.json README.md tools/smoke/ci-status.json
             git commit -m "build: sync generated artifacts (V$(node -p "require('./package.json').version"))"
             git push
           fi
@@ -110,4 +110,4 @@ jobs:
       # (the sync itself does not commit it — it is hand-written — but a
       # build that modified it would be caught here, as with the rest).
       - name: Verify generated artifacts are clean after main sync
-        run: git diff --exit-code -- index.html index.html.sha256 build-manifest.json src/data/build-report.json README.md CHANGELOG.md tools/smoke/ci-status.json
+        run: git diff --exit-code -- index.html index.html.sha256 hinglish.html hinglish.html.sha256 build-manifest.json src/data/build-report.json README.md CHANGELOG.md tools/smoke/ci-status.json
