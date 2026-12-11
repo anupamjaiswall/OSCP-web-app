@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:acf34d8f2781814fec8758ee336cd481de0cbd54379f922ecb2347e849399311 -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:143e5c41cf2a3371942f1628ee68e70de7a9ca63ef15ba314897962279780cb8 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -9,7 +9,7 @@
 | `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (43,854 bytes) |
 | `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,904 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (123,803 bytes) |
-| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (89,942 bytes) |
+| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (91,408 bytes) |
 | `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (82,396 bytes) |
 | `30-active-directory/ad-cheat-sheet.html` | Active Directory (40 points) | AD cheat sheet, condensed — winning line, 14 edge plans, Kerberoast/AS-REP, credential and Rubeus routes, LAPS/gMSA/DCSync, rollback (11,803 bytes) |
 | `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (14,272 bytes) |
