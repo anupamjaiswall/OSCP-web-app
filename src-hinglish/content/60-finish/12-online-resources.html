@@ -1,0 +1,133 @@
+<hr/>
+<h2 id="ref-22-online-resources">22. ONLINE RESOURCES — CHUNE HUE EXAM REFERENCE DESK</h2>
+<blockquote><p><strong>[ONLINE:RESOURCES] [EXAM:OPEN-BOOK]</strong> Syntax, prerequisites aur technique ki details verify karne ke liye online references use karo. OffSec ka current OSCP+ FAQ exam ke dauraan notes aur online resources ki ijazat deta hai, lekin direct prompt access wale AI/LLM chatbots mana hain. Current OffSec instructions aur tumhara Exam Control Panel hamesha is offline list se upar rehte hain.</p></blockquote>
+<blockquote><p><strong>Privacy rule:</strong> aise documentation pages pasand karo jahan target data upload na karna pade. Sirf decode/crack/analyze karne ke liye flags, credentials, hashes, tickets, dumps, screenshots ya dusra exam-sensitive material third-party websites me paste mat karo. Local tools use karo, jaise <code>hashcat</code>, <code>john</code>, <code>CyberChef</code> jahan uplabdh ho wahan offline, aur installed <code>-h/--help</code> exact tool syntax ke liye.</p></blockquote>
+
+<blockquote><p><strong>FAQ ke hisaab se exam ke dauraan online resources ki ijazat hai</strong> (open-book exam: notes aur online resources allowed hain), lekin AI/LLM chatbots ki nahi — ye links yahan reference ke liye rakhe gaye hain; inme se kisi me bhi exam data paste mat karo. Koi bhi AI-assisted resource aur koi bhi AI/LLM chatbot sirf exam se pehle ke liye hai. Neeche wale GitHub repos, jahan pin diya gaya hai, 29 Nov 2026 ko check kiye gaye reference commit par pinned hain.</p></blockquote>
+<blockquote><p><strong>Link health — aakhiri check 29 Nov 2026</strong> (is workspace se automated HEAD check): 25 unique links me se 22 ne HTTP 200 diya. <strong>User ke kehne par 6 Dec 2026 ko is file se ek resource hataya gaya, isliye list ab 24 unique links me se 21 ke 200 dene par hai.</strong> 3 OffSec help links ne automated HEAD check ko 403 diya — 29 Nov 2026 ko page fetch se zinda verify hue (teeno ka poora article text aaya), isliye 403 automated check par bot-block hai, dead link nahi. <strong>1 aur link (getSH tool-cheatsheet, §22.10) ne 404 diya aur use is file se hata diya gaya hai</strong> — neeche uski row me flag laga hai; us par bharosa karne se pehle verify karo ya chhod do. Exam se pehle dobara check karo; aaj ka 200 exam wale din ka vaada nahi hai. Automated re-check maujood hai: <code>npm run validate-links</code> (tools/check/validate.mjs --links) src/content/ ke har href ko HEAD karta hai, 404 par fail hota hai, non-200 par warn karta hai — exam se pehle use dobara chalao.</p></blockquote>
+<details id="ref-22-1-offsec-official-rules" open>
+<summary>🛡️ 22.1 OffSec Official — Jab Rules Ka Sawal Ho To Pehle Ye Check Karo</summary>
+<p><strong>Aakhiri check: 29 Nov 2026. OffSec help ne automated HEAD check ko 403 diya — 29 Nov 2026 ko page fetch se zinda verify hua (poora article text aaya); 403 bot-block hai, dead link nahi.</strong></p>
+<p><code>[ONLINE:OFFSEC] [RULES:AUTHORITATIVE]</code></p>
+<table class="ref-table"><thead><tr><th>Sadhan (Resource)</th><th>Kab use karein…</th><th>Link</th></tr></thead><tbody>
+<tr><td><strong>OSCP+ Exam Guide</strong></td><td>Tumhe current proof, screenshot, tool/restriction ya submission ki requirements chahiye hon.</td><td><a data-pre-exam-only href="https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide" target="_blank" rel="noopener noreferrer">Exam Guide kholo ↗</a></td></tr>
+<tr><td><strong>OSCP+ Exam FAQ</strong></td><td>Tumhe allowed resources/tools, Metasploit limits, shells ya scoring examples par safai chahiye ho.</td><td><a data-pre-exam-only href="https://help.offsec.com/hc/en-us/articles/4412170923924-OSCP-Exam-FAQ" target="_blank" rel="noopener noreferrer">Exam FAQ kholo ↗</a></td></tr>
+<tr><td><strong>AI Usage Policy</strong></td><td>Tumhe exam ke dauraan AI/LLM features ke aas-paas ki current seema chahiye ho.</td><td><a data-pre-exam-only href="https://help.offsec.com/hc/en-us/articles/35549468971156-AI-Usage-Policy-in-OffSec-Exams" target="_blank" rel="noopener noreferrer">AI Policy kholo ↗</a></td></tr>
+</tbody></table>
+<p><strong>Rule:</strong> agar ye app OffSec ya tumhare Control Panel se alag kahe, to OffSec / Control Panel ki baat maano.</p>
+</details>
+
+<details id="ref-22-2-linux-windows-privesc">
+<summary>⬆️ 22.2 Linux / Windows Privilege Escalation References</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. Teeno links ne 200 diya.</strong></p>
+<p><code>[ONLINE:PRIVESC] [LINUX:SUDO] [LINUX:SUID] [WIN:LOLBAS]</code></p>
+<table class="ref-table"><thead><tr><th>Sadhan (Resource)</th><th>Sabse achha upyog</th><th>Link</th></tr></thead><tbody>
+<tr id="res-gtfobins"><td><strong>GTFOBins</strong></td><td>Jaani-pehchani Unix binary → sudo/SUID/capability/shell/file-read/write behavior check karo. Koi entry use karne se pehle exact context validate karo.</td><td><a data-pre-exam-only href="https://gtfobins.org/" target="_blank" rel="noopener noreferrer">GTFOBins ↗</a></td></tr>
+<tr id="res-lolbas"><td><strong>LOLBAS</strong></td><td>Windows-native binary/script/library → un legitimate features ko samjho jo security boundary paar kar sakte hain.</td><td><a data-pre-exam-only href="https://lolbas-project.github.io/" target="_blank" rel="noopener noreferrer">LOLBAS ↗</a></td></tr>
+<tr id="res-hacktricks"><td><strong>HackTricks</strong></td><td>Jab is reference ko aur gehrai chahiye ho to zyada badi Linux/Windows privilege-escalation checklists aur technique ki background.</td><td><a data-pre-exam-only href="https://book.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks ↗</a></td></tr>
+</tbody></table>
+</details>
+
+<details id="ref-22-3-active-directory">
+<summary>🏰 22.3 Active Directory / Windows Domain References</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. Chaaro links ne 200 diya.</strong></p>
+<p><code>[ONLINE:AD] [AD:FLOW] [AD:ADCS] [AD:BLOODHOUND]</code></p>
+<table class="ref-table"><thead><tr><th>Sadhan (Resource)</th><th>Sabse achha upyog</th><th>Link</th></tr></thead><tbody>
+<tr id="res-wadcoms"><td><strong>WADComs</strong></td><td>Tumhe pata hai ki kaunsa AD action chahiye, lekin chhote commands/tool alternatives chahiye hain.</td><td><a data-pre-exam-only href="https://wadcoms.github.io/" target="_blank" rel="noopener noreferrer">WADComs ↗</a></td></tr>
+<tr><td><strong>BloodHound CE Docs</strong></td><td>Collector/CE syntax, graph concepts, edge ka matlab aur attack-path ko samajhna.</td><td><a data-pre-exam-only href="https://bloodhound.specterops.io/home" target="_blank" rel="noopener noreferrer">BloodHound Docs ↗</a></td></tr>
+<tr><td><strong>Certipy Wiki</strong></td><td>AD CS ki terminology, current Certipy syntax aur ESC prerequisites. Sirf ESC label par bharosa karne ke bajaye asal template/CA rights pakke karo.</td><td><a data-pre-exam-only href="https://github.com/ly4k/Certipy/wiki" target="_blank" rel="noopener noreferrer">Certipy Wiki ↗</a></td></tr>
+<tr><td><strong>NetExec Wiki</strong></td><td>Jab installed <code>-h</code> kaafi na ho to current protocol syntax, authentication options aur module usage.</td><td><a data-pre-exam-only href="https://www.netexec.wiki/" target="_blank" rel="noopener noreferrer">NetExec Wiki ↗</a></td></tr>
+</tbody></table>
+</details>
+
+<details id="ref-22-4-web-application">
+<summary>🌐 22.4 Web Application References</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. Saare links ne 200 diya. PHP2Shell PoC is commit par pinned hai <code>caffb96</code> (HEAD 29 Nov 2026 ko check kiya).</strong></p>
+<p><code>[ONLINE:WEB] [WEB:ENUM] [WEB:API]</code></p>
+<table class="ref-table"><thead><tr><th>Sadhan (Resource)</th><th>Sabse achha upyog</th><th>Link</th></tr></thead><tbody>
+<tr id="res-portswigger"><td><strong>PortSwigger Web Security Academy</strong></td><td>SQLi, XSS, SSRF, XXE, request smuggling, access control, authentication, API testing aur bhi cheezon ke liye badhiya explanations aur cheat sheets.</td><td><a data-pre-exam-only href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">Web Security Academy ↗</a></td></tr>
+<tr id="res-payloadsallthethings"><td><strong>PayloadsAllTheThings</strong> (pinned reference commit <code>08ea40e</code>, HEAD 29 Nov 2026 ko check kiya)</td><td>Jab tum ek pakka web primitive pehchan lo, uske baad payload families, bypass ideas aur methodology references.</td><td><a data-pre-exam-only href="https://github.com/swisskyrepo/PayloadsAllTheThings/tree/08ea40e" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings ↗</a></td></tr>
+<tr><td><strong>PHP2Shell (2026) research / official PHP advisory</strong></td><td>WordPress, Joomla, Drupal ya PHP apps ke liye: asal PHP runtime ke saath session-upload/LFI/deserialization prerequisites check karo. 21 Oct 2026 ko fixed (8.2.35 / 8.3.36 / 8.4.27 / 8.5.12); chain ab bhi sharton par hai — §6.9A dekho.</td><td><a data-pre-exam-only href="https://github.com/ikow/php2shell-poc/tree/caffb96" target="_blank" rel="noopener noreferrer">Research PoC ↗</a> · <a data-pre-exam-only href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener noreferrer">PHP vendor ↗</a></td></tr>
+<tr><td><strong>HackTricks Web</strong></td><td>Jab kisi anjaan stack ya behavior ke liye dusra reference chahiye ho to service/web technique ki background.</td><td><a data-pre-exam-only href="https://book.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks ↗</a></td></tr>
+</tbody></table>
+<p><strong>Exam ki aadat:</strong> pehle primitive pehchano; use validate karne ke liye online references use karo. Manual reasoning ki jagah mana ki gayi automated exploitation mat rakho.</p>
+</details>
+
+<details id="ref-22-5-pivot-shell-transfer">
+<summary>🛣️ 22.5 Pivoting, Shells &amp; Transfer</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. Saare links ne 200 diya. PayloadsAllTheThings is commit par pinned hai <code>08ea40e</code> (HEAD 29 Nov 2026 ko check kiya).</strong></p>
+<p><code>[ONLINE:PIVOT] [PIVOT:LIGOLO] [SHELL:REVERSE]</code></p>
+<table class="ref-table"><thead><tr><th>Sadhan (Resource)</th><th>Sabse achha upyog</th><th>Link</th></tr></thead><tbody>
+<tr><td><strong>Ligolo-ng Docs</strong></td><td>Quickstart, routes/interfaces/listeners aur troubleshooting, jab pivot tumhare notes se alag behave kare.</td><td><a data-pre-exam-only href="https://docs.ligolo.ng/" target="_blank" rel="noopener noreferrer">Ligolo-ng Docs ↗</a></td></tr>
+<tr><td><strong>RevShells</strong></td><td>Pehle se validated command-execution primitive ke liye reverse-shell syntax banao/compare karo. Quoting aur uplabdh binaries manually verify karo.</td><td><a data-pre-exam-only href="https://www.revshells.com/" target="_blank" rel="noopener noreferrer">RevShells ↗</a></td></tr>
+<tr><td><strong>PayloadsAllTheThings — Reverse Shells</strong> (pinned reference commit <code>08ea40e</code>, HEAD 29 Nov 2026 ko check kiya)</td><td>Jab pehli payload family target environment se mel na khaye to alternative shell aur transfer patterns.</td><td><a data-pre-exam-only href="https://github.com/swisskyrepo/PayloadsAllTheThings/tree/08ea40e" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings ↗</a></td></tr>
+</tbody></table>
+</details>
+
+<details id="ref-22-6-exploit-verification">
+<summary>🔎 22.6 Exploit / CVE Verification</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. Teeno links ne 200 diya.</strong></p>
+<p><code>[ONLINE:CVE] [EXPLOIT:GATE]</code></p>
+<table class="ref-table"><thead><tr><th>Sadhan (Resource)</th><th>Sabse achha upyog</th><th>Link</th></tr></thead><tbody>
+<tr><td><strong>Exploit Database</strong></td><td>Public PoCs aur source references dhoondho. Kuch bhi chalane se pehle code aur prerequisites padho.</td><td><a data-pre-exam-only href="https://www.exploit-db.com/" target="_blank" rel="noopener noreferrer">Exploit-DB ↗</a></td></tr>
+<tr><td><strong>Packet Storm</strong></td><td>Jab Exploit-DB ya SearchSploit me kuch kaam ka na mile to dusre source se exploit/advisory dekho.</td><td><a data-pre-exam-only href="https://packetstorm.news/" target="_blank" rel="noopener noreferrer">Packet Storm ↗</a></td></tr>
+<tr><td><strong>NVD</strong></td><td>CVE description, affected product/version ka context aur references pakke karo. CVE match tab tak sirf ek hypothesis hai jab tak prerequisites prove na ho jayein.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/search" target="_blank" rel="noopener noreferrer">NVD Search ↗</a></td></tr>
+</tbody></table>
+<pre class="ref-code"><code class="language-text">VERSION STRING → sirf candidate hai
+CVE PAGE → affected versions/configuration dekho
+POC SOURCE → zaroori arguments / architecture / authentication / module dekho
+TARGET KA SABOOT → har prerequisite prove karo
+PHIR sabse chhota ulta ho sakne wala raasta test karo</code></pre>
+</details>
+
+<details id="ref-22-7-local-first-lookup">
+<summary>🧰 22.7 Local-First Lookup — Sensitive Material Ke Liye Yahi Pasand Karo</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. Local-first salah — is group me koi external link nahi hai.</strong></p>
+<p><code>[ONLINE:SAFE-USE] [HASH:LOCAL]</code></p>
+<ul>
+<li><strong>Hash pehchan/examples:</strong> local use karo <code>hashid</code>, <code>hashcat --example-hashes</code>, <code>hashcat -m ...</code> documentation, ya John locally — captured hashes upload karne ke bajaye.</li>
+<li><strong>Encoding/decoding:</strong> jahan ho sake local shell/Python ya locally uplabdh CyberChef instance use karo. Agar public web utility use kar rahe ho, to exam secrets paste mat karo.</li>
+<li><strong>Tool syntax:</strong> installed <code>tool -h</code> / <code>tool --help</code> tumhare Kali box par exact version ke liye authority hai.</li>
+<li><strong>Error research:</strong> exact error ke saath tool/protocol ka naam search karo; target IPs, usernames, flags, credentials ya dusre exam-specific identifiers shamil mat karo.</li>
+</ul>
+</details>
+
+<details id="ref-22-8-five-resource-emergency-shortlist">
+<summary>⚡ 22.8 Agar Sirf Paanch Sites Yaad Rakho (+ AD/Pivot Kaam Ke Liye Chaar Tool Docs)</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. Paancho links ne 200 diya.</strong></p>
+<p><code>[ONLINE:TOP5]</code></p>
+<ol>
+<li><a href="#res-gtfobins" target="_blank" rel="noopener noreferrer"><strong>GTFOBins</strong></a> — Linux binary/sudo/SUID/capability ka context.</li>
+<li><a href="#res-lolbas" target="_blank" rel="noopener noreferrer"><strong>LOLBAS</strong></a> — Windows living-off-the-land behavior.</li>
+<li><a href="#res-wadcoms" target="_blank" rel="noopener noreferrer"><strong>WADComs</strong></a> — AD command/action lookup.</li>
+<li><a href="#res-portswigger" target="_blank" rel="noopener noreferrer"><strong>PortSwigger Web Security Academy</strong></a> — web technique reference.</li>
+<li><a href="#res-hacktricks" target="_blank" rel="noopener noreferrer"><strong>HackTricks</strong></a> — bada dusra reference / anjaan service lookup.</li>
+</ol>
+<p>Phir tool-specific docs use karo: NetExec, Certipy, BloodHound aur Ligolo-ng.</p>
+</details>
+
+
+<details id="ref-22-10-workflow-toolkits-ad-mindmap">
+<summary>🧭 22.10 Workflow Toolkits &amp; Active Directory Mindmap</summary>
+<p><strong>Aakhiri check: 29 Nov 2026 · Sirf exam se pehle. 5 me se 5 links ne 200 diya — getSH tool-cheatsheet ne 404 diya aur use hataya gaya (uski row dekho). Pins: getSH <code>40d1229</code>, CTF-Toolkit <code>2a3b26c</code>, ocd-mindmaps <code>6d16ca0</code> (HEADs 29 Nov 2026 ko check kiye).</strong></p>
+<p><code>[ONLINE:WORKFLOW] [TOOLS:CHEATSHEET] [AD:MINDMAP] [EXAM:VERIFY]</code></p>
+<p>Ye resources <strong>secondary navigation aids</strong> ke taur par kaam ke hain: unke layout aur checklists se tay karo ki aage kya test karna hai, phir result ko target ke evidence aur current exam rules se validate karo. Ye is app ko poora karte hain; uske OSCP-specific decision gates ki jagah nahi lete.</p>
+<table class="ref-table"><thead><tr><th>Sadhan (Resource)</th><th>Sabse achha upyog</th><th>Link</th></tr></thead><tbody>
+<tr><td><strong>getSH — OSCP notes repository</strong> (pinned reference commit <code>40d1229</code>, HEAD 29 Nov 2026 ko check kiya)</td><td>Notes ke bade structure ko dekho aur uske sangathan ko apne offline notes se compare karo.</td><td><a data-pre-exam-only href="https://github.com/lizajose/getSH/tree/40d1229" target="_blank" rel="noopener noreferrer">GitHub repository kholo ↗</a></td></tr>
+<tr><td><strong>Aardwolf CTF-Toolkit — web launcher</strong></td><td>Enumeration, service-specific tracks aur aage ke actions ke aas-paas bana workflow-led toolkit dekho. Sirf wahi features use karo jin ki current OSCP rules ijazat dete hain.</td><td><a data-pre-exam-only href="https://aardwolfsecurityltd.github.io/CTF-Toolkit/" target="_blank" rel="noopener noreferrer">Toolkit kholo ↗</a></td></tr>
+<tr><td><strong>Aardwolf CTF-Toolkit — source repository</strong> (pinned reference commit <code>2a3b26c</code>, HEAD 29 Nov 2026 ko check kiya)</td><td>Toolkit ki methodology, offline-first approach aur command-reference ka sangathan dekho.</td><td><a data-pre-exam-only href="https://github.com/aardwolfsecurityltd/CTF-Toolkit/tree/2a3b26c" target="_blank" rel="noopener noreferrer">GitHub repository kholo ↗</a></td></tr>
+<tr><td><strong>Orange Cyberdefense — Active Directory mindmap (SVG)</strong></td><td>AD attack-path concepts ka visual overview; isse woh branch pakdo jiski tumne jaanch nahi ki, phir apni enumeration se prerequisites aur specific edge verify karo.</td><td><a data-pre-exam-only href="https://orange-cyberdefense.github.io/ocd-mindmaps/img/mindmap_ad_dark_classic_2025.03.excalidraw.svg" target="_blank" rel="noopener noreferrer">AD mindmap kholo ↗</a></td></tr>
+<tr><td><strong>Orange Cyberdefense — mindmaps repository</strong> (pinned reference commit <code>6d16ca0</code>, HEAD 29 Nov 2026 ko check kiya)</td><td>Sambandhit mindmaps aur updated source context dhoondho.</td><td><a data-pre-exam-only href="https://github.com/Orange-Cyberdefense/ocd-mindmaps/tree/6d16ca0" target="_blank" rel="noopener noreferrer">GitHub repository kholo ↗</a></td></tr>
+<tr><td><strong>getSH — tool cheatsheet ⚠️ 29 Nov 2026 ko 404</strong></td><td>Kisi tool ka maksad ya command syntax jaldi dekho. Ise syntax reminder samjho, is baat ka proof nahi ki technique target par fit baithti hai. <strong>Toota link:</strong> aakhiri check (29 Nov 2026) par is URL ne 404 diya — exam se pehle nayi jagah verify karo ya ise chhod do; iske bajaye upar wali getSH GitHub repository row use karo.</td><td><span aria-disabled="true">Link hataya gaya — 29 Nov 2026 ko 404 diya; iske bajaye upar wali getSH GitHub repository row use karo</span></td></tr>
+</tbody></table>
+<h3>Reference ko OSCP-safe agle action me badlo</h3>
+<pre class="ref-code"><code class="language-text">1. DEKHO: port, service, identity, permission ya exact error record karo.
+2. HYPOTHESIS BANAO: reference se ek mumkin raasta chuno.
+3. PREREQUISITES CHECK KARO: versions, rights, reachability, configuration aur tool uplabdh hai ya nahi.
+4. VALIDATE KARO: pehle sabse chhota bina bigaade wala, scope ke andar ka check chalao.
+5. PROVE KARO: command/output aur usse mila access ya privilege capture karo.
+6. PHIR ENUMERATE KARO: naya credential ya access mila? Relevant services aur AD edges phir dekho.
+7. PARK KARO: agar prerequisites nahi hain ya raasta sirf andaza hai, to log karo aur aage badho.</code></pre>
+<p><strong>AD reminder:</strong> mindmap ek branch checklist hai, seedhi exploit recipe nahi. Har candidate edge ke liye source principal, target object, zaroori right, evidence, validation command aur outcome likho. Ye mat maan lo ki har branch exam environment me uplabdh hogi.</p>
+<p><strong>Exam ki seema:</strong> exam se pehle browsing notes taiyaar karne ke liye hai. Exam ke dauraan current OffSec Exam Guide, FAQ aur Control Panel ka paalan karo; mana ki gayi automation ya AI features use mat karo, aur target secrets ya evidence kabhi third-party sites par upload mat karo.</p>
+</details>

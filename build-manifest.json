@@ -64,7 +64,7 @@
     "src/features/readability/readability.css": "a1d459d786a5e05da9fb18aecdc34f9f60add9f0c5afa499c3a029bd17ceef07",
     "src/styles/themes/paper-dusk.css": "7974e895a642959f6043df8544afdbbc34f494135d3577ca1cfe029ea2fb2230",
     "src/styles/themes/vintage-coverage.css": "e5fc048d188f48bfebd8be16ba0b61c4308204c73cfc50f183e06daa24e14286",
-    "src/app/template.html": "56441f531cc5d442ca73fd8b245f5388ff728cf3071d1f24074369a8f5987424",
+    "src/app/template.html": "9ed18e7887877dfcfe6c72f6f066c66ceb4387c265471f1bcd04b3b62ddaeabe",
     "src/content/00-start-here/00-preface.html": "0e63ec4c102cc406253140a044b7c3501c49d042bf8a3e0f5d045261dd8a646e",
     "src/content/00-start-here/01-cockpit.html": "29d25b2500b21f40a44b88013668fc7123da4361b29bcfb269344e0e82f4df6d",
     "src/content/00-start-here/hinglish-me-seekho.html": "6ca1518621078664d6aae9284fd264e8166d07865d6c90b07dcc4708c3aa3e4a",
@@ -83,7 +83,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "dcbc5476ac52a04267d0409db79572d58db61b52498a87826ec586019f0ffb7d",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "fe28b799155897567b4bf8f82f52b9399d8dd288b3f3dd2efbdb6bf3d96beeed",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "a3f8320d6bab17edb3fc1f4ee0e9d59d7aab54ad7f9f7ca44e4bbd5204413c7b",
+    "src/data/quality.json": "8d6e1d119dac6f733546568a9b5dc2c795afb236dcbde972a96db61de1b528c9",
     "src/data/load-order.json": "e323ad6f928d30ac08eba3e8fb17a02be455c97023720e9011e18814231bd647",
     "src/data/style-order.json": "806c59e3724ada525aba5b78d9fdb989730ea2783a7c1f1e7aaa6fdd44593d5a"
   }

@@ -1,0 +1,40 @@
+<hr/>
+<h2 id="ref-penelope-oscp-safe-shell-handler">20. PENELOPE SHELL HANDLER — SAMBHAL KAR OSCP MODE</h2>
+<p><code>[SHELL:PENELOPE] [SHELL:LISTENER] [SHELL:STABLE] [OSCP:SAFE]</code></p>
+<blockquote>
+<p><strong>Pehle exam rule:</strong> OffSec har third-party tool ke liye whitelist nahi rakhta. Abhi ka OSCP+ rule ye hai ki tools tabhi chalenge jab woh jo action karte hain woh restricted na ho. Agar tum koi aisa feature use karo jo restricted action karta hai, to tool phir bhi disallowed ho sakta hai. Penelope upstream deta hai <code>-O</code> / <code>--oscp-safe</code> khaas taur par isliye taaki risky modules/features use hone ka chance kam ho jaye. Exam wale din current OffSec Exam Guide/FAQ zaroor check kar lo.</p>
+</blockquote>
+<h3 id="ref-penelope-safe-listener">Sambhal kar reverse-shell listener</h3>
+<pre class="ref-code"><code class="language-bash"># Check karo ki tumhara installed Penelope OSCP-safe mode deta hai
+penelope -h | grep -E -- '--oscp-safe|-O'
+
+# Pasandeeda exam listener: VPN interface par bind karo aur OSCP-safe mode on karo
+penelope -O -i tun0 -p $LPORT
+
+# Fixed port ke saath misaal
+penelope -O -i tun0 -p 4444
+
+# Zyada netcat jaisa behavior: automatic shell upgrade bhi band karo
+penelope -O -U -i tun0 -p $LPORT
+</code></pre>
+<p>Agar tumhare installed build me nahi dikhta <code>-O / --oscp-safe</code>, to ye mat maan lo ki purane version me bhi wahi protections hain. Ya to aise version par update karo jo is switch ko document karta ho, ya inhi notes me pehle se diye gaye simple listener par wapas jao:</p>
+<pre class="ref-code"><code class="language-bash">rlwrap -cAr nc -nvlp $LPORT
+</code></pre>
+<h3 id="ref-penelope-exam-guardrails">Exam ki suraksha-seemayein</h3>
+<ul>
+<li><strong>OSCP ke dauraan Penelope ka <code>--mcp</code> mode use mat karo.</strong> Abhi ke OSCP+ exam me AI chatbot/LLM ki madad mana hai; upstream MCP feature isiliye banaya gaya hai ki external clients live sessions chala sakein.</li>
+<li><strong>Automatic privilege-escalation modules use mat karo.</strong> Penelope ki upstream documentation khaas taur par aise modules ke baare me chetaavni deti hai jaise <code>traitor</code>, jo automatic privilege escalation karta hai.</li>
+<li><strong>Meterpreter wali pabandiyan alag se phir bhi lagu rehti hain.</strong> Penelope, Meterpreter/Metasploit ki restricted functionality par lagi OffSec ki one-target pabandi ko nahi hatata.</li>
+<li>Exploitation ke faisle manual aur evidence par based rakho. Shell handler ka kaam shell sambhalna hai; use tumhare liye exploit ka raasta chunna ya khud-ba-khud execute nahi karna chahiye.</li>
+</ul>
+<h3 id="ref-penelope-quick-choice">Exam ke dauraan jaldi chunav</h3>
+<pre class="ref-code"><code class="language-text">Sabse aasan listener chahiye?
+  → rlwrap -cAr nc -nvlp $LPORT
+
+PTY/session handling chahiye lekin phir bhi sambhal kar?
+  → penelope -O -i tun0 -p $LPORT
+
+Automated module / privilege escalation / AI-driven session control chahiye?
+  → RUKO. Us feature ko use karne se pehle official exam rules phir check karo.
+</code></pre>
+<p class="tiny">Rule ke sources 2026-10-02 ko check kiye gaye: OffSec OSCP+ Exam Guide aur OSCP+ Exam FAQ. Tool ke behavior ka source: upstream <code>brightio/penelope</code> documentation.</p>

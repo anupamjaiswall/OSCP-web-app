@@ -7,6 +7,8 @@
  "description": "Offline-first OSCP exam methodology and decision-support web app.",
  "scripts": {
   "build": "node tools/build/build.mjs",
+  "build:hinglish": "node tools/build/build-hinglish.mjs",
+  "hinglish-parity": "node tools/check/hinglish-parity.mjs",
   "test": "node tests/run-all.mjs",
   "source-hygiene": "node tools/check/source-hygiene.mjs",
   "ratchet": "node tools/check/ratchet-quality.mjs --write",
@@ -26,7 +28,7 @@
   "import-safety-smoke": "node tools/smoke/import-safety-smoke.mjs",
   "session-lifecycle-smoke": "node tools/smoke/session-lifecycle-smoke.mjs",
   "contrast-audit": "node tools/check/contrast-audit.mjs",
-  "test:browser": "npm run browser-smoke && npm run reference-find-smoke && npm run passer-loop-smoke && npm run tooling-smoke && npm run reliability-smoke && npm run import-safety-smoke && npm run session-lifecycle-smoke",
+  "test:browser": "npm run browser-smoke && npm run reference-find-smoke && npm run passer-loop-smoke && npm run tooling-smoke && npm run reliability-smoke && npm run import-safety-smoke && npm run session-lifecycle-smoke && npm run hinglish-smoke",
   "tmux-runtime": "bash tests/tmux-runtime.sh",
   "validate-links": "node tools/check/validate.mjs --links",
   "browser-smoke:file": "node tools/smoke/browser-smoke.mjs --mode=file",
@@ -36,7 +38,7 @@
   "reliability-smoke:file": "node tools/smoke/reliability-smoke.mjs --mode=file",
   "import-safety-smoke:file": "node tools/smoke/import-safety-smoke.mjs --mode=file",
   "session-lifecycle-smoke:file": "node tools/smoke/session-lifecycle-smoke.mjs --mode=file",
-  "test:browser:file": "npm run browser-smoke:file && npm run reference-find-smoke:file && npm run passer-loop-smoke:file && npm run tooling-smoke:file && npm run reliability-smoke:file && npm run import-safety-smoke:file && npm run session-lifecycle-smoke:file",
+  "test:browser:file": "npm run browser-smoke:file && npm run reference-find-smoke:file && npm run passer-loop-smoke:file && npm run tooling-smoke:file && npm run reliability-smoke:file && npm run import-safety-smoke:file && npm run session-lifecycle-smoke:file && npm run hinglish-smoke:file",
   "browser-smoke:http-proxy": "node tools/smoke/browser-smoke.mjs --mode=http-proxy",
   "reference-find-smoke:http-proxy": "node tools/smoke/reference-find-smoke.mjs --mode=http-proxy",
   "passer-loop-smoke:http-proxy": "node tools/smoke/passer-loop-smoke.mjs --mode=http-proxy",
@@ -44,7 +46,10 @@
   "reliability-smoke:http-proxy": "node tools/smoke/reliability-smoke.mjs --mode=http-proxy",
   "import-safety-smoke:http-proxy": "node tools/smoke/import-safety-smoke.mjs --mode=http-proxy",
   "session-lifecycle-smoke:http-proxy": "node tools/smoke/session-lifecycle-smoke.mjs --mode=http-proxy",
-  "test:browser:http-proxy": "npm run browser-smoke:http-proxy && npm run reference-find-smoke:http-proxy && npm run passer-loop-smoke:http-proxy && npm run tooling-smoke:http-proxy && npm run reliability-smoke:http-proxy && npm run import-safety-smoke:http-proxy && npm run session-lifecycle-smoke:http-proxy"
+  "test:browser:http-proxy": "npm run browser-smoke:http-proxy && npm run reference-find-smoke:http-proxy && npm run passer-loop-smoke:http-proxy && npm run tooling-smoke:http-proxy && npm run reliability-smoke:http-proxy && npm run import-safety-smoke:http-proxy && npm run session-lifecycle-smoke:http-proxy && npm run hinglish-smoke:http-proxy",
+  "hinglish-smoke": "node tools/smoke/hinglish-smoke.mjs",
+  "hinglish-smoke:file": "node tools/smoke/hinglish-smoke.mjs --mode=file",
+  "hinglish-smoke:http-proxy": "node tools/smoke/hinglish-smoke.mjs --mode=http-proxy"
  },
  "engines": {
   "node": ">=22"

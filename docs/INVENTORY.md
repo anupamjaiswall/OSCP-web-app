@@ -6,15 +6,15 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,672,409 bytes (SHA-256 `d7d3edfb8fb43d9d848e4688c50869325ca1e510c3f2681adfe8dfa07ddbba8b`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 27,591); hard limit 3,000,000 bytes (headroom 327,591). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,672,409 bytes.
+- Built artifact: 2,672,561 bytes (SHA-256 `cebebffba7a3151b2ddbcb7ba4525ac69929554e1cae9638af61a4e358eb9370`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 27,439); hard limit 3,000,000 bytes (headroom 327,439). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,672,561 bytes.
 
 ## Load order — single source (roast #573)
 
 - 39 scripts in `src/data/load-order.json` (late tail: last 6, derived from the template markers — see roast #743); 21 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 1,045,262 bytes (cap 1,045,262); core-app.js 376,023 bytes (cap 381,630); template 194,820 bytes (cap 194,820); reference payload 708,416 bytes (cap 708,416).
+- Total load-order JS: 1,045,262 bytes (cap 1,045,262); core-app.js 376,023 bytes (cap 381,630); template 194,972 bytes (cap 194,972); reference payload 708,416 bytes (cap 708,416).
 
 ### Scripts (load order, bytes)
 
@@ -141,7 +141,7 @@
 
 ## Smoke last-run (roast #556)
 
-- Last recorded smoke run: 2026-12-02 — status: "file mode passed in this VM (Chrome 157.0.8103.81, file://) via `npm run test:browser:file` — all 7 gates green on 2 Dec 2026; http mode still blocked in this VM by Chrome Local Network Access checks (ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS on http://127.0.0.1), runs in CI and via `npm run test:browser` on a machine with Chrome". Suites recorded (7): `browser-smoke.mjs`, `import-safety-smoke.mjs`, `passer-loop-smoke.mjs`, `reference-find-smoke.mjs`, `reliability-smoke.mjs`, `session-lifecycle-smoke.mjs`, `tooling-smoke.mjs`.
+- Last recorded smoke run: 2026-12-11 — status: "file mode passed in this VM (Chrome 157.0.8103.81, file://) via `npm run test:browser:file` — all 7 gates green on 2 Dec 2026; http mode still blocked in this VM by Chrome Local Network Access checks (ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS on http://127.0.0.1), runs in CI and via `npm run test:browser` on a machine with Chrome". Suites recorded (8): `browser-smoke.mjs`, `hinglish-smoke.mjs`, `import-safety-smoke.mjs`, `passer-loop-smoke.mjs`, `reference-find-smoke.mjs`, `reliability-smoke.mjs`, `session-lifecycle-smoke.mjs`, `tooling-smoke.mjs`.
 - CI status: pass — Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.. The CI record is written by the workflow itself (the sync-generated job in `.github/workflows/ci.yml` records the main-branch run and commits this file); the VM never queries the GitHub Actions API for it — the API returned HTTP 403 from this VM on 2 Dec 2026, so a live query is not the mechanism and must not be retried. `tests/run-tests.mjs` verifies the record's shape and that its status is one of unknown/pass/fail. Update `tools/smoke/last-run.json` when a CI smoke run completes. The browser-gate tests in `run-tests.mjs` are smoke-presence only — execution is a CI gate.
 
 ## Doc numbers (roast #800)

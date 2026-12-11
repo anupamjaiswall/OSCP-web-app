@@ -1,0 +1,926 @@
+<h2 id="ref-variables-used-in-this-cockpit">Is cockpit me use hue variables</h2>
+<p>Koi bhi command chalane se pehle in placeholders ko badlo:</p>
+<ul>
+<li><code>$IP</code> — target machine ka IP address (woh host jis par tum hamla kar rahe ho).</li>
+<li><code>$DC</code> — domain controller ka IP address ya hostname.</li>
+<li><code>$AUTH_PASS</code> — jis account ko test kar rahe ho uska password (quotes me).</li>
+<li><code>user</code> — account username; asal username se badlo (maslan <code>Administrator</code>, <code>svc-backup</code>).</li>
+<li><code>NTLM_HASH</code> — account ki NTLM hash value (literal string nahi).</li>
+</ul>
+<h2 id="ref-c0-the-20-second-operating-loop">C0. OPERATING LOOP (~20 second me faisla karo; ≤5 minute me validate karo)</h2>
+<pre class="ref-code"><code class="language-text">DEKHA GAYA
+    ↓
+Ye kya PROVE karta hai?
+    ↓
+Sabse zyada signal wala AGLA CHECK kaunsa hai?
+    ↓
+Kya main ise ≤5 minute me validate kar sakta hoon?
+    ├─ HAAN → validate karo
+    └─ NAHI → ise park karo aur dusri surface enumerate karo
+    ↓
+Naya access / credential / route / privilege mila?
+    ├─ HAAN → SAARI RELEVANT CHEEZEIN PHIR ENUMERATE KARO
+    └─ NAHI → rotate karo
+</code></pre>
+<h3 id="ref-signal-priority">Signal ki prathmikta</h3>
+<pre class="ref-code"><code class="language-text">HIGH — zyada signal
+  kaam karta credential
+  likhne yogya privileged object
+  exploit ho sakne wala AD edge
+  privilege ke saath scheduled execution
+  internal service, auth bypass / jaane-pehchane creds ke saath
+  exact vulnerable configuration pakki hai
+      → turant peeche padho
+
+MEDIUM — beech ka signal
+  exact version + mumkin PoC
+  backup/config/source ka khulasa
+  ajeeb internal listener
+  dilchasp group/privilege, raasta abhi saaf nahi
+      → jaldi validate karo
+
+LOW — kam signal
+  sirf scanner ka CVE hit
+  exploit ke prerequisites gayab hain
+  aam sa "old version"
+  bina saboot baar-baar fuzzing
+  ajeeb CTF idea jise observations ka sahara nahi
+      → park karo
+</code></pre>
+<hr/>
+<h2 id="ref-c0-5-v5-reliability-filter">C0.5 RELIABILITY FILTER (BHAROSE KI CHHALNI)</h2>
+<pre class="ref-code"><code class="language-text">TECHNIQUE CHALANE SE PEHLE:
+  1. prerequisite prove hua?
+  2. exact build/config pata hai?
+  3. privileged trigger tak pahuncha ja sakta hai?
+  4. action exam-compatible hai?
+  5. safalta ka expected signal pata hai?
+
+HAAN → chalao
+4 par NAHI → execute mat karo (park kar do)
+1/2/3/5 par NAHI → pehle enumerate/validate karo
+</code></pre>
+<p>Tez labels:</p>
+<pre class="ref-code"><code class="language-text">✓ = prerequisite match kare to jaldi try karo
+△ = fallback / zyada pakki validation chahiye
+! = aakhri raasta
+⚠️ = OffSec ki pabandi lagti hai
+❌ = exam mein use mat karo
+</code></pre>
+<p>Kamzor hypothesis par &gt;10 minute lagane se pehle <code>[FALSE-POSITIVE]</code> search karo.</p>
+<hr/>
+<h2 id="ref-c1-port-first-action-index">C1. PORT → PEHLA ACTION INDEX</h2>
+<table class="ref-table">
+<thead>
+<tr>
+<th>Port / clue (ishara)</th>
+<th>Search tag</th>
+<th>Pehle 2–4 actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>21 FTP</td>
+<td><code>[PORT:21]</code></td>
+<td>anonymous → recursive LIST → sirf exact justified file nikalo → writable dir → exact version</td>
+</tr>
+<tr>
+<td>22 SSH</td>
+<td><code>[PORT:22]</code></td>
+<td>banner → jaane hue creds/key → username reuse → key/config/history</td>
+</tr>
+<tr>
+<td>25/465/587 SMTP</td>
+<td><code>[PORT:25]</code></td>
+<td>banner → user enum → relay → mail/app ke ishare</td>
+</tr>
+<tr>
+<td>53 DNS</td>
+<td><code>[PORT:53]</code></td>
+<td>AXFR → records → hostnames → vhosts → AD DNS</td>
+</tr>
+<tr>
+<td>Kisi bhi port par HTTP/HTTPS (aam: 80/443/8000/8080/8443)</td>
+<td><code>[WEB:ENUM]</code></td>
+<td>source/headers → robots/sitemap → dirs/files → vhosts → auth/params/uploads</td>
+</tr>
+<tr>
+<td>88 Kerberos</td>
+<td><code>[AD:KERBEROS]</code></td>
+<td>domain/DC/DNS/time → users → AS-REP/SPNs → graph</td>
+</tr>
+<tr>
+<td>111/2049 RPC/NFS</td>
+<td><code>[LINUX:NFS]</code></td>
+<td>rpcinfo → showmount → mount → permissions → no_root_squash</td>
+</tr>
+<tr>
+<td>135/139/445 SMB/RPC</td>
+<td><code>[PORT:445]</code></td>
+<td>null/guest → shares → users → files → credential validation</td>
+</tr>
+<tr>
+<td>161 UDP SNMP</td>
+<td><code>[PORT:161]</code></td>
+<td>communities → users/processes/software/routes</td>
+</tr>
+<tr>
+<td>389/636/3268/3269 LDAP</td>
+<td><code>[AD:LDAP]</code></td>
+<td>naming context → users/groups/computers → relationships</td>
+</tr>
+<tr>
+<td>1433 MSSQL</td>
+<td><code>[PORT:1433]</code></td>
+<td>creds → DB context → impersonation/linked servers → command context</td>
+</tr>
+<tr>
+<td>1521 Oracle</td>
+<td><code>[PORT:1521]</code></td>
+<td>SID/service enum → creds → DB privilege/context</td>
+</tr>
+<tr>
+<td>3306 MySQL</td>
+<td><code>[PORT:3306]</code></td>
+<td>creds → databases → secrets → local privilege ke asar</td>
+</tr>
+<tr>
+<td>3389 RDP</td>
+<td><code>[PORT:3389]</code></td>
+<td>creds validate karo → local/domain context → saved creds/session</td>
+</tr>
+<tr>
+<td>5985/5986 WinRM</td>
+<td><code>[PORT:5985]</code></td>
+<td>creds validate karo → Evil-WinRM → local enum</td>
+</tr>
+<tr>
+<td>6379 Redis</td>
+<td><code>[PORT:6379]</code></td>
+<td>auth? → keys/data → config/write capability</td>
+</tr>
+<tr>
+<td>27017 MongoDB</td>
+<td><code>[PORT:27017]</code></td>
+<td>auth? → DBs/collections → app secrets</td>
+</tr>
+<tr>
+<td>5900+ VNC</td>
+<td><code>[PORT:5900]</code></td>
+<td>auth/version → jaane hue creds → desktop context</td>
+</tr>
+<tr>
+<td>5432 Postgres</td>
+<td><code>[PORT:5432]</code></td>
+<td>creds → databases → <code>COPY TO PROGRAM</code> superuser check</td>
+</tr>
+<tr>
+<td>8009 AJP</td>
+<td><code>[WEB:AJP]</code></td>
+<td>Ghostcat file read</td>
+</tr>
+<tr>
+<td>2375/2376 Docker API</td>
+<td><code>[PORT:2375]</code></td>
+<td>unauthenticated Docker API → container escape</td>
+</tr>
+<tr>
+<td>23/110/143/631/873/6667/9042/9200/6443/11211</td>
+<td><code>[SERVICE:4.19]</code></td>
+<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — yahan indexed nahi hain, 02 §4.19 dekho</td>
+</tr>
+<tr>
+<td>Anjaan service</td>
+<td><code>[SERVICE:UNKNOWN]</code></td>
+<td>banner → TLS cert → HTTP probe → manual protocol → exact product/version</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ref-if-windows-like-ports-appear-together">Agar Windows-jaise ports saath dikhein</h3>
+<pre class="ref-code"><code class="language-text">88 + 389 + 445 + 53
+       ↓
+Shayad AD hai / ho sakta hai DC ho
+       ↓
+Har service ko alag-thalag samajhna BAND karo
+       ↓
+[AD:FLOW]
+</code></pre>
+<hr/>
+<h2 id="ref-c2-web-5-minute-triage">C2. WEB — 5-MINUTE TRIAGE (CHHAANT-BEEN)</h2>
+<p>Search karo: <code>[WEB:ENUM]</code></p>
+<pre class="ref-code"><code class="language-text">1. Correct hostname? — curl -s -o /dev/null -w "%{http_code}" http://$IP/ -H "Host: $DOMAIN" vs without the Host header; if they differ, you have a vhost
+2. Source dekho.
+3. Headers + cookies + framework dekho.
+4. robots.txt / sitemap.xml dekho.
+5. Content discovery karo.
+6. Vhost discovery karo.
+7. Login/default creds try karo.
+8. Parameters/API endpoints dekho.
+9. Upload functionality dekho.
+10. Backup/config/source files dhoondho.
+</code></pre>
+<h3 id="ref-symptom-branch">Lakshan → branch</h3>
+<table class="ref-table">
+<thead>
+<tr>
+<th>Observation (jo dikha)</th>
+<th>Jump (kahan jayein)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>parameter DB-jaisa behavior badalta hai</td>
+<td><code>[WEB:SQLI]</code></td>
+</tr>
+<tr>
+<td>file/path parameter</td>
+<td><code>[WEB:LFI]</code></td>
+</tr>
+<tr>
+<td>upload form</td>
+<td><code>[WEB:UPLOAD]</code></td>
+</tr>
+<tr>
+<td>command-like backend feature</td>
+<td><code>[WEB:CMDI]</code></td>
+</tr>
+<tr>
+<td>URL fetch/import/webhook</td>
+<td><code>[WEB:SSRF]</code></td>
+</tr>
+<tr>
+<td>template/render preview</td>
+<td><code>[WEB:SSTI]</code></td>
+</tr>
+<tr>
+<td>kamzor login/reset/session behavior</td>
+<td><code>[WEB:AUTH]</code></td>
+</tr>
+<tr>
+<td>WordPress/Joomla/Drupal/aadi</td>
+<td><code>[WEB:CMS]</code></td>
+</tr>
+<tr>
+<td>XML input</td>
+<td><code>[WEB:XXE]</code></td>
+</tr>
+<tr>
+<td>object IDs / user ke records</td>
+<td><code>[WEB:IDOR]</code></td>
+</tr>
+<tr>
+<td>serialized object / <code>__wakeup</code> / Java-serialized input</td>
+<td><code>[WEB:DESER]</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ref-403-reset">403 reset</h3>
+<p>Search karo: <code>[ERROR:403]</code></p>
+<pre class="ref-code"><code class="language-text">403
+ ↓
+sahi host/vhost hai?
+ ↓
+authenticated banaam unauthenticated?
+ ↓
+path normalization / dusra path chalega?
+ ↓
+dusra method try kiya?
+ ↓
+parent/child route khula hai?
+ ↓
+reverse proxy/backend mein farq hai?
+</code></pre>
+<p>Bina naye signal ke andhe tareeke se headers badalne me 30 minute mat lagao.</p>
+<hr/>
+<h2 id="ref-c3-i-have-a-credential-what-now">C3. MERE PAAS CREDENTIAL HAI — AB KYA?</h2>
+<p>Search karo: <code>[CREDS:FANOUT]</code></p>
+<pre class="ref-code"><code class="language-text">PASSWORD
+  ↓
+Ye local hai ya domain ka?
+  ↓
+SMB
+WinRM
+RDP
+MSSQL
+LDAP/Kerberos
+SSH
+Web application
+  ↓
+naya privilege / shell / share / host mila?
+  ↓
+PHIR ENUMERATE KARO
+</code></pre>
+<h3 id="ref-quick-validation">Tez validation</h3>
+<pre class="ref-code"><code class="language-bash"># SMB
+nxc smb $IP -u user -p "$AUTH_PASS"
+nxc smb $IP -u user -p "$AUTH_PASS" --shares
+
+# WinRM
+nxc winrm $IP -u user -p "$AUTH_PASS"
+
+# RDP
+nxc rdp $IP -u user -p "$AUTH_PASS"
+
+# MSSQL
+nxc mssql $IP -u user -p "$AUTH_PASS"
+</code></pre>
+<pre class="ref-code"><code class="language-bash"># SSH
+ssh user@$IP
+</code></pre>
+<h3 id="ref-hash">Hash</h3>
+<pre class="ref-code"><code class="language-bash">nxc smb $IP -u Administrator -H NTLM_HASH --local-auth
+nxc winrm $IP -u Administrator -H NTLM_HASH
+# Pehle check karo, iske liye maujooda shell/WinRM chahiye: reg query "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin — 0 ka matlab enabled. Agar ye band hai aur tumhare paas local admin nahi hai, to PtH RDP fail hoga.
+xfreerdp /u:Administrator /pth:NTLM_HASH /v:$IP   # PtH RDP — sirf tab jab RestrictedAdmin pehle se enabled ho ya use enable karne ke liye tumhare paas local admin ho, 02 §4.13 dekho
+</code></pre>
+<h3 id="ref-what-to-record">Kya likhna hai</h3>
+<pre class="ref-code"><code class="language-text">USER KAUNSA:
+SECRET KI KISM:
+SECRET: (secret khud kabhi mat likho — Credential Matrix use karo; sirf type + source record karo)
+KIS HOST SE AAYA:
+KIS PATH/COMMAND SE AAYA:
+LOCAL YA DOMAIN:
+KAHAN VALID HAI:
+ACCESS MILA:
+</code></pre>
+<hr/>
+<h2 id="ref-c4-post-shell-single-source">C4. MERE PAAS SHELL HAI — AB KYA?</h2>
+<p>Unified <a href="#ref-post-shell-enumeration">Post-Shell Enumeration — Linux &amp; Windows</a> guide use karo. Isme dono operating systems ke liye detailed commands, checks aur branch order hai.</p>
+<ul>
+<li><a href="#ref-12-11-linux-privesc-situational-awareness-always-start-here">Linux: unified desk step 1 — situational awareness / baseline → enumerate → validate → privilege escalation</a></li>
+<li><a href="#ref-13-0-v16-windows-post-shell-workflow">Windows: unified desk step 1 — post-shell workflow → baseline → enumerate → validate → privilege escalation</a></li>
+</ul>
+<p>Target-specific step tracking ke liye unified <strong>PrivEsc — One Place</strong> desk kholo (06-privilege-escalation.html, §12 — 12-step index; Linux steps 12.x, Windows steps 13.x). Purane alag Linux / Windows desks 6 Dec 2026 ko hataye gaye; unified desk hi ekmatra privesc desk hai. Naya user, token ya privilege level milne ke baad sambandhit post-shell checks dohrao.</p>
+<hr/>
+<h2 id="ref-c5-i-have-a-windows-shell-what-now">C5. MERE PAAS WINDOWS SHELL HAI — AB KYA?</h2>
+<p>Search karo: <code>[WIN:SHELL]</code></p>
+<p>Windows shell privilege escalation nahi hai — ye Windows post-shell workflow ki shuruaat hai. Unified PrivEsc desk (06-privilege-escalation.html, §13.0) me <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.0 — Windows post-shell workflow</a> ka paalan karo:</p>
+<pre class="ref-code"><code class="language-text">WINDOWS SHELL
+  ↓
+1. Stable karo — whoami / privileges confirm karo, stable session lo (raw reverse shell se behtar Evil-WinRM)
+  ↓
+2. Baseline lo — hostname, domain, user context, AV/EDR hai ya nahi, network position
+  ↓
+3. Enumerate karo — users, groups, services, scheduled tasks, unquoted paths, registry, shares
+  ↓
+4. Validate karo — har finding par action lene se pehle ek pakka check chahiye
+  ↓
+5. Escalate karo — sirf validated raaste se, phir naye privilege level par phir enumerate karo
+</code></pre>
+<p>Agar shell low-privilege CMD session hai, to exploits chalana shuru mat karo. Pehle Windows 13.0 baseline chalao — zyadatar Windows privesc raaste enumeration me milte hain, exploit chunne me nahi.</p>
+<hr/>
+<h2 id="ref-c6-i-have-domain-credentials-what-now">C6. MERE PAAS DOMAIN CREDENTIALS HAIN — AB KYA?</h2>
+<p>Search karo: <code>[AD:FLOW]</code></p>
+<pre class="ref-code"><code class="language-text">DOMAIN CREDS
+   ↓
+DC + DNS + DOMAIN + TIME sahi hain?
+   ↓
+SMB / shares / admin ki validation
+   ↓
+LDAP se users/groups/computers
+   ↓
+Kerberos mein AS-REP / SPNs
+   ↓
+BloodHound
+   ↓
+ACL / delegation / AD CS ki jaanch
+   ↓
+shell / lateral movement ki koshish
+   ↓
+naya host
+   ↓
+local privesc + AD PHIR ENUMERATE KARO
+</code></pre>
+<h3 id="ref-fast-commands">Tez commands</h3>
+<pre class="ref-code"><code class="language-bash">nxc smb $DC -u user -p "$AUTH_PASS"
+nxc smb $DC -u user -p "$AUTH_PASS" --shares
+ldapsearch -x -H ldap://$DC -D "$AUTH_USER@$DOMAIN" -W -b "$BASE_DN" "(objectClass=user)" sAMAccountName
+impacket-GetNPUsers "$DOMAIN/" -dc-ip "$DC" -usersfile users.txt -request -no-pass
+</code></pre>
+<p>Phir yahan jump karo:</p>
+<pre class="ref-code"><code class="language-text">[AD:KERBEROS]
+[AD:BLOODHOUND]
+[AD:ACL]
+[AD:ADCS]
+[AD:LATERAL]
+</code></pre>
+<h3 id="ref-ad-output-recognition">AD output pehchanna</h3>
+<pre class="ref-code"><code class="language-text">BloodHound GenericAll / GenericWrite
+  → [AD:ACL]
+
+WriteDacl / WriteOwner
+  → [AD:ACL]
+
+certificate template ki kamzori
+  → [AD:ADCS]
+
+SPN service account par hai
+  → [AD:KERBEROS]
+
+bina preauth wala user
+  → [AD:KERBEROS]
+
+nayi machine / naya subnet
+  → [PIVOT:FLOW]
+</code></pre>
+<hr/>
+<h2 id="ref-c7-seimpersonate-30-second-branch">C7. SEIMPERSONATE — 30-SECOND BRANCH</h2>
+<p>Search karo: <code>[WIN:SEIMPERSONATE]</code></p>
+<pre class="ref-code"><code class="language-text">SeImpersonate / SeAssignPrimaryToken
+             ↓
+Exact Windows build kaunsa hai?
+             ↓
+Service account/context?
+             ↓
+Zaroori RPC/service primitive available hai?
+             ↓
+Kaunsi technique compatible hai?
+             ↓
+bina nuksaan wale identity command se test karo
+             ↓
+SYSTEM?
+</code></pre>
+<pre class="ref-code"><code class="language-bash">whoami /priv | findstr SeImpersonate   # privilege maujood hai?
+systeminfo | findstr /B /C:"OS Version"   # exact build dekho
+sc query RpcSs   # zaroori RPC/service primitive uplabdh hai?</code></pre>
+<p>Ise kabhi itna chhota mat samjho:</p>
+<pre class="ref-code"><code class="language-text">SeImpersonate = koi bhi Potato chala do
+</code></pre>
+<p>Exact OS/context/prerequisites ab bhi mayne rakhte hain.</p>
+<hr/>
+<h2 id="ref-c8-pivot-fast-choice">C8. PIVOT — TEZ CHUNAV</h2>
+<p>Search karo: <code>[PIVOT:FLOW]</code></p>
+<pre class="ref-code"><code class="language-text">Mujhe ek subnet local traffic ki tarah routed chahiye
+    → [PIVOT:LIGOLO]
+
+HTTP-friendly tunnel / SOCKS / port forward chahiye
+    → [PIVOT:CHISEL]
+
+SSH already available
+    → [PIVOT:SSH]
+
+ek tez chhota TCP relay
+    → [PIVOT:SOCAT]
+</code></pre>
+<h3 id="ref-before-blaming-the-tunnel">Tunnel ko dosh dene se pehle</h3>
+<p>Search karo: <code>[ERROR:PIVOT]</code></p>
+<pre class="ref-code"><code class="language-text">1. Kya pivot host destination tak khud pahunch sakta hai? — PIVOT HOST par apne maujooda shell se chalao (Kali par nahi): ping -c1 &lt;internal-IP&gt; / nc -zv &lt;internal-IP&gt; &lt;port&gt;
+2. Destination subnet sahi hai?
+3. Tunnel session zinda hai?
+4. Route/forward asal mein ban gaya?
+5. DNS resolution sahi taraf ho raha hai?
+6. Tool expected proxy/interface/path hi use kar raha hai?
+</code></pre>
+<hr/>
+<h2 id="ref-c9-shell-stabilization">C9. SHELL STABILIZATION (SHELL STHIR KARNA)</h2>
+<p>Search karo: <code>[SHELL:STABLE]</code></p>
+<p>Raw listener kaam karta hai lekin session asthir hai? <button class="btn" type="button" onclick="openRef('ref-penelope-oscp-safe-shell-handler')">Penelope (OSCP-safe) →</button></p>
+<h3 id="ref-linux">Linux</h3>
+<pre class="ref-code"><code class="language-bash">python3 -c 'import pty; pty.spawn("/bin/bash")'
+</code></pre>
+<p>Phir classic netcat shell ke liye:</p>
+<pre class="ref-code"><code class="language-text">Ctrl+Z
+# KALI PAR, fg SE PEHLE: stty size   # rows/cols ke numbers note karo
+stty raw -echo; fg
+Enter
+export TERM=xterm
+stty rows &lt;rows-from-stty-size&gt; cols &lt;cols-from-stty-size&gt;   # TARGET PAR, fg KE BAAD — target par tput target ka terminal padhta hai, Kali ka nahi
+</code></pre>
+<p>Fallbacks (vikalp):</p>
+<pre class="ref-code"><code class="language-bash">python -c 'import pty; pty.spawn("/bin/bash")'
+script -qc /bin/bash /dev/null
+/bin/bash -i
+</code></pre>
+<p>Recovery (sudhaar):</p>
+<pre class="ref-code"><code class="language-bash">reset
+stty sane
+</code></pre>
+<h3 id="ref-windows">Windows</h3>
+<pre class="ref-code"><code class="language-text">aam cmd
+  ↓
+PowerShell available?
+  ↓
+behtar transfer/enum ke liye
+  ↓
+WinRM creds hain?
+  ↓
+stable Evil-WinRM session ko pehle chuno
+</code></pre>
+<hr/>
+<h2 id="ref-c10-common-error-decoder">C10. AAM ERROR DECODER (ERROR SAMAJHNA)</h2>
+<h3 id="kerberos-heading">Kerberos</h3>
+<p>Search karo: <code>[ERROR:KRB_SKEW]</code></p>
+<pre class="ref-code"><code class="language-text">KRB_AP_ERR_SKEW
+  → samay ka mel nahi hai
+
+KDC se sampark nahi ho raha
+  → pehle DNS/routing/hostname/88 dekho
+
+KDC_ERR_PREAUTH_FAILED
+  → secret/principal ka mismatch hai
+
+KDC_ERR_C_PRINCIPAL_UNKNOWN
+  → user/domain/principal ke naam ki dikkat hai
+</code></pre>
+<p>Checks:</p>
+<pre class="ref-code"><code class="language-bash">getent hosts $DC
+nc -vz $DC 88
+# Apni ghadi DC ki ghadi se milao — Kerberos lagbhag 5 minute ka skew seh leta hai
+date -u
+net time -S "$DC"   # Samba, Kali par; Windows shell par: net time \\$DC
+</code></pre>
+<p>Agar dono clocks me ~5 minute se zyada ka antar hai, to Kerberos dobara try karne se pehle DC output se apni clock theek karo (maslan <code>sudo date -s "YYYY-MM-DD HH:MM:SS"</code>, <code>net time -S "$DC"</code> (Kali) / <code>net time \\$DC</code> (Windows shell) me dikhe samay se), ya jahan lab ijazat de wahan <code>sudo ntpdate $DC</code> se sync karo.</p>
+<h3 id="ref-smb">SMB</h3>
+<p>Search karo: <code>[ERROR:SMB]</code></p>
+<pre class="ref-code"><code class="language-text">STATUS_LOGON_FAILURE
+  → auth material/domain ka format dekho
+
+STATUS_ACCESS_DENIED
+  → auth chal sakta hai; authorization nahi chalega
+
+BAD_NETWORK_NAME
+  → galat share
+</code></pre>
+<h3 id="ref-winrm">WinRM</h3>
+<p>Search karo: <code>[ERROR:WINRM]</code></p>
+<pre class="ref-code"><code class="language-text">SMB creds kaam karte hain, WinRM nahi karta
+  → 5985/5986 + remote management ki authorization verify karo
+</code></pre>
+<h3 id="ref-reverse-shell">Reverse shell</h3>
+<p>Search karo: <code>[ERROR:SHELL]</code></p>
+<pre class="ref-code"><code class="language-text">koi connection nahi
+  → No callback? Check in order: (1) LHOST is your tun0 IP — run `ip addr show tun0` on Kali, not eth0; (2) listener running on that port (`ss -lntp`); (3) route to the target (`ip route get &lt;target-ip&gt;`); (4) payload actually reached the target (did the exploit/web request succeed?) — then LHOST/interface/routing/firewall
+
+connect hokar band ho jata hai
+  → process band hota hai / payload mismatch / AV / unstable shell
+
+ajeeb terminal
+  → exploit badalne se pehle stabilize karo
+</code></pre>
+<hr/>
+<h2 id="ref-c11-exploit-go-no-go">C11. EXPLOIT GO / NO-GO (CHALAYEIN YA NAHI)</h2>
+<p>Search karo: <code>[EXPLOIT:GATE]</code></p>
+<pre class="ref-code"><code class="language-text">exact product/version pata hai?
+      ↓
+exact OS/build/arch pata hai?
+      ↓
+affected component/config maujood hai?
+      ↓
+zaroori privilege/access maujood hai?
+      ↓
+zaroori service/module/feature maujood hai?
+      ↓
+PoC is variant se match karta hai?
+      ↓
+expected success/failure signal pata hai?
+      ↓
+bigaad ka risk chalega?
+      ↓
+CHALAO
+</code></pre>
+<h3 id="ref-park-the-exploit-if">Exploit ko park karo agar:</h3>
+<pre class="ref-code"><code class="language-text">2+ critical prerequisites are still UNKNOWN   # critical ka matlab hai product/version, LOCAL banaam REMOTE, zaroori auth/privilege, zaroori module/config, C0.5 Q1–Q3 dekho
+</code></pre>
+<p>Khaas taur par kernel/driver exploits ke liye.</p>
+<hr/>
+<h2 id="ref-c12-evidence-before-moving-on">C12. EVIDENCE — AAGE BADHNE SE PEHLE</h2>
+<p>Search karo: <code>[EVIDENCE:PACKET]</code></p>
+<pre class="ref-code"><code class="language-text">[ ] IP/hostname record kiya
+[ ] exact vulnerability/misconfiguration record ki
+[ ] exact command sequence record kiya
+[ ] exploit me kiye badlav save kiye
+[ ] credentials + source record kiya
+[ ] local.txt asli jagah se padha
+[ ] local flag submit kiya
+[ ] local proof screenshot sahi hai
+[ ] root/SYSTEM ka raasta document kiya
+[ ] proof.txt asli jagah se padha
+[ ] proof flag submit kiya
+[ ] proof screenshot sahi hai
+[ ] AD step ka objective record kiya (10/10/20 mein se kaunsa)
+[ ] AD control-panel value submit ki
+[ ] AD objective + command/output ka screenshot liya
+[ ] pivot/routes record kiye
+[ ] report ke steps dobara kiye ja sakte hain
+</code></pre>
+<h3 id="ref-screenshot-names">Screenshot ke naam</h3>
+<pre class="ref-code"><code class="language-text">&lt;host&gt;-01-enum.png
+&lt;host&gt;-02-validation.png
+&lt;host&gt;-03-foothold.png
+&lt;host&gt;-04-local-proof.png
+&lt;host&gt;-05-privesc-validation.png
+&lt;host&gt;-06-root-system.png
+&lt;host&gt;-07-proof.png
+# FLAG screenshots: upar wali -01…-07 scheme use mat karo — ek hi rule hai, 09 §18.1: TARGET_local_YYYYMMDD-HHMMZ.png, har flag ki ek file, kabhi overwrite mat karo
+</code></pre>
+<hr/>
+<h2 id="ref-c13-stuck-reset-3-minutes-max">C13. STUCK RESET — 3-MINUTE EXERCISE, 20-MINUTE PARK RULE (ATKO TO RESET)</h2>
+<p>Search karo: <code>[STUCK:RESET]</code></p>
+<pre class="ref-code"><code class="language-text">MUJHE KYA PATA HAI?
+  ports
+  exact versions pata hain
+  creds
+  privileges
+  files
+  routes
+  graph ke edges
+
+MAIN KYA MAAN KAR CHAL RAHA HOON?
+  "ye CVE kaam karna chahiye"
+  "sirf ek hi vhost hai"
+  "credential sirf local hai"
+  "WinPEAS sab kuch dikha dega"
+  "service tak pahuncha nahi ja sakta"
+
+MAIN KYA CHHOOK GAYA?
+  poora TCP
+  scan ki bharosemandi / pivot ka raasta
+  kaam ka UDP
+  DNS/vhosts
+  source/backups/config ki jaanch
+  credential ka dobara use
+  andar ke internal listeners
+  shell ke baad phir enumeration
+  AD mein DNS/time
+  likhne yogya privileged dependency
+  exact stdout/stderr / HTTP status / protocol error note karo
+
+SIRF AGLE 3 ACTIONS LIKHO.
+</code></pre>
+<p>Agar agle teen actions me se koi bhi <strong>naya evidence</strong> nahi de sakta, to targets/surfaces rotate karo.</p>
+<hr/>
+<h2 id="ref-c13-5-output-triage-before-switching-tools">C13.5 OUTPUT TRIAGE — TOOL BADALNE SE PEHLE</h2>
+<p>Search karo: <code>[OUTPUT:TRIAGE]</code></p>
+<p><strong>2026 passer pattern:</strong> tool output me chhooti jaankari, dusre tool ki kami se zyada samay kha sakti hai. Syntax, frameworks ya attack paths badalne se pehle failure ko classify karo.</p>
+<pre class="ref-code"><code class="language-text">TIMEOUT / KOI ROUTE NAHI
+  → reachability, VPN, pivot, route ya firewall ka raasta
+  → credential sahi hai ya nahi, is par kuch nahi kehta
+
+CONNECTION REFUSED — connection mana hua
+  → host/path ne jawab diya lekin us port par kuch sun nahi raha
+
+TLS / CERT / REDIRECT / GALAT HOST
+  → hostname, SNI, vhost, scheme ya certificate-name ki dikkat
+
+401 / LOGON_FAILURE / PREAUTH_FAILED
+  → di gayi identity/secret reject ho gayi
+  → local banaam domain ka roop aur secret kahan se aaya, ek baar check karo
+
+403 / ACCESS_DENIED / LOGON-TYPE MANA HUA
+  → authentication sahi ho sakta hai; authorization/right gayab hai
+
+UNKNOWN OPTION / IMPORT / USAGE KI GALTI
+  → local tool/build ki dikkat hai
+  → hypothesis chhodne se pehle installed --help padho
+
+KHAALI SMB / LDAP / WEB ENUMERATION
+  → pehle share/base DN/filter/Host header/path/scope verify karo
+  → "empty" ka matlab apne aap "kuch hai hi nahi" nahi hota
+
+FUZZ KIYE PATH PAR 404, HAR CHEEZ PAR 200
+  → path exist nahi karta (filter ki galti nahi); agar har path 200 de, to size par filter mat karo — 02 §4.5 dekho
+
+REDIRECT LOOP / WAF BODY KE SAATH 403
+  → vhost/scheme ki dikkat, ya WAF block — app auth nahi
+
+BINA ADMIN SIGNAL KE AUTH SAFAL
+  → sirf authentication hua hai
+  → share access / WinRM / RDP / admin execution alag se prove karo
+</code></pre>
+<h3 id="ref-output-triage-micro-loop">30-second output micro-loop</h3>
+<pre class="ref-code"><code class="language-text">1. Copy the exact error/status.
+2. Name the failing layer: network → name/TLS → authentication → authorization → parser/tool.
+3. Ek native/manual sach-wala check use karo.
+4. Prove hue kaaran ko theek karo aur WAHI hypothesis ek baar phir try karo.
+5. Naya saboot mila? aage badho. Wahi result? record karo aur rotate karo.
+</code></pre>
+<hr/>
+<h2 id="ref-c14-output-recognition-cheat-table">C14. OUTPUT PEHCHANNE KI CHEAT TABLE</h2>
+<table class="ref-table">
+<thead>
+<tr>
+<th>Output / clue (ishara)</th>
+<th>Meaning (matlab)</th>
+<th>Jump (kahan jayein)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOPASSWD</code> sudo entry</td>
+<td>seedha privileged execution candidate</td>
+<td><code>[LINUX:SUDO]</code></td>
+</tr>
+<tr>
+<td>anjaan SUID</td>
+<td>custom privileged app ko dependency tracing chahiye</td>
+<td><code>[LINUX:SUID]</code></td>
+</tr>
+<tr>
+<td><code>cap_setuid</code>, <code>cap_dac_*</code>, ajeeb cap</td>
+<td>capability raasta ho sakta hai</td>
+<td><code>[LINUX:CAPABILITIES]</code></td>
+</tr>
+<tr>
+<td>writable file ko bulata root timer/cron</td>
+<td>privileged scheduled execution</td>
+<td><code>[LINUX:CRON]</code> / <code>[LINUX:SYSTEMD]</code></td>
+</tr>
+<tr>
+<td>Docker/LXD group</td>
+<td>host resource control ka matlab privesc ho sakta hai</td>
+<td><code>[LINUX:CONTAINER]</code></td>
+</tr>
+<tr>
+<td><code>SeImpersonatePrivilege Enabled</code></td>
+<td>token impersonation raasta candidate</td>
+<td><code>[WIN:SEIMPERSONATE]</code></td>
+</tr>
+<tr>
+<td>SYSTEM service + kamzor ACL</td>
+<td>service privesc candidate</td>
+<td><code>[WIN:SERVICE]</code></td>
+</tr>
+<tr>
+<td>SYSTEM task + writable target</td>
+<td>scheduled-task privesc</td>
+<td><code>[WIN:TASK]</code></td>
+</tr>
+<tr>
+<td><code>SeBackupPrivilege</code></td>
+<td>protected file-read raasta</td>
+<td><code>[WIN:BACKUP]</code></td>
+</tr>
+<tr>
+<td>saved Windows credentials/DPAPI</td>
+<td>credential recovery raasta</td>
+<td><code>[WIN:DPAPI]</code></td>
+</tr>
+<tr>
+<td><code>Pwn3d!</code> (nxc = authenticated AUR local admin / commands chala sakta hai — sirf valid password nahi) / admin-capable SMB result</td>
+<td>remote admin/execution ki sambhavna</td>
+<td><code>[AD:LATERAL]</code></td>
+</tr>
+<tr>
+<td>AS-REP roastable user</td>
+<td>offline Kerberos credential raasta</td>
+<td><code>[AD:KERBEROS]</code></td>
+</tr>
+<tr>
+<td>SPN account</td>
+<td>Kerberoast candidate</td>
+<td><code>[AD:KERBEROS]</code></td>
+</tr>
+<tr>
+<td>BloodHound <code>GenericAll</code></td>
+<td>control kiya ja sakne wala AD object</td>
+<td><code>[AD:ACL]</code></td>
+</tr>
+<tr>
+<td>AD CS template dikkat</td>
+<td>certificate privilege raasta</td>
+<td><code>[AD:ADCS]</code></td>
+</tr>
+<tr>
+<td>TLS cert hostname dikhata hai</td>
+<td>host jodo + vhost enumerate karo</td>
+<td><code>[WEB:ENUM]</code></td>
+</tr>
+<tr>
+<td>internal-only listener</td>
+<td>pivot/local access ka mauka</td>
+<td><code>[PIVOT:FLOW]</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="ref-c15-search-tag-index">C15. SEARCH TAG INDEX</h2>
+<h3 id="ref-services">Services</h3>
+<pre class="ref-code"><code class="language-text">[PORT:21]      FTP
+[PORT:22]      SSH
+[PORT:25]      SMTP
+[PORT:53]      DNS
+[WEB:ENUM]     HTTP/HTTPS
+[PORT:445]     SMB
+[AD:LDAP]      LDAP
+[LINUX:NFS]    NFS
+[PORT:111]     RPC
+[PORT:161]     SNMP
+[PORT:3306]    MySQL
+[PORT:1433]    MSSQL
+[PORT:3389]    RDP
+[PORT:5985]    WinRM
+[PORT:6379]    Redis
+[PORT:1521]    Oracle
+[PORT:27017]   MongoDB
+[PORT:5900]    VNC
+[PORT:5432]    Postgres
+[PORT:2375]    Docker API
+</code></pre>
+<h3 id="ref-web">Web</h3>
+<pre class="ref-code"><code class="language-text">[WEB:SQLI]
+[WEB:LFI]
+[WEB:UPLOAD]
+[WEB:CMDI]
+[WEB:SSRF]
+[WEB:SSTI]
+[WEB:AUTH]
+[WEB:CMS]
+[WEB:XXE]
+[WEB:IDOR]
+[WEB:XSS]
+[WEB:AJP]
+[WEB:DESER]
+</code></pre>
+<h3 id="ref-linux-2">Linux</h3>
+<pre class="ref-code"><code class="language-text">[LINUX:TREE]
+[LINUX:SUDO]
+[LINUX:SUID]
+[LINUX:WRITABLE]
+[LINUX:CRON]
+[LINUX:PATH]
+[LINUX:CAPABILITIES]
+[LINUX:SYSTEMD]
+[LINUX:NFS]
+[LINUX:CREDS]
+[LINUX:PROCESSES]
+[LINUX:POLKIT]
+[LINUX:SNAP]   # 06 §12.24
+[LINUX:CONTAINER]
+[LINUX:TOCTOU]   # 06 §12.26
+[LINUX:PLUGIN]   # 06 §12.27
+[LINUX:KERNEL]
+</code></pre>
+<h3 id="ref-windows-2">Windows</h3>
+<pre class="ref-code"><code class="language-text">[WIN:TREE]
+[WIN:SERVICE]
+[WIN:TASK]
+[WIN:SEIMPERSONATE]
+[WIN:PIPE]   # 06 §13.5
+[WIN:DPAPI]
+[WIN:PRIV]
+[WIN:LAPS]   # 06 §13.8
+[WIN:DLL]   # 06 §13.9
+[WIN:REGISTRY]
+[WIN:BACKUP]
+[WIN:KERNEL]
+</code></pre>
+<h3 id="ref-active-directory">Active Directory</h3>
+<pre class="ref-code"><code class="language-text">[AD:FLOW]
+[AD:LDAP]
+[AD:KERBEROS]
+[AD:BLOODHOUND]
+[AD:ADCS]
+[AD:ACL]
+[AD:LATERAL]
+</code></pre>
+<h3 id="ref-workflow-troubleshooting">Workflow / troubleshooting (dikkat suljhana)</h3>
+<pre class="ref-code"><code class="language-text">[CREDS:FANOUT]
+[SHELL:STABLE]
+[PIVOT:FLOW]
+[PIVOT:LIGOLO]
+[PIVOT:CHISEL]
+[PIVOT:SSH]
+[PIVOT:SOCAT]
+[ERROR:KRB_SKEW]
+[ERROR:SMB]
+[ERROR:WINRM]
+[ERROR:403]
+[ERROR:SHELL]
+[ERROR:PIVOT]
+[OUTPUT:TRIAGE]
+[EXPLOIT:GATE]
+[EVIDENCE:PACKET]
+[STUCK:RESET]
+[TRANSFER:WINDOWS]
+[TRANSFER:LINUX]
+[REPORT:PROOF]
+[TIME:ROTATE]
+</code></pre>
+<hr/>
+<h2 id="ref-c16-reference-driven-next-action-loop">C16. REFERENCE-DRIVEN NEXT-ACTION LOOP (REFERENCE SE AGLA ACTION)</h2>
+<p><code>[WORKFLOW:LOOP] [OUTPUT:TRIAGE] [AD:FLOW] [EXAM:FOCUS]</code></p>
+<p>External cheatsheets aur mindmaps ko <strong>branch finders</strong> ki tarah use karo, andhe tareeke se chalane wali scripts ki tarah nahi. Maksad hai har observation ko ek testable hypothesis me badalna, evidence bachaana, aur un branches par exam ka samay na lagana jinki prerequisites gayab hain.</p>
+<pre class="ref-code"><code class="language-text">DEKHNA → HYPOTHESIS → PREREQUISITES → SABSE CHHOTA VALIDATION
+      ↓                                          ↓
+ saboot record karo                      safalta / nakami
+      ↓                                          ↓
+naya access, credential ya privilege mila? ← relevant surfaces phir enumerate karo
+      ↓ no
+kaaran ke saath park karo → agla sabse zyada signal wala check chuno</code></pre>
+<ul>
+<li><strong>Scan/enum result:</strong> har open service ko uske apne chhote track se jodo; har technique har port par mat chalao.</li>
+<li><strong>Tool output:</strong> pakki finding ko ishare se alag samjho; high-signal results manually validate karo.</li>
+<li><strong>Active Directory:</strong> mindmap ko sambhav relationships ki list samjho. Kisi edge ka peecha karne se pehle principals, rights, target object aur prerequisites pakke karo.</li>
+<li><strong>Samay control:</strong> rotation rule ke liye C13 dekho.</li>
+<li><strong>Evidence:</strong> chalte-chalte exact command, matlab-bhara output aur report ke liye chahiye proof bacha kar rakho.</li>
+</ul>
+<p>Linked external toolkits ke liye Online Resource Desk me <a href="#ref-22-10-workflow-toolkits-ad-mindmap">22.10 Workflow Toolkits &amp; Active Directory Mindmap</a> dekho.</p>
+
+<hr/>
+<h1>📚 LAYER 2 — FULL REFERENCE NEECHE SHURU HOTA HAI</h1>
+<blockquote>
+<p><strong>Rule:</strong> exam ke dauraan Layer 2 ko kram se mat padho.<br/>
+Tag ya exact observation search karo, sambandhit deep section use karo, phir Cockpit par wapas aao.</p>
+</blockquote>
+
+<hr/>
