@@ -724,7 +724,7 @@ Maujooda user
 
 <details id="ref-9-6a-v16-impacket-013-ad-helpers">
 <summary>⚙ 9.6A Impacket 0.13 AD Helpers — ACL, Owner, LAPS, Computers, dMSA</summary>
-<p><span class="v16-ref-tier v16-ref-core">✓ CORE</span> Impacket 0.13.1 ne helpers jode/mazboot kiye jo seedha aam BloodHound findings par map hote hain. Apne installed <code>-h</code> output ko syntax authority maano.</p>
+<p><span class="v16-ref-tier v16-ref-core">✓ CORE</span> Impacket 0.13.2 ne helpers jode/mazboot kiye jo seedha aam BloodHound findings par map hote hain. Apne installed <code>-h</code> output ko syntax authority maano.</p>
 <h3>WriteDACL / DACL inspection</h3>
 <pre class="ref-code"><code class="language-bash"># Pehle exact target DACL padho
 impacket-dacledit -action read -target 'TARGET' -dc-ip $DC_IP "$DOMAIN/$AUTH_USER"  # password prompt aayega
@@ -766,11 +766,11 @@ impacket-GetLAPSPassword "$DOMAIN/$AUTH_USER" -dc-ip $DC_IP -computer 'HOSTNAME$
 #   impacket-badsuccessor -action SEARCH -dc-ip $DC_IP "$DOMAIN/$AUTH_USER"  # listing se OU scope jodo; pehle installed -h se action naam/syntax confirm karo
 # Add/modify/delete par sirf tab socho jab tum exact permission, target OU, resulting identity aur rollback bata sako.</code></pre>
 <p><strong>BloodHound translation:</strong> edge → exact object → exact ACE/attribute → read/backup → minimum change → milne wala access validate karo → rollback surakshit rakho.</p>
-<h3>0.13.1 ke exam-relevant changes</h3>
+<h3>0.13.2 ke exam-relevant changes</h3>
 <ul>
 <li><strong>AES-first Kerberoasting:</strong> <code>GetUserSPNs.py</code> ab expose karta hai <code>-no-rc4</code>. Ise sirf tab use karo jab aam request RC4 disabled hone ki wajah se fail ho; installed <code>-h</code> hi authoritative rehta hai.</li>
 <li><strong>SMB client:</strong> current <code>impacket-smbclient</code> listings, DFS handling aur recursive <code>rget</code> ko behtar banata hai. Pehle list karo aur sirf objective ke liye zaroori files download karo.</li>
-<li><strong>Directory operations:</strong> 0.13.1 mein ACL/owner lookup fixes, current Windows behavior ke liye updated key-credential handling aur BadSuccessor false negatives ke fixes shamil hain.</li>
+<li><strong>Directory operations:</strong> 0.13.2 mein ACL/owner lookup fixes, current Windows behavior ke liye updated key-credential handling aur BadSuccessor false negatives ke fixes shamil hain.</li>
 <li><strong>DPAPI/SCCM:</strong> naya <code>impacket-dpapidump</code> ek privileged, late-stage remote collection option hai—initial enumeration nahi.</li>
 </ul>
 <pre class="ref-code"><code class="language-bash"># Pehle ordinary request; AES/no-RC4 fallback sirf jab environment use maange
@@ -1200,7 +1200,7 @@ FOOTHOLD
 <h3>Linux shell ke baad pehle 5 minute</h3>
 <p>12.11 dekho (Linux situational awareness — HAMESHA YAHIN SE SHURU KARO) — <code>id</code> / <code>sudo -l</code> / SUID / capability checks wahin hain aur yahan dobara nahi diye gaye, taaki dono copies alag-alag na ho jaayein. Phir turant <code>pspy</code>/LinPEAS parallel mein shuru karo, saath mein cron/systemd, credentials, writable services/scripts aur internal listeners manually check karte hue.</p>
 <h3>Windows shell ke baad pehle 5 minute</h3>
-<p>13.0 (Windows post-shell workflow) aur 13.1 dekho — <code>whoami /all</code> / <code>whoami /priv</code> / <code>schtasks</code> / <code>sc query</code> checks wahin hain aur yahan dobara nahi diye gaye.</p>
+<p>13.1 (Windows post-shell workflow) aur 13.2 dekho — <code>whoami /all</code> / <code>whoami /priv</code> / <code>schtasks</code> / <code>sc query</code> checks wahin hain aur yahan dobara nahi diye gaye.</p>
 <p>PrivescCheck ke liye neeche wala report command chalao, phir munasib ho to WinPEAS/Seatbelt chalao aur <strong>output dhyaan se padho</strong>.</p>
 <pre class="ref-code"><code class="language-powershell">powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { . .\PrivescCheck.ps1; Invoke-PrivescCheck -Report TXT,HTML }"</code></pre>
 <p>Haal ke 2026 pass feedback mein baar-baar woh time barbaad hone ki baat aayi hai jo tools chalane lekin unke results nazarandaaz karne se hota hai.</p>
