@@ -344,6 +344,30 @@ sudo tcpdump -ni "$IFACE" -c 50 -w loot/ad/llmnr.pcap 'udp port 5355 or udp port
 </code></pre>
 <p>Do not enable LLMNR/NBT-NS poisoning, WPAD responses, forced authentication, or relay workflows. If the required action is unclear, stop and re-check the official guide.</p>
 </details>
+<details id="ref-9-3a-setspn-spn-enumeration">
+<summary>🔎 9.3A setspn — SPN Enumeration from a Windows Foothold</summary>
+<p><code>[AD:KERBEROS] [AD:SPN] [WINDOWS:SETSPN]</code></p>
+<p><strong>What setspn is:</strong> a Windows built-in for reading Service Principal Names. It runs in your current domain session on the victim — no tool to transfer, and you do <strong>not</strong> need the password of the account you are checking. This is the check to run when you have a domain foothold (for example a web-shell service account) and can see another service account you cannot log in as yet: does it have an SPN? If yes, it is Kerberoastable (§9.4).</p>
+<pre class="ref-code"><code class="language-bash"># ONE ACCOUNT — does this user have an SPN?
+setspn -L svc_mssql
+# Sample output:
+# Registered ServicePrincipalNames for CN=MSSQL,CN=Users,DC=access,DC=offsec:
+# 	MSSQLSvc/DC.access.offsec
+# Read it as service/host: MSSQLSvc on host DC.access.offsec — the hostname
+# DC also confirms that host is the domain controller. An SPN on a USER
+# account like this = Kerberoastable (§9.4). No SPNs listed = not roastable.
+
+# EVERY SPN IN THE DOMAIN (can be long — filter it):
+setspn -Q */*
+setspn -Q */* | findstr /i svc
+# Same query pinned to one domain, and a duplicate-SPN check:
+setspn -T access.offsec -Q */*
+setspn -X
+# WARNING: -A, -S and -D ADD or DELETE SPNs. Never run them while
+# enumerating. Adding an SPN to roast an account (targeted Kerberoast,
+# needs write rights on that user) is a different technique — §9.4 below.</code></pre>
+<p><strong>Decision:</strong> SPN on a <strong>user</strong> account → Kerberoast it with the impacket / Rubeus commands in <a href="#ref-9-4-kerberos-attacks">§9.4 Kerberos Attacks</a> and crack with <code>hashcat -m 13100</code> (commands there, not repeated here). SPNs on <strong>computer</strong> accounts (name ends in <code>$</code>) are normal and not worth roasting — computer-account passwords are long and random, not crackable. No SPN on the user → not Kerberoastable, move on. Kali-side equivalent, when you have credentials and no Windows session: the <code>ldapsearch</code> <code>(servicePrincipalName=*)</code> query in §4.7 LDAP enumeration.</p>
+</details>
 <details id="ref-9-4-kerberos-attacks">
 <summary>🎫 9.4 Kerberos Attacks</summary>
 <p><code>[AD:KERBEROS]</code></p>

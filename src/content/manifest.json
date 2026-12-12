@@ -114,8 +114,8 @@
       "sha256": "f18bbb3e2748a005815dfe7413fe777b8a20fdf6f6ffebc626c177f969103d97"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 82396,
-      "sha256": "241b73f049503d77a89a36e2f710ee99e1c9f27a861ff4f929e8849c9390de19"
+      "bytes": 84642,
+      "sha256": "49f37de6790e5787b7d2d6b465319f623be155f4506deb1ac3ad73fbf1d9ddf8"
     },
     "30-active-directory/ad-cheat-sheet.html": {
       "bytes": 11803,
@@ -158,8 +158,8 @@
       "sha256": "dcbc5476ac52a04267d0409db79572d58db61b52498a87826ec586019f0ffb7d"
     },
     "src/content/30-active-directory/ad-commands-quick-reference.html": {
-      "bytes": 139951,
-      "sha256": "fe28b799155897567b4bf8f82f52b9399d8dd288b3f3dd2efbdb6bf3d96beeed"
+      "bytes": 140474,
+      "sha256": "b30ae5f15b4de5d91cee9c8925cc6d595b2e608ac7d409a354ba319e10c77f78"
     }
   }
 }
