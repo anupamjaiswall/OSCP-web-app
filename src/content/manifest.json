@@ -110,8 +110,8 @@
       "sha256": "ad056a333dc1900d007835f275861be3b41a86fdce4d7de362dd212451c203ad"
     },
     "20-access/03-web-access-credentials.html": {
-      "bytes": 91408,
-      "sha256": "7617fb4bf1d5d94ea23d9f42e7470d834ce5a070162c8143c752a6171e551acb"
+      "bytes": 94757,
+      "sha256": "f18bbb3e2748a005815dfe7413fe777b8a20fdf6f6ffebc626c177f969103d97"
     },
     "30-active-directory/04-active-directory.html": {
       "bytes": 82396,
@@ -126,8 +126,8 @@
       "sha256": "5762c69d7d3ce9ac6c5394bef0e4d465938d1d53bfb637e41b1d7faf773784ca"
     },
     "40-escalate/06-privilege-escalation.html": {
-      "bytes": 153611,
-      "sha256": "fa8cad431f46a3c276c534fcb393bfe6b9af82e8310de744b38cc6578d2695e9"
+      "bytes": 158750,
+      "sha256": "b1ac152f6a7c9d38d8d8969cbe61c6c5a2ad3c5bd4ec290683206c1a9ab40eb6"
     },
     "50-move/07-pivot-transfer-execution.html": {
       "bytes": 41226,
