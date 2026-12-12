@@ -354,7 +354,7 @@ ACCESS MILA:
 <hr/>
 <h2 id="ref-c5-i-have-a-windows-shell-what-now">C5. MERE PAAS WINDOWS SHELL HAI — AB KYA?</h2>
 <p>Search karo: <code>[WIN:SHELL]</code></p>
-<p>Windows shell privilege escalation nahi hai — ye Windows post-shell workflow ki shuruaat hai. Unified PrivEsc desk (06-privilege-escalation.html, §13.0) me <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.0 — Windows post-shell workflow</a> ka paalan karo:</p>
+<p>Windows shell privilege escalation nahi hai — ye Windows post-shell workflow ki shuruaat hai. Unified PrivEsc desk (06-privilege-escalation.html, §13.1) me <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.1 — Windows post-shell workflow</a> ka paalan karo:</p>
 <pre class="ref-code"><code class="language-text">WINDOWS SHELL
   ↓
 1. Stable karo — whoami / privileges confirm karo, stable session lo (raw reverse shell se behtar Evil-WinRM)
@@ -367,7 +367,7 @@ ACCESS MILA:
   ↓
 5. Escalate karo — sirf validated raaste se, phir naye privilege level par phir enumerate karo
 </code></pre>
-<p>Agar shell low-privilege CMD session hai, to exploits chalana shuru mat karo. Pehle Windows 13.0 baseline chalao — zyadatar Windows privesc raaste enumeration me milte hain, exploit chunne me nahi.</p>
+<p>Agar shell low-privilege CMD session hai, to exploits chalana shuru mat karo. Pehle Windows 13.1 baseline chalao — zyadatar Windows privesc raaste enumeration me milte hain, exploit chunne me nahi.</p>
 <hr/>
 <h2 id="ref-c6-i-have-domain-credentials-what-now">C6. MERE PAAS DOMAIN CREDENTIALS HAIN — AB KYA?</h2>
 <p>Search karo: <code>[AD:FLOW]</code></p>
@@ -855,11 +855,11 @@ BINA ADMIN SIGNAL KE AUTH SAFAL
 [WIN:SERVICE]
 [WIN:TASK]
 [WIN:SEIMPERSONATE]
-[WIN:PIPE]   # 06 §13.5
+[WIN:PIPE]   # 06 §13.13
 [WIN:DPAPI]
 [WIN:PRIV]
-[WIN:LAPS]   # 06 §13.8
-[WIN:DLL]   # 06 §13.9
+[WIN:LAPS]   # 06 §13.9
+[WIN:DLL]   # 06 §13.10
 [WIN:REGISTRY]
 [WIN:BACKUP]
 [WIN:KERNEL]

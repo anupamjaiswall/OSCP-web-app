@@ -724,7 +724,7 @@ Current user
 
 <details id="ref-9-6a-v16-impacket-013-ad-helpers">
 <summary>⚙ 9.6A Impacket 0.13 AD Helpers — ACL, Owner, LAPS, Computers, dMSA</summary>
-<p><span class="v16-ref-tier v16-ref-core">✓ CORE</span> Impacket 0.13.1 added/strengthened helpers that map directly to common BloodHound findings. Use your installed <code>-h</code> output as the syntax authority.</p>
+<p><span class="v16-ref-tier v16-ref-core">✓ CORE</span> Impacket 0.13.2 added/strengthened helpers that map directly to common BloodHound findings. Use your installed <code>-h</code> output as the syntax authority.</p>
 <h3>WriteDACL / DACL inspection</h3>
 <pre class="ref-code"><code class="language-bash"># Read exact target DACL first
 impacket-dacledit -action read -target 'TARGET' -dc-ip $DC_IP "$DOMAIN/$AUTH_USER"  # password prompt
@@ -766,11 +766,11 @@ impacket-GetLAPSPassword "$DOMAIN/$AUTH_USER" -dc-ip $DC_IP -computer 'HOSTNAME$
 #   impacket-badsuccessor -action SEARCH -dc-ip $DC_IP "$DOMAIN/$AUTH_USER"  # add the OU scope from the listing; confirm the action name/syntax with installed -h first
 # Only consider add/modify/delete after you can state the exact permission, target OU, resulting identity and rollback.</code></pre>
 <p><strong>BloodHound translation:</strong> edge → exact object → exact ACE/attribute → read/backup → minimum change → validate resulting access → preserve rollback.</p>
-<h3>0.13.1 exam-relevant changes</h3>
+<h3>0.13.2 exam-relevant changes</h3>
 <ul>
 <li><strong>AES-first Kerberoasting:</strong> <code>GetUserSPNs.py</code> now exposes <code>-no-rc4</code>. Use it only when the ordinary request fails because RC4 is disabled; the installed <code>-h</code> remains authoritative.</li>
 <li><strong>SMB client:</strong> current <code>impacket-smbclient</code> improves listings, DFS handling and recursive <code>rget</code>. List first and download only files necessary for the objective.</li>
-<li><strong>Directory operations:</strong> 0.13.1 includes ACL/owner lookup fixes, updated key-credential handling for current Windows behavior and fixes for BadSuccessor false negatives.</li>
+<li><strong>Directory operations:</strong> 0.13.2 includes ACL/owner lookup fixes, updated key-credential handling for current Windows behavior and fixes for BadSuccessor false negatives.</li>
 <li><strong>DPAPI/SCCM:</strong> new <code>impacket-dpapidump</code> is a privileged, late-stage remote collection option—not initial enumeration.</li>
 </ul>
 <pre class="ref-code"><code class="language-bash"># Ordinary request first; AES/no-RC4 fallback only when the environment requires it
@@ -1200,7 +1200,7 @@ FOOTHOLD
 <h3>First 5 minutes after a Linux shell</h3>
 <p>See 12.11 (Linux situational awareness — ALWAYS START HERE) — the <code>id</code> / <code>sudo -l</code> / SUID / capability checks live there and are not repeated here, so the two copies cannot drift apart. Then immediately start <code>pspy</code>/LinPEAS in parallel while manually checking cron/systemd, credentials, writable services/scripts and internal listeners.</p>
 <h3>First 5 minutes after a Windows shell</h3>
-<p>See 13.0 (Windows post-shell workflow) and 13.1 — the <code>whoami /all</code> / <code>whoami /priv</code> / <code>schtasks</code> / <code>sc query</code> checks live there and are not repeated here.</p>
+<p>See 13.1 (Windows post-shell workflow) and 13.2 — the <code>whoami /all</code> / <code>whoami /priv</code> / <code>schtasks</code> / <code>sc query</code> checks live there and are not repeated here.</p>
 <p>For PrivescCheck, run the report command below, then run WinPEAS/Seatbelt as appropriate and <strong>read the output carefully</strong>.</p>
 <pre class="ref-code"><code class="language-powershell">powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { . .\PrivescCheck.ps1; Invoke-PrivescCheck -Report TXT,HTML }"</code></pre>
 <p>Recent 2026 pass feedback repeatedly highlights lost time caused by running tools but overlooking their results.</p>

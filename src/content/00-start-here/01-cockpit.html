@@ -354,7 +354,7 @@ ACCESS GAINED:
 <hr/>
 <h2 id="ref-c5-i-have-a-windows-shell-what-now">C5. I HAVE A WINDOWS SHELL — WHAT NOW?</h2>
 <p>Search: <code>[WIN:SHELL]</code></p>
-<p>A Windows shell is not a privilege escalation — it is the start of the Windows post-shell workflow. Follow <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.0 — Windows post-shell workflow</a> in the unified PrivEsc desk (06-privilege-escalation.html, §13.0):</p>
+<p>A Windows shell is not a privilege escalation — it is the start of the Windows post-shell workflow. Follow <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.1 — Windows post-shell workflow</a> in the unified PrivEsc desk (06-privilege-escalation.html, §13.1):</p>
 <pre class="ref-code"><code class="language-text">WINDOWS SHELL
   ↓
 1. Stabilise — confirm whoami / privileges, get a stable session (prefer Evil-WinRM over a raw reverse shell)
@@ -367,7 +367,7 @@ ACCESS GAINED:
   ↓
 5. Escalate — only the validated path, then re-enumerate at the new privilege level
 </code></pre>
-<p>If the shell is a low-privilege CMD session, do not start running exploits. Run the Windows 13.0 baseline first — most Windows privesc paths are found in enumeration, not in exploit selection.</p>
+<p>If the shell is a low-privilege CMD session, do not start running exploits. Run the Windows 13.1 baseline first — most Windows privesc paths are found in enumeration, not in exploit selection.</p>
 <hr/>
 <h2 id="ref-c6-i-have-domain-credentials-what-now">C6. I HAVE DOMAIN CREDENTIALS — WHAT NOW?</h2>
 <p>Search: <code>[AD:FLOW]</code></p>
@@ -855,11 +855,11 @@ AUTH SUCCESS WITHOUT ADMIN SIGNAL
 [WIN:SERVICE]
 [WIN:TASK]
 [WIN:SEIMPERSONATE]
-[WIN:PIPE]   # 06 §13.5
+[WIN:PIPE]   # 06 §13.13
 [WIN:DPAPI]
 [WIN:PRIV]
-[WIN:LAPS]   # 06 §13.8
-[WIN:DLL]   # 06 §13.9
+[WIN:LAPS]   # 06 §13.9
+[WIN:DLL]   # 06 §13.10
 [WIN:REGISTRY]
 [WIN:BACKUP]
 [WIN:KERNEL]
