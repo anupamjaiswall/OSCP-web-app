@@ -344,6 +344,30 @@ sudo tcpdump -ni "$IFACE" -c 50 -w loot/ad/llmnr.pcap 'udp port 5355 or udp port
 </code></pre>
 <p>LLMNR/NBT-NS poisoning, WPAD responses, forced authentication, ya relay workflows enable mat karo. Agar zaroori action saaf nahi hai, to ruko aur official guide dobara check karo.</p>
 </details>
+<details id="ref-9-3a-setspn-spn-enumeration">
+<summary>🔎 9.3A setspn — Windows Foothold Se SPN Enumeration</summary>
+<p><code>[AD:KERBEROS] [AD:SPN] [WINDOWS:SETSPN]</code></p>
+<p><strong>setspn kya hai:</strong> Service Principal Names padhne ke liye Windows ka built-in tool. Ye victim par tumhare current domain session me chalta hai — koi tool transfer nahi karna, aur jis account ko check kar rahe ho uska password bhi <strong>nahi</strong> chahiye. Ye woh check hai jo tab chalana hai jab tumhare paas domain foothold hai (jaise web-shell wala service account) aur ek doosra service account dikh raha hai jisme abhi login nahi kar sakte: kya uspar SPN hai? Haan hai, to woh Kerberoastable hai (§9.4).</p>
+<pre class="ref-code"><code class="language-bash"># EK ACCOUNT — kya is user par SPN hai?
+setspn -L svc_mssql
+# Sample output:
+# Registered ServicePrincipalNames for CN=MSSQL,CN=Users,DC=access,DC=offsec:
+# 	MSSQLSvc/DC.access.offsec
+# Ise service/host padho: MSSQLSvc, host DC.access.offsec par — hostname
+# DC ye bhi confirm karta hai ki woh host domain controller hai. Aise USER
+# account par SPN = Kerberoastable (§9.4). Koi SPN list nahi = roastable nahi.
+
+# DOMAIN KE SAARE SPN (lamba ho sakta hai — filter karo):
+setspn -Q */*
+setspn -Q */* | findstr /i svc
+# Wahi query ek domain par pin karke, aur duplicate-SPN check:
+setspn -T access.offsec -Q */*
+setspn -X
+# WARNING: -A, -S aur -D SPN ADD ya DELETE karte hain. Enumerate karte waqt
+# inhe kabhi mat chalao. SPN jodkar roast karna (targeted Kerberoast, us
+# user par write rights chahiye) alag technique hai — neeche §9.4 me hai.</code></pre>
+<p><strong>Decision:</strong> <strong>user</strong> account par SPN hai → <a href="#ref-9-4-kerberos-attacks">§9.4 Kerberos Attacks</a> ke impacket / Rubeus commands se Kerberoast karo aur <code>hashcat -m 13100</code> se crack karo (commands wahi hain, yahan repeat nahi kiye). <strong>Computer</strong> accounts par SPN (naam <code>$</code> par khatam) normal hai aur roast karne layak nahi — computer-account passwords lambe aur random hote hain, crack nahi hote. User par SPN nahi hai → Kerberoastable nahi hai, aage badho. Kali-side equivalent, jab credentials hain aur Windows session nahi hai: §4.7 LDAP enumeration me <code>ldapsearch</code> ki <code>(servicePrincipalName=*)</code> query.</p>
+</details>
 <details id="ref-9-4-kerberos-attacks">
 <summary>🎫 9.4 Kerberos Attacks</summary>
 <p><code>[AD:KERBEROS]</code></p>

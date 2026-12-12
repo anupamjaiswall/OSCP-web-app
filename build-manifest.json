@@ -70,7 +70,7 @@
     "src/content/00-start-here/hinglish-me-seekho.html": "6ca1518621078664d6aae9284fd264e8166d07865d6c90b07dcc4708c3aa3e4a",
     "src/content/10-enumerate/02-enumeration.html": "ad056a333dc1900d007835f275861be3b41a86fdce4d7de362dd212451c203ad",
     "src/content/20-access/03-web-access-credentials.html": "f18bbb3e2748a005815dfe7413fe777b8a20fdf6f6ffebc626c177f969103d97",
-    "src/content/30-active-directory/04-active-directory.html": "241b73f049503d77a89a36e2f710ee99e1c9f27a861ff4f929e8849c9390de19",
+    "src/content/30-active-directory/04-active-directory.html": "49f37de6790e5787b7d2d6b465319f623be155f4506deb1ac3ad73fbf1d9ddf8",
     "src/content/30-active-directory/ad-cheat-sheet.html": "7be51513d7d8918d17f9b2cefef74ed4c0b633730935e3530d6e9fd87edcc137",
     "src/content/40-escalate/05-post-exploitation.html": "5762c69d7d3ce9ac6c5394bef0e4d465938d1d53bfb637e41b1d7faf773784ca",
     "src/content/40-escalate/06-privilege-escalation.html": "b1ac152f6a7c9d38d8d8969cbe61c6c5a2ad3c5bd4ec290683206c1a9ab40eb6",
@@ -81,9 +81,9 @@
     "src/content/60-finish/11-2026-passer-synthesis.html": "353fc79cba5072e88b5d58740aa33db60a8449d396c799a661ab5d40ebe3b2b8",
     "src/content/60-finish/12-online-resources.html": "3df915438b3b43e4bc0ea03d0a2224d45278e6f5e27c3c6ec5f852d6049b38b2",
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "dcbc5476ac52a04267d0409db79572d58db61b52498a87826ec586019f0ffb7d",
-    "src/content/30-active-directory/ad-commands-quick-reference.html": "fe28b799155897567b4bf8f82f52b9399d8dd288b3f3dd2efbdb6bf3d96beeed",
+    "src/content/30-active-directory/ad-commands-quick-reference.html": "b30ae5f15b4de5d91cee9c8925cc6d595b2e608ac7d409a354ba319e10c77f78",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "504e671066d11542043eef60a1948c192f3da67636765b69b96993cc214109ae",
+    "src/data/quality.json": "af2d2e27b4bdd0511e7bbfadbcd47741d86b4bee6535e34c07762ef37260bfb6",
     "src/data/load-order.json": "e323ad6f928d30ac08eba3e8fb17a02be455c97023720e9011e18814231bd647",
     "src/data/style-order.json": "806c59e3724ada525aba5b78d9fdb989730ea2783a7c1f1e7aaa6fdd44593d5a"
   }
