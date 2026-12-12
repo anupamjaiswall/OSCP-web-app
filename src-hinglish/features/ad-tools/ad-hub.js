@@ -151,7 +151,7 @@
   });
   body.querySelectorAll('.adHubCopy').forEach(b=>b.onclick=async()=>{
    const h=HUB.find(s=>s.id===b.dataset.step);if(!h)return;
-   await guardedCopyText(sanitizeUnicode(hubCmd(h)),'AD hub command',null,{allowPlaceholders:false,statusEl:b});
+   await guardedCopyText(sanitizeUnicode(hubCmd(h)),'AD hub command',null,{allowPlaceholders:true,statusEl:b});
   });
   body.querySelectorAll('.adHubRef').forEach(b=>b.onclick=()=>openRef(b.dataset.ref));
   body.querySelectorAll('.adHubOpen').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
