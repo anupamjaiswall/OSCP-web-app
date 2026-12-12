@@ -1661,6 +1661,44 @@ Kya main woh registry value modify kar sakta hun jo privileged process consume k
 Kya main DLL/config/plugin influence kar sakta hun?
 </code></pre>
 </details>
+<details id="ref-13-10a-icacls-output-how-to-read-it">
+<summary>🔎 13.10A icacls Output — Kaise Padhein (Ye File Kaun Replace Kar Sakta Hai?)</summary>
+<p><code>[WIN:ACL] [WIN:ICACLS]</code></p>
+<p>Is app ka har <code>icacls</code> check ek hi sawaal ka jawab deta hai: <strong>kya ek low-privilege user is binary ko, iski directory ko, ya kisi aisi file ko modify/replace kar sakta hai jise ek privileged process chalata hai?</strong> Ise file par <em>aur</em> uski directory par chalao:</p>
+<pre class="ref-code"><code class="language-cmd">icacls "C:\path\to\service.exe"
+icacls "C:\path\to"</code></pre>
+<p><strong>Sample output, samjhaya hua:</strong></p>
+<pre class="ref-code"><code class="language-text">C:\path\to\service.exe NT AUTHORITY\SYSTEM:(I)(F)
+                       BUILTIN\Administrators:(I)(F)
+                       BUILTIN\Users:(I)(RX)
+                       Everyone:(I)(M)
+
+Successfully processed 1 files; Failed processing 0 files</code></pre>
+<p><strong>Ek line ki banawat:</strong> <code>PRINCIPAL:(inheritance flags)(rights)</code> — kaun, phir permission kahan se aayi, phir woh kya kar sakta hai. Ek principal kai lines me aa sakta hai; faisla karne se pehle <strong>saari</strong> lines padho. Sample me SYSTEM aur Administrators ke paas full control hai (normal hai), <code>BUILTIN\Users</code> sirf read/run kar sakta hai, lekin <code>Everyone:(M)</code> modify kar sakta hai — wahi aakhri line privesc ka rasta hai.</p>
+<p><strong>Rights ke akshar (aakhri bracket — yahi signal hai):</strong></p>
+<table class="ref-table"><thead><tr><th>Code</th><th>Matlab</th><th>Exam verdict</th></tr></thead><tbody>
+<tr><td><code>(F)</code></td><td>Full control</td><td><strong>Replaceable</strong> — privileged process chalata hai to privesc</td></tr>
+<tr><td><code>(M)</code></td><td>Modify — read, write, execute, delete</td><td><strong>Replaceable</strong> — hamare kaam ke liye (F) jaisa hi</td></tr>
+<tr><td><code>(W)</code></td><td>Sirf write</td><td><strong>Writable</strong> — overwrite/plant ho sakta hai; validate karo</td></tr>
+<tr><td><code>(RX)</code></td><td>Read + Execute</td><td>Sirf read/run — replaceable <strong>nahi</strong></td></tr>
+<tr><td><code>(R)</code></td><td>Sirf read</td><td>Replaceable nahi</td></tr>
+<tr><td><code>(D)</code></td><td>Delete</td><td>Delete/rename karke plant ho sakta hai — validate karo</td></tr>
+</tbody></table>
+<p>Chhote granular rights bhi dikh sakte hain: <code>(WD)</code> write data / file jodna, <code>(AD)</code> append data / subdirectory jodna, <code>(DC)</code> child delete karna, <code>(REA)</code>/<code>(WEA)</code> extended attributes read/write, <code>(X)</code> execute/traverse, <code>(S)</code> synchronize. Exam me <code>(F)</code>, <code>(M)</code> aur <code>(W)</code> hi signal hain; baaki se verdict rarely badalta hai.</p>
+<p><strong>Inheritance flags (rights se pehle wala bracket):</strong> <code>(I)</code> = parent folder se inherited; <code>(OI)</code> = object inherit, andar ki files ko milta hai; <code>(CI)</code> = container inherit, subfolders ko milta hai; <code>(IO)</code> = sirf inherit, is object par khud laagu nahi; <code>(NP)</code> = children tak aage mat badhao. <code>(I)</code> nahi hai matlab permission isi object par explicitly set hai. Inheritance batata hai permission kahan se aayi, ye nahi ki abuse ho sakta hai ya nahi — woh rights wala bracket tay karta hai.</p>
+<p><strong><code>(DENY)</code> lines:</strong> <code>BUILTIN\Users:(DENY)(W)</code> jaisi line us right ko rok deti hai, chahe dusri line allow karti ho — deny, allow ko hara deta hai. Tumhare user ya group par write/modify ka DENY hai to allow wali line rasta nahi bachayegi.</p>
+<p><strong>Kise dhoondho:</strong> apna user, <code>BUILTIN\Users</code>, <code>Everyone</code>, <code>NT AUTHORITY\Authenticated Users</code> aur <code>NT AUTHORITY\INTERACTIVE</code>. Inme se kisi ke paas service binary, uski directory, autorun binary ya scheduled-task binary par <code>(F)</code>, <code>(M)</code> ya <code>(W)</code> hai, to wahi privesc ka rasta hai: replace, overwrite ya plant karo, phir privileged process ko restart/trigger karo. Sirf <code>(RX)</code>/<code>(R)</code> matlab padh aur chala sakte ho, replace nahi — enumeration jaari rakho. SYSTEM/Administrators ke paas <code>(F)</code> hona normal hai, uska koi matlab nahi.</p>
+<p><strong>Directory vs file:</strong> <em>directory</em> par write bhi matter karta hai, chahe file khud locked down ho — tum andar ki file delete, rename ya replace kar sakte ho, ya woh DLL/config plant kar sakte ho jo process load karta hai. Sirf aakhri nahi, har path segment check karo (unquoted-path segment checks §13.17 me hain).</p>
+<p><strong>Worked verdicts:</strong></p>
+<pre class="ref-code"><code class="language-text">BUILTIN\Users:(I)(M) C:\path\to\service.exe
+  VERDICT: REPLACEABLE - Users can modify the service binary. Privesc path.
+BUILTIN\Users:(I)(RX) C:\path\to\service.exe
+  VERDICT: NOT replaceable - read + run only. Keep enumerating.
+BUILTIN\Users:(OI)(CI)(M) C:\path\to
+  VERDICT: DIRECTORY is writable - plant/replace inside it even if the
+  .exe itself is locked down. Check every path segment (see 13.17).</code></pre>
+<p>Sirf authorized, in-scope targets par use karo aur current exam rules follow karo. Jo binary replace karo uska backup rakho aur kaam ho jane par restore karo.</p>
+</details>
 <details id="ref-13-11-sebackup-serestore-sensitive-file-access">
 <summary>🔐 13.11 SeBackup / SeRestore / Sensitive File Access</summary>
 <p><code>[WIN:BACKUP]</code></p>

@@ -1682,6 +1682,44 @@ Can I modify a registry value that a privileged process consumes?
 Can I influence a DLL/config/plugin?
 </code></pre>
 </details>
+<details id="ref-13-10a-icacls-output-how-to-read-it">
+<summary>🔎 13.10A icacls Output — How to Read It (Who Can Replace This File?)</summary>
+<p><code>[WIN:ACL] [WIN:ICACLS]</code></p>
+<p>Every <code>icacls</code> check in this app answers one question: <strong>can a low-privilege user modify or replace this binary, its directory, or a file a privileged process runs?</strong> Run it on the file <em>and</em> its directory:</p>
+<pre class="ref-code"><code class="language-cmd">icacls "C:\path\to\service.exe"
+icacls "C:\path\to"</code></pre>
+<p><strong>Sample output, annotated:</strong></p>
+<pre class="ref-code"><code class="language-text">C:\path\to\service.exe NT AUTHORITY\SYSTEM:(I)(F)
+                       BUILTIN\Administrators:(I)(F)
+                       BUILTIN\Users:(I)(RX)
+                       Everyone:(I)(M)
+
+Successfully processed 1 files; Failed processing 0 files</code></pre>
+<p><strong>Anatomy of a line:</strong> <code>PRINCIPAL:(inheritance flags)(rights)</code> — who, then where the permission came from, then what they can do. One principal can appear on several lines; read <strong>all</strong> of them before deciding. In the sample, SYSTEM and Administrators have full control (normal), <code>BUILTIN\Users</code> can only read/run, but <code>Everyone:(M)</code> can modify — that last line is the privesc path.</p>
+<p><strong>Rights letters (the last bracket — this is the signal):</strong></p>
+<table class="ref-table"><thead><tr><th>Code</th><th>Meaning</th><th>Exam verdict</th></tr></thead><tbody>
+<tr><td><code>(F)</code></td><td>Full control</td><td><strong>Replaceable</strong> — privesc if a privileged process runs it</td></tr>
+<tr><td><code>(M)</code></td><td>Modify — read, write, execute, delete</td><td><strong>Replaceable</strong> — same as (F) for our purpose</td></tr>
+<tr><td><code>(W)</code></td><td>Write only</td><td><strong>Writable</strong> — overwrite/plant may work; validate</td></tr>
+<tr><td><code>(RX)</code></td><td>Read + Execute</td><td>Read/run only — <strong>not</strong> replaceable</td></tr>
+<tr><td><code>(R)</code></td><td>Read only</td><td>Not replaceable</td></tr>
+<tr><td><code>(D)</code></td><td>Delete</td><td>May delete/rename then plant — validate</td></tr>
+</tbody></table>
+<p>Granular rights you may also see: <code>(WD)</code> write data / add file, <code>(AD)</code> append data / add subdirectory, <code>(DC)</code> delete child, <code>(REA)</code>/<code>(WEA)</code> read/write extended attributes, <code>(X)</code> execute/traverse, <code>(S)</code> synchronize. In the exam, <code>(F)</code>, <code>(M)</code> and <code>(W)</code> are the signal; the rest rarely change the verdict.</p>
+<p><strong>Inheritance flags (the bracket before the rights):</strong> <code>(I)</code> = inherited from the parent folder; <code>(OI)</code> = object inherit, files inside inherit it; <code>(CI)</code> = container inherit, subfolders inherit it; <code>(IO)</code> = inherit only, does not apply to this object itself; <code>(NP)</code> = do not propagate to children. No <code>(I)</code> means the permission was set explicitly on this object. Inheritance tells you where it came from, not whether you can abuse it — the rights bracket decides that.</p>
+<p><strong><code>(DENY)</code> lines:</strong> a line like <code>BUILTIN\Users:(DENY)(W)</code> blocks that right even if another line allows it — deny beats allow. If your user or group has a DENY on write/modify, the allow line does not save the path.</p>
+<p><strong>Who to look for:</strong> your own user, <code>BUILTIN\Users</code>, <code>Everyone</code>, <code>NT AUTHORITY\Authenticated Users</code> and <code>NT AUTHORITY\INTERACTIVE</code>. If any of those has <code>(F)</code>, <code>(M)</code> or <code>(W)</code> on a service binary, its directory, an autorun binary or a scheduled-task binary, that is the privesc path: replace, overwrite or plant, then restart/trigger the privileged process. <code>(RX)</code>/<code>(R)</code> only means you can read and run it, not replace it — keep enumerating. SYSTEM/Administrators having <code>(F)</code> is normal and means nothing.</p>
+<p><strong>Directory vs file:</strong> write on the <em>directory</em> matters even if the file itself is locked down — you may be able to delete, rename or replace the file inside it, or plant a DLL/config the process loads. Check every path segment, not just the last one (unquoted-path segment checks are in §13.17).</p>
+<p><strong>Worked verdicts:</strong></p>
+<pre class="ref-code"><code class="language-text">BUILTIN\Users:(I)(M) C:\path\to\service.exe
+  VERDICT: REPLACEABLE - Users can modify the service binary. Privesc path.
+BUILTIN\Users:(I)(RX) C:\path\to\service.exe
+  VERDICT: NOT replaceable - read + run only. Keep enumerating.
+BUILTIN\Users:(OI)(CI)(M) C:\path\to
+  VERDICT: DIRECTORY is writable - plant/replace inside it even if the
+  .exe itself is locked down. Check every path segment (see 13.17).</code></pre>
+<p>Use only on authorized, in-scope targets and follow the current exam rules. Back up any binary you replace and restore it when done.</p>
+</details>
 <details id="ref-13-11-sebackup-serestore-sensitive-file-access">
 <summary>🔐 13.11 SeBackup / SeRestore / Sensitive File Access</summary>
 <p><code>[WIN:BACKUP]</code></p>
