@@ -700,6 +700,13 @@ test('copy failures are never silent and leave a persistent status (roast #885, 
  feat('src/features/strategies/ad-workbench.js',"statusEl:$('#rubeusRouteCopy')");
  feat('src/features/ad-tools/ad-hub.js','statusEl:b');
  feat('src/features/privesc/privesc-unified.js','statusEl:b');
+ /* 12 Dec 2026: reference/tool/AD-hub snippets carry $LHOST/$IP/$DOMAIN template vars (legit exported Kali vars) — placeholders must warn-and-confirm, never hard-block; only code==='placeholder' downgrades, rule blocks stay blocks, and the persistent status names the blocker. */
+ for(const s of ["'Reference snippet',null,{allowPlaceholders:true","x.name+' command',null,{allowPlaceholders:true"])ok(core.includes(s),'template-var copy path must warn-and-confirm on placeholders: '+s);
+ ok(read('src/features/ad-tools/ad-hub.js').includes("'AD hub command',null,{allowPlaceholders:true"),'AD hub copy must warn-and-confirm on placeholders');
+ ok(!core.includes('allowPlaceholders:false')&&!read('src/features/ad-tools/ad-hub.js').includes('allowPlaceholders:false'),'no copy path may hard-block template placeholders');
+ ok(core.includes("i.code==='placeholder'?{...i,sev:'warn'"),'only placeholder issues may be downgraded — rule blocks must stay blocks');
+ ok(core.includes("report(false,'',`${label} copy blocked — ${blockers.map(i=>i.title).join(' · ')}`)"),'blocked copy status must name the blocker(s), not just a count');
+ ok(core.includes("guardedCopyText(sanitizeUnicode(code.textContent),'Reference snippet'"),'reference snippet copy must sanitize Unicode like every other copy path (em-dash/section-sign comments must not hard-block)');
  /* The Bank path keeps its own persistent node (the #727 pattern this extends). */
  ok(read('src/features/exam-bank/exam-bank.js').includes("document.getElementById('examBankPathWarn')"),'Bank copyCommand must keep its persistent failure node (#727)');
 });

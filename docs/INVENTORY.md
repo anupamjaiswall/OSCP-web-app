@@ -6,15 +6,15 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,681,014 bytes (SHA-256 `046621bb0e348824d183ba877ad1fa7e59f41f02636fa350cc536733d08eb9a7`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 18,986); hard limit 3,000,000 bytes (headroom 318,986). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,681,014 bytes.
+- Built artifact: 2,680,999 bytes (SHA-256 `d3b2187c1527e972232c1fefb2e77d391c25f612a7780f376dc2d7ec68ad6a39`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 19,001); hard limit 3,000,000 bytes (headroom 319,001). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,680,999 bytes.
 
 ## Load order — single source (roast #573)
 
 - 39 scripts in `src/data/load-order.json` (late tail: last 6, derived from the template markers — see roast #743); 21 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 1,045,262 bytes (cap 1,045,262); core-app.js 376,023 bytes (cap 381,630); template 194,972 bytes (cap 194,972); reference payload 716,904 bytes (cap 716,904).
+- Total load-order JS: 1,045,247 bytes (cap 1,045,262); core-app.js 376,009 bytes (cap 381,630); template 194,972 bytes (cap 194,972); reference payload 716,904 bytes (cap 716,904).
 
 ### Scripts (load order, bytes)
 
@@ -23,14 +23,14 @@
 - `features/search/search-core.js` — 17,240
 - `app/storage-guard.js` — 9,549
 - `app/state-migration.js` — 8,388
-- `app/core-app.js` — 376,023
+- `app/core-app.js` — 376,009
 - `features/command-layer/command-stability.js` — 14,159
 - `features/strategies/windows-strategy.js` — 10,967
 - `features/strategies/linux-strategy.js` — 10,343
 - `features/strategies/ad-workbench.js` — 50,974
 - `features/strategies/ad-strategy.js` — 10,536
 - `features/privesc/privesc-unified.js` — 17,947
-- `features/ad-tools/ad-hub.js` — 15,904
+- `features/ad-tools/ad-hub.js` — 15,903
 - `features/access-truth/handoff-access-truth.js` — 58,320
 - `features/navigation/navigation-reliability.js` — 75,912
 - `features/ad-tools/ad-username-generator.js` — 9,126
