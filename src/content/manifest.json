@@ -126,8 +126,8 @@
       "sha256": "5762c69d7d3ce9ac6c5394bef0e4d465938d1d53bfb637e41b1d7faf773784ca"
     },
     "40-escalate/06-privilege-escalation.html": {
-      "bytes": 165292,
-      "sha256": "1978d7fa513707156e6e805ec64bb1fec60acb2ac7493a7477f1a80bdc6716c5"
+      "bytes": 170465,
+      "sha256": "eacad998bdb94e386dc49890fd7d8f7316f85a62aefd9150983790b0281423b2"
     },
     "50-move/07-pivot-transfer-execution.html": {
       "bytes": 41226,

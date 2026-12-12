@@ -1586,6 +1586,27 @@ REM   (target, after transfer) copy /y C:\Users\Public\shell.exe "&lt;PathName-f
 sc stop VulnService &amp;&amp; sc start VulnService
 REM RESTORE: copy /y C:\Windows\Temp\svc-orig.exe "%ORIGBIN%" (parsed from svc-backup.txt above) then restart.
 </code></pre>
+<h3>Reading <code>sc qc</code> output</h3>
+<pre class="ref-code"><code class="language-text">[SC] QueryServiceConfig SUCCESS
+
+SERVICE_NAME: VulnSvc
+        TYPE               : 10  WIN32_OWN_PROCESS
+        START_TYPE         : 2   AUTO_START
+        ERROR_CONTROL      : 1   NORMAL
+        BINARY_PATH_NAME   : C:\Program Files\Vuln App\service.exe --config C:\ProgramData\vuln.ini
+        LOAD_ORDER_GROUP   :
+        TAG                : 0
+        DISPLAY_NAME       : Vuln Service
+        DEPENDENCIES       : RpcSs
+        SERVICE_START_NAME : LocalSystem</code></pre>
+<p><strong>The four fields that decide the path:</strong></p>
+<ul>
+<li><code>BINARY_PATH_NAME</code> — what actually runs. Strip the arguments first (<code>--config ...</code> is not part of the path), then check: is the path quoted? An unquoted path with spaces (<code>C:\Program Files\Vuln App\service.exe</code>) makes Windows try <code>C:\Program.exe</code>, then <code>C:\Program Files\Vuln.exe</code>, before the real binary — a writable earlier segment is the privesc path. Quoted, or no spaces, means that trick is dead; check the binary and directory ACLs instead with <code>icacls</code> (13.11).</li>
+<li><code>SERVICE_START_NAME</code> — who it runs as. <code>LocalSystem</code> is SYSTEM, the prize. A named service account (<code>DOMAIN\svc_backup</code>) is a lateral move to that identity. A low-privilege user account is usually a dead end for privesc.</li>
+<li><code>START_TYPE</code> — when it runs, which is your trigger. <code>AUTO_START</code> runs at boot, so a reboot triggers it. <code>DEMAND_START</code> runs only when started, so you need start permission or a natural trigger. <code>DISABLED</code> will not run at all — park it.</li>
+<li><code>DEPENDENCIES</code> — services that must start first; only useful when a dependency is the writable or stoppable link in the chain.</li>
+</ul>
+<p><strong>Signal reading:</strong> <code>SERVICE_START_NAME : LocalSystem</code> plus a binary or directory writable by you, or an unquoted path with a writable earlier segment, is a privesc path. Runs as a low-privilege account means lateral movement at best, whatever the ACLs say. Validate the ACLs with <code>icacls</code> on the binary and its directory (13.11) before replacing anything, and back up the original.</p>
 </details>
 <details id="ref-13-3-scheduled-tasks-autoruns">
 <summary>📋 13.4 Scheduled Tasks &amp; Autoruns</summary>
@@ -1616,6 +1637,37 @@ reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v Shell
 <li>[ ] Startup/logon trigger</li>
 <li>[ ] Registry autorun binary writable</li>
 </ul>
+<h3>Reading <code>schtasks /query /fo LIST /v</code> output</h3>
+<pre class="ref-code"><code class="language-text">TaskName:                             \VulnTask
+Next Run Time:                        12/13/2026 9:00:00 AM
+Status:                               Ready
+Logon Mode:                           Interactive/Background
+Last Run Time:                        12/12/2026 9:00:00 AM
+Last Result:                          0
+Author:                               ACCESS\Administrator
+Task To Run:                          C:\Program Files\Vuln App\task.exe --check
+Start In:                             C:\Program Files\Vuln App
+Comment:                              N/A
+Scheduled Task State:                 Enabled
+Idle Time:                            Disabled
+Power Management:                     Stop On Battery Mode, No Start On Batteries
+Run As User:                          SYSTEM
+Delete Task If Not Rescheduled:       Disabled
+Stop Task If Runs X Hours and X Mins: 72:00:00
+Schedule:                             Scheduling data is not available in this format.
+Schedule Type:                        Daily
+Start Time:                           9:00:00 AM
+Start Date:                           12/1/2026
+End Date:                             N/A
+Days:                                 Every 1 day(s)</code></pre>
+<p><strong>The fields that decide the path:</strong></p>
+<ul>
+<li><code>TaskName</code> — the name you trigger and refer to, here <code>\VulnTask</code>.</li>
+<li><code>Task To Run</code> — what actually runs. Strip the arguments, then check the binary and its directory with <code>icacls</code> (13.11). <code>Start In</code> is the working directory — a writable working directory can be the DLL or config plant location even when the binary itself is locked down.</li>
+<li><code>Run As User</code> — who it runs as. <code>SYSTEM</code> or <code>Administrator</code> is the prize; a named service account is a lateral move; your own user is no escalation at all.</li>
+<li><code>Schedule Type</code>, <code>Start Time</code>, <code>Next Run Time</code> and <code>Status</code> — when it runs, which is your trigger. <code>Status: Ready</code> with a near Next Run Time means waiting works. If you have permission, trigger it now instead of waiting: <code>schtasks /run /tn "\VulnTask"</code>. <code>Status: Disabled</code> or a trigger months away means park it unless you can run it on demand.</li>
+</ul>
+<p><strong>Signal reading:</strong> <code>Run As User: SYSTEM</code> plus a task binary, script or directory writable by you is a privesc path — prove the write with <code>icacls</code> (13.11), back up the original, replace or plant, then trigger with <code>schtasks /run</code> or wait for the schedule. Runs as your own user, or the binary and directory are locked down, means keep enumerating.</p>
 </details>
 <details id="ref-13-18-registry-alwaysinstallelevated">
 <summary>📋 13.5 Registry &amp; AlwaysInstallElevated</summary>

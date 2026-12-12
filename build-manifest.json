@@ -73,7 +73,7 @@
     "src/content/30-active-directory/04-active-directory.html": "b01e52c6ed88e6034fa96df94fc949d73008b80be9654ed6d5f152a9839adc88",
     "src/content/30-active-directory/ad-cheat-sheet.html": "7be51513d7d8918d17f9b2cefef74ed4c0b633730935e3530d6e9fd87edcc137",
     "src/content/40-escalate/05-post-exploitation.html": "5762c69d7d3ce9ac6c5394bef0e4d465938d1d53bfb637e41b1d7faf773784ca",
-    "src/content/40-escalate/06-privilege-escalation.html": "1978d7fa513707156e6e805ec64bb1fec60acb2ac7493a7477f1a80bdc6716c5",
+    "src/content/40-escalate/06-privilege-escalation.html": "eacad998bdb94e386dc49890fd7d8f7316f85a62aefd9150983790b0281423b2",
     "src/content/50-move/07-pivot-transfer-execution.html": "1c8fcaa90f6baeb41f90bf1ed3955d8fc6be199a890a64e70e7daee7c8e68dc0",
     "src/content/50-move/08-buffer-overflow.html": "aa4df23b5846a6625b4b09462786221e0a1fc4571d63a412fe1d58985f606e4a",
     "src/content/60-finish/09-reporting-exam-references.html": "11ea2145cebf195a56681ac7e7c5648a93783d2369b7d3006dff3bc3449c3f33",
@@ -83,7 +83,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "dcbc5476ac52a04267d0409db79572d58db61b52498a87826ec586019f0ffb7d",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "b30ae5f15b4de5d91cee9c8925cc6d595b2e608ac7d409a354ba319e10c77f78",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "6947e7442088ccbacf1ead901d6cb4a6ff752f18d3d45d200959c600cb46ddbf",
+    "src/data/quality.json": "c52268689f62fe7183f48927c309217d4b10082820535cd677e6b1a7b9621e98",
     "src/data/load-order.json": "e323ad6f928d30ac08eba3e8fb17a02be455c97023720e9011e18814231bd647",
     "src/data/style-order.json": "806c59e3724ada525aba5b78d9fdb989730ea2783a7c1f1e7aaa6fdd44593d5a"
   }
