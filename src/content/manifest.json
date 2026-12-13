@@ -120,11 +120,11 @@
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 549619,
-      "sha256": "8139c485866466608108df370dd9fd13039d57912a573ec670e5fcc79c187fc8"
+      "sha256": "0b5194b18b6235bcba467b7217b4762fd6ecc8395ce1f75cd79c6586aa5253c9"
     },
     "src/content/30-active-directory/ad-commands-quick-reference.html": {
       "bytes": 140805,
-      "sha256": "13262d2718a90c94da76784542b59ec950ccc072673ec4f4017ba362b15f7ab2"
+      "sha256": "3a5db23e71ff5ee31c4b74bd44ae79e70c267786fa9e8e05e82c69db9d19a8ec"
     }
   }
 }
