@@ -99,24 +99,24 @@
       "sha256": "7fc5217755e8369ec9bbccbc9af304aed7deb05be95c90f58c5771aa5869a153"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 123803,
-      "sha256": "ad056a333dc1900d007835f275861be3b41a86fdce4d7de362dd212451c203ad"
+      "bytes": 123764,
+      "sha256": "d348852b131b9ce7025a8046c5bd650a30a18343f182c725d875ae50ac1e4a6a"
     },
     "20-access/03-web-access-credentials.html": {
       "bytes": 94757,
       "sha256": "f18bbb3e2748a005815dfe7413fe777b8a20fdf6f6ffebc626c177f969103d97"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 84642,
-      "sha256": "b01e52c6ed88e6034fa96df94fc949d73008b80be9654ed6d5f152a9839adc88"
+      "bytes": 84636,
+      "sha256": "b15e27d01a0fbae025031ff09748e6b81ae8cb2e444c762cecfb6f0172f80452"
     },
     "30-active-directory/ad-cheat-sheet.html": {
       "bytes": 11803,
       "sha256": "7be51513d7d8918d17f9b2cefef74ed4c0b633730935e3530d6e9fd87edcc137"
     },
     "40-escalate/05-post-exploitation.html": {
-      "bytes": 14272,
-      "sha256": "5762c69d7d3ce9ac6c5394bef0e4d465938d1d53bfb637e41b1d7faf773784ca"
+      "bytes": 14330,
+      "sha256": "cdde096f2ffce08554f256d1717c6d941b2ebab45e7b16264cdf8a125e771375"
     },
     "40-escalate/06-privilege-escalation.html": {
       "bytes": 170465,
