@@ -1,5 +1,5 @@
 {
-  "lateScriptCount": 6,
+  "lateScriptCount": 4,
   "scripts": [
     "app/build-meta.js",
     "app/core-utils.js",
@@ -26,19 +26,14 @@
     "features/exam-navigator/exam-navigator.js",
     "features/command-layer/command-layer.js",
     "features/scratch/scratch-architecture.js",
-    "features/passer-research/passer-research.js",
-    "features/competitive-core/competitive-core.js",
     "features/diagnostics/runtime-diagnostics.js",
     "features/diagnostics/exam-integration.js",
     "features/reference-find/reference-hydrator.js",
     "features/recovery/recovery-status.js",
     "features/reference-find/reference-reader.js",
-    "features/haptics/haptics.js",
     "features/reference-find/reference-find.js",
-    "features/passer-loop/passer-loop.js",
     "features/tooling/tooling-2026.js",
     "features/reliability-preflight/reliability-safety.js",
-    "features/import-safety/import-safety.js",
-    "app/exam-freeze.js"
+    "features/import-safety/import-safety.js"
   ]
 }

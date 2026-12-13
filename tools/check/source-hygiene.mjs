@@ -8,10 +8,10 @@ const files=loadOrder.scripts.map(s=>'src/'+s);
 const owner='src/features/import-safety/import-safety.js';
 for(const file of files){
  const src=read(file);
- if(file!==owner&&/(?:importSession|importEncrypted|importTargets)[^\n]{0,120}\.onchange\s*=|\$\(['"]#(?:importSession|importEncrypted|importTargets)['"]\)\.onchange\s*=/.test(src))throw new Error(`${file} rebinds an import control; ${owner} must be the only owner`);
+ if(file!==owner&&/(?:importSession|importTargets)[^\n]{0,120}\.onchange\s*=|\$\(['"]#(?:importSession|importTargets)['"]\)\.onchange\s*=/.test(src))throw new Error(`${file} rebinds an import control; ${owner} must be the only owner`);
 }
 const guard=read(owner);
-for(const marker of ['s.onchange=handleSessionImport','e.onchange=handleEncryptedImport','t.onchange=handleTargetImport']){
+for(const marker of ['s.onchange=handleSessionImport','t.onchange=handleTargetImport']){
   // Roast #638 (Round 2): includes() passes if the assignment appears TWICE
   // (a duplicate owner). Each assignment marker must appear exactly once.
   const count=guard.split(marker).length-1;
@@ -20,15 +20,15 @@ for(const marker of ['s.onchange=handleSessionImport','e.onchange=handleEncrypte
 // The status-check markers ($('importSession')?.onchange===...) legitimately
 // appear twice (V16 self-test + the status() reporter), so they are only
 // required to be present, not unique.
-for(const marker of ["$('importSession')?.onchange===handleSessionImport","$('importEncrypted')?.onchange===handleEncryptedImport","$('importTargets')?.onchange===handleTargetImport"])if(!guard.includes(marker))throw new Error('Import handler ownership marker missing: '+marker);
+for(const marker of ["$('importSession')?.onchange===handleSessionImport","$('importTargets')?.onchange===handleTargetImport"])if(!guard.includes(marker))throw new Error('Import handler ownership marker missing: '+marker);
 // Roast #638: the same ownership rule for the addEventListener spelling —
 // rebinding via .addEventListener('change', ...) bypasses the .onchange
 // check above and would double-fire (or steal) the transactional import.
-// The three import inputs may only be wired by the owner's .onchange
+// The two import inputs may only be wired by the owner's .onchange
 // assignments, in the owner file, nowhere else.
 for(const file of files){
   const src=read(file);
-  if(/(?:importSession|importEncrypted|importTargets)[^\n]{0,120}\.addEventListener\(\s*['"]change['"]|\$\(['"]#(?:importSession|importEncrypted|importTargets)['"]\)\.addEventListener\(\s*['"]change['"]|getElementById\(['"](?:importSession|importEncrypted|importTargets)['"]\)\?\.addEventListener\(\s*['"]change['"]/.test(src))throw new Error(`${file} rebinds an import control via addEventListener('change'); ${owner} must be the only owner`);
+  if(/(?:importSession|importTargets)[^\n]{0,120}\.addEventListener\(\s*['"]change['"]|\$\(['"]#(?:importSession|importTargets)['"]\)\.addEventListener\(\s*['"]change['"]|getElementById\(['"](?:importSession|importTargets)['"]\)\?\.addEventListener\(\s*['"]change['"]/.test(src))throw new Error(`${file} rebinds an import control via addEventListener('change'); ${owner} must be the only owner`);
 }
 // Roast #638 (Round 2): the line-local check above is evadable by a two-line
 // rebinding (const el = document.getElementById('importSession');
@@ -38,15 +38,14 @@ for(const file of files){
 for(const file of files){
   if(file===owner)continue;
   const src=read(file);
-  if(/getElementById\(\s*['"](?:importSession|importEncrypted|importTargets)['"]\s*\)[\s\S]{0,200}?\.onchange\s*=/.test(src))throw new Error(`${file} rebinds an import control across lines; ${owner} must be the only owner`);
+  if(/getElementById\(\s*['"](?:importSession|importTargets)['"]\s*\)[\s\S]{0,200}?\.onchange\s*=/.test(src))throw new Error(`${file} rebinds an import control across lines; ${owner} must be the only owner`);
 }
 const build=read('src/app/build-meta.js');if(!build.includes('const SESSION_SCHEMA_VERSION=window.OSCP_BUILD.sessionSchema'))throw new Error('Central SESSION_SCHEMA_VERSION is missing from build metadata');
 // Roast #639 (Round 2): the schema-literal ban is built from build.json's
 // CURRENT sessionSchema, not frozen at 19/16 — after a bump to 20, a
 // `version:20` / `o.version=20` literal is banned automatically. A bare
 // /\d+/ pattern would be wrong here: core-app.js legitimately stamps OLD
-// versions (o.version=9..14 migration wrappers) and the encrypted
-// container format carries version:1 — neither is the session schema.
+// versions (o.version=9..14 migration wrappers) — not the session schema.
 // The ban therefore targets the current-schema spellings only.
 const buildMeta=JSON.parse(read('src/data/build.json'));
 const cur=buildMeta.sessionSchema;
@@ -251,7 +250,7 @@ if(read('CHANGELOG.md').split('\n').filter(l=>l==='# Changelog').length!==1)thro
 // in-page script inside a template literal — newlines cannot go inside
 // it without changing the string, so the ceiling allows it).
 // browser-smoke.mjs is excluded: it was already multi-line.
-for(const f of ['import-safety-smoke','passer-loop-smoke','reference-find-smoke','reliability-smoke','session-lifecycle-smoke','tooling-smoke']){
+for(const f of ['import-safety-smoke','reference-find-smoke','reliability-smoke','session-lifecycle-smoke','tooling-smoke']){
   const lines=read('tools/smoke/'+f+'.mjs').split('\n');
   if(lines.length<50)throw new Error('Smoke file '+f+'.mjs is suspiciously short ('+lines.length+' lines); it may have been re-minified (roast #587)');
   const longest=Math.max(...lines.map(l=>l.length));

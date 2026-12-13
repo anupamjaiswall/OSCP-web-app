@@ -26,7 +26,7 @@
    b.setAttribute('aria-label','Current target: '+full); /* #926: full label for screen readers, not the ellipsised text */
  }
  function goTree(kind){
-   if(typeof switchView==='function')switchView('methodTreesView');
+   if(typeof switchView==='function')switchView('methodologyView');
    setTimeout(()=>window.OSCP_TREE_READER?.show?.(kind),30);
  }
  function route(kind){

@@ -11,8 +11,6 @@
     "features/exam-navigator/exam-navigator.css",
     "features/command-layer/command-layer.css",
     "features/scratch/scratch-architecture.css",
-    "features/passer-research/passer-research.css",
-    "features/competitive-core/competitive-core.css",
     "features/diagnostics/runtime-diagnostics.css",
     "features/diagnostics/exam-integration.css",
     "features/reference-find/reference-reader.css",

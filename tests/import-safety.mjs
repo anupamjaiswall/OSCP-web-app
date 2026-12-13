@@ -24,7 +24,7 @@ let state={memory:'old',store:{a:'old',b:'old'}},writes=0,rollbackCount=0;const 
 // Roast #565: the untested exports. parseBackupText's default gate is
 // the EFFECTIVE limit (budget-minus-used, roast #678), not the 8 MB
 // ceiling — the 8 MB figure below is the absolute ceiling only.
-// restorePreview counts, decryptErrorMessage, canonical/sameValue and
+// restorePreview counts, canonical/sameValue and
 // the byte counters — including the oversized-file path and the headroom
 // decision that guards the 5 MB budget.
 assert(!core.parseBackupText('x'.repeat(8_000_001)).ok&&core.parseBackupText('x'.repeat(8_000_001)).code==='oversized','8 MB+ text must fail the default parse gate with code oversized');
@@ -35,9 +35,6 @@ assert(preview.incoming.targets===core.inspectBackupObject(v19).stats.targets,'r
 assert(preview.incoming.credentials===core.inspectBackupObject(v19).stats.credentials,'restorePreview incoming credential count must match inspect stats');
 assert(Array.isArray(preview.added)&&Array.isArray(preview.removed),'restorePreview must list added/removed target ids');
 assert(typeof core.previewConfirmText==='function'&&core.previewConfirmText(preview,'test').includes('Incoming:'),'restorePreview confirm text must summarise the counts');
-const authErr=new Error('decrypt failed');authErr.name='OperationError';
-assert(core.decryptErrorMessage(authErr).startsWith('Wrong passphrase'),'wrong-passphrase errors must become the actionable message');
-assert(core.decryptErrorMessage(new Error('Malformed encrypted backup container'))==='Malformed encrypted backup container','non-auth decrypt errors must keep their useful message');
 assert(core.sameValue({b:1,a:2},{a:2,b:1}),'canonical comparison must ignore key order');
 assert(!core.sameValue({a:1},{a:2}),'canonical comparison must detect value differences');
 assert(core.byteLength('abc')===3&&core.byteLength('é')===2,'byteLength must count UTF-8 bytes, not UTF-16 units');

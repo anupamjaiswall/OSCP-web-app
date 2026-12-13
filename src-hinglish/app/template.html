@@ -28,10 +28,6 @@
 <style id="v25ExamCommandLayerStyles">/* @inject:style:features/command-layer/command-layer.css */</style>
 
 <style id="v26ScratchArchitectureStyles">/* @inject:style:features/scratch/scratch-architecture.css */</style>
-
-<style id="v27PasserResearchStyles">/* @inject:style:features/passer-research/passer-research.css */</style>
-
-<style id="v28CompetitiveCoreStyles">/* @inject:style:features/competitive-core/competitive-core.css */</style>
 <style id="v34RuntimeDiagnosticsStyles">/* @inject:style:features/diagnostics/runtime-diagnostics.css */</style>
 <style id="v33ExamIntegrationStyles">/* @inject:style:features/diagnostics/exam-integration.css */</style>
 <style id="referenceReaderStyles">/* @inject:style:features/reference-find/reference-reader.css */</style>
@@ -52,7 +48,7 @@
 .oscpCorruptHead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
 .oscpCorruptRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .oscpCorruptRaw{flex-basis:100%;max-height:160px;overflow:auto;white-space:pre-wrap;font-size:12px;background:#070a0f;border:1px solid var(--line);border-radius:8px;padding:8px}
-#stuckTopTimer,#evidenceHeaderTimer{white-space:nowrap;font-size:13px}
+#stuckTopTimer{white-space:nowrap;font-size:13px}
 #stuckTopTimer.expired{border-color:#c0392b;color:#ffb3ab}
 .readinessChip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:13px;margin:2px 4px 2px 0}
 .readinessChip.good{border-color:#2f7a55;color:#7ddba8}
@@ -104,11 +100,7 @@
    <label><span>Agla faisla-kun test</span><textarea id="workNextTest" placeholder="Ek test jo hypothesis ko pakka confirm ya khatm kar sake."></textarea></label>
    <label class="workWide"><span>Wapas aane ka trigger</span><textarea id="workReturn" placeholder="Sirf tab wapas aao jab ye exact evidence/prerequisite dikhe."></textarea></label>
   </div>
-  <div class="attemptLedgerPanel">
-   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">Try kiya / result ka ledger</h3><div class="muted">Branch record karo, har keystroke nahi. Exact repeat add karne se pehle flag ho jata hai.</div></div><span id="attemptStreak" class="attemptStreak">0 non-progress</span></div>
-   <div class="attemptEntryGrid"><input id="attemptAction" autocomplete="off" placeholder="Kya test kiya? jaise SMB auth as CORP\alice (secret mat likho)" aria-label="Attempt — kya test kiya?"><select id="attemptOutcome" aria-label="Attempt ka outcome"><option value="evidence">naya evidence</option><option value="success">kaam kiya / rasta khula</option><option value="negative">faisla-kun negative</option><option value="blocked">ruka hua / prerequisite missing</option></select><input id="attemptResult" autocomplete="off" placeholder="Exact result / error / isse kya prove hua" aria-label="Attempt ka result — exact result ya error"><button class="btn primary" id="attemptAdd" type="button">Attempt log karo</button></div>
-   <div id="attemptDuplicateHint" class="attemptDuplicateHint" role="status" aria-live="polite" aria-atomic="true"></div><div id="attemptLedgerList" class="attemptLedgerList" aria-label="Attempt ledger"></div>
-  </div>
+  
   <div class="workStateFooter"><div class="tiny" id="workStateSaved">Har target ke liye locally save hota hai.</div><div class="row"><button class="btn" id="workCopyPacket" type="button">Rotation packet copy karo</button><button class="btn" id="workClearState" type="button">State saaf karo</button><button class="btn primary" id="workSaveClose" type="button">Save karke band karo</button></div></div>
  </div>
 </div>
@@ -139,7 +131,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <div class="examHelpHead"><div><h2 id="examHelpTitle" style="margin:0">Exam navigation help</h2><div class="muted">Browser-safe navigation ke liye G → key use karo. Is guide ke liye ? dabao.</div></div><button class="btn" id="examHelpClose" type="button" aria-label="Help band karo">×</button></div>
   <p class="muted" style="margin:8px 0 12px"><b>Bharosemand browser shortcuts:</b> tap <kbd>G</kbd>, use chhodo, phir do second ke andar agli key tap karo. Dono keys ek saath mat dabaye rakho. Ye page par kaam karte hain (input me type karte waqt nahi). Alt+letter aur G→letter alag-alag maps hain — ek hi letter ka matlab alag ho sakta hai. Neeche wale <kbd>Alt</kbd> shortcuts shayad kaam na karein — isliye <kbd>G</kbd>→key use karo — kyunki tumhara browser/OS unhe reserve kar sakta hai.</p>
   <div class="examHelpGrid">
-   <div class="examHelpKey"><kbd>G</kbd> → <kbd>W</kbd><br><b>Hypothesis Workbench</b><div class="muted">Rank ki hui hypotheses, unki kill conditions ke saath.</div></div>
+   
    <div class="examHelpKey"><kbd>G</kbd> → <kbd>A</kbd><br><b>AD — Ek Jagah</b><div class="muted">12-step AD chain.</div></div>
    <div class="examHelpKey"><kbd>G</kbd> → <kbd>C</kbd><br><b>Exam Clock</b><div class="muted">Countdown par jao.</div></div>
    <div class="examHelpKey"><kbd>G</kbd> → <kbd>T</kbd><br><b>Method Trees</b><div class="muted">Linux / Windows / AD flows.</div></div>
@@ -188,7 +180,6 @@ Return trigger:" aria-label="Quick exam note"></textarea>
     <button class="btn" id="navForwardBtn" type="button" title="App ke agle view par aage (Alt+Right)" aria-label="Aage">Aage</button>
   </div>
   <button class="btn bad" id="stuckTopTimer" type="button" hidden aria-live="polite" title="Stuck timer — 20 min koi naya evidence nahi → park karo, 90 min par hard pivot. Dobara kholne ke liye click karo.">STUCK 20:00</button>
-  <button class="btn" id="evidenceHeaderTimer" type="button" hidden aria-live="polite" title="Evidence rotation timer. Start rotation card kholne ke liye click karo.">Evidence --:--</button>
   <label class="topThemeControl" title="Theme — ek control, ek saved value, poori app">Theme <select id="themePickerTop" aria-label="Website theme chuno"><option value="parchment">Vintage parchment</option><option value="paper">Light</option><option value="dusk">Dark</option></select></label>
   <button class="btn bad" id="examStuckBtn" type="button" title="Stuck reset — 20 min park rule (Alt+0)" aria-label="Stuck reset — 20 min park rule, Alt+0" aria-haspopup="dialog">↺ STUCK <span class="topBarKey">Alt+0</span></button>
   <button class="btn good" id="examBankBtn" type="button" title="Score-safe proof banking (Alt+B)" aria-label="Score-safe proof banking, Alt+B" aria-haspopup="dialog">✓ BANK <span class="topBarKey">Alt+B</span></button>
@@ -210,7 +201,6 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <button class="navbtn" data-view="toolArsenalView" type="button">🧰 Best Tools</button>
   <div class="navSectionLabel">Phase 1 · Enumerate</div>
   <button class="navbtn" data-view="serviceRouterView" type="button">⚡ Service Router</button>
-  <button class="navbtn" data-view="methodTreesView" type="button">🌳 Method Trees</button>
   <div class="navSectionLabel">Phase 2 · Access</div>
   <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-post-shell-enumeration">Post-Shell Enumeration</button>
   <div class="navSectionLabel">Phase 3 · AD — Ek Jagah se shuru karo</div>
@@ -230,40 +220,21 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <button class="navbtn" data-view="reportsView" type="button">📝 Evidence & Report</button>
   <button class="btn modeToggle" id="advancedToggle" type="button" aria-pressed="false">Saare views dikhao</button>
   <div class="navsep advancedNav"></div>
-  <button class="navbtn" data-view="dashboardView" type="button">Cockpit — points &amp; progress</button>
-  <button class="navbtn" data-view="operatorView" type="button">➜ Expert Operator — advanced tools</button>
-  <button class="navbtn" data-view="coverageView" type="button">✅ Coverage Audit</button>
   <button class="navbtn" data-view="debtView" type="button">🔑 Credentials — untested</button>
-  <button class="navbtn" data-view="hypothesisView" type="button">⚗ Hypothesis Workbench</button>
-  <button class="navbtn" data-view="correlationView" type="button">↔ Saare Targets — compare karo</button>
-  <button class="navbtn" data-view="auditView" type="button">📄 Report Check — consistency</button>
-  <button class="navbtn" data-view="sanityView" type="button">⚠ Missed Edges — kya chhoot gaya</button>
-  <button class="navbtn" data-view="regressionView" type="button">⚗ Decision Check — purane faisle</button>
-  <button class="navbtn" data-view="freshnessView" type="button">🕒 Freshness — kya ye purana ho gaya?</button>
   <button class="navbtn" data-view="clockView" type="button">⏱️ Exam Clock</button>
   <button class="navbtn" data-view="revertView" type="button">♻️ Revert &amp; Incidents</button>
   <button class="navbtn" data-view="submissionView" type="button">📦 Submission Gate</button>
-  <button class="navbtn" data-view="compatView" type="button">⚙ Tool Compatibility</button>
   <button class="navbtn" data-view="v16HighSignalView" type="button">⚡ High-Signal — abhi kya matter karta hai</button>
-  <button class="navbtn" data-view="v15ReliabilityView" type="button">↔ Reliability — app health checks</button>
   <button class="navbtn" data-view="v15ChainView" type="button">🔗 Causal Chain — ye kyun hua</button>
   <button class="navbtn" data-view="v15DisasterView" type="button">🚨 Disaster Mode — jab sab toot jaye</button>
-  <button class="navbtn" data-view="v15SelfTestView" type="button">✅ Self-Test — app check karo</button>
   <button class="navbtn" data-view="searchView" type="button">🔎 Search</button>
-  <button class="navbtn" data-view="targetsView" type="button">🎯 Target Tracker</button>
   <button class="navbtn" data-view="intakeView" type="button">📥 Scan Intake</button>
-  <button class="navbtn" data-view="boardView" type="button">📊 Exam Board</button>
-  <button class="navbtn" data-view="commandsView" type="button">⌨️ Command Builder</button>
   <button class="navbtn" data-view="analyzerView" type="button">★ Output Analyzer</button>
   <button class="navbtn" data-view="vaultView" type="button">🗂️ Evidence Vault</button>
   <button class="navbtn" data-view="guardView" type="button">🛡️ Scope & Rule Guard</button>
   <button class="navbtn" data-view="journalView" type="button">📜 Command Journal</button>
   <button class="navbtn" data-view="credentialsView" type="button">🔐 Credentials — Matrix</button>
-  <button class="navbtn" data-view="graphView" type="button">🕸️ Attack Graph</button>
   <button class="navbtn" data-view="sessionView" type="button">💾 Session backup</button>
-  <button class="navbtn" data-view="playbooksView" type="button">🗺️ Playbooks</button>
-  <button class="navbtn" data-view="decoderView" type="button">👁️ Output Decoder</button>
-  <button class="navbtn" data-view="evidenceView" type="button" aria-label="Evidence Packet">📸 Evidence Packet</button>
   <button class="navbtn" data-view="settingsView" type="button">⚙️ Settings</button>
   <div class="navsep"></div>
   <div class="tiny">Embedded current exam reference<br>Self-contained HTML<br>Koi external assets nahi</div>
@@ -300,7 +271,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <div class="simpleFlow">
     <div class="simpleStep"><b><span class="num">0</span>Setup</b>Yahan se shuru karo, rules lock, clock.<br><button class="btn primary" type="button" data-switchview="methodologyView">Yahan se shuru karo →</button></div>
     <div class="simpleStep"><b><span class="num">1</span>Enumerate</b>Full scan, phir har service.<br><button class="btn" type="button" data-switchview="serviceRouterView">Service Router →</button></div>
-    <div class="simpleStep"><b><span class="num">2</span>Access</b>Web, credentials, shells.<br><button class="btn" type="button" data-view="referenceView" data-openref="ref-6-1-web-pentest-methodology-full-checklist">Web access →</button> <button class="btn" type="button" data-switchview="methodTreesView">Method Trees →</button></div>
+    <div class="simpleStep"><b><span class="num">2</span>Access</b>Web, credentials, shells.<br><button class="btn" type="button" data-view="referenceView" data-openref="ref-6-1-web-pentest-methodology-full-checklist">Web access →</button></div>
     <div class="simpleStep"><b><span class="num">3</span>AD</b>Graph, Kerberos, edges, CS.<br><button class="btn primary" type="button" data-switchview="adHubView">AD — Ek Jagah →</button> <button class="btn" type="button" data-switchview="bloodhoundAclView">BloodHound ACL →</button> <button class="btn" type="button" data-switchview="adCommandsQuickRefView">AD Commands →</button> <button class="btn" type="button" data-switchview="adStrategyView">🛠 AD tools →</button></div>
     <div class="simpleStep"><b><span class="num">4</span>Escalate</b>Linux / Windows privesc — ek jagah, wahi 12 steps.<br><button class="btn primary" type="button" data-switchview="privescUnifiedView">PrivEsc — Ek Jagah →</button></div>
     <div class="simpleStep"><b><span class="num">5</span>Move</b>Pivot, transfer, execution.<br><button class="btn" type="button" data-view="referenceView" data-openref="ref-14-2-modern-pivot-tool-selection">Pivot &amp; transfer →</button></div>
@@ -336,7 +307,6 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <details class="startDetails"><summary>Points bank karne ke 5 steps dikhao</summary><div id="simplePointProtectionStatus" class="pointStatus">Koi active target nahi. Is gate ko state-aware banane ke liye current exam target add karo.</div>
    <div class="pointRail"><div><b>1 · Interactive raho</b>Target shell khula rakho. Web shell ya download/copy kiya flag valid proof nahi hai.</div><div><b>2 · Wahin padho</b><code>cat</code>/<code>type</code> original absolute flag path par use karo.</div><div><b>3 · Ek screenshot</b>Poora flag contents + target IP dikhao, iske zariye: <code>ip addr</code>, <code>ifconfig</code>, ya <code>ipconfig</code>.</div><div id="proofSubmissionVerifyGuard"><b>4 · Submit + compare karo</b>Attack window khatm hone se pehle exact value control panel me daalo, phir use original shell output se character-by-character compare karo. <strong>Control panel ye validate nahi karta ki submitted proof sahi hai ya nahi.</strong></div><div><b>5 · Reproducible banao</b>Ek unique screenshot name save karo (<code>TARGET_local_YYYYMMDD-HHMMZ.png</code> / <code>TARGET_proof_YYYYMMDD-HHMMZ.png</code>, UTC), exact commands, path, source URL aur exploit changes ke saath.</div></div></details>
   </div>
-  <div class="card span12"><h2>Evidence rotation timer</h2><div class="timer" id="simpleTimerDisplay">00:00</div><div class="muted" id="simpleTimerMsg" aria-live="polite">Ready — ek hypothesis test karte waqt start karo</div><div class="progress" style="margin:12px 0"><div class="bar" id="simpleTimerBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Evidence rotation progress"></div></div><p>Tab tak ruko jab tak tests naya evidence de rahe hain. Limit par — ya do failed faisla-kun tests ke baad — missing prerequisite likho, path park karo, aur rotate karo.</p><p class="tiny">Rule ye hai: <b>20 min koi naya evidence nahi → park · 90 min hard pivot.</b> Do timers ise alag tareeke se enforce karte hain — ye evidence timer ek hypothesis par laga time track karta hai; Stuck timer 20/90 rule enforce karta hai.</p><div class="row simpleTimerControls"><label>Limit <input id="simpleRotateMinutes" type="number" min="10" max="120" value="20" aria-label="Rotation limit, minutes me"> min</label><button class="btn good" id="simpleTimerStart" type="button">Start</button><button class="btn" id="simpleTimerPause" type="button">Pause karo</button><button class="btn bad" id="simpleTimerReset" type="button">Reset karo</button></div></div>
   <div class="card span12"><h2>Mere paas ye hai — ab aage kya?</h2><div class="simpleDecisionGrid">
    <div class="decisionRow"><h3>Sirf ek IP</h3><div>Full TCP scan, saath me quick focused scan, phir targeted UDP jab host ka role use justify kare. Raw output save karo.</div><button class="btn" data-openref="ref-3-1-nmap-workflow-fast-default-adaptive-rate" type="button">Exact scan flow →</button></div>
    <div class="decisionRow"><h3>Ek port ya service</h3><div>Native client use karo. Anonymous/default/known credentials test karo aur access, role, data aur agla manual proof record karo.</div><button class="btn" data-openref="ref-4-service-enumeration-every-port" type="button">Service playbooks →</button></div>
@@ -355,7 +325,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <div class="decisionRow"><h3>Shell hai, escalation nahi</h3><div>Identity aur privileges dobara check karo. Writable privileged execution, credentials aur internal-only services ko kernel exploits se upar rakho.</div><button class="btn" data-openref="ref-12-31-linux-practical-attack-trees-finding-validation-path" type="button">Escalation trees →</button></div>
    <div class="decisionRow"><h3>Credential fail ho raha hai</h3><div>Authentication aur authorization ko alag rakho; domain/user format, DNS/time aur protocol theek karo. Dobara try karne se pehle lockout risk check karo.</div><button class="btn" data-openref="ref-8-password-attacks-credential-abuse" type="button">Credential reset →</button></div>
    <div class="decisionRow"><h3>Pivot toota hua hai</h3><div>Pivot host se reachability prove karo, phir tunnel session, route aur connection direction verify karo.</div><button class="btn" data-openref="ref-14-2-modern-pivot-tool-selection" type="button">Pivot reset →</button></div>
-   <div class="decisionRow"><h3>Tool fail ho raha hai</h3><div>Error aur local help padho, ek native/manual request karo, phir sirf ek alternate implementation try karo.</div><button class="btn" data-switchview="compatView" type="button">Fallback ladder →</button></div>
+   <div class="decisionRow"><h3>Tool fail ho raha hai</h3><div>Error aur local help padho, ek native/manual request karo, phir sirf ek alternate implementation try karo.</div></div>
    <div class="decisionRow"><h3>Root / SYSTEM mil gaya</h3><div>Exploitation roko. Interactive shell me proof + IP capture karo, flag submit karo, aur report notes abhi poore karo.</div><button class="btn" data-switchview="reportsView" type="button">Evidence gate →</button></div>
   </div></div>
   <div class="card span12" id="v21RevertGuard" style="padding:12px 16px;border-color:#7a6030">
@@ -444,62 +414,22 @@ credential → DNS/time/DC → SMB/LDAP/WinRM/RDP
 </section>
 
 <script>window.__OSCP_PARSE_STAGE__='dashboard';</script>
-<section id="dashboardView" class="view">
-<div id="v16StorageWarning" class="card" style="display:none;border-color:var(--warn);margin-bottom:12px"><b>⚠ Browser storage available nahi hai.</b><div class="tiny">Console temporary in-memory state ke saath chal raha hai. Ek exported/encrypted session backup rakho kyunki ye tab band karne se state kho sakta hai.</div></div>
- <div class="hero"><div><h1>Exam Cockpit</h1><div class="muted">Observation → sabse high-signal agla check → validate → exploit → evidence → dobara enumerate. App state freshness aur reportability bhi verify karta hai. Cockpit clocks aur status hai — points aur rotation ke liye Exam Board use karo.</div></div><div class="chips"><span class="chip">EXAM MODE</span><span class="chip">Sirf local</span><span class="chip">OFFLINE REFERENCE</span></div></div>
- <div class="grid">
-  <div class="card span8"><h2>Mere paas hai…</h2><div class="quickgrid" id="quickActions"></div></div>
-  <div class="card span4"><h2>Rotation</h2><div class="timer" id="timerDisplay">00:00</div><div class="muted" id="timerMsg">Koi timer nahi chal raha</div><div class="progress" style="margin:12px 0"><div class="bar" id="timerBar"></div></div><div class="row"><select id="timerTarget" aria-label="Rotation timer ke liye active target"><option value="">Target / surface</option></select><input id="rotateMinutes" type="number" min="10" max="120" value="20" style="width:76px" aria-label="Rotation timer ki lambai, minutes me"><button class="btn good" id="timerStart" type="button">Start</button><button class="btn" id="timerPause" type="button">Pause karo</button><button class="btn bad" id="timerReset" type="button">Reset karo</button></div></div>
-  <div class="card span6"><h2>20-second loop</h2><div class="flow"><span class="step">Observation</span><span class="arrow">→</span><span class="step">Isse kya prove hota hai?</span><span class="arrow">→</span><span class="step">Agla check ≤5m?</span><span class="arrow">→</span><span class="step">Naya evidence?</span></div><p class="muted">Agar do critical exploit prerequisites abhi bhi unknown hain, to “phir bhi try karne” ke bajaye enumerate karo.</p></div>
-  <div class="card span6"><h2>Aage badhne se pehle proof</h2><div class="checks"><label class="check"><input type="checkbox"> proof file original jagah se</label><label class="check"><input type="checkbox"> target IP dikh raha hai</label><label class="check"><input type="checkbox"> interactive shell</label><label class="check"><input type="checkbox"> flag submit kar diya</label><label class="check"><input type="checkbox"> exact commands record kar liye</label><label class="check"><input type="checkbox"> exploit modifications save kar liye</label></div></div>
-  <div class="card span12"><h2>Active placeholders</h2><div class="chips" id="placeholderChips"></div><p class="muted">Full reference ke commands tumhari local placeholder values ke saath render hote hain. Password default me session-only hai.</p></div>
-  <div class="card span7"><h2>⭐ Pinned Reference</h2><div id="favoriteList"><div class="muted">Kaam ke search results pin karo, wo yahan rahenge.</div></div></div>
-  <div class="card span5"><h2>Keyboard-first</h2><div class="shortcutGrid"><div class="shortcut"><b>Ctrl K</b><br>Search</div><div class="shortcut"><b>Alt 1</b><br>Start</div><div class="shortcut"><b>Alt M</b><br>Method</div><div class="shortcut"><b>Alt 2</b><br>Workspace</div><div class="shortcut"><b>Alt 3</b><br>Credentials</div><div class="shortcut"><b>Alt 4</b><br>Reports</div><div class="shortcut"><b>Alt 5</b><br>Reference</div><div class="shortcut"><b>Alt 6</b><br>Tools</div><div class="shortcut"><b>Alt W</b><br>Windows</div><div class="shortcut"><b>Alt P</b><br>Command palette</div><div class="shortcut"><b>Alt K</b><br>Clock</div><div class="shortcut"><b>Alt Left</b><br>Peeche</div><div class="shortcut"><b>Alt Right</b><br>Aage</div></div></div>
-  <div class="card span12"><h2>🎯 Active Target</h2><div id="activeTargetSummary" class="muted">Koi active target nahi. Workspace me ek add/select karo.</div></div>
-  <div class="card span7"><h2>↩ Active Target resume karo</h2><div id="cockpitResume" class="muted">Koi active target nahi hai.</div></div>
-  <div class="card span5"><h2>SOS Recovery</h2><div id="cockpitRecovery" class="muted">Autosnapshot status available nahi hai.</div><button class="btn" id="cockpitSnapshotNow" style="margin-top:8px" type="button">Restore point banao</button></div>
-  <div class="card span7"><h2>🛡️ Command Guard</h2><div id="cockpitGuard" class="muted">Command linting enable karne ke liye scope configure karo.</div><button class="btn" id="openGuard" style="margin-top:8px" type="button">Guard kholo →</button></div>
-  <div class="card span12"><h2>➜ Expert Attention Queue</h2><div id="cockpitAttention" class="muted">Abhi koi active operator queue nahi hai.</div><button class="btn primary" id="openOperator" style="margin-top:8px" type="button">Expert Operator kholo →</button></div>
-  <div class="card span5"><h2>📊 Exam Board</h2><div id="cockpitScore" class="muted">Koi scoring configure nahi hai.</div><button class="btn" id="openBoard" style="margin-top:8px" type="button">Board kholo →</button></div>
- </div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='search';</script>
 <section id="searchView" class="view"><div class="hero"><div><h1>Search</h1><div class="muted">Title/tag matches body-text matches se upar rank hote hain. Kahin bhi Ctrl+K dabao. Enter se best match khulta hai, ↑/↓ se results ke beech move karo, Esc se focus wapas wahin jata hai jahan tum the.</div></div></div><div id="searchStats" class="muted" role="status" aria-live="polite" aria-atomic="true" style="margin-bottom:10px"></div><div class="searchResults" id="searchResults" role="region" aria-label="Search results"></div></section>
 
 <script>window.__OSCP_PARSE_STAGE__='targets';</script>
-<section id="targetsView" class="view"><div class="hero"><div><h1>Target State Tracker</h1><div class="muted">Progress is browser me localStorage se persist hota hai. Secrets sirf tab persist hote hain jab tum khud explicitly enable karo.</div></div><div class="row"><button class="btn primary" id="addTarget" type="button">+ Target</button><button class="btn" id="exportTargets" type="button">JSON export karo (secrets nahi)</button><label class="btn">JSON import karo<input type="file" id="importTargets" accept="application/json" hidden></label></div></div><div class="targetList" id="targetList"></div></section>
+
 
 
 
 
 <script>window.__OSCP_PARSE_STAGE__='operator';</script>
-<section id="operatorView" class="view">
- <div class="hero"><div><h1>Expert Operator Mode</h1><div class="muted">Exam ke liye ek screen: points bank karo, credentials test karo, mazboot hypotheses validate karo, enumeration gaps band karo, phir rotate karo. Deterministic aur offline.</div></div><div class="row"><select id="operatorTarget" aria-label="Expert Operator ke liye active target"></select><button class="btn" id="operatorOpenWorkspace" type="button">Workspace →</button></div></div>
- <div class="operatorGrid">
-  <div class="card op12"><div class="phaseStrip" id="operatorPhases"></div></div>
-  <div class="card op8"><div class="row" style="justify-content:space-between"><h2>🚨 Attention Queue</h2><span id="attentionCount" class="chip"></span></div><div id="attentionQueue"></div></div>
-  <div class="card op4"><h2>★ Kabhi-na-tootne wali methodology</h2><div id="operatorRules"></div></div>
-  <div class="card op7"><h2>🎯 Current target resume</h2><div id="operatorResume"></div><h2 style="margin-top:14px">High-signal facts</h2><div id="operatorSignals" class="highSignal"></div></div>
-  <div class="card op5"><h2>🏁 Box closure</h2><div id="operatorClosure" class="closure"></div><div id="closureAdvice" class="muted" style="margin-top:9px"></div></div>
-  
-  
-  <div class="card op7"><h2>⚠ Missed edges / contradictions</h2><div id="operatorSanity" class="muted"></div></div>
-  <div class="card op5"><h2>🕒 Knowledge freshness</h2><div id="operatorFreshness" class="muted"></div></div>
-  <div class="card op7"><h2>♻️ Revert / incident state</h2><div id="operatorReverts" class="muted"></div></div>
-  <div class="card op5"><h2>⏱️ Exam clock</h2><div id="operatorClock" class="muted">Configure nahi hai.</div></div>
-  <div class="card op7"><h2>⚗ Abhi ki best hypotheses</h2><div id="operatorHypotheses" class="muted"></div></div>
-  <div class="card op5"><h2>🅿️ Park / Continue Gate</h2><div id="operatorParkGate" class="parkGate"></div></div>
-  <div class="card op12"><h2>💰 Risk par points</h2><div id="operatorPointsRisk" class="pointsRisk"></div></div>
-  <div class="card op12"><h2>⏱️ Rotation / thakaan discipline</h2><div class="row"><label>Evidence clock <input id="expertRotation" type="number" min="20" max="120" value="30" style="width:70px" aria-label="Expert rotation minutes"> min</label><label>Lambe break ka reminder <input id="expertBreak" type="number" min="60" max="360" value="120" style="width:70px" aria-label="Expert break minutes"> min</label><button class="btn" id="saveExpertPrefs" type="button">Save karo</button><span id="operatorClockNote" class="muted"></span></div><div class="operatorRule"><strong>Isliye rotate karo kyunki evidence badalna ruk gaya, isliye nahi ki stopwatch beep kar gaya.</strong> Sirf tab ruko jab tum us exact prerequisite ka naam le sako jise tum agla validate kar rahe ho.</div><div class="operatorRule"><strong>Root/SYSTEM ke baad:</strong> evidence → submit → notes → chhota break → agla target. Solved machine ko “explore” karte mat raho.</div></div>
- </div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='coverage';</script>
-<section id="coverageView" class="view">
- <div class="hero"><div><h1>Service Coverage Audit</h1><div class="muted">Har imported open service ko tumhare command journal aur manual coverage checks se compare karta hai. Nmap service names non-standard ports par bhi pehchane jate hain; asal me unknown ports explicit coverage debt ke roop me dikhte rehte hain.</div></div><div class="row"><select id="coverageTarget" aria-label="Coverage audit ke liye active target"></select><button class="btn" id="coverageOpenOperator" type="button">Expert Operator →</button></div></div>
- <div id="coverageSummary" class="card"></div><div id="coverageBody"></div>
-</section>
+
 
 <section id="debtView" class="view">
  <div class="hero"><div><h1>Credentials — Debt (untested)</h1><div class="muted">Har discovered credential kaam paida karta hai. Ye view wo valid/new credentials dikhata hai jinke tumhare targets par abhi bhi relevant untested services hain.</div></div><button class="btn" id="debtOpenMatrix" type="button">Credentials — Matrix kholo →</button></div>
@@ -507,54 +437,18 @@ credential → DNS/time/DC → SMB/LDAP/WinRM/RDP
 </section>
 
 
-<section id="hypothesisView" class="view">
- <div class="hero"><div><h1>Hypothesis Workbench</h1><div class="muted">Finding plan nahi hota. Current evidence ko ranked hypotheses me badla jata hai — prerequisites, kill conditions aur ek agle validation step ke saath.</div></div><div class="row"><select id="hypTarget" aria-label="Hypothesis workbench ke liye active target"></select><button class="btn" id="hypOpenOperator" type="button">Expert Operator →</button></div></div>
- <div class="card"><div class="row" style="justify-content:space-between"><div><b>Rule:</b> ek hypothesis ko time sirf tab milta hai jab evidence badal raha ho ya ek precise prerequisite bacha ho.</div><button class="btn" id="refreshHypotheses" type="button">Dobara compute karo</button></div></div>
- <div id="hypothesisBody" class="hypGrid"></div>
-</section>
-
-<section id="correlationView" class="view">
- <div class="hero"><div><h1>Cross-Target Correlation</h1><div class="muted">Experienced operators machines ko alag-thalag islands nahi maante. Poore exam me credentials, usernames, products, versions, subnets aur access states ko correlate karo.</div></div><button class="btn" id="corrOpenDebt" type="button">Credentials — Debt (untested) →</button></div>
- <div class="card"><div id="correlationStats" class="pointsRisk"></div></div>
- <div id="correlationBody" class="corrGrid" style="margin-top:12px"></div>
-</section>
-
-<section id="auditView" class="view">
- <div class="hero"><div><h1>Report / Bankability Consistency Audit</h1><div class="muted">Man me points ginne se pehle, target state, evidence, report, journal aur known target identities me contradictions check karo.</div></div><div class="row"><select id="auditTarget" aria-label="Consistency audit ke liye active target"></select><button class="btn primary" id="auditOpenReport" type="button">Report kholo →</button></div></div>
- <div class="auditGrid">
-  <div class="card opsSpan4"><h2>Bankability</h2><div id="auditScore" class="bankScore">0%</div><div id="auditScoreText" class="muted"></div></div>
-  <div class="card opsSpan8"><h2>Risk-par-points summary</h2><div id="auditRiskSummary" class="pointsRisk"></div></div>
-  <div class="card opsSpan12"><h2>Consistency findings</h2><div id="auditIssues"></div></div>
-  <div class="card opsSpan12"><h2>Known identities</h2><div id="auditKnownTargets" class="targetStrip"></div></div>
- </div>
-</section>
 
 
-<section id="sanityView" class="view">
- <div class="hero"><div><h1>Missed-Edge / Contradiction Detector</h1><div class="muted">Detector ports, role, signals, credential state, hypotheses, path, evidence aur scoring compare karta hai. Wo aisi state dhoondhta hai jise experienced operator kahega “ye baat jam nahi rahi.”</div></div><div class="row"><select id="sanityTarget" aria-label="Missed-edge detector ke liye active target"></select><button class="btn" id="sanityOpenWorkspace" type="button">Workspace →</button></div></div>
- <div class="card"><div id="sanityMetrics" class="regSummary"></div></div>
- <div id="sanityBody" class="sanityGrid" style="margin-top:12px"></div>
-</section>
 
-<section id="regressionView" class="view">
- <div class="hero"><div><h1>Decision Regression Suite</h1><div class="muted">Ek built-in test harness current decision functions ko OSCP-style states ke against chalata hai. Agar koi future edit methodology priorities tode, to ye screen use dikhayegi.</div></div><button class="btn primary" id="runRegression" type="button">Saare tests chalao</button></div>
- <div class="card"><div id="regressionSummary" class="regSummary"></div></div>
- <div class="card" style="margin-top:12px;overflow:auto"><table class="regressionTable"><thead><tr><th>#</th><th>Scenario</th><th>Expectation</th><th>Observed</th><th>Result</th></tr></thead><tbody id="regressionBody"></tbody></table></div>
-</section>
 
-<section id="freshnessView" class="view">
- <div class="hero"><div><h1>Freshness Watchdog</h1><div class="muted">Offline notes tab khatarnak ho jate hain jab purani jaankari abhi bhi authoritative lage. Watchdog rule/tool-note ki umar track karta hai aur batata hai ki exam day se pehle kya dobara check karna hai.</div></div><button class="btn" id="freshnessMarkRules" type="button">Maine aaj official rules dobara check kiye</button></div>
- <div class="sanityGrid">
-  <div class="sanityCard"><h2>OffSec rule snapshot</h2><div id="rulesFreshness"></div></div>
-  <div class="sanityCard"><h2>Tool syntax snapshots</h2><div id="toolFreshness"></div></div><div class="sanityCard"><h2>Installed-version drift</h2><div id="freshCompatMini" class="muted">Installed versions compare karne ke liye optional inventory JSON import karo.</div><button class="btn" id="freshOpenCompat" style="margin-top:8px" type="button">Tool Compatibility →</button></div>
-  <div class="card opsSpan12"><h2>Pre-exam readiness gate</h2><div id="preExamGate" class="preExam"></div><div id="preExamSummary" class="muted" style="margin-top:10px"></div></div>
-  <div class="card opsSpan12"><h2>Dobara check karne wale authoritative sources</h2><div class="muted"><b>SIRF PRE-EXAM — exam/reporting window ke dauraan mat kholo.</b> Inhe plain references ki tarah rakho; ye offline app unse connect nahi hoti.</div><pre>OffSec OSCP+ Exam Guide:
-<a href="https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide" data-pre-exam-only target="_blank" rel="noopener noreferrer">https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide ↗</a>
 
-OffSec OSCP+ Exam FAQ:
-<a href="https://help.offsec.com/hc/en-us/articles/4412170923924-OSCP-Exam-FAQ" data-pre-exam-only target="_blank" rel="noopener noreferrer">https://help.offsec.com/hc/en-us/articles/4412170923924-OSCP-Exam-FAQ ↗</a></pre></div>
- </div>
-</section>
+
+
+
+
+
+
+
 
 
 <section id="clockView" class="view">
@@ -594,11 +488,7 @@ md5sum OSCP-OS-XXXXX-Exam-Report.7z
 </section>
 
 <script>window.__OSCP_PARSE_STAGE__='compat';</script>
-<section id="compatView" class="view">
- <div class="hero"><div><h1>Tool Compatibility & Fallback Ladders</h1><div class="muted">Optional imported Kali tool inventory ko embedded verified snapshot se compare karo. Version drift ka matlab hai local help/syntax dobara check karo, automatically downgrade nahi.</div></div><button class="btn" id="compatOpenSession" type="button">Inventory import karo →</button></div>
- <div class="card"><h2>Installed vs embedded reference</h2><div class="tableScroll"><table class="compatTable"><thead><tr><th>Tool</th><th>Reference</th><th>Installed</th><th>Status</th><th>Notes</th></tr></thead><tbody id="compatBody"></tbody></table></div></div>
- <div class="card" style="margin-top:12px"><h2>Wahi hypothesis, alternate implementation</h2><p class="muted">Agar evidence mazboot hai lekin ek tool fail ho jaye, to hypothesis khatm karne se pehle ek alternate implementation/manual validation try karo.</p><div id="fallbackLadders" class="fallbackGrid"></div></div>
-</section>
+
 
 <section id="toolArsenalView" class="view">
  <div class="hero"><div><h1>Best Tools</h1><div class="muted">Recommended set pehle dikhaya gaya hai. Sabse chhota tool use karo jo current sawaal ka jawab de; full arsenal sirf tab kholo jab core set kaafi na ho.</div></div><div class="chips"><span class="chip">28 RECOMMENDED</span><span class="chip">OFFLINE</span><span class="chip">Alt 6</span></div></div>
@@ -699,155 +589,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { . .\PrivescCheck
 </section>
 
 
-<section id="methodTreesView" class="view">
- <div class="hero methodTreeHero"><div><h1>Windows / Linux / AD Method Trees <span class="chip">V21</span></h1><div class="muted">Linux post-shell, Windows post-shell, aur domain-credential se domain-control workflow ke liye fast branch logic. Upar se neeche padho, ek proven branch lo, phir dobara enumerate karo.</div></div><div class="chips"><span class="chip">ALT+Y</span><span class="chip">OFFLINE</span><span class="chip">TREE FLOW</span><span class="chip">ATKO TO ROTATE KARO</span></div></div>
- <div class="grid">
-  <div class="card span12 methodTreeIntro"><b>In trees ko kaise use karein:</b> har branch follow mat karo. Upar se shuru karo, sawaal ka jawab evidence se do, sirf matching branch lo, aur jaise hi ek branch baakiyon se mazboot agla step de, ruk jao. Har naya shell, user, token, route, ticket ya credential matlab <b>dobara enumerate karo</b>.</div>
-  <div class="span12 methodTreeGrid">
-   <div class="methodTreeCard">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><h2>Linux methodology tree</h2><span class="chip">post-shell se root tak</span></div>
-    <div class="treeMeta"><span class="chip">shell baseline</span><span class="chip">sudo / suid / caps</span><span class="chip">cron / systemd</span><span class="chip">secrets / services</span></div>
-<pre class="treePre">[LINUX FLOW]
-Start
-└─► Got a shell?
-    ├─ No
-    │   ├─ Service-first enum → web / files / creds / source / config
-    │   ├─ SSH creds or key? → prove with ssh -vvv
-    │   └─ Rotate if no new evidence
-    └─ Yes
-        ├─ Baseline now
-        │   ├─ whoami ; id ; hostname ; uname -a
-        │   ├─ ip a ; ss -lntup ; ps aux --forest
-        │   ├─ pwd ; env ; history ; sudo -l
-        │   └─ save loot + note writable paths
-        ├─ Already root?
-        │   ├─ Yes → proof + secrets + internal routes + re-enum services
-        │   └─ No
-        ├─ Credential branch
-        │   ├─ keys / .env / configs / backups / history / DB creds
-        │   └─ try one justified reuse path
-        ├─ Permission branch
-        │   ├─ sudo -l → direct command / env / editor / pager escape
-        │   ├─ SUID → known GTFOBin or custom binary analysis
-        │   ├─ capabilities → getcap -r / 2>/dev/null
-        │   └─ groups → docker / lxd / disk / shadow / adm / journal
-        ├─ Execution branch
-        │   ├─ cron / timers / anacron
-        │   ├─ systemd service / timer / env file
-        │   ├─ internal services / local-only apps / sockets
-        │   └─ writable root-called scripts / files / mounts
-        ├─ Kernel / host branch
-        │   ├─ container / namespace / breakout clues?
-        │   └─ kernel only after userland paths look weak
-        └─ After each win
-            ├─ re-run id / sudo -l / listeners / secrets
-            └─ proof screenshot from original path</pre>
-    <ul class="treeList"><li>Priority do <b>sudo</b>, <b>custom SUID</b>, <b>capabilities</b>, <b>cron/systemd</b>, credential reuse aur internal services ko kernel exploits se pehle.</li><li>Agar route ko write chahiye, to pehle writable object, trigger aur effective user prove karo.</li><li>Search karo <code>[LINUX:SUID]</code>, <code>[LINUX:CAPS]</code>, <code>[LINUX:CRON]</code> ya <code>ref-c4</code>.</li></ul>
-    <div class="treeActions"><button class="btn primary" data-switchview="privescUnifiedView" type="button">PrivEsc — Ek Jagah →</button><button class="btn" data-openref="ref-12-privilege-escalation-linux-every-vector" type="button">Linux deep reference →</button></div>
-   </div>
 
-   <div class="methodTreeCard">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><h2>Windows methodology tree</h2><span class="chip">post-shell se admin/SYSTEM tak</span></div>
-    <div class="treeMeta"><span class="chip">pehle whoami /all</span><span class="chip">token vs admin</span><span class="chip">services / tasks</span><span class="chip">secrets / software</span></div>
-<pre class="treePre">[WINDOWS FLOW]
-Start
-└─► Only creds, not shell?
-    ├─ Prove auth on one host
-    │   ├─ SMB / WinRM / RDP / MSSQL in exact local-vs-domain scope
-    │   └─ auth ≠ admin ≠ command execution ≠ interactive shell
-    └─ Got a shell
-        ├─ Baseline
-        │   ├─ whoami /all
-        │   ├─ hostname &amp; ipconfig /all
-        │   ├─ systeminfo ; tasklist /svc ; netstat -ano
-        │   └─ services / tasks / installed software
-        ├─ Already admin or SYSTEM?
-        │   ├─ Yes → proof + secrets + routes + local creds
-        │   └─ No
-        ├─ Token / privilege branch
-        │   ├─ SeImpersonate / SeAssignPrimaryToken?
-        │   ├─ SeBackup / SeRestore / SeTakeOwnership / SeLoadDriver?
-        │   └─ prove exact primitive and trigger, not privilege name only
-        ├─ Secret branch
-        │   ├─ unattended / sysprep / autologon / configs / source / DB strings
-        │   └─ can a secret become runas / WinRM / SMB / RDP / MSSQL?
-        ├─ Service / task branch
-        │   ├─ unquoted path / weak service perms / writable binary/config?
-        │   ├─ writable scheduled-task action/script?
-        │   └─ confirm trigger and execution identity
-        ├─ Software / filesystem
-        │   ├─ AlwaysInstallElevated?
-        │   ├─ writable app dirs / DLL search order / PATH issues?
-        │   └─ internal listeners or local apps?
-        ├─ Access branch
-        │   ├─ local admin? → prove with one remote/admin action
-        │   └─ dump only when rights are proven
-        ├─ Domain-aware branch
-        │   ├─ cached creds / tickets / group membership?
-        │   └─ if domain path strengthens → switch to AD tree
-        └─ After each win
-            ├─ re-run whoami /all + access validation
-            └─ proof screenshot from original path</pre>
-    <ul class="treeList"><li>Rakho <b>authentication</b>, <b>admin</b>, <b>code execution</b> aur <b>interactive shell</b> ko alag-alag facts ki tarah.</li><li><b>SeImpersonate</b> sirf tab matter karta hai jab token context aur compatible trigger asal hon.</li><li>Search karo <code>[WIN:SEIMPERSONATE]</code>, <code>[WIN:SERVICE]</code>, <code>[WIN:TASKS]</code> ya <code>ref-c5</code>.</li></ul>
-    <div class="treeActions"><button class="btn primary" data-switchview="privescUnifiedView" type="button">PrivEsc — Ek Jagah →</button><button class="btn" data-openref="ref-13-0-v16-windows-post-shell-workflow" type="button">Windows deep reference →</button></div>
-   </div>
-
-   <div class="methodTreeCard">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><h2>AD methodology tree</h2><span class="chip">domain creds se domain progress tak</span></div>
-    <div class="treeMeta"><span class="chip">pehle DNS/time</span><span class="chip">BloodHound / Certipy</span><span class="chip">edge execution</span><span class="chip">change ke baad dobara collect karo</span></div>
-<pre class="treePre">[ACTIVE DIRECTORY FLOW]
-Start
-└─► What do you have?
-    ├─ No creds
-    │   ├─ names / emails / docs / SMB shares / web leaks
-    │   ├─ AS-REP only after usernames exist
-    │   └─ one credential or foothold starts the tree
-    └─ Have domain context or creds
-        ├─ Establish context
-        │   ├─ DOMAIN / DC / DC_IP / BASE_DN / FQDN
-        │   ├─ DNS works? time close? key ports open?
-        │   └─ correct bind scope/format?
-        ├─ Prove authentication
-        │   ├─ SMB + LDAP
-        │   └─ one manual/native truth check if wrapper disagrees
-        ├─ Identity expansion
-        │   ├─ shares / SYSVOL / NETLOGON / users / groups / computers
-        │   ├─ usernames → AS-REP where justified
-        │   ├─ SPNs → Kerberoast
-        │   └─ docs/config/GPP/secrets may give stronger creds
-        ├─ Graph environment
-        │   ├─ BloodHound CE
-        │   ├─ Certipy
-        │   └─ classify best edge:
-        │       ├─ credential path
-        │       ├─ ACL path
-        │       ├─ delegation path
-        │       └─ AD CS path
-        ├─ Execute one edge safely
-        │   ├─ exact source principal + target object + permission
-        │   ├─ prove read-only prerequisite
-        │   ├─ minimum change
-        │   ├─ validate resulting identity/access
-        │   └─ record rollback for mutations
-        ├─ Outcome
-        │   ├─ local admin? → shell host → re-enumerate host + domain
-        │   ├─ new user/hash/ticket/cert? → re-auth + re-collect
-        │   ├─ DA/DC path? → objective proof carefully
-        │   └─ weak edge? → rotate to shares/creds/member servers/web
-        └─ After every material change
-            ├─ re-collect graph/cert/rights
-            └─ re-check protocols with new identity</pre>
-    <ul class="treeList"><li>DNS/time/bind-format failures ko bad credentials mat samjho.</li><li>BloodHound edge label ko already-exploited path mat maano; pehle prerequisites prove karo.</li><li>Search karo <code>[AD:KERBEROS]</code>, <code>[AD:BLOODHOUND]</code>, <code>[AD:ACL]</code>, <code>[AD:ADCS]</code> ya <code>ref-c6</code>.</li></ul>
-    <div class="treeActions"><button class="btn primary" data-switchview="adHubView" type="button">AD — Ek Jagah →</button><button class="btn" data-openref="ref-c6-i-have-domain-credentials-what-now" type="button">AD deep reference →</button></div>
-   </div>
-  </div>
-  <div class="span12 treeLegend">
-   <div class="card"><b>Jab Linux par atko</b><div class="muted">Kya maine kernel exploit se pehle sudo, custom SUID/caps, cron/systemd, secrets, internal services aur writable root-called files poore kiye?</div></div>
-   <div class="card"><b>Jab Windows par atko</b><div class="muted">Kya main login ko admin ya shell samajh raha hoon? Kya maine whoami /all, service/task permissions, secrets aur software paths padhe?</div></div>
-   <div class="card"><b>Jab AD me atko</b><div class="muted">Kya ye DNS/time/bind format hai, ya asal negative result? Kya koi behtar identity, ticket, certificate, share ya member-server route hai?</div></div>
-  </div>
- </div>
-</section>
 
 
 
@@ -980,19 +722,9 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
  </div>
 </section>
 
-<section id="boardView" class="view">
- <div class="hero"><div><h1>Exam Board</h1><div class="muted">Resume-and-rotation board. 1 Dec 2026 se OffSec scaled scoring use karta hai (100-500, 400 par pass); raw total pass ki guarantee nahi hai. Target/objective points sirf apne Exam Control Panel se daalo. Board points aur rotation hai — clocks aur status ke liye Exam Cockpit use karo.</div></div><div class="row"><span class="chip">1 Dec 2026 se scaled scoring: <b>400/500</b></span></div></div>
- <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-around"><div><div class="scoreNum" id="boardAwarded">0</div><div class="opsMetricLabel">mile</div></div><div><div class="scoreNum" id="boardPossible">0</div><div class="opsMetricLabel">possible</div></div><div><div class="scoreNum" id="boardRemaining">0</div><div class="opsMetricLabel">configured target tak</div></div></div><div class="scoreBar" style="margin-top:12px"><div id="boardScoreBar"></div></div></div>
- <div id="boardSanity" class="card muted" style="margin-bottom:12px"></div><div class="board" id="examBoard"></div>
-</section>
 
-<section id="commandsView" class="view">
- <div class="hero"><div><h1>Context Command Builder</h1><div class="muted">Selected target, service aur credential se commands generate karo. Guard + Copy unresolved placeholders, out-of-scope destinations aur prohibited patterns ko clipboard tak pahunchne se pehle block karta hai. Ye kabhi commands execute nahi karta.</div></div><button class="btn primary" id="copyBuiltCommands" type="button">Guard + Copy</button></div>
- <div class="opsGrid">
-  <div class="card opsSpan12"><div class="row"><select id="cmdTarget" aria-label="Command builder ke liye target"></select><select id="cmdCredential" aria-label="Command builder ke liye credential"><option value="">Koi credential nahi</option></select><select id="cmdService" aria-label="Command builder ke liye service"></select><input id="cmdExtra" placeholder="Optional domain/base-DN/vhost override" aria-label="Optional domain, base-DN ya vhost override"></div></div>
-  <div class="card opsSpan12"><div class="cmdGrid"><div class="cmdList" id="commandTemplates"></div><div><div class="row" style="justify-content:space-between"><h2 id="cmdTitle">Commands</h2><span class="autoBadge">LOCAL GENERATOR</span></div><pre id="builtCommands" class="cmdOutput"></pre><div id="cmdCaution" class="muted"></div><div id="cmdGuardInline" style="margin-top:10px"></div></div></div></div>
- </div>
-</section>
+
+
 
 
 <section id="analyzerView" class="view">
@@ -1037,15 +769,15 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 <script>window.__OSCP_PARSE_STAGE__='workspace';</script>
 <section id="workspaceView" class="view">
  <div class="hero"><div><h1>Har-Target Workspace</h1><div class="muted">Ek target, ek state: signals → findings → attack path → evidence → agle actions.</div></div>
- <div class="row"><select id="workspaceTarget" aria-label="Active workspace target"></select><button class="btn primary" id="workspaceAddTarget" type="button">+ Target</button></div></div>
+ <div class="row"><select id="workspaceTarget" aria-label="Active workspace target"></select><button class="btn primary" id="workspaceAddTarget" type="button">+ Target</button><button class="btn bad" id="workspaceDeleteTarget" type="button">Delete target</button></div></div>
  <div id="workspaceTabs" class="opsTabs"></div><div id="workspaceEmpty" class="card muted">Shuru karne ke liye target add karo.</div>
  <div id="workspaceBody" style="display:none"><div class="opsGrid">
-   <div class="card opsSpan4"><h2>Target state</h2><div class="row"><select id="wsRole" aria-label="Target role"><option>unknown</option><option>linux</option><option>windows</option><option>web</option><option>ad-member</option><option>dc</option><option>pivot</option></select><select id="wsStage" aria-label="Target stage"><option>enumeration</option><option>validation</option><option>foothold</option><option>privesc</option><option>lateral</option><option>evidence</option><option>complete</option></select></div><div class="row" style="margin-top:8px"><input id="wsIP" placeholder="IP" aria-label="Workspace target IP"><input id="wsHost" placeholder="hostname" aria-label="Workspace target hostname"></div><div class="field"><label>Overall technique confidence</label><select id="wsConfidence" aria-label="Overall technique confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select></div><div id="wsMetrics" class="row" style="justify-content:space-around;margin-top:12px"></div></div>
+   <div class="card opsSpan4"><h2>Target state</h2><div class="row"><select id="wsRole" aria-label="Target role"><option>unknown</option><option>linux</option><option>windows</option><option>web</option><option>ad-member</option><option>dc</option><option>pivot</option></select><select id="wsStage" aria-label="Target stage"><option>enumeration</option><option>validation</option><option>foothold</option><option>privesc</option><option>lateral</option><option>evidence</option><option>complete</option></select></div><div class="row" style="margin-top:8px"><input id="wsIP" placeholder="IP" aria-label="Workspace target IP"><input id="wsHost" placeholder="hostname" aria-label="Workspace target hostname"></div><div class="field"><label>Overall technique confidence</label><select id="wsConfidence" aria-label="Overall technique confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select></div><div class="row" style="margin-top:8px"><input id="wsPointsPossible" type="number" min="0" step="1" placeholder="Points possible" aria-label="Points possible"><input id="wsPointsAwarded" type="number" min="0" step="1" placeholder="Points awarded" aria-label="Points awarded"></div><div id="wsMetrics" class="row" style="justify-content:space-around;margin-top:12px"></div></div>
    
    <div class="card opsSpan8"><h2>↩ Resume / Park Packet</h2><div id="workspaceResume" class="resumeCard"></div></div>
    <div class="card opsSpan4"><h2>Open services</h2><div class="tableScroll"><div id="workspaceServices" class="muted">Koi imported service data nahi.</div></div></div>
    <div class="card opsSpan12"><h2>✅ Expert coverage / closure</h2><div id="workspaceExpertBar" class="muted"></div></div>
-<div class="card opsSpan12 attemptWorkspaceCard"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>🧪 Tried / Result Ledger</h2><div class="muted">Wahi dead branch dobara dhoondhne me exam time mat lagao.</div></div><button class="btn" id="workspaceAttemptOpen" type="button">Ledger kholo →</button></div><div id="workspaceAttemptLedger" class="attemptWorkspaceList muted">Is target ke liye koi attempt log nahi hua.</div></div>
+
 <div class="card opsSpan8"><h2>Deterministic next-action engine</h2><div class="muted">Sirf us state/signals se generate hota hai jo tum neeche mark karte ho. Koi AI nahi.</div><div id="nextActionEngine"></div></div>
    <div class="card opsSpan12"><h2>Signals / observations</h2><div class="signalGrid" id="signalGrid"></div></div>
    <div class="card opsSpan7"><h2>Findings & confidence</h2><div class="row"><input id="findingTitle" placeholder="jaise SeImpersonate Enabled / custom SUID" aria-label="Finding title"><input id="findingTag" placeholder="[WIN:SEIMPERSONATE]" aria-label="Finding tag"><select id="findingConfidence" aria-label="Finding confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select><button class="btn primary" id="addFinding" type="button">Add karo</button></div><div id="findingsList" style="margin-top:8px"></div></div>
@@ -1064,10 +796,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
  <div class="credWrap"><table class="credTable"><thead><tr id="credHead"></tr></thead><tbody id="credBody"></tbody></table></div><div id="credMatrixHint" class="muted" style="margin-top:10px"></div>
 </section>
 
-<section id="graphView" class="view">
- <div class="hero"><div><h1>Attack-Path Graph</h1><div class="muted">Recorded chain visualize karo taaki tum machine ko bina kahani yaad se dobara banaye resume kar sako.</div></div><select id="graphTarget" aria-label="Attack graph ke liye active target"></select></div>
- <div class="graphShell"><svg id="attackGraph" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="card" style="margin-top:12px"><h2>Path transcript</h2><div id="graphTranscript" class="muted"></div></div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='reports';</script>
 <section id="reportsView" class="view">
@@ -1090,29 +819,21 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 
 <section id="sessionView" class="view">
  <div class="hero"><div><h1>Session backup</h1><div class="muted">Poori exam state ko ek JSON file me backup karo. Version drift checks ke liye optional tool-inventory import available hai.</div></div></div>
- <div class="opsGrid"><div class="card opsSpan6"><h2>Full session snapshot</h2><div class="privacy"><b>Plain JSON hamesha secret-free hota hai.</b><div class="tiny">Agar passwords, hashes, keys ya tickets preserve karne hain, to neeche wala encrypted backup use karo. Ye accidental plaintext secret export rokta hai.</div></div><div class="row" style="margin-top:10px"><button class="btn good" id="exportSession" type="button">Secret-free session export karo</button><span aria-hidden="true" style="border-left:1px solid var(--line);margin:0 2px"></span><button class="btn" id="copySessionJson" title="Emergency clipboard copy; secret-free hai aur durable backup nahi hai" type="button">Copy karo (sirf emergency — backup nahi hai)</button><label class="btn">Session import karo<input type="file" id="importSession" accept="application/json" hidden></label></div><div id="sessionStats" class="muted" style="margin-top:10px"></div><div id="backupFreshness" class="tiny" data-state="warn" style="margin-top:8px">External backup: is browser profile me abhi koi record nahi hai.</div><div id="recoveryFreshness" class="tiny" data-state="warn" role="status" aria-live="polite" style="margin-top:6px">Recovery status startup ke baad available hota hai.</div><div class="row" style="margin-top:8px"><button class="btn" id="undoSafetySnapshot" type="button" disabled>Latest safety snapshot restore karo</button><span class="tiny" id="undoSafetyMeta">Abhi koi pre-destructive safety snapshot retained nahi hai.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="manualBackupAck" type="button">Maine backup le liya — backup fresh mark karo</button><span class="tiny">External backup (USB / doosri device) ke baad use karo taaki leave-page guard is backup window ke liye warn karna band kar de.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="stateFingerprintBtn" type="button">Current state ka fingerprint lo</button><code id="stateFingerprint" aria-live="polite">Not calculated</code></div><p class="tiny">Naye plain session exports me SHA-256 integrity value embed hoti hai jab Web Crypto available ho; imports live state replace karne se pehle use verify karte hain. Manual fingerprint volatile export timestamp ko exclude karta hai. Dedicated secret fields omit hote hain aur known session secrets journal/report text se redact hote hain. Arbitrary free-text me manually type kiye unknown secrets phir bhi ho sakte hain — share karne se pehle review karo.</p></div>
+ <div class="opsGrid"><div class="card opsSpan6"><h2>Full session snapshot</h2><div class="privacy"><b>Plain JSON hamesha secret-free hota hai.</b><div class="tiny">Passwords, hashes, keys ya tickets is export me kabhi nahi jaate — ye accidental plaintext secret export rokta hai.</div></div><div class="row" style="margin-top:10px"><button class="btn good" id="exportSession" type="button">Secret-free session export karo</button><span aria-hidden="true" style="border-left:1px solid var(--line);margin:0 2px"></span><button class="btn" id="copySessionJson" title="Emergency clipboard copy; secret-free hai aur durable backup nahi hai" type="button">Copy karo (sirf emergency — backup nahi hai)</button><label class="btn">Session import karo<input type="file" id="importSession" accept="application/json" hidden></label><label class="btn">Import targets JSON<input id="importTargets" type="file" accept=".json,application/json" hidden></label></div><div id="sessionStats" class="muted" style="margin-top:10px"></div><div id="backupFreshness" class="tiny" data-state="warn" style="margin-top:8px">External backup: is browser profile me abhi koi record nahi hai.</div><div id="recoveryFreshness" class="tiny" data-state="warn" role="status" aria-live="polite" style="margin-top:6px">Recovery status startup ke baad available hota hai.</div><div class="row" style="margin-top:8px"><button class="btn" id="undoSafetySnapshot" type="button" disabled>Latest safety snapshot restore karo</button><span class="tiny" id="undoSafetyMeta">Abhi koi pre-destructive safety snapshot retained nahi hai.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="manualBackupAck" type="button">Maine backup le liya — backup fresh mark karo</button><span class="tiny">External backup (USB / doosri device) ke baad use karo taaki leave-page guard is backup window ke liye warn karna band kar de.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="stateFingerprintBtn" type="button">Current state ka fingerprint lo</button><code id="stateFingerprint" aria-live="polite">Not calculated</code></div><p class="tiny">Naye plain session exports me SHA-256 integrity value embed hoti hai jab Web Crypto available ho; imports live state replace karne se pehle use verify karte hain. Manual fingerprint volatile export timestamp ko exclude karta hai. Dedicated secret fields omit hote hain aur known session secrets journal/report text se redact hote hain. Arbitrary free-text me manually type kiye unknown secrets phir bhi ho sakte hain — share karne se pehle review karo.</p></div>
  <div class="card opsSpan6"><h2>Optional tool inventory</h2><p class="tiny">Koi helper zaroori ya bundled nahi hai. Agar tumhare paas pehle se compatible inventory JSON hai, to use yahan import karo; warna installed <code>-h/--help</code> aur version output hi syntax authority hain.</p><label class="btn">Inventory JSON import karo<input type="file" id="importPreflight" accept="application/json" hidden></label><div id="preflightSummary" class="muted" style="margin-top:10px">Koi preflight import nahi hua.</div><div style="overflow:auto"><table class="preflightTable"><thead><tr><th>Tool</th><th>Class</th><th>Status</th><th>Version / path</th></tr></thead><tbody id="preflightBody"></tbody></table></div></div>
  
- <div class="card opsSpan6"><h2>🔐 Encrypted Session Backup</h2><div class="encBox">
-  <div class="field"><label>Passphrase</label><input id="encPassphrase" type="password" autocomplete="new-password" placeholder="Ek mazboot passphrase use karo jo tumhe yaad rahe" aria-label="Encryption passphrase"></div>
-  <div class="field"><label>Passphrase confirm karo</label><input id="encPassphraseConfirm" type="password" autocomplete="new-password" placeholder="Passphrase dobara type karo — agar alag hue to export block ho jayega" aria-label="Encryption passphrase confirm karo"></div>
-  <div class="field"><label>Backup file test-decrypt karo (sirf memory me — kabhi restore nahi karta)</label><div class="row"><label class="btn">Encrypted backup chuno<input type="file" id="encTestFile" accept=".json,application/json" hidden></label><button class="btn" id="encTestDecrypt" type="button">Upar wale passphrase se test-decrypt karo</button></div><div id="encTestResult" class="tiny" role="status" aria-live="polite" style="margin-top:6px"></div></div>
-  <label class="check"><input id="encIncludeSecrets" type="checkbox"> Current session secrets encrypted backup ke andar shamil karo</label>
-  <div class="row" style="margin-top:10px"><button class="btn good" id="exportEncrypted" type="button">Encrypted backup export karo</button><label class="btn">Encrypted import karo<input type="file" id="importEncrypted" accept=".json,application/json" hidden></label></div>
-  <p class="tiny">AES-256-GCM + PBKDF2-SHA256. Encryption/decryption sirf isi browser me hota hai. Passphrase kho gaya to backup recover nahi ho sakta.</p>
- </div></div>
  <div class="card opsSpan6"><h2>🕘 Autosnapshots</h2><div class="row"><button class="btn primary" id="manualSnapshot" type="button">Abhi banao</button><span class="muted">Secret-field-free restore points, zyada se zyada 8; known journal/report secrets redact hote hain.</span></div><div id="snapshotList"></div></div>
  <div class="card opsSpan12"><h2>⚕ Session Health</h2><div id="sessionHealth" class="health"></div></div>
- <div class="card opsSpan12"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>🧪 Runtime Diagnostics</h2><div class="muted">Bounded, secret-free browser diagnostics. Errors locally retained rehte hain taaki reload clue na mita de.</div></div><div class="row"><button class="btn" id="runtimeDiagRefresh" type="button">Refresh karo</button><button class="btn" id="runtimeDiagCopy" type="button">Diagnostics copy karo</button><button class="btn bad" id="runtimeDiagClear" type="button">Error log saaf karo</button></div></div><div id="runtimeDiagSummary" class="runtimeDiagStatus" role="status" aria-live="polite"><div class="runtimeDiagLine"><b>Build</b><span id="runtimeDiagBuild">Load ho raha hai…</span></div><div class="runtimeDiagLine"><b>Runtime errors</b><span id="runtimeDiagErrorCount">Load ho raha hai…</span></div><div class="runtimeDiagLine"><b>Multi-tab safety</b><span id="runtimeDiagTabStatus">Load ho raha hai…</span></div></div><div id="runtimeErrorList" class="runtimeDiagErrors"></div></div>
+ <div class="card opsSpan12"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row"><button class="btn" id="runtimeDiagRefresh" type="button">Refresh karo</button><button class="btn" id="runtimeDiagCopy" type="button">Diagnostics copy karo</button><button class="btn bad" id="runtimeDiagClear" type="button">Error log saaf karo</button></div></div><div id="runtimeDiagSummary" class="runtimeDiagStatus" role="status" aria-live="polite"><div class="runtimeDiagLine"><b>Build</b><span id="runtimeDiagBuild">Load ho raha hai…</span></div><div class="runtimeDiagLine"><b>Runtime errors</b><span id="runtimeDiagErrorCount">Load ho raha hai…</span></div><div class="runtimeDiagLine"><b>Multi-tab safety</b><span id="runtimeDiagTabStatus">Load ho raha hai…</span></div></div><div id="runtimeErrorList" class="runtimeDiagErrors"></div></div>
 <div class="card opsSpan12"><h2>Browser-resident state</h2><div id="storageSummary"></div><div class="row" style="margin-top:10px"><button class="btn bad" id="clearV7Ops" title="Recovery snapshot banane ke baad SAARE targets, credentials, favorites aur preflight saaf kar deta hai" type="button">SAARI operations state saaf karo</button></div></div></div>
 </section>
 
-<section id="playbooksView" class="view"><div class="hero"><div><h1>Machine Archetype Playbooks</h1><div class="muted">Pattern recognition: likely chain follow karo, lekin evidence ko archetype se upar rakho.</div></div></div><div class="grid" id="playbooks"></div></section>
-
-<section id="decoderView" class="view"><div class="hero"><div><h1>Output Decoder</h1><div class="muted">Apni aankhon ko train karo ki high-signal output aur agla validation step pehchanein.</div></div><input id="decoderSearch" placeholder="Clues filter karo…" aria-label="Output clues filter karo"></div><div class="decoderGrid" id="decoderGrid"></div></section>
 
 
-<section id="evidenceView" class="view"><div class="hero"><div><h1>Evidence Packet</h1><div class="muted">Har host ke liye use karo. Proof requirements check karne ke baad report-ready template copy karo.</div></div><button class="btn primary" id="copyEvidence" type="button">Template copy karo</button></div><div class="card"><div class="evidenceGrid" id="evidenceChecks"></div><h3>Har-host packet</h3><pre id="evidenceTemplate"></pre></div></section>
+
+
+
+
 
 <section id="referenceView" class="view">
 <div class="refReaderToolbar noPrint">
@@ -1148,20 +869,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 </section>
 
 
-<section id="v15ReliabilityView" class="view">
- <div class="hero"><div><h1>Reliability Center</h1><div class="muted">State integrity, revert freshness, explainable decisions, attention debt, backup testing aur report reproducibility — sab local/offline.</div></div><div class="chips"><span class="chip">EXAM MODE</span><span class="chip">FAILURE-RESISTANT</span><span class="chip">HIGH-SIGNAL</span><span class="chip">NO AI</span></div></div>
- <div class="v15Grid">
-  <div class="card v15Span7"><div class="row" style="justify-content:space-between"><h2>⚕ State Integrity Doctor</h2><div class="row"><button class="btn" id="v15RefreshIntegrity" type="button">Refresh karo</button><button class="btn" id="v15PreviewRepair" type="button">Safe repair preview karo</button><button class="btn good" id="v15ApplyRepair" type="button">Safe repair apply karo</button></div></div><div id="v15IntegritySummary" class="muted"></div><div id="v15IntegrityList"></div><button class="btn" id="v15ExportDiagnostic" type="button">Diagnostic export karo</button></div>
-  <div class="card v15Span5"><h2>♻️ Revert-aware live state</h2><div id="v15StaleState"></div><button class="btn good" id="v15MarkRevalidated" type="button">Active target ko revalidated mark karo</button><p class="tiny">Banked proof/evidence historical evidence rehta hai. Live shells, tunnels, target-side modifications aur pre-revert assumptions revalidate karne honge.</p></div>
-  <div class="card v15Span7"><h2>🎯 Explainable agle actions</h2><div id="v15ScoredActions"></div></div>
-  <div class="card v15Span5"><h2>📉 Attention Debt</h2><div class="v15Debt" id="v15DebtMetrics"></div><div id="v15DebtAdvice" class="muted" style="margin-top:10px"></div></div>
-  <div class="card v15Span6"><h2>SOS Backup Integrity Check</h2><p class="muted">Session/encrypted backup ko temporary memory me test karta hai. Ye tumhari current state restore ya replace nahi karta.</p><div class="field"><label>Backup file</label><input id="v15BackupTestFile" type="file" accept=".json,application/json" aria-label="Test karne wali backup file"></div><div class="field"><label>Passphrase (sirf encrypted backup ke liye)</label><input id="v15BackupTestPass" type="password" autocomplete="off" aria-label="Encrypted backup test ke liye passphrase"></div><button class="btn primary" id="v15RunBackupTest" type="button">Bina restore kiye backup test karo</button><div id="v15BackupTestResult" style="margin-top:10px"></div></div>
-  <div class="card v15Span6"><h2>📑 Report Reproduction Gate</h2><div id="v15ReproGate"></div><p class="tiny">Goal: ek technically competent reader tumhare recorded context, commands aur evidence se chain reproduce kar sake.</p></div>
-  <div class="card v15Span12"><h2>📸 Actual Evidence File Reconciliation</h2><p>Browser vault jaan-boojh kar metadata/hashes store karta hai, screenshots ki copies nahi. Ye repository external evidence-audit helper ship nahi karti, isliye reporting se pehle asal evidence directory seedha reconcile karo:</p><pre>find ~/oscp/evidence -type f -printf '%P\n' | sort | tee ~/oscp/evidence-files.txt
-find ~/oscp/evidence -type f -exec sha256sum {} + | sort -k2 | tee ~/oscp/evidence-sha256.txt
-find ~/oscp/evidence -type f -printf '%f\n' | sort | uniq -d</pre><div class="tiny">Missing screenshots, duplicate filenames aur target-name confusion check karo; report finalize karne se pehle har proof screenshot visually verify karo.</div></div>
- </div>
-</section>
+
 
 <section id="v15ChainView" class="view">
  <div class="hero"><div><h1>Causal Attack-Path Validator</h1><div class="muted">Har serious path ko majboor karo ki wo observation se banked evidence tak ki causal chain samjhaye.</div></div><div class="row"><select id="v15ChainTarget" aria-label="Causal chain ke liye active target"></select><button class="btn" id="v15SeedChain" type="button">Current state se seed karo</button></div></div>
@@ -1185,13 +893,10 @@ find ~/oscp/evidence -type f -printf '%f\n' | sort | uniq -d</pre><div class="ti
  <div class="v15Grid"><div class="card v15Span5"><div class="v15Disaster" id="v15DisasterButtons"></div></div><div class="card v15Span7"><h2 id="v15RunbookTitle">Failure mode chuno</h2><div class="v15Runbook" id="v15Runbook">VPN / Kerberos / target state / tool / console / evidence-report recovery procedures yahan available hain.</div></div></div>
 </section>
 
-<section id="v15SelfTestView" class="view">
- <div class="hero"><div><h1>Functional Self-Test</h1><div class="muted">Tumhare asal exam targets ko chhue bina app state logic ke against deterministic tests chalata hai.</div></div><button class="btn primary" id="runV16SelfTests" type="button">Self-test chalao</button></div>
- <div class="card"><div id="v15TestSummary" class="row"></div><div style="overflow:auto"><table class="v15Tests"><thead><tr><th>#</th><th>Test</th><th>Observed</th><th>Status</th></tr></thead><tbody id="v15TestBody"><tr><td colspan="4" class="muted">Abhi chalaya nahi.</td></tr></tbody></table></div></div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='settings';</script>
-<section id="settingsView" class="view"><div class="hero"><div><h1>Local Settings & Placeholder Replacement</h1><div class="muted">Values kabhi is file se bahar nahi jati. Persistent fields browser localStorage me store hote hain.</div></div></div><div class="card"><div class="privacy"><strong>Privacy:</strong> is page me koi network calls ya third-party assets nahi hain. Placeholder replacement kabhi reference me secrets inject nahi karta. Credential secrets session-only rehte hain jab tak “Persist secrets” explicitly enable na ho.</div><div class="settingsGrid" id="settingsGrid" style="margin-top:14px"></div><div class="row" style="margin-top:12px"><label><input id="persistSecrets" type="checkbox"> Target credentials localStorage me persist karo (is device par plain text)</label></div><div class="row" style="margin-top:12px"><label><input id="tapFeedback" type="checkbox"> Tap feedback (sound + vibration)</label><button class="btn" id="tapFeedbackTest" type="button" data-haptics-skip>Tap test karo</button><span class="muted">Default me off hai. On hone par buttons ek chhota tap tone aur 10 ms vibration dete hain. Poori tarah offline — koi audio files nahi, koi network nahi — aur page load par kabhi fire nahi hota. “Tap test karo” off hone par bhi sound preview karta hai.</span></div><div class="row" style="margin-top:12px"><button class="btn primary" id="saveSettings" type="button">Placeholders apply karo</button><button class="btn" id="resetSettingsOnly" title="Sirf placeholders aur persistence preference reset karta hai; exam data rehta hai" type="button">Sirf settings reset karo</button></div></div><div class="card" style="margin-top:14px"><h2>Exam-safe operating reminder</h2><pre>NO AI/LLM during exam/reporting
+<section id="settingsView" class="view"><div class="hero"><div><h1>Local Settings & Placeholder Replacement</h1><div class="muted">Values kabhi is file se bahar nahi jati. Persistent fields browser localStorage me store hote hain.</div></div></div><div class="card"><div class="privacy"><strong>Privacy:</strong> is page me koi network calls ya third-party assets nahi hain. Placeholder replacement kabhi reference me secrets inject nahi karta. Credential secrets session-only rehte hain jab tak “Persist secrets” explicitly enable na ho.</div><div class="settingsGrid" id="settingsGrid" style="margin-top:14px"></div><div class="row" style="margin-top:12px"><label><input id="persistSecrets" type="checkbox"> Target credentials localStorage me persist karo (is device par plain text)</label></div><div class="row" style="margin-top:12px"><button class="btn primary" id="saveSettings" type="button">Placeholders apply karo</button><button class="btn" id="resetSettingsOnly" title="Sirf placeholders aur persistence preference reset karta hai; exam data rehta hai" type="button">Sirf settings reset karo</button></div></div><div class="card" style="margin-top:14px"><h2>Exam-safe operating reminder</h2><pre>NO AI/LLM during exam/reporting
 NO SQLmap/automatic exploitation
 NO spoofing/poisoning
 NO mass vulnerability scanners
@@ -1309,24 +1014,16 @@ Re-check official OffSec rules immediately before exam day.</pre></div></section
 
 <script id="v26ScratchArchitectureScript">/* @inject:script:features/scratch/scratch-architecture.js */</script>
 <script>window.__OSCP_BOOT_STAGE__='25-scratch-architecture';console.log('[OSCP_BOOT_STAGE]','25-scratch-architecture');</script>
-
-<script id="v27PasserResearchLayerScript">/* @inject:script:features/passer-research/passer-research.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='26-passer-research';console.log('[OSCP_BOOT_STAGE]','26-passer-research');</script>
-
-<script id="v28CompetitiveCoreScript">/* @inject:script:features/competitive-core/competitive-core.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='27-competitive-core';console.log('[OSCP_BOOT_STAGE]','27-competitive-core');</script>
 <script id="v34RuntimeDiagnosticsScript">/* @inject:script:features/diagnostics/runtime-diagnostics.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='28-runtime-diagnostics';console.log('[OSCP_BOOT_STAGE]','28-runtime-diagnostics');</script>
+<script>window.__OSCP_BOOT_STAGE__='26-runtime-diagnostics';console.log('[OSCP_BOOT_STAGE]','26-runtime-diagnostics');</script>
 <script id="v33ExamIntegrationScript">/* @inject:script:features/diagnostics/exam-integration.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='29-exam-integration';console.log('[OSCP_BOOT_STAGE]','29-exam-integration');</script>
+<script>window.__OSCP_BOOT_STAGE__='27-exam-integration';console.log('[OSCP_BOOT_STAGE]','27-exam-integration');</script>
 <script type="application/json" id="referencePayload"><!-- @inject:reference-payload --></script>
 <script id="referenceHydratorScript">/* @inject:script:features/reference-find/reference-hydrator.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='30-reference-hydrator';console.log('[OSCP_BOOT_STAGE]','30-reference-hydrator');</script>
+<script>window.__OSCP_BOOT_STAGE__='28-reference-hydrator';console.log('[OSCP_BOOT_STAGE]','28-reference-hydrator');</script>
 <script id="recoveryStatusScript">/* @inject:script:features/recovery/recovery-status.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='31-recovery-status';console.log('[OSCP_BOOT_STAGE]','31-recovery-status');</script>
+<script>window.__OSCP_BOOT_STAGE__='29-recovery-status';console.log('[OSCP_BOOT_STAGE]','29-recovery-status');</script>
 <script id="referenceReaderScript">/* @inject:script:features/reference-find/reference-reader.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='32-reference-reader';console.log('[OSCP_BOOT_STAGE]','32-reference-reader');</script>
-<script id="hapticsScript">/* @inject:script:features/haptics/haptics.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='33-haptics';console.log('[OSCP_BOOT_STAGE]','33-haptics');</script>
+<script>window.__OSCP_BOOT_STAGE__='30-reference-reader';console.log('[OSCP_BOOT_STAGE]','30-reference-reader');</script>
 <script>window.__OSCP_BOOT_STAGE__='complete-scripts';console.log('[OSCP_BOOT_STAGE]','complete-scripts');</script>
 </body></html>

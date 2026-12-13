@@ -138,7 +138,7 @@
   .ff-body{padding:14px 16px 4px}
 
 /* Keep the session setup heading black and bold in every app theme. */
-html[data-app-theme] .cfg h2{color:#000!important;font-weight:700!important}
+html[data-app-theme] .cfg h2{color:var(--fg)!important;font-weight:700!important} /* 13 Dec 2026: was #000 in every theme — 1.32:1 on the dusk surface */
 /* Keep the setup hint as a normal full-width paragraph; prevent narrow-column word wrapping. */
 html[data-app-theme] .cfg .hint{display:block!important;width:100%!important;max-width:none!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;line-height:1.5!important}
 
@@ -161,10 +161,10 @@ html[data-app-theme="paper"]{
 }
 html[data-app-theme="dusk"]{
   color-scheme:dark;
-  --bg:#1d1f21;--surface:#25282b;--surface-2:#2d3032;--code:#181a1c;
-  --fg:#d8d5cc;--muted:#aaa79e;--border:#414448;--accent:#8fb7a6;
-  --accent-soft:#303633;--important:#8fb7a6;--important-soft:#414448;
-  --cyan:#79bdc6;--cyan-soft:#26383a;--good:#9bbf8f;--good-soft:#29372b;
+  --bg:#16181b;--surface:#202228;--surface-2:#282a30;--code:#101215;
+  --fg:#e8e9eb;--muted:#b3b6bc;--border:#3d4048;--accent:#9db8d2;
+  --accent-soft:#2a2c31;--important:#9db8d2;--important-soft:#3d4048;
+  --cyan:#79bdc6;--cyan-soft:#262a31;--good:#8fbf7f;--good-soft:#29372b;
   --ps:#bca6e5;--ps-soft:#332d40;--kali:#91b6e8;--kali-soft:#293746;
 }
 html[data-app-theme] body{background:var(--bg)!important;color:var(--fg)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}

@@ -534,7 +534,7 @@ if(!html.includes('window.OSCP_UTILS.evidenceMissing(t)')) fail('Evidence utilit
 // A live region counts if it carries aria-live="polite"/"assertive" OR
 // role="alert"/"status" (both are announced; role="timer" with
 // aria-live="off" is deliberately NOT a live region).
-const liveRegionIds=['toast','serviceParseSummary','scoreSummary','attemptDuplicateHint','clockTimeWarn','clockWarnings','clockExpiredLine','oscpStorageBanner'];
+const liveRegionIds=['toast','serviceParseSummary','scoreSummary','clockTimeWarn','clockWarnings','clockExpiredLine','oscpStorageBanner'];
 for(const id of liveRegionIds){
   const tag=staticAuditHtml.match(new RegExp('<[^>]+id="'+id+'"[^>]*>','i'))?.[0]||'';
   if(!tag) fail('Live-region element missing from static source: #'+id);

@@ -140,7 +140,7 @@
      (ledger), Evidence, Report, Submission, Clock, Vault, Cockpit and Board
      are not hidden behind "Show all". This set is CONSULTED by
      setAdvancedMode below (it used to be dead code — point 461). */
-  const SIMPLE_VIEWS=new Set(['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','methodTreesView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView','credentialsView','evidenceView','submissionView','clockView','vaultView','dashboardView','boardView','analyzerView','hypothesisView']);
+  const SIMPLE_VIEWS=new Set(['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView','credentialsView','submissionView','clockView','vaultView','analyzerView','intakeView']);
   const baseSwitch=window.switchView || switchView;
   let historyReplay=false;
   let navSerial=Number(history.state?.serial)||0;
@@ -159,7 +159,7 @@
      that OS. There was no separate old AD desk view id — the AD winning
      steps lived inside adStrategyView, which still exists as the AD tools
      view — so only these two ids need mapping. */
-  const LEGACY_VIEW_MAP={linuxStrategyView:{view:'privescUnifiedView',os:'linux'},windowsStrategyView:{view:'privescUnifiedView',os:'windows'}};
+  const LEGACY_VIEW_MAP={linuxStrategyView:{view:'privescUnifiedView',os:'linux'},windowsStrategyView:{view:'privescUnifiedView',os:'windows'},coverageView:{view:'workspaceView'},hypothesisView:{view:'workspaceView'},correlationView:{view:'workspaceView'},auditView:{view:'reportsView'},sanityView:{view:'workspaceView'},regressionView:{view:'simpleExamView'},freshnessView:{view:'simpleExamView'},operatorView:{view:'workspaceView'},v15ReliabilityView:{view:'sessionView'},v15SelfTestView:{view:'simpleExamView'},compatView:{view:'toolArsenalView'},graphView:{view:'workspaceView'},decoderView:{view:'analyzerView'},commandsView:{view:'toolArsenalView'},methodTreesView:{view:'methodologyView'},playbooksView:{view:'methodologyView'},dashboardView:{view:'simpleExamView'},boardView:{view:'workspaceView'},targetsView:{view:'workspaceView'},evidenceView:{view:'reportsView'}};
   function applyLegacyOs(legacy){if(legacy&&legacy.os){try{window.OSCP_PRIVESC_UNIFIED?.setOs?.(legacy.os)}catch(_){}}}
   function safeView(id){const leg=LEGACY_VIEW_MAP[id];if(leg)id=leg.view;return isView(id)?id:'simpleExamView';}
   function hashParts(){
@@ -473,8 +473,8 @@
   /* R2-430: the one modal-guard selector. Core Ctrl+K uses
      window.OSCP_MODAL_SELECTOR too (with a literal fallback); every new
      modal is added here once. Stuck modal included (R2-413). */
-  window.OSCP_MODAL_SELECTOR='.v26Backdrop.open, #examHelpBackdrop.open, #examBankModal.open, #quickNoteBackdrop.open, #examIndexBackdrop.open, #examResetModal.open';
-  window.OSCP_MODAL_SELECTOR_NO_HELP='.v26Backdrop.open, #examBankModal.open, #quickNoteBackdrop.open, #examIndexBackdrop.open, #examResetModal.open';
+  window.OSCP_MODAL_SELECTOR='.v26Backdrop.open, #examHelpBackdrop.open, #examBankModal.open, #quickNoteBackdrop.open, #examResetModal.open';
+  window.OSCP_MODAL_SELECTOR_NO_HELP='.v26Backdrop.open, #examBankModal.open, #quickNoteBackdrop.open, #examResetModal.open';
   // One capture-phase router owns exam shortcuts; inherited duplicate listeners were removed.
   /* R1 #840 (2 Dec 2026): Alt+N/B/Z/H/I/J/D/F/R live HERE, in ALT_ACTIONS,
      not in the feature files — this router is capture-phase and registered
@@ -493,11 +493,9 @@
     'b':()=>window.OSCP_PROOF_BANK?.open?.(),
     'z':()=>window.OSCP_READER?.toggleFocus?.(),
     'h':()=>window.OSCP_V26?.openWork?.(),
-    'i':()=>window.OSCP_V27?.openIndex?.('services'),
     'j':()=>window.OSCP_NEXT_ACTIONS?.open?.(),
     'd':()=>window.OSCP_V33?.openDossier?.(),
     'f':()=>window.OSCP_V33?.openPreflight?.(),
-    'r':()=>window.OSCP_PASSER_LOOP?.open?.()
   });
   /* R2-426/427: one letter = one destination in both modes. Alt a/c/e/s/t
      now match G-to (A=AD, C=clock, E=escalate, S=router, T=trees); the views
@@ -506,24 +504,23 @@
      Index/Preflight/Dossier/Reset) - so they are nav-only until a letter
      frees up. W = hypothesis in both modes (was a privesc duplicate). */
   const SHORTCUTS={
-    'x':'operatorView','c':'clockView','a':'adHubView','e':'privescUnifiedView','s':'serviceRouterView','t':'methodTreesView','k':'clockView',
-    'v':'revertView','u':'submissionView','l':'privescUnifiedView','w':'hypothesisView','q':'serviceRouterView','y':'methodTreesView',
+    'x':'workspaceView','c':'clockView','a':'adHubView','e':'privescUnifiedView','s':'serviceRouterView','t':'methodologyView','k':'clockView',
+    'v':'revertView','u':'submissionView','l':'privescUnifiedView','w':'workspaceView','q':'serviceRouterView','y':'methodologyView',
     'g':'guardView','o':'analyzerView',
     '1':'simpleExamView','2':'workspaceView','3':'credentialsView','4':'reportsView','5':'referenceView','6':'toolArsenalView','m':'methodologyView',
-    '7':'intakeView','8':'boardView','9':'commandsView'
+    '7':'intakeView','8':'workspaceView','9':'toolArsenalView'
   };
   // Alt shortcuts are best-effort: browsers/OS can intercept them before JS sees them.
   // Reliable in-app alternative: press G, release, then a destination key within 2 seconds.
   const GO_KEYS=Object.freeze({
-    '1':'simpleExamView','w':'hypothesisView','a':'adHubView',
+    '1':'simpleExamView','w':'workspaceView','a':'adHubView',
     'e':'privescUnifiedView','l':'privescUnifiedView',
-    'c':'clockView','t':'methodTreesView','m':'methodologyView',
+    'c':'clockView','t':'methodologyView','m':'methodologyView',
     's':'serviceRouterView'
   }); /* 'l' was missing: G->L toasted "No G->L destination" while Alt+L worked and the privesc hero advertises G->L (browser-smoke find, Dec 2026). */
   const GO_ACTIONS=Object.freeze({
     'b':()=>window.OSCP_PROOF_BANK?.open?.(),
     'h':()=>window.OSCP_V26?.openWork?.(),
-    'i':()=>window.OSCP_V27?.openIndex?.('services'),
     'n':()=>window.OSCP_V25?.note?.(true),
     'p':()=>window.OSCP_V26?.openPalette?.(),
     'j':()=>window.OSCP_NEXT_ACTIONS?.open?.(),
@@ -534,7 +531,6 @@
        (both adHubView); 'r' used to open the reference, which keeps its
        Alt+5 shortcut, sidebar button and search entry points. */
     'd':()=>window.OSCP_V33?.openDossier?.(),
-    'r':()=>window.OSCP_PASSER_LOOP?.open?.()
   });
   let goPending=false,goTimer=0,goTick=0,goDeadline=0;
   /* #713/#836: the pending G→ state is visible, not silent — with a live countdown. */
@@ -667,7 +663,7 @@
   function generateHelpEntries(){
     const grid=document.querySelector('#examHelpBackdrop .examHelpGrid');
     if(!grid||grid.querySelector('[data-oscp-help-generated]'))return;
-    const labels={'e':['PrivEsc — One Place','Linux + Windows escalation, same 12 steps.'],'d':['Service dossier','Active target ports with service methodology and truth checks.'],'m':['Methodology','The complete exam loop.'],'r':['Fresh-eyes reset','Reset the passer checklist.'],'s':['Service Router','Ports → prioritised enumeration queue.'],'1':['Start','Return to the simple exam loop.'],'w':['Hypothesis Workbench','Ranked hypotheses with kill conditions.'],'j':['Next actions','Rank a small target-specific queue.'],'f':['App preflight','Check this local copy before the exam clock starts.'],'v':['High-Signal Engine','The next evidence-producing action.']};
+    const labels={'e':['PrivEsc — One Place','Linux + Windows escalation, same 12 steps.'],'d':['Service dossier','Active target ports with service methodology and truth checks.'],'m':['Methodology','The complete exam loop.'],'s':['Service Router','Ports → prioritised enumeration queue.'],'1':['Start','Return to the simple exam loop.'],'w':['Workspace','Per-target workspace.'],'j':['Next actions','Rank a small target-specific queue.'],'f':['App preflight','Check this local copy before the exam clock starts.'],'v':['High-Signal Engine','The next evidence-producing action.']};
     /* #831/#832: dedup by G→ key, not by title — title-dedup silently dropped
        G→E and G→D, whose titles already appear under G→L/G→A. */
     const staticGoKeys=new Set([...grid.querySelectorAll('.examHelpKey')].map(cell=>{const k=[...cell.querySelectorAll('kbd')];return k.length>=2&&k[0].textContent.trim()==='G'?k[1].textContent.trim().toLowerCase():null}).filter(Boolean));
@@ -696,27 +692,27 @@
        R1 #840: Alt+J/D/F/R are owned by the central router now (they used
        to live in exam-integration / passer-loop); the keys are unchanged. */
     const altLabels={
-      'c':['Coverage Audit','Every imported service vs journal + manual checks.'],
+      'c':['Exam Clock','Countdown + deadlines.'],
       'e':['Evidence Vault','Register screenshots/logs + hashes.'],
       'g':['Scope & Rule Guard','Lint a command before running it.'],
       'k':['Exam Clock','Countdown + deadlines.'],
       'o':['Output Analyzer','Paste output, get findings.'],
-      's':['Missed-Edge Detector','Contradictions across targets.'],
-      't':['Decision Regression','Re-check past decisions against new evidence.'],
+      's':['Service Router','Ports to prioritised enumeration queue.'],
+      't':['Methodology','The complete exam loop.'],
       'u':['Submission Gate','Final submission checklist.'],
       'v':['Revert & Incident Ledger','Log reverts + incidents.'],
-      'x':['Expert Operator','One-screen exam operations.'],
+      'x':['Workspace','Per-target workspace.'],
       'a':['AD — One Place','12-step AD chain to the objective.'],
-      'w':['Hypothesis Workbench','Ranked hypotheses with kill conditions.'],
-      'r':['Fresh-eyes reset','Reset the passer checklist.'],
+      'w':['Workspace','Per-target workspace.'],
+      
       '2':['Workspace','Per-target workspace.'],
       '3':['Credential Matrix','Credential × service matrix.'],
       '4':['Evidence & Report','Validate + export the report.'],
       '5':['Full Reference','Searchable offline reference.'],
       '6':['Best Tools','28 recommended tools first.'],
       '7':['Scan Intake','Import Nmap output.'],
-      '8':['Exam Board','Per-target points.'],
-      '9':['Command Builder','Build commands from state.']
+      '8':['Workspace','Per-target workspace and points.'],
+      '9':['Best Tools','Recommended tools first.']
     };
     for(const [key,[title,desc]] of Object.entries(altLabels)){
       const d=document.createElement('div');d.className='examHelpKey';d.dataset.oscpHelpGenerated='1';
@@ -1148,39 +1144,24 @@
       const text=step.textContent||'';
       const btn=step.querySelector('button');
       if(!btn)return;
-      if(/Pivot, transfer, execution/.test(text)&&!step.querySelector('[data-oscp-move-patched]')){
+      if(/Pivot, transfer, execution/.test(text)&&!step.querySelector('[data-oscp-move-patched]')&&!/Pivot & transfer/.test(btn.textContent)){
         btn.textContent='Pivot & transfer →';
         btn.onclick=()=>{try{switchView('referenceView');openRef('ref-14-2-modern-pivot-tool-selection')}catch(e){}};
         mark(step);step.dataset.oscpMovePatched='1';
       }
-      if(/Web, credentials, shells/.test(text)&&!step.querySelector('[data-oscp-access-patched]')){
+      if(/Web, credentials, shells/.test(text)&&!step.querySelector('[data-oscp-access-patched]')&&!/Web access/.test(btn.textContent)){
         btn.textContent='Web access →';
         btn.onclick=()=>{try{switchView('referenceView');openRef('ref-6-1-web-pentest-methodology-full-checklist')}catch(e){}};
-        const second=document.createElement('button');second.type='button';second.className='btn';
-        second.textContent='Method Trees →';
-        second.onclick=()=>{try{switchView('methodTreesView')}catch(e){}};
-        btn.after(second);
         mark(step);step.dataset.oscpAccessPatched='1';
       }
     });
     /* #448: "Service Router" everywhere — the view h1 says "Service-First Router". */
     const srH1=document.querySelector('#serviceRouterView h1');
     if(srH1&&/Service-First Router/.test(srH1.textContent)){srH1.childNodes[0].textContent='Service Router ';mark(srH1);}
-    /* #449: drop the stale "V21" tag and use phase order in the title. */
-    const mtH1=document.querySelector('#methodTreesView h1');
-    if(mtH1&&/Method Trees/.test(mtH1.textContent)){
-      const chip=mtH1.querySelector('.chip');if(chip)chip.remove();
-      mtH1.childNodes[0].textContent='Linux / Windows / AD Method Trees ';mark(mtH1);
-    }
-    /* #456: "Output Decoder" in the nav, "Output Recognition" in the h1. */
-    const decH1=document.querySelector('#decoderView h1');
-    if(decH1&&/Output Recognition/.test(decH1.textContent)){if(decH1.childNodes[0])decH1.childNodes[0].textContent='Output Decoder';mark(decH1);}
     /* #453: "Target" vs "Targets" one letter apart, same emoji. Rename to
        the jobs they do. */
     const wsBtn=document.querySelector('.navbtn[data-view="workspaceView"]');
     if(wsBtn&&/^\s*🎯 Target\s*$/.test(wsBtn.textContent)){wsBtn.textContent='🎯 Workspace (per-target)';mark(wsBtn);}
-    const tgBtn=document.querySelector('.navbtn[data-view="targetsView"]');
-    if(tgBtn&&/Targets/.test(tgBtn.textContent)){tgBtn.textContent='🎯 Target Tracker';mark(tgBtn);}
     /* #452: workspace + reference are not Finish activities. Regroup: a
        "Workspace & Reference" section, then "Phase 6 · Finish" holds only
        the report view. Order of moves matters (see final order below). */
@@ -1201,7 +1182,7 @@
        line in each hero subtitle. */
     const evidenceJobs=[
       ['reportsView','Validate + export the report.'],
-      ['evidenceView','Copy the per-host packet template.'],
+      ['Copy the per-host packet template.'],
       ['vaultView','Register files + hashes.']
     ];
     for(const [viewId,job] of evidenceJobs){
@@ -1229,7 +1210,7 @@
         ['Reference jumps expand collapsed ancestors',()=>{const outer=document.createElement('details'),inner=document.createElement('details'),leaf=document.createElement('div');inner.appendChild(leaf);outer.appendChild(inner);document.body.appendChild(outer);OSCP_NAV.expandReferencePath(leaf);const ok=outer.open&&inner.open;outer.remove();return[ok,'nested details opened']}],
         ['Shortcut conflicts removed',()=>[!('h' in OSCP_NAV.shortcuts)&&!('i' in OSCP_NAV.shortcuts)&&!('j' in OSCP_NAV.shortcuts)&&!('d' in OSCP_NAV.shortcuts)&&!('f' in OSCP_NAV.shortcuts)&&!('r' in OSCP_NAV.shortcuts)&&OSCP_NAV.goKeys.a==='adHubView'&&OSCP_NAV.goKeys.l==='privescUnifiedView'&&OSCP_NAV.shortcuts.k==='clockView'&&OSCP_NAV.shortcuts.a===OSCP_NAV.goKeys.a&&OSCP_NAV.shortcuts.c===OSCP_NAV.goKeys.c&&OSCP_NAV.shortcuts.e===OSCP_NAV.goKeys.e&&OSCP_NAV.shortcuts.s===OSCP_NAV.goKeys.s&&OSCP_NAV.shortcuts.t===OSCP_NAV.goKeys.t&&OSCP_NAV.shortcuts.w===OSCP_NAV.goKeys.w,'H/I/J/D/F/R reserved; Alt and G-to agree on A/C/E/S/T/W']],
         ['Simple exam mode available',()=>[OSCP_NAV.isView('simpleExamView')&&OSCP_NAV.isView('methodologyView')&&typeof OSCP_NAV.setAdvancedMode==='function','simple+method+toggle']],
-        ['Simple mode keeps exam-critical views visible',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','evidenceView','submissionView','clockView','vaultView','dashboardView','boardView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons visible in simple mode']}]
+        ['Simple mode keeps exam-critical views visible',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','submissionView','clockView','vaultView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons visible in simple mode']}]
       );
     }
   }catch(e){}

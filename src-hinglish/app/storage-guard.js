@@ -52,19 +52,25 @@ function safeStoredArray(key){
  console.warn('[OSCP] Ignoring wrong-shaped saved array:',key);
  return [];
 }
-function safeStoredRecord(key,fallback={}){
+function safeStoredRecord(key,fallback={},opts){
+ /* 13 Dec 2026: an absent key is not wrong-shaped. safeStoredRecord(key,null)
+    used to warn on every fresh profile (renderSubmission restore check)
+    because the null fallback itself failed the object test. */
+ try{const raw=localStorage.getItem(key);if(raw===null||raw==='')return fallback}catch(_){}
  const value=safeStoredJSON(key,fallback);
  if(value&&typeof value==='object'&&!Array.isArray(value))return value;
- if(!window.__OSCP_CORRUPT_STORAGE__.includes(key+':shape'))window.__OSCP_CORRUPT_STORAGE__.push(key+':shape');
- console.warn('[OSCP] Ignoring wrong-shaped saved object:',key);
+ if(!(opts&&opts.quiet)){
+  if(!window.__OSCP_CORRUPT_STORAGE__.includes(key+':shape'))window.__OSCP_CORRUPT_STORAGE__.push(key+':shape');
+  console.warn('[OSCP] Ignoring wrong-shaped saved object:',key);
+ }
  return fallback;
 }
 let __oscpStorageWriteWarned=false;
 function safeStoreSet(key,value){
  try{localStorage.setItem(key,value);return true}catch(e){
   console.error('[OSCP] Browser storage write failed:',key,e);
-  if(!__oscpStorageWriteWarned){__oscpStorageWriteWarned=true;setTimeout(()=>{if(typeof toast==='function')toast('Browser storage me likhna fail ho gaya — abhi encrypted/session backup export karo; local state save nahi reh sakta.')},0)}
-  try{renderStorageBanners()}catch(_){}const sw=document.getElementById('v16StorageWarning');if(sw){sw.style.display='block';const heading=document.createElement('b');heading.textContent='⚠ Browser storage me likhna fail ho gaya.';const detail=document.createElement('div');detail.className='tiny';detail.textContent='Quota ya browser storage ki rok ki wajah se save nahi ho paya. Abhi encrypted/session backup export karo; is tab ka haal saved haal se naya ho sakta hai.';sw.replaceChildren(heading,detail)}
+  if(!__oscpStorageWriteWarned){__oscpStorageWriteWarned=true;setTimeout(()=>{if(typeof toast==='function')toast('Browser storage me likhna fail ho gaya — abhi session backup export karo; local state save nahi reh sakta.')},0)}
+  try{renderStorageBanners()}catch(_){}const sw=document.getElementById('v16StorageWarning');if(sw){sw.style.display='block';const heading=document.createElement('b');heading.textContent='⚠ Browser storage me likhna fail ho gaya.';const detail=document.createElement('div');detail.className='tiny';detail.textContent='Quota ya browser storage ki rok ki wajah se save nahi ho paya. Abhi session backup export karo; is tab ka haal saved haal se naya ho sakta hai.';sw.replaceChildren(heading,detail)}
   return false;
  }
 }

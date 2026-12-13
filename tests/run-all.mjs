@@ -39,14 +39,12 @@ const suites=[
   'tests/storage-guard.mjs',
   'tests/proof-bank.mjs',
   'tests/context-actions.mjs',
-  'tests/passer-loop.mjs',
   'tests/online-resources.mjs',
   'tests/tooling-2026.mjs',
   'tests/reliability-safety.mjs',
   'tests/import-safety.mjs',
   'tests/major-modules.mjs',
   'tests/build-payload.mjs',
-  'tests/exam-freeze.mjs',
 ];
 const failed=[];
 const skipped=[];

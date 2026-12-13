@@ -41,7 +41,7 @@ Then perform this manual drill on the exact `index.html`:
 4. **Navigation:** immediately after a cold open, click a deep-reference button before waiting for the reference to finish loading; it must still land on the requested section. Then verify bracket tags, the Reference breadcrumb/section picker, Back/Forward and command palette.
 5. **Display:** check 100%, 125% and 150% browser zoom. Test your preferred readability/high-contrast setting.
 6. **Persistence:** create a temporary target, reload the page, confirm it survives, then delete it.
-7. **Recovery:** export a secret-free full session. If you need secrets preserved, also export an encrypted backup and verify the passphrase.
+7. **Recovery:** export a secret-free full session and test-restore it. (Encrypted Session Backup was removed 13 Dec 2026 at the user's request; secrets are never in the plain export.)
 8. **Backup test:** use **Reliability Center → SOS Backup Integrity Check** on the exported file without restoring it.
 9. **Restore rehearsal:** on a disposable/test state, import a backup and verify targets, active-target context, report state and evidence metadata.
 10. **Artifact identity:** confirm the visible build badge matches the version you practiced with, verify `index.html` against `index.html.sha256` (`npm run checksum` — the hash must match; a mismatch means the file is not the one that was built and verified), AND verify `src/data/build-report.json` shows non-negative `softHeadroom` and `hardHeadroom` — the checksum alone passes on an over-budget artifact (roast #784), so a green checksum with a negative headroom means the artifact is unshippable: use the committed artifact, do not rebuild. Keep the printed SHA-256.

@@ -1,7 +1,5 @@
 window.__OSCP_CORE_STAGE__='base';
 
-const PLAYBOOKS=[{"name": "Linux Web → Root", "icon": "🐧", "signal": "80/443 + Linux host", "flow": ["Web/vhost enumeration karo", "Config/source/backup disclosure dhoondho", "Credential reuse → SSH ya app foothold", "Local host phir se enumerate karo", "sudo → SUID → caps → cron/systemd → services → creds", "Containers/NFS/custom app check karo", "Kernel/package CVE SABSE AAKHIR me"], "tags": ["[WEB:ENUM]", "[LINUX:TREE]", "[CREDS:FANOUT]"]}, {"name": "Windows Standalone", "icon": "▣", "signal": "445/3389/5985 ya Windows shell", "flow": ["Credentials SMB/WinRM/RDP par validate karo", "Stable shell lo", "whoami /priv + groups", "SYSTEM services/tasks check karo", "Writable ACL / registry / DLL-PATH check karo", "DPAPI / saved credentials / LAPS check karo", "Driver/kernel SABSE AAKHIR me"], "tags": ["[PORT:445]", "[WIN:TREE]", "[WIN:SEIMPERSONATE]"]}, {"name": "AD Set → DC", "icon": "🏰", "signal": "88 + 389 + 445 + domain context", "flow": ["Domain/DC/DNS/time confirm karo", "SMB shares + LDAP users/groups/computers dekho", "AS-REP / SPNs", "BloodHound graph banao", "ACL / delegation / AD CS", "Lateral movement → naya host", "Local privesc + credential discovery karo", "DC path milne tak graph phir se enumerate karo"], "tags": ["[AD:FLOW]", "[AD:KERBEROS]", "[AD:BLOODHOUND]", "[AD:ADCS]"]}, {"name": "Credential Reuse Cascade", "icon": "🔑", "signal": "Koi bhi password/hash/key/token mile to", "flow": ["Local hai ya domain — pehle classify karo", "SMB → shares/admin check karo", "WinRM / RDP", "MSSQL / SSH / web", "LDAP/Kerberos visibility check karo", "Naya host ya privilege mila?", "Turant phir se enumerate karo"], "tags": ["[CREDS:FANOUT]"]}, {"name": "Pivoted Internal Host", "icon": "🛣️", "signal": "Naya route/internal-only service", "flow": ["Kya pivot host destination tak pahunch sakta hai?", "Ligolo/Chisel/SSH/Socat me se chuno", "Exact subnet route/forward add karo", "DNS se pehle IP reachability verify karo", "Normal service enumeration chalao", "Naye host ko fresh machine samjho", "Route + session tracker me record karo"], "tags": ["[PIVOT:FLOW]", "[PIVOT:LIGOLO]", "[ERROR:PIVOT]"]}, {"name": "Web Foothold Decision", "icon": "🌐", "signal": "HTTP service, koi obvious exploit nahi", "flow": ["Pehle sahi host/vhost pakdo", "Source/robots/sitemap/headers dekho", "Content + files + backups dhoondho", "Authentication/reset/session test karo", "Parameters/API/upload test karo", "Clue ko SQLi/LFI/upload/SSRF/SSTI/etc. se map karo", "Exploit tabhi, jab prerequisites validate ho jayein"], "tags": ["[WEB:ENUM]", "[EXPLOIT:GATE]"]}, {"name": "Custom Linux Binary", "icon": "⚙️", "signal": "Unknown SUID/root-run app", "flow": ["file + permissions + owner check karo", "strings + --help", "ldd/readelf", "strace/ltrace", "Relative command? config? library? plugin? temp file?", "Writable dependency + privileged trigger hai?", "Bina nuksan validate karo → phir exploit"], "tags": ["[LINUX:SUID]", "[LINUX:PATH]", "[LINUX:PLUGIN]"]}, {"name": "Windows Service PrivEsc", "icon": "🛠️", "signal": "Privileged service + weak dependency", "flow": ["Service account confirm karo", "Change-config rights check karo", "Executable/parent ACL check karo", "Unquoted candidate path check karo", "DLL load/search path check karo", "Start/restart/trigger kar sakte ho?", "Validate karo + rollback path bacha ke rakho"], "tags": ["[WIN:SERVICE]", "[WIN:DLL]"]}];
-const DECODER=[["sudo -l me NOPASSWD binary dikha", "High-priority privileged execution candidate hai", "GTFOBins/manual features dekho; ye env/args/files jo control karta hai wo check karo", "Seedha kernel par mat kudo", "[LINUX:SUDO]"], ["Unknown SUID binary", "Custom privileged application hai", "file → strings → ldd → strace/ltrace → writable dependency", "Unknown hai matlab exploitable hai — ye mat maan lo", "[LINUX:SUID]"], ["Unusual Linux capability mili", "Capability security boundary cross kar sakti hai", "Exact binary + capability ka matlab + controllable arguments confirm karo", "Sirf capability ka naam root nahi deta", "[LINUX:CAPABILITIES]"], ["Root cron/systemd writable target execute karta hai", "High-signal scheduled privileged execution hai", "Owner/ACL + trigger/timing + exact executed target confirm karo", "Proof/rollback plan se pehle modify mat karo", "[LINUX:SYSTEMD]"], ["docker/lxd group me ho", "Host-resource control mil sakta hai", "Socket/group/mount/privileged container access check karo", "Docker installed hai ≠ root mil gaya", "[LINUX:CONTAINER]"], ["Writable NFS export par no_root_squash hai", "Strong NFS privilege path candidate hai", "Mount/write/UID behavior aur target ka trust model confirm karo", "Sirf NFS export kaafi nahi hai", "[LINUX:NFS]"], ["SeImpersonatePrivilege Enabled hai", "Token impersonation path candidate hai", "Exact Windows build + service context + zaroori RPC/service primitive confirm karo", "Har Potato andha-dhundh mat chalao", "[WIN:SEIMPERSONATE]"], ["SYSTEM service + writable executable/dir", "High-signal service privesc hai", "ACL + account + restart/trigger confirm karo", "Agar koi candidate writable nahi hai to unquoted path bekaar hai", "[WIN:SERVICE]"], ["SYSTEM scheduled task + writable script/binary", "Scheduled privileged execution hai", "Exact target + ACL + trigger confirm karo", "Unrelated task files mat badlo", "[WIN:TASK]"], ["SeBackupPrivilege mila", "Protected file-read capability hai", "Privilege enabled hai aur usable backup/read path hai — confirm karo", "Privilege mila ≠ SYSTEM apne aap mil gaya", "[WIN:BACKUP]"], ["Procmon me DLL ke liye NAME NOT FOUND dikha", "DLL search-order ka mauka ho sakta hai", "Privileged process + writable load directory + architecture/name confirm karo", "Sirf missing DLL exploitable nahi hoti", "[WIN:DLL]"], ["LAPS deployed hai", "Local admin password management maujood hai", "Check karo ki tumhara principal relevant attribute sach me padh sakta hai ya nahi", "Deployment hai ≠ password padh sakte ho", "[WIN:LAPS]"], ["88 + 389 + 445 + 53", "Strong AD/DC signature hai", "Services ko ek hi domain environment samjho; DC/DNS/time confirm karo", "Har port ko alag-alag enumerate mat karo", "[AD:FLOW]"], ["AS-REP roastable user mila", "Offline Kerberos credential path hai", "Material request karo, sahi lage to offline crack karo, result reuse karo", "Crack ho hi jayega — ye mat maan lo", "[AD:KERBEROS]"], ["Service account par SPN hai", "Kerberoast candidate hai", "Service ticket request karo aur password strength offline evaluate karo", "SPN hai ≠ weak password pakka hai", "[AD:KERBEROS]"], ["BloodHound me GenericAll / GenericWrite dikha", "Object control mil sakta hai", "Exact source→target edge aur allowed action validate karo", "Graph edge hai ≠ DA apne aap mil gaya", "[AD:ACL]"], ["AD CS installed hai", "Certificate Services maujood hain", "Enabled/vulnerable templates aur effective rights enumerate karo", "AD CS installed hai ≠ ESC path hai", "[AD:ADCS]"], ["nxc SMB admin/Pwn3d dikha raha hai", "Remote administrative capability hone ki sambhavna hai", "Remote-exec path aur scope/local-vs-domain context confirm karo", "Sirf authentication success admin nahi hota", "[AD:LATERAL]"], ["KRB_AP_ERR_SKEW error aaya", "Kerberos clock mismatch hai", "Attacker/DC time compare karo; DNS/DC identification aur time sync theek karo", "Pehle attack syntax debug mat karo", "[ERROR:KRB_SKEW]"], ["SMB chal raha hai par WinRM fail hai", "Credentials valid ho sakte hain par WinRM unauthorized/unreachable hai", "5985/5986 + Remote Management Users/admin policy check karo", "Password turant discard mat karo", "[ERROR:WINRM]"], ["HTTP 403 aaya", "Resource ho sakta hai par access context blocked hai", "Vhost/auth/path/method/normalization/backend differences verify karo", "30 minute random-header spraying me mat lagao", "[ERROR:403]"], ["TLS certificate me doosra hostname dikha", "Ye vhost/application ka clue ho sakta hai", "Hostname resolution add karo aur us host ko enumerate karo", "Sirf raw IP test karte mat raho", "[WEB:ENUM]"], ["Shell ke baad internal-only listener dikha", "Nayi attack surface hai", "Locally access karo ya pivot se route karo; owning process/service pehchano", "External Nmap me na dikhna expected hai", "[PIVOT:FLOW]"], ["Sirf version par CVE hit mila", "Ye sirf ek hypothesis hai", "Exact build/config/module/arch/prerequisites + matching PoC chahiye", "Version string ko exploitability ke barabar kabhi mat samjho", "[EXPLOIT:GATE]"]];
 /* V19 has one search source: the reference the operator can actually see.
    Rebuild from the live DOM so text cannot drift from a hidden blob. */
 function buildSearchItems(){
@@ -31,7 +29,6 @@ function buildSearchItems(){
   ['methodologyView','Best OSCP Methodology'],
   ['privescUnifiedView','Privilege Escalation — Ek Jagah'],
   ['adHubView','Active Directory — Ek Jagah'],
-  ['methodTreesView','Method Trees'],
   ['serviceRouterView','Service Router']
  ];
  const tagOf=txt=>[...new Set([...(txt||'').matchAll(/\[[A-Z0-9:_.-]+\]/g)].map(x=>x[0]))];
@@ -65,14 +62,9 @@ const defaultSettings={TARGET:'',LHOST:'',LPORT:'4444',DOMAIN:'',DC:'',DC_IP:'',
 let settings={...defaultSettings,...safeStoredRecord(STORE+'settings',{})};
 settings.PASSWORD=''; // always session-only
 let persistSecrets=safeStoreGet(STORE+'persistSecrets','0')==='1';
-let tapFeedback=safeStoreGet(STORE+'tapFeedback','0')==='1'; // tap feedback (sound + vibration), off by default — same STORE+ pattern as persistSecrets
 let sessionSecrets={};
 let sessionOnlyTargetIds=new Set(); // Roast #477 (2 Dec 2026): target ids whose secrets came from a legacy (v6-v12) migration in this boot — session-only until the user edits the creds field. saveTargets() must not re-persist them from sessionSecrets just because persistSecrets is on.
 let targets=safeStoredArray(STORE+'targets');
-const storedEvidenceTimer=safeStoredRecord(STORE+'evidenceTimer',{});
-let timer={running:!!storedEvidenceTimer.running,started:Number.isFinite(+storedEvidenceTimer.started)?+storedEvidenceTimer.started:0,elapsed:Number.isFinite(+storedEvidenceTimer.elapsed)?Math.max(0,+storedEvidenceTimer.elapsed):0,tick:null,limitMinutes:Number.isFinite(+storedEvidenceTimer.limitMinutes)?Math.min(120,Math.max(10,Math.round(+storedEvidenceTimer.limitMinutes))):20,targetKey:String(storedEvidenceTimer.targetKey||''),limitFired:false,pausedAtLimit:false,ackLimit:null,lastTick:Number.isFinite(+storedEvidenceTimer.lastTick)?+storedEvidenceTimer.lastTick:0};
-if(timer.running&&timer.started>Date.now()){console.warn('[OSCP] Evidence timer start was in the future — clamped to now.');timer.started=Date.now()}
-if(timer.running&&!timer.started){timer.running=false;timer.started=0}
 /* R2-500: one shared sleep-compensation threshold for both timers (the
    Stuck timer uses the same helper with a fallback if core loads late). */
 window.OSCP_SLEEP_GAP_MS=60000;
@@ -170,13 +162,11 @@ function openRef(anchor){
  }).catch(e=>{console.error('[OSCP] openRef failed',anchor,e);toast('Reference navigation fail ho gaya: '+anchor);try{window.OSCP_RUNTIME_DIAGNOSTICS?.record?.('openRef failed',anchor)}catch(_){}try{const l=safeStoredArray('oscp_v16_attemptLedger');l.push({at:new Date().toISOString(),action:'openRef failed',target:anchor});safeStoreSet('oscp_v16_attemptLedger',JSON.stringify(l.slice(-50)))}catch(_){}return false});
 }
 
-const quick=[['🐧','Linux shell mila','[LINUX:TREE]'],['▣','Windows shell mila','[WIN:WORKFLOW]'],['🏰','Domain creds mile','[AD:FLOW]'],['🎫','Rubeus / tickets','Rubeus'],['👤','AD usernames mile','[AD:USERNAMES]'],['🔑','Password / hash mila','[CREDS:FANOUT]'],['🌐','Web target hai','[WEB:ENUM]'],['🛣️','Internal subnet mila','[PIVOT:FLOW]'],['POTATO','SeImpersonate','[WIN:SEIMPERSONATE]'],['⚙️','Custom SUID mila','[LINUX:SUID]'],['📸','Proof chahiye','[EVIDENCE:PACKET]']];
-$('#quickActions').innerHTML=quick.map(x=>`<button class="quick" data-q="${x[2]}"><b>${x[0]} ${x[1]}</b><br><span class="muted">${x[2]}</span></button>`).join('');$$('.quick').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.q;switchView('searchView');scheduleSearchInput(b.dataset.q)});
 
-function saveSettings(){const persistent={...settings};delete persistent.PASSWORD;const prev=JSON.stringify(safeStoredJSON(STORE+'settings',null));const ok=safeStoreSet(STORE+'settings',JSON.stringify(persistent));renderPlaceholders();applyPlaceholders();renderEvidenceTemplate();if(!ok)toast('Settings save FAIL — browser storage available nahi hai');else if(JSON.stringify(persistent)!==prev)toast('Placeholders apply ho gaye')}
+function saveSettings(){const persistent={...settings};delete persistent.PASSWORD;const prev=JSON.stringify(safeStoredJSON(STORE+'settings',null));const ok=safeStoreSet(STORE+'settings',JSON.stringify(persistent));renderPlaceholders();applyPlaceholders();if(!ok)toast('Settings save FAIL — browser storage available nahi hai');else if(JSON.stringify(persistent)!==prev)toast('Placeholders apply ho gaye')}
 const fields=[['TARGET','Target IP'],['LHOST','LHOST'],['LPORT','LPORT'],['DOMAIN','Domain'],['DC','DC hostname'],['DC_IP','DC IP'],['USERNAME','Username']];
-function renderSettings(){ $('#settingsGrid').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l}</label><input data-setting="${k}" autocomplete="off" spellcheck="false" value="${esc(settings[k]||'')}"></div>`).join('');$$('[data-setting]').forEach(i=>i.oninput=()=>settings[i.dataset.setting]=i.value);$('#persistSecrets').checked=persistSecrets;$('#tapFeedback').checked=tapFeedback;}
-function renderPlaceholders(){const keys=['TARGET','LHOST','LPORT','DOMAIN','DC','DC_IP','USERNAME'];$('#placeholderChips').innerHTML=keys.map(k=>`<span class="chip">${k}: ${esc(settings[k]||'—')}</span>`).join('')+`<span class="chip">SECRETS: sirf Credential Matrix / Command Builder me</span>`;}
+function renderSettings(){ $('#settingsGrid').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l}</label><input data-setting="${k}" autocomplete="off" spellcheck="false" value="${esc(settings[k]||'')}"></div>`).join('');$$('[data-setting]').forEach(i=>i.oninput=()=>settings[i.dataset.setting]=i.value);$('#persistSecrets').checked=persistSecrets;}
+function renderPlaceholders(){}
 function substitute(raw){
  let s=String(raw??'');const m={TARGET:settings.TARGET,LHOST:settings.LHOST,LPORT:settings.LPORT,DOMAIN:settings.DOMAIN,DC:settings.DC,DC_IP:settings.DC_IP,USERNAME:settings.USERNAME};
  // Replace explicit value placeholders only. Never rewrite command keywords, shell // variable names (for example `export DOMAIN=...` / `set LHOST ...`), `%USERNAME%`,
@@ -221,110 +211,26 @@ function prepareCode(){
 function applyPlaceholders(){ $$('#referenceRoot pre code').forEach(code=>{if(code.dataset.raw)code.textContent=substitute(code.dataset.raw)});}
 
 function applySecretPersistence(want){persistSecrets=!!want;safeStoreSet(STORE+'persistSecrets',persistSecrets?'1':'0');saveTargets();if(typeof saveOps==='function')saveOps();return persistSecrets}
-function applyTapFeedback(want){tapFeedback=!!want;safeStoreSet(STORE+'tapFeedback',tapFeedback?'1':'0');return tapFeedback}
-$('#saveSettings').onclick=saveSettings;$('#persistSecrets').onchange=e=>{const want=!!e.target.checked;if(want&&!confirm('Secrets is browser me persist karun?\n\nIsse target/credential secret fields is profile ke localStorage me plaintext me store honge. Session-only secrets + encrypted backup behtar hai, jab tak tum ye risk saaf taur par accept na karo.')){e.target.checked=false;return}applySecretPersistence(want);toast(want?'Secret persistence on — plaintext localStorage ka risk accept kiya gaya':'Secret persistence off — saved target aur credential secret fields saaf kar diye gaye')};
-$('#tapFeedback').onchange=e=>{applyTapFeedback(e.target.checked);toast(e.target.checked?'Tap feedback on — buttons par short tone + vibration':'Tap feedback off')};
-$('#tapFeedbackTest').onclick=()=>{try{if(window.OSCP_HAPTICS&&typeof window.OSCP_HAPTICS.preview==='function')window.OSCP_HAPTICS.preview();}catch(_){}};
+$('#saveSettings').onclick=saveSettings;$('#persistSecrets').onchange=e=>{const want=!!e.target.checked;if(want&&!confirm('Secrets is browser me persist karun?\n\nIsse target/credential secret fields is profile ke localStorage me plaintext me store honge. Session-only secrets behtar hain, jab tak tum ye risk saaf taur par accept na karo.')){e.target.checked=false;return}applySecretPersistence(want);toast(want?'Secret persistence on — plaintext localStorage ka risk accept kiya gaya':'Secret persistence off — saved target aur credential secret fields saaf kar diye gaye')};
 function resetSettingsOnly(){
  if(!confirm('Sirf placeholder/settings reset karun? Targets, credentials, evidence, reports aur recovery snapshots bache rahenge. Secret persistence disable ho jayega.'))return;
  settings={...defaultSettings};settings.PASSWORD='';
  applySecretPersistence(false);
- applyTapFeedback(false);
+ 
  const persistent={...settings};delete persistent.PASSWORD;safeStoreSet(STORE+'settings',JSON.stringify(persistent));
- renderSettings();renderPlaceholders();applyPlaceholders();renderEvidenceTemplate();
+ renderSettings();renderPlaceholders();applyPlaceholders();
  toast('Settings reset ho gaye — exam data bacha raha');
 }
 $('#resetSettingsOnly').onclick=resetSettingsOnly;
 
 const statusKeys=[['tcp','Full TCP'],['udp','Useful UDP'],['web','Web/vhost'],['creds','Creds test kiye'],['foothold','Foothold mila'],['local','local.txt'],['privesc','PrivEsc'],['proof','proof.txt']];
-function renderTargets(){if(!targets.length){$('#targetList').innerHTML='<div class="card muted gridEmpty">Abhi koi target nahi hai. Ek add karo aur checklist use karo taaki enumeration miss na ho.</div>';return}$('#targetList').innerHTML=targets.map(t=>`<div class="target" data-id="${esc(t.id)}"><div class="targetHead"><div><div class="targetTitle">${esc(t.ip||'Naya target')} ${t.host?'· '+esc(t.host):''}</div><div class="muted">${esc(t.role)}</div></div><button class="btn bad delTarget">Delete karo</button></div><div class="row" style="margin-top:8px"><input class="tIP" placeholder="IP" value="${esc(t.ip)}"><input class="tHost" placeholder="hostname" value="${esc(t.host)}"><select class="tRole"><option>unknown</option><option>linux</option><option>windows</option><option>web</option><option>ad-member</option><option>dc</option><option>pivot</option></select></div><div class="checks">${statusKeys.map(([k,l])=>`<label class="check"><input class="tCheck" data-k="${k}" type="checkbox" ${t.status[k]?'checked':''}> ${l}</label>`).join('')}</div><div class="field"><label>Credentials / auth material ${persistSecrets?'(locally persist kiya gaya)':'(sirf session — reload ke baad nahi bachega)'}</label><textarea class="tCreds" autocomplete="off" spellcheck="false" placeholder="user : secret / hash / key source">${esc(sessionSecrets[t.id]??t.creds??'')}</textarea></div><div class="field"><label>Interesting evidence / notes</label><textarea class="tNotes" placeholder="ports, files, groups, internal listeners, hypotheses…">${esc(t.notes)}</textarea></div><div class="field"><label>Agli 3 actions</label>${[0,1,2].map(i=>`<input class="tNext" data-i="${i}" placeholder="${i+1}." value="${esc(t.next[i]||'')}">`).join('')}</div></div>`).join('');
- $$('.target').forEach(el=>{const id=el.dataset.id,t=targets.find(x=>x.id===id);el.querySelector('.tRole').value=t.role;const sync=()=>{t.ip=el.querySelector('.tIP').value;t.host=el.querySelector('.tHost').value;t.role=el.querySelector('.tRole').value;t.notes=el.querySelector('.tNotes').value;el.querySelectorAll('.tNext').forEach(x=>t.next[+x.dataset.i]=x.value);el.querySelectorAll('.tCheck').forEach(x=>t.status[x.dataset.k]=x.checked);const c=el.querySelector('.tCreds').value;sessionSecrets[id]=c;t.creds=persistSecrets?c:'';t.updated=Date.now();saveTargets()};el.querySelectorAll('input,textarea,select').forEach(x=>x.onchange=sync);el.querySelector('.tCreds').oninput=()=>{sessionSecrets[id]=el.querySelector('.tCreds').value;if(persistSecrets){sessionOnlyTargetIds.delete(id);t.creds=sessionSecrets[id];clearTimeout(window.__oscpCredsDebounce);window.__oscpCredsDebounce=setTimeout(saveTargets,600)}};el.querySelector('.delTarget').onclick=()=>{const label=targetLabel(t);if(!confirm('Target delete karun: '+label+'? Pehle ek secret-free recovery snapshot banega.'))return;const snap=snapshotNow('target delete se pehle: '+label);window.__oscpLastDeletedTargetLabel=label;try{const ad=window.OSCP_AD_WINNING_STEPS;if(ad&&ad.getState){delete ad.getState()[id];if(ad.save)ad.save()}}catch(e){}try{window.OSCP_LINUX_STRATEGY?.clear?.(id);window.OSCP_WINDOWS_STRATEGY?.clear?.(id)}catch(e){}try{const bm=safeStoredRecord(STORE+'bankChecklist',{});let ch=false;Object.keys(bm).forEach(k=>{if(k.indexOf(id+'|')===0){delete bm[k];ch=true}});if(ch)safeStoreSet(STORE+'bankChecklist',JSON.stringify(bm))}catch(e){}try{const ct=safeStoredJSON(STORE+'credTested',{});const cids=new Set(credentials.filter(c=>c.sourceTarget===id).map(c=>c.id));let ch=false;Object.keys(ct).forEach(k=>{if(cids.has(k.split('|')[0])){delete ct[k];ch=true}});if(ch)safeStoreSet(STORE+'credTested',JSON.stringify(ct))}catch(e){}targets=targets.filter(x=>x.id!==id);delete sessionSecrets[id];if(activeTargetId===id)activeTargetId=targets[0]?.id||'';saveTargets();renderTargets();renderAllV7();toast('Target delete ho gaya — per-target strategy/bank/test state saaf kar diya. Recovery snapshot rakha hai'+(snap&&snap.at?' ('+new Date(snap.at).toLocaleTimeString()+')':''))};});}
-$('#addTarget').onclick=()=>{targets.push(newTarget());saveTargets();renderTargets()};
 /* Target export is bound later by the current secret-free export layer. */
 
-function evidenceTimerPayload(){return{running:!!timer.running,started:+timer.started||0,elapsed:Math.max(0,+timer.elapsed||0),limitMinutes:evidenceTimerLimit(),targetKey:String(timer.targetKey||''),lastTick:+timer.lastTick||0}}
-function saveEvidenceTimer(){safeStoreSet(STORE+'evidenceTimer',JSON.stringify(evidenceTimerPayload()))}
-function refreshTimerTargets(){const s=$('#timerTarget');if(!s)return;const ids=targets.map(t=>t.id).join(',');if(ids===window.__oscpTimerTargetIds&&s.options.length)return;window.__oscpTimerTargetIds=ids;const old=timer.targetKey||s.value;s.innerHTML='<option value="">Target chuno</option>'+targets.map(t=>`<option value="${esc(t.id)}">${esc(t.ip||t.host||'unnamed')}</option>`).join('');s.value=[...s.options].some(o=>o.value===old)?old:'';
- /* #508: the timer's target was deleted — pause, preserving elapsed,
-   instead of counting time for a target that no longer exists. */
- if(old&&!old.startsWith('surface:')&&![...s.options].some(o=>o.value===old)){
-  if(timer.running){pauseEvidenceTimer();toast('Evidence timer pause ho gaya — target '+(window.__oscpLastDeletedTargetLabel||old)+' delete ho gaya tha.')}
-  timer.targetKey='';
- }else timer.targetKey=s.value;
- if(old&&old!==timer.targetKey)saveEvidenceTimer()}
-function evidenceTimerLimit(value=timer.limitMinutes){const n=Number(value);return Number.isFinite(n)?Math.min(120,Math.max(10,Math.round(n))):20}
-function setEvidenceTimerLimit(value){const raw=Number(value),next=evidenceTimerLimit(value),wasPaused=!!timer.pausedAtLimit;timer.limitMinutes=next;timer.limitFired=false;timer.ackLimit=null;['rotateMinutes','simpleRotateMinutes'].forEach(id=>{const el=$('#'+id);if(el){el.value=timer.limitMinutes;el.defaultValue=el.value}});saveEvidenceTimer();updateTimer();if(Number.isFinite(raw)&&Math.round(raw)!==next)toast('Evidence limit clamp karke '+next+' min kar di (allowed 10–120).');else if(next<20)toast('Evidence limit 20-min park rule se kam hai — jaldi rotate karo.');else if(next>20)toast('Evidence limit 20-min park rule se zyada hai — Stuck timer phir bhi 20/90 enforce karega.');if(wasPaused&&timer.elapsed<next*60000)startEvidenceTimer()}
-function evidenceTimerTargetLabel(){if(!timer.targetKey)return'';if(timer.targetKey.startsWith('surface:'))return timer.targetKey.slice(8);const t=targets.find(x=>x.id===timer.targetKey);return t?targetLabel(t):''}
-function updateTimer(){
- /* #539: wall-clock sleep must not count as "time on hypothesis": any tick
-   gap over 60 s shifts the start forward so only awake time accrues. */
- const nowMs=Date.now();
- const shift=oscpSleepShift(nowMs,timer.lastTick);if(timer.running&&shift){timer.started+=shift;saveEvidenceTimer();}
- timer.lastTick=nowMs;
- const ms=timer.elapsed+(timer.running?(nowMs-timer.started):0),sec=Math.floor(ms/1000),m=Math.floor(sec/60),s=sec%60,lim=evidenceTimerLimit()*60,pct=Math.min(100,sec/lim*100);
- /* #506: on first crossing the limit, interrupt like the stuck timer does
-   and freeze the display at the limit instead of counting past it. */
- const over=pct>=100;
- if(over&&!timer.limitFired&&timer.ackLimit!==evidenceTimerLimit()){
-  timer.limitFired=true;
-  try{
-   const log=safeStoredJSON(STORE+'evidenceTimerLog',[]);
-   const next=Array.isArray(log)?[...log.slice(-19),{at:Date.now(),targetKey:timer.targetKey||'',limitMinutes:evidenceTimerLimit()}]:[{at:Date.now(),targetKey:timer.targetKey||'',limitMinutes:evidenceTimerLimit()}];
-   safeStoreSet(STORE+'evidenceTimerLog',JSON.stringify(next));renderEvidenceTimerLog();
-  }catch(e){}
-  toast('Evidence limit aa gayi — rotate karo, jab tak naya evidence naam se na bata sako.');
-  let banner=$('#evidenceLimitBanner');
-  if(!banner){
-   banner=document.createElement('div');banner.id='evidenceLimitBanner';banner.setAttribute('role','alert');
-   banner.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:90;padding:10px 14px;border:1px solid #a33;border-radius:10px;background:#3a1414;color:#ffd9d9;font-size:13px';
-   const ack=document.createElement('button');ack.type='button';ack.className='btn';ack.style.marginLeft='10px';ack.textContent='Samajh gaya';
-   ack.addEventListener('click',()=>{banner.hidden=true;timer.ackLimit=evidenceTimerLimit();timer.pausedAtLimit=false;startEvidenceTimer()});
-   banner.append(document.createTextNode('Evidence limit aa gayi — rotate karo, jab tak naya evidence naam se na bata sako. Ye tab tak rahega jab tak acknowledge na karo.'),ack);
-   document.body.appendChild(banner);
-  }
-  banner.hidden=false;
-  /* R2-499: stop accruing at the limit until acknowledged / the limit is raised. */
-  if(timer.running){timer.elapsed+=Date.now()-timer.started;timer.running=false;timer.started=0;clearInterval(timer.tick);timer.tick=null;timer.pausedAtLimit=true;saveEvidenceTimer();}
- }
- if(!over){timer.limitFired=false;timer.pausedAtLimit=false;timer.ackLimit=null;const b=$('#evidenceLimitBanner');if(b)b.hidden=true;}
- const display=timer.pausedAtLimit?String(evidenceTimerLimit()).padStart(2,'0')+':00':String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'),label=evidenceTimerTargetLabel();
- const core=timer.pausedAtLimit?'LIMIT AA GAYI — rotate karo, jab tak naya evidence naam se na bata sako':timer.running?'Evidence clock chal raha hai':sec?'Pause hai — resume karo ya return condition record karo':'Ready — ek hypothesis test karte waqt start karo';
- /* #507: flag a limit above the 20-min park rule in the message itself. */
- const ruleNote=evidenceTimerLimit()>20?' · 20-min park rule se upar':'';
- const message=label?`${core}${ruleNote} · ${label}`:core+ruleNote;
- [['timerDisplay','timerMsg','timerBar'],['simpleTimerDisplay','simpleTimerMsg','simpleTimerBar']].forEach(([displayId,msgId,barId])=>{const d=$('#'+displayId),msg=$('#'+msgId),bar=$('#'+barId);if(d)d.textContent=display;if(msg)msg.textContent=message;if(bar){bar.style.width=pct+'%';bar.className='bar '+(pct>=100?'bad':pct>=80?'warn':'')}});
-}
-function evidenceTimerTargetLabelFor(k){if(!k)return'';if(String(k).startsWith('surface:'))return String(k).slice(8);const t=targets.find(x=>x.id===k);return t?targetLabel(t):String(k)}
-function renderEvidenceTimerLog(){
- const card=$('#simpleTimerDisplay')?.closest('.card');if(!card)return;
- let list=$('#evidenceTimerLogList');
- if(!list){list=document.createElement('div');list.id='evidenceTimerLogList';list.className='tiny';const h=document.createElement('h3');h.textContent='Evidence limit log — aakhri 20 crossings';const ul=document.createElement('ul');ul.id='evidenceTimerLogItems';list.append(h,ul);card.appendChild(list)}
- const ul=$('#evidenceTimerLogItems');if(!ul)return;
- const log=safeStoredJSON(STORE+'evidenceTimerLog',[]),entries=Array.isArray(log)?log.slice(-20).reverse():[];
- ul.replaceChildren(...entries.map(e=>{const li=document.createElement('li');li.textContent=new Date(e.at).toLocaleString()+' · '+(evidenceTimerTargetLabelFor(e.targetKey)||'koi target nahi')+' · '+e.limitMinutes+' min limit';return li}));
- if(!entries.length)ul.replaceChildren(Object.assign(document.createElement('li'),{textContent:'Abhi koi evidence-limit crossing record nahi hui.'}));
-}
-function startEvidenceTimer(){if(timer.running)return;const sel=$('#timerTarget');if(sel)timer.targetKey=sel.value||timer.targetKey;timer.limitFired=false;timer.running=true;timer.started=Date.now();clearInterval(timer.tick);timer.tick=setInterval(updateTimer,500);saveEvidenceTimer();updateTimer()}
-function pauseEvidenceTimer(){if(!timer.running)return;timer.elapsed+=Date.now()-timer.started;timer.running=false;timer.started=0;clearInterval(timer.tick);timer.tick=null;timer.limitFired=false;saveEvidenceTimer();updateTimer()}
-function resetEvidenceTimer(){timer.running=false;clearInterval(timer.tick);timer.tick=null;timer.elapsed=0;timer.started=0;timer.limitFired=false;timer.pausedAtLimit=false;timer.ackLimit=null;saveEvidenceTimer();updateTimer()}
-const __timerMissing=['timerDisplay','simpleTimerDisplay','timerMsg','simpleTimerMsg','timerBar','simpleTimerBar'].filter(id=>!document.getElementById(id));if(__timerMissing.length){console.warn('[OSCP] Missing timer elements at boot: '+__timerMissing.join(', '));window.__OSCP_TIMER_ELEMENTS_MISSING__=__timerMissing}
-['timerStart','simpleTimerStart'].forEach(id=>{const el=$('#'+id);if(el)el.onclick=startEvidenceTimer});
-['timerPause','simpleTimerPause'].forEach(id=>{const el=$('#'+id);if(el)el.onclick=pauseEvidenceTimer});
-['timerReset','simpleTimerReset'].forEach(id=>{const el=$('#'+id);if(el)el.onclick=resetEvidenceTimer});
-['rotateMinutes','simpleRotateMinutes'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=()=>setEvidenceTimerLimit(el.value)});
-const timerTargetSelect=$('#timerTarget');if(timerTargetSelect)timerTargetSelect.onchange=()=>{timer.targetKey=timerTargetSelect.value;saveEvidenceTimer();updateTimer()};
-setEvidenceTimerLimit(timer.limitMinutes||20);refreshTimerTargets();if(timer.running){clearInterval(timer.tick);timer.tick=setInterval(updateTimer,500)}updateTimer();renderEvidenceTimerLog();
 
-function renderPlaybooks(){ $('#playbooks').innerHTML=PLAYBOOKS.map(p=>`<div class="card span6 playbook"><div class="playhead"><span>${p.icon}</span>${esc(p.name)}</div><div class="muted">Kab: ${esc(p.signal)}</div><div class="flow">${p.flow.map((s,i)=>`${i?'<span class="arrow">→</span>':''}<span class="step">${esc(s)}</span>`).join('')}</div><div class="chips">${p.tags.map(t=>`<button class="chip click" type="button" data-pbtag="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`).join('');$$('[data-pbtag]').forEach(c=>c.onclick=()=>{$('#globalSearch').value=c.dataset.pbtag;switchView('searchView');renderSearch(c.dataset.pbtag)});}
-function renderDecoder(q=''){q=normCore(q);const arr=DECODER.filter(x=>!q||normCore(x.join(' ')).includes(q));$('#decoderGrid').innerHTML=arr.map(x=>`<div class="decoder"><div class="obs">${esc(x[0])}</div><dl><dt>Matlab</dt><dd>${esc(x[1])}</dd><dt>Aage check karo</dt><dd>${esc(x[2])}</dd><dt>Ye mat karo</dt><dd>${esc(x[3])}</dd></dl><button class="chip click" type="button" data-dtag="${esc(x[4])}">${esc(x[4])}</button></div>`).join('');$$('[data-dtag]').forEach(c=>c.onclick=()=>{$('#globalSearch').value=c.dataset.dtag;switchView('searchView');renderSearch(c.dataset.dtag)});}
-$('#decoderSearch').oninput=e=>renderDecoder(e.target.value);
 
 
 const evidence=['Target IP/hostname record kiya','Exact vuln/misconfiguration record ki','Exact commands record kiye','Exploit modifications save kiye','Credentials + source record kiya','local.txt original location se liya','Local flag submit kiya','Local screenshot me proof + IP hai','PrivEsc reasoning record ki','root/SYSTEM confirm kiya','proof.txt original location se liya','Proof flag submit kiya','Proof screenshot me proof + IP hai','Pivot/routes record kiye','Steps bina yaad ke reproduce ho sakte hain'];
-$('#evidenceChecks').innerHTML=evidence.map(x=>`<label><input type="checkbox"> ${esc(x)}</label>`).join('');
 function makeEvidenceTemplate(){return `============================================================\nTARGET\n============================================================\nIP: ${settings.TARGET||'TARGET'}\nHOSTNAME:\nOS / ROLE:\nDOMAIN: ${settings.DOMAIN||''}\n\nENUMERATION\nTCP PORTS:\nUDP PORTS:\nHOSTNAMES / VHOSTS:\nEXACT VERSIONS:\nINTERNAL SERVICES:\n\nCREDENTIALS\nUSER:\nSECRET TYPE:\nSOURCE:\nVALIDATED ON:\nACCESS GAINED:\n\nFOOTHOLD\nVECTOR:\nPREREQUISITES VALIDATED:\nEXACT COMMANDS:\nINITIAL USER:\nLOCAL.TXT:\nSCREENSHOT:\n\nPRIVILEGE ESCALATION\nVECTOR:\nWHY IT WORKS:\nVALIDATION:\nEXPLOIT COMMANDS:\nROOT / SYSTEM CONFIRMED:\nPROOF.TXT:\nSCREENSHOT:\n\nPIVOT / LATERAL\nROUTES:\nTUNNEL:\nNEW HOSTS:\nNEW CREDS:\n\nNEXT 3 ACTIONS\n1.\n2.\n3.\n`}
-function renderEvidenceTemplate(){$('#evidenceTemplate').textContent=makeEvidenceTemplate()}
-$('#copyEvidence').onclick=async()=>{const ok=await copyText($('#evidenceTemplate').textContent);setCopyStatus($('#copyEvidence'),ok,'Evidence template copy ho gaya','Copy blocked — manually select karo');toast(ok?'Evidence template copy ho gaya':'Copy blocked — manually select karo')};
 
 $('#collapseDetails').onclick=()=>$$('#referenceRoot details').forEach(d=>d.open=false);$('#expandDetails').onclick=()=>$$('#referenceRoot details').forEach(d=>d.open=true);
 /* R1 #648 (2 Dec 2026): removed — the #themeBtn darkRef toggle and the
@@ -375,20 +281,20 @@ if(!activeTargetId&&targets.length)activeTargetId=targets[0].id;
 targets.forEach(t=>{if(t.creds)sessionSecrets[t.id]=t.creds;if(!persistSecrets)t.creds=''});
 
 function newTarget(){return upgradeTarget({id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),ip:'',host:'',role:'unknown',notes:'',next:['','',''],status:{},creds:'',updated:Date.now()})}
-function saveTargets(){targets=targets.map(upgradeTarget);targets.forEach(t=>{if(t.stage==='complete'&&evidenceMissing(t).length)t.stage='in-progress'});const arr=targets.map(t=>({...t,creds:persistSecrets&&!sessionOnlyTargetIds.has(t.id)?(sessionSecrets[t.id]||t.creds||''):''}));safeStoreSet(STORE+'targets',JSON.stringify(arr));safeStoreSet(STORE+'activeTarget',activeTargetId||'');refreshTimerTargets();renderOpsSelectors();renderActiveSummary();renderSessionStats()}
-function saveOps(){safeStoreSet(STORE+'favorites',JSON.stringify(favorites));const cleanCreds=credentials.map(c=>({...c,secret:persistSecrets&&!sessionOnlyCredIds.has(c.id)?(sessionCredentialSecrets[c.id]||c.secret||''):''}));safeStoreSet(STORE+'credentials',JSON.stringify(cleanCreds));if(preflightData)safeStoreSet(STORE+'preflight',JSON.stringify(preflightData));renderFavorites();renderSessionStats()}
+function saveTargets(){targets=targets.map(upgradeTarget);targets.forEach(t=>{if(t.stage==='complete'&&evidenceMissing(t).length)t.stage='in-progress'});const arr=targets.map(t=>({...t,creds:persistSecrets&&!sessionOnlyTargetIds.has(t.id)?(sessionSecrets[t.id]||t.creds||''):''}));safeStoreSet(STORE+'targets',JSON.stringify(arr));safeStoreSet(STORE+'activeTarget',activeTargetId||'');renderOpsSelectors();renderSessionStats()}
+function saveOps(){safeStoreSet(STORE+'favorites',JSON.stringify(favorites));const cleanCreds=credentials.map(c=>({...c,secret:persistSecrets&&!sessionOnlyCredIds.has(c.id)?(sessionCredentialSecrets[c.id]||c.secret||''):''}));safeStoreSet(STORE+'credentials',JSON.stringify(cleanCreds));if(preflightData)safeStoreSet(STORE+'preflight',JSON.stringify(preflightData));renderSessionStats()}
 credentials=credentials.filter(plainRecord).map(c=>({...c,checks:plainRecord(c.checks)?c.checks:{},scope:['domain','local','application'].includes(c.scope)?c.scope:'domain',secret:typeof c.secret==='string'?c.secret:'',user:typeof c.user==='string'?c.user:String(c.user??''),domain:typeof c.domain==='string'?c.domain:String(c.domain??'')}));
 credentials.forEach(c=>{if(c.secret)sessionCredentialSecrets[c.id]=c.secret;if(!persistSecrets)c.secret=''});
 
 function activeTarget(){return targets.find(t=>t.id===activeTargetId)||null}
-function setActiveTarget(id){if(targets.some(t=>t.id===id)){activeTargetId=id;safeStoreSet(STORE+'activeTarget',id);renderOpsSelectors();renderWorkspace();renderGraph();renderReport();renderActiveSummary();renderCredentialMatrix();try{window.dispatchEvent(new CustomEvent('oscp:target-change',{detail:{id}}))}catch(_){}}}
+function setActiveTarget(id){if(targets.some(t=>t.id===id)){activeTargetId=id;safeStoreSet(STORE+'activeTarget',id);renderOpsSelectors();renderWorkspace();renderReport();renderCredentialMatrix();try{window.dispatchEvent(new CustomEvent('oscp:target-change',{detail:{id}}))}catch(_){}}}
 function targetLabel(t){return t?(t.ip||t.host||'bina naam ka target'):'Koi target nahi'}
 function confLabel(v){return({unconfirmed:'UNCONFIRMED',prereq:'PREREQ MET',high:'HIGH SIGNAL',exploited:'EXPLOITED',dead:'DEAD END'})[v]||v}
 function confClass(v){return'conf-'+v}
 function hasSignal(t,k){return(t.signals||[]).includes(k)}
 
-function renderOpsSelectors(){const opts=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))} · ${esc(t.role)}</option>`).join('');['workspaceTarget','credTarget','graphTarget','reportTarget'].forEach(id=>{const s=$('#'+id);if(!s)return;const old=s.value||activeTargetId;s.innerHTML=opts||'<option value="">Koi target nahi</option>';s.value=targets.some(t=>t.id===old)?old:(activeTargetId||targets[0]?.id||'')});const src=$('#credSource');if(src)src.innerHTML='<option value="">source pata nahi</option>'+targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');const tabs=$('#workspaceTabs');if(tabs){tabs.innerHTML=targets.map(t=>`<button class="opsTab ${t.id===activeTargetId?'active':''}" data-wstab="${esc(t.id)}">${esc(targetLabel(t))}</button>`).join('');tabs.querySelectorAll('[data-wstab]').forEach(b=>b.onclick=()=>setActiveTarget(b.dataset.wstab))}}
-['workspaceTarget','credTarget','graphTarget','reportTarget'].forEach(id=>{const s=$('#'+id);if(s)s.onchange=()=>setActiveTarget(s.value)});
+function renderOpsSelectors(){const opts=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))} · ${esc(t.role)}</option>`).join('');['workspaceTarget','credTarget','reportTarget'].forEach(id=>{const s=$('#'+id);if(!s)return;const old=s.value||activeTargetId;s.innerHTML=opts||'<option value="">Koi target nahi</option>';s.value=targets.some(t=>t.id===old)?old:(activeTargetId||targets[0]?.id||'')});const src=$('#credSource');if(src)src.innerHTML='<option value="">source pata nahi</option>'+targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');const tabs=$('#workspaceTabs');if(tabs){tabs.innerHTML=targets.map(t=>`<button class="opsTab ${t.id===activeTargetId?'active':''}" data-wstab="${esc(t.id)}">${esc(targetLabel(t))}</button>`).join('');tabs.querySelectorAll('[data-wstab]').forEach(b=>b.onclick=()=>setActiveTarget(b.dataset.wstab))}}
+['workspaceTarget','credTarget','reportTarget'].forEach(id=>{const s=$('#'+id);if(s)s.onchange=()=>setActiveTarget(s.value)});
 
 function recommendActions(t){
  if(!t)return[];const a=[],add=(p,title,why,tag)=>{if(!a.some(x=>x.title===title))a.push({p,title,why,tag})};
@@ -410,30 +316,31 @@ function recommendActions(t){
 
 function renderWorkspace(){
  const t=activeTarget(),empty=$('#workspaceEmpty'),body=$('#workspaceBody');if(!empty||!body)return;if(!t){empty.style.display='block';body.style.display='none';return}empty.style.display='none';body.style.display='block';
- $('#workspaceTarget').value=t.id;$('#wsRole').value=t.role;$('#wsStage').value=t.stage;$('#wsIP').value=t.ip||'';$('#wsHost').value=t.host||'';$('#wsConfidence').value=t.confidence;['wsIP','wsHost'].forEach(id=>{const el=$('#'+id);if(el)el.defaultValue=el.value});
+ $('#workspaceTarget').value=t.id;$('#wsRole').value=t.role;$('#wsStage').value=t.stage;$('#wsIP').value=t.ip||'';$('#wsHost').value=t.host||'';$('#wsConfidence').value=t.confidence;const pp=$('#wsPointsPossible'),pa=$('#wsPointsAwarded');if(pp)pp.value=t.pointsPossible||'';if(pa)pa.value=t.pointsAwarded||'';['wsIP','wsHost'].forEach(id=>{const el=$('#'+id);if(el)el.defaultValue=el.value});
  $('#signalGrid').innerHTML=V7_SIGNALS.map(([k,l,tag])=>`<button class="signal ${hasSignal(t,k)?'on':''}" data-sig="${k}" title="${esc(tag)}" aria-pressed="${hasSignal(t,k)}" aria-label="${esc(l)} signal ${hasSignal(t,k)?'on':'off'}">${esc(l)}</button>`).join('');
  $$('#signalGrid [data-sig]').forEach(b=>b.onclick=()=>{const k=b.dataset.sig;t.signals=hasSignal(t,k)?t.signals.filter(x=>x!==k):[...t.signals,k];t.updated=Date.now();saveTargets();renderWorkspace()});
  $('#nextActionEngine').innerHTML='<div class="tiny">Status ke hisaab se, samay: '+new Date().toLocaleTimeString()+'</div>'+recommendActions(t).map(r=>`<div class="rec p${r.p}"><div class="row" style="justify-content:space-between"><div><div class="recTitle">${esc(r.title)}</div><div class="recWhy">${esc(r.why)}</div></div><button class="btn" data-rectag="${esc(r.tag)}">${esc(r.tag)}</button></div></div>`).join('');
  $$('[data-rectag]').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.rectag;switchView('searchView');renderSearch(b.dataset.rectag)});
  $('#findingsList').innerHTML=t.findings.length?t.findings.map((f,i)=>`<div class="finding"><div><b>${esc(f.title)}</b><div class="tiny">${esc(f.tag||'')}</div></div><select class="findingConf" data-fi="${i}" aria-label="Confidence kis ke liye: ${esc(f.title)}"><option value="unconfirmed">UNCONFIRMED (confirm nahi)</option><option value="prereq">PREREQ MET (shart poori)</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED (ho gaya)</option><option value="dead">DEAD END (raasta band)</option></select><button class="btn bad delFinding" data-fi="${i}">×</button></div>`).join(''):'<div class="muted">Abhi koi finding record nahi hui.</div>';
- $$('.findingConf').forEach(s=>{s.value=t.findings[+s.dataset.fi].confidence||'unconfirmed';s.onchange=()=>{t.findings[+s.dataset.fi].confidence=s.value;saveTargets();renderWorkspace();renderGraph()}});
+ $$('.findingConf').forEach(s=>{s.value=t.findings[+s.dataset.fi].confidence||'unconfirmed';s.onchange=()=>{t.findings[+s.dataset.fi].confidence=s.value;saveTargets();renderWorkspace();}});
  $$('.delFinding').forEach(b=>b.onclick=()=>{t.findings.splice(+b.dataset.fi,1);saveTargets();renderWorkspace()});
  $$('.wsNext').forEach(x=>x.value=t.next[+x.dataset.i]||'');$('#wsNotes').value=t.notes||'';$$('.wsNext').forEach(x=>x.defaultValue=x.value);$('#wsNotes').defaultValue=$('#wsNotes').value;
  $('#pathList').innerHTML=t.path.length?t.path.map((p,i)=>`<div class="pathStep"><span class="chip">${esc(p.type)}</span><span>${esc(p.label)}</span><select class="pathResult" data-pi="${i}" aria-label="Result kis ke liye: ${esc(p.label)}"><option>observed</option><option>validated</option><option>success</option><option>dead-end</option></select><button class="btn bad delPath" data-pi="${i}">×</button></div>`).join(''):'<div class="muted">Abhi koi attack-path step nahi hai.</div>';
- $$('.pathResult').forEach(s=>{s.value=t.path[+s.dataset.pi].result||'observed';s.onchange=()=>{t.path[+s.dataset.pi].result=s.value;saveTargets();renderGraph()}});
- $$('.delPath').forEach(b=>b.onclick=()=>{t.path.splice(+b.dataset.pi,1);saveTargets();renderWorkspace();renderGraph()});
+ $$('.pathResult').forEach(s=>{s.value=t.path[+s.dataset.pi].result||'observed';s.onchange=()=>{t.path[+s.dataset.pi].result=s.value;saveTargets();}});
+ $$('.delPath').forEach(b=>b.onclick=()=>{t.path.splice(+b.dataset.pi,1);saveTargets();renderWorkspace();});
  renderGate($('#workspaceGate'),t);const missing=evidenceMissing(t);$('#gateSummary').textContent=missing.length?`${missing.length} claimed-objective evidence item(s) abhi bhi missing hain.`:'Claimed-objective evidence gate poora ho gaya.';
  const done=t.findings.filter(f=>f.confidence==='exploited').length,high=t.findings.filter(f=>f.confidence==='high').length;$('#wsMetrics').innerHTML=`<div><div class="opsMetric">${t.findings.length}</div><div class="opsMetricLabel">findings</div></div><div><div class="opsMetric">${high}</div><div class="opsMetricLabel">high signal</div></div><div><div class="opsMetric">${done}</div><div class="opsMetricLabel">exploited</div></div><div><div class="opsMetric">${t.path.length}</div><div class="opsMetricLabel">path steps</div></div>`
 }
-['wsRole','wsStage','wsIP','wsHost','wsConfidence'].forEach(id=>{$('#'+id).onchange=()=>{const t=activeTarget();if(!t)return;const requestedStage=$('#wsStage').value;if(id==='wsStage'&&requestedStage==='complete'){const miss=evidenceMissing(t);if(miss.length){alert('Evidence gate poora nahi hua. Missing:\n- '+miss.join('\n- '));$('#wsStage').value=t.stage;return}}t.role=$('#wsRole').value;t.stage=requestedStage;t.ip=$('#wsIP').value;t.host=$('#wsHost').value;t.confidence=$('#wsConfidence').value;t.updated=Date.now();saveTargets();renderWorkspace();renderGraph()}});
+['wsPointsPossible','wsPointsAwarded'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=()=>{const t=activeTarget();if(!t)return;const v=Math.max(0,Math.round(+el.value||0));if(id==='wsPointsPossible')t.pointsPossible=v;else t.pointsAwarded=v;saveTargets();renderWorkspace()}});
+['wsRole','wsStage','wsIP','wsHost','wsConfidence'].forEach(id=>{$('#'+id).onchange=()=>{const t=activeTarget();if(!t)return;const requestedStage=$('#wsStage').value;if(id==='wsStage'&&requestedStage==='complete'){const miss=evidenceMissing(t);if(miss.length){alert('Evidence gate poora nahi hua. Missing:\n- '+miss.join('\n- '));$('#wsStage').value=t.stage;return}}t.role=$('#wsRole').value;t.stage=requestedStage;t.ip=$('#wsIP').value;t.host=$('#wsHost').value;t.confidence=$('#wsConfidence').value;t.updated=Date.now();saveTargets();renderWorkspace();}});
 $$('.wsNext').forEach(x=>x.onchange=()=>{const t=activeTarget();if(t){t.next[+x.dataset.i]=x.value;saveTargets();x.defaultValue=x.value}});
 $('#wsNotes').onchange=()=>{const t=activeTarget();if(t){t.notes=$('#wsNotes').value;saveTargets();$('#wsNotes').defaultValue=$('#wsNotes').value}};
-$('#addFinding').onclick=()=>{const t=activeTarget(),title=$('#findingTitle').value.trim();if(!t||!title)return;t.findings.push({title,tag:$('#findingTag').value.trim(),confidence:$('#findingConfidence').value,created:Date.now()});$('#findingTitle').value='';$('#findingTag').value='';saveTargets();renderWorkspace();renderGraph()};
-$('#addPath').onclick=()=>{const t=activeTarget(),label=$('#pathLabel').value.trim();if(!t||!label)return;t.path.push({label,type:$('#pathType').value,result:'observed',created:Date.now()});$('#pathLabel').value='';saveTargets();renderWorkspace();renderGraph()};
-$('#workspaceAddTarget').onclick=()=>{const t=newTarget();targets.push(t);activeTargetId=t.id;saveTargets();renderTargets();renderWorkspace()};
+$('#addFinding').onclick=()=>{const t=activeTarget(),title=$('#findingTitle').value.trim();if(!t||!title)return;t.findings.push({title,tag:$('#findingTag').value.trim(),confidence:$('#findingConfidence').value,created:Date.now()});$('#findingTitle').value='';$('#findingTag').value='';saveTargets();renderWorkspace();};
+$('#addPath').onclick=()=>{const t=activeTarget(),label=$('#pathLabel').value.trim();if(!t||!label)return;t.path.push({label,type:$('#pathType').value,result:'observed',created:Date.now()});$('#pathLabel').value='';saveTargets();renderWorkspace();};
+$('#workspaceAddTarget').onclick=()=>{const t=newTarget();targets.push(t);activeTargetId=t.id;saveTargets();renderOpsSelectors();renderWorkspace()};
+$('#workspaceDeleteTarget').onclick=()=>{const el=document.body,t=activeTarget();if(!t)return;const id=t.id,label=targetLabel(t);if(!confirm('Delete target '+label+'?'))return;snapshotNow('before target delete: '+label);targets=targets.filter(x=>x.id!==id);if(activeTargetId===id)activeTargetId=targets[0]?.id||'';saveTargets();renderOpsSelectors();renderAllV7();renderWorkspace();toast('Target deleted — Recovery snapshot retained')};
 $('#openReportForTarget').onclick=()=>{switchView('reportsView');renderReport()};
 
-function renderActiveSummary(){const box=$('#activeTargetSummary'),t=activeTarget();if(!box)return;if(!t){box.textContent='Koi active target nahi hai. Workspace me ek add/select karo.';return}const rec=recommendActions(t)[0],review=t.report?.reviewNeeded?'<span class="chip" style="border-color:var(--warn);color:var(--warn)">REPORT REVIEW KARO</span>':'';box.innerHTML=`<div class="row" style="justify-content:space-between"><div><b>${esc(targetLabel(t))}</b> · ${esc(t.role)} · ${esc(t.stage)} <span class="conf ${confClass(t.confidence)}">${esc(confLabel(t.confidence))}</span> ${review}</div><button class="btn" id="goActiveWorkspace">Workspace kholo →</button></div><div class="muted" style="margin-top:6px">${rec?`Agla step: ${esc(rec.title)} — ${esc(rec.why)}`:'Abhi koi recommendation nahi hai.'}</div>`;$('#goActiveWorkspace').onclick=()=>switchView('workspaceView')}
 
 function renderCredentialMatrix(){
  const head=$('#credHead'),body=$('#credBody'),t=activeTarget();if(!head||!body)return;$('#credTarget').value=t?.id||'';head.innerHTML='<th>Credential</th><th>Type</th><th>Scope</th><th>Secret</th><th>Source</th>'+V7_SERVICES.map(s=>`<th>${s}</th>`).join('')+'<th></th>';
@@ -446,12 +353,6 @@ function renderCredentialMatrix(){
 $('#showAddCred').onclick=()=>{$('#addCredCard').style.display=$('#addCredCard').style.display==='none'?'block':'none'};
 $('#addCredential').onclick=()=>{const user=$('#credUser').value.trim();if(!user)return;const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),secret=$('#credSecret').value;credentials.push({id,user,type:$('#credType').value,scope:$('#credScope').value,sourceTarget:$('#credSource').value,secret:persistSecrets?secret:'',checks:{},notes:'',created:Date.now()});sessionCredentialSecrets[id]=secret;$('#credUser').value='';$('#credSecret').value='';saveOps();renderCredentialMatrix();toast('Credential add ho gaya')};
 
-function renderGraph(){
- const svg=$('#attackGraph'),t=activeTarget();if(!svg)return;if(!t){svg.setAttribute('width','700');svg.innerHTML='<text x="25" y="50" class="graphText">Koi active target nahi.</text>';return}$('#graphTarget').value=t.id;
- const nodes=[{label:targetLabel(t),type:'target',result:'validated'},...(t.path||[])],w=190,gap=55,x0=30,y=90,width=Math.max(760,x0+nodes.length*(w+gap)+30);svg.setAttribute('width',width);svg.setAttribute('height',260);svg.setAttribute('viewBox',`0 0 ${width} 260`);
- let s='<defs><marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#61758e"/></marker></defs>';
- nodes.forEach((n,i)=>{const x=x0+i*(w+gap),dead=n.result==='dead-end',done=['success','validated'].includes(n.result);if(i){const px=x0+(i-1)*(w+gap)+w;s+=`<line x1="${px}" y1="${y+35}" x2="${x-9}" y2="${y+35}" class="graphEdge"/>`}/* #457: the full label survives as a <title> tooltip — text past 50 chars used to vanish with no way to read it. */s+=`<g><title>${esc(String(n.label||''))} — ${esc(n.type||'')} · ${esc(n.result||'')}</title><rect x="${x}" y="${y}" rx="10" ry="10" width="${w}" height="70" class="graphNode ${dead?'dead':done?'done':''}"/>`;const label=String(n.label||'').slice(0,25),line2=String(n.label||'').slice(25,50);s+=`<text x="${x+12}" y="${y+27}" class="graphText">${esc(label)}</text>${line2?`<text x="${x+12}" y="${y+45}" class="graphText">${esc(line2)}</text>`:''}<text x="${x+12}" y="${y+61}" class="graphText" style="fill:#8ea0b5;font-size:10px">${esc(n.type||'')} · ${esc(n.result||'')}</text></g>`});svg.innerHTML=s;$('#graphTranscript').innerHTML=t.path.length?t.path.map((p,i)=>`<div>${i+1}. <b>${esc(p.type)}</b> → ${esc(p.label)} <span class="chip">${esc(p.result)}</span></div>`).join(''):'Abhi koi path record nahi hai. Workspace me steps add karo.'
-}
 
 function evidenceClaims(t){return window.OSCP_UTILS.evidenceClaims(t)}
 function requiredEvidence(t){return window.OSCP_UTILS.requiredEvidence(t)}
@@ -468,18 +369,17 @@ function renderReport(){const t=activeTarget();if(!t)return;$('#reportTarget').v
 function renderControlPanelCheck(t){const ta=$('#controlPanelObjectives'),st=$('#controlPanelObjectivesStatus');if(ta&&document.activeElement!==ta){ta.value=t.report?.controlPanelObjectives||'';ta.defaultValue=ta.value}if(!st)return;const check=window.OSCP_UTILS?.controlPanelCheck?.(t,t.report?.controlPanelObjectives||'');st.replaceChildren();const line=(label,text)=>{const d=document.createElement('div');if(label){const b=document.createElement('b');b.textContent=label;d.append(b,document.createTextNode(' '))}if(text)d.append(document.createTextNode(text));return d};if(!check||!check.hasList){const d=document.createElement('div');d.className='tiny';d.textContent='Control Panel list paste nahi ki — gate sirf tumhare khud claimed objectives check karta hai. Is circularity ko todne ke liye upar list paste karo.';st.append(d);return}st.append(line('',check.lines.length+' pasted objective(s)'));if(check.unclaimed.length)st.append(line('Abhi claim nahi kiye:',check.unclaimed.map(l=>l.raw).join('; ')));if(check.claimedNotListed.length)st.append(line('Yahan claim kiye par pasted list me nahi hain:',check.claimedNotListed.join(', ')+' — check the Control Panel before trusting the claim.'));if(check.other.length)st.append(line('Listed hain, auto-match nahi hue (manually check karo):',check.other.map(l=>l.raw).join('; ')));if(!check.unclaimed.length&&!check.claimedNotListed.length){const d=document.createElement('div');const b=document.createElement('b');b.textContent='Saare pasted local/proof objectives claimed hain, aur har claimed objective pasted list me hai.';d.append(b);st.append(d)}}
 $('#controlPanelObjectives').oninput=()=>{const t=activeTarget();if(!t)return;t.report.controlPanelObjectives=$('#controlPanelObjectives').value;clearTimeout(reportDebounce);reportDebounce=setTimeout(()=>{saveTargets();renderReport()},250)};
 ['rTitle','rFoothold','rPrivesc','rCommands','rScreens','rRemediation'].forEach(id=>{$('#'+id).oninput=()=>{const t=activeTarget();if(!t)return;const key={rTitle:'title',rFoothold:'foothold',rPrivesc:'privesc',rCommands:'commands',rScreens:'screens',rRemediation:'remediation'}[id];t.report[key]=$('#'+id).value;clearTimeout(reportDebounce);reportDebounce=setTimeout(()=>{saveTargets();renderReport()},250)}});
-$('#rNeedsReview').onchange=()=>{const t=activeTarget();if(!t)return;t.report.reviewNeeded=$('#rNeedsReview').checked;saveTargets();renderReport();renderActiveSummary()};
+$('#rNeedsReview').onchange=()=>{const t=activeTarget();if(!t)return;t.report.reviewNeeded=$('#rNeedsReview').checked;saveTargets();renderReport();};
 $('#generateReport').onclick=renderReport;$('#copyReport').onclick=async()=>{const ok=await copyText($('#reportPreview').value);setCopyStatus($('#copyReport'),ok,'Report copy ho gaya','Copy blocked ho gaya');toast(ok?'Report copy ho gaya':'Copy blocked ho gaya')};
 function downloadText(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 const stampFile=()=>new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
 $('#downloadReport').onclick=()=>{const t=activeTarget();if(!t)return;const safe=(t.host||t.ip||'target').replace(/[^a-z0-9_-]+/gi,'_');downloadText(`OSCP-${safe}-report-${stampFile()}.md`,reportMarkdown(t),'text/markdown')};
 $('#downloadAllReports').onclick=()=>{if(!targets.length)return;const bundle=targets.map(t=>reportMarkdown(t)).join('\n\n---\n\n');downloadText('OSCP-all-targets-report-'+stampFile()+'.md',bundle,'text/markdown')};
 
-function toggleFavorite(anchor){favorites=favorites.includes(anchor)?favorites.filter(x=>x!==anchor):[...favorites,anchor];saveOps();/* #966: pin buttons + favorites list update even when the search view is not the one re-rendering. */$$('[data-pin]').forEach(b=>{if(b.dataset.pin===anchor)b.textContent=(favorites.includes(anchor)?'★':'☆')+' Pin karo'});renderFavorites();if($('#searchView')?.classList.contains('active'))renderSearch($('#globalSearch').value)}
+function toggleFavorite(anchor){favorites=favorites.includes(anchor)?favorites.filter(x=>x!==anchor):[...favorites,anchor];saveOps();/* #966: pin buttons + favorites list update even when the search view is not the one re-rendering. */$$('[data-pin]').forEach(b=>{if(b.dataset.pin===anchor)b.textContent=(favorites.includes(anchor)?'★':'☆')+' Pin karo'});if($('#searchView')?.classList.contains('active'))renderSearch($('#globalSearch').value)}
 /* R2-510: a favourited anchor removed in a new version used to vanish silently
    while the favourite stayed stored. It now renders as a dead row so the user
    can see it and remove it. */
-function renderFavorites(){const root=$('#favoriteList');if(!root)return;const items=favorites.map(a=>{const indexed=SEARCH_ITEMS.find(x=>x.anchor===a);if(indexed)return indexed;const el=document.getElementById(a);if(!el)return{anchor:a,missing:true,title:a,tags:[]};return{anchor:a,title:(el.querySelector?.('summary')?.textContent||el.textContent||a).replace(/\s+/g,' ').trim().slice(0,120),tags:[]}});root.innerHTML=items.length?items.map(x=>`<div class="favorite"><div><b>${esc(x.title)}</b><div class="tiny">${x.missing?'Is version me ab nahi hai — neeche se remove karo':esc((x.tags||[]).slice(0,4).join(' '))}</div></div><div>${x.missing?'':'<button class="btn favOpen" data-a="'+esc(x.anchor)+'">Kholo</button>'}<button class="btn bad favRemove" data-a="${esc(x.anchor)}">×</button></div></div>`).join(''):'<div class="muted">Useful search results pin karo, wo yahan rahenge.</div>';$$('.favOpen').forEach(b=>b.onclick=()=>openRef(b.dataset.a));$$('.favRemove').forEach(b=>b.onclick=()=>toggleFavorite(b.dataset.a))}
 /* #496/#499/#502/#504: single live renderSearch; owns the reference-ready
    loading state ("Preparing…" — never a false "No match"); empty container
    on zero results; no ranking score; same role/tabindex as show-more rows. */
@@ -564,12 +464,10 @@ $('#stateFingerprintBtn').onclick=async()=>{const b=$('#stateFingerprintBtn'),ou
 $('#importPreflight').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{assertImportFileSize(f,'Preflight JSON');const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.tools)||!d.tools.every(x=>x&&typeof x.tool==='string'))throw new Error('Preflight ek object hona chahiye jisme tools array ho; har entry me string tool chahiye');preflightData=d;saveOps();renderCorePreflight();toast('Preflight import ho gaya')}catch(err){alert('Invalid preflight JSON: '+(err&&err.message?err.message:err))}};
 function renderCorePreflight(){const root=$('#preflightBody'),sum=$('#preflightSummary');if(!root||!sum)return;if(!preflightData||!Array.isArray(preflightData.tools)){root.replaceChildren();sum.textContent='Koi preflight import nahi hua.';return}const core=preflightData.tools.filter(x=>(x.priority||'core')==='core'),coreMiss=core.filter(x=>!x.present).length,allMiss=preflightData.tools.filter(x=>!x.present).length;sum.textContent=`core ${core.length-coreMiss}/${core.length} · saare ${preflightData.tools.length-allMiss}/${preflightData.tools.length} commands mile · generated ${preflightData.generated||'unknown'}`;root.innerHTML=preflightData.tools.map(x=>`<tr><td>${esc(x.tool)}</td><td>${esc(x.priority||'legacy')}</td><td>${x.present?'✅ maujood hai':'❌ missing hai'}</td><td>${esc(x.version||x.path||'')}</td></tr>`).join('')}
 function renderSessionStats(){renderExternalBackupFreshness();const s=$('#sessionStats');if(s)s.textContent=`${targets.length} targets · ${credentials.length} credentials · ${favorites.length} favorites · ${targets.reduce((n,t)=>n+(t.path?.length||0),0)} attack-path steps · ${targets.reduce((n,t)=>n+(t.findings?.length||0),0)} findings · ${Object.keys(safeStoredRecord(STORE+'bankChecklist',{})).length} banked flags · ${evidenceVault.length} vault entries · ${safeStoredArray('oscp_v16_attemptLedger').length} failed reference jumps`;const st=$('#storageSummary');if(st)st.innerHTML=`<div class="row"><div><div class="opsMetric">${targets.length}</div><div class="opsMetricLabel">targets</div></div><div><div class="opsMetric">${credentials.length}</div><div class="opsMetricLabel">credentials</div></div><div><div class="opsMetric">${favorites.length}</div><div class="opsMetricLabel">pins</div></div><div><div class="opsMetric">${preflightData?.tools?.length||0}</div><div class="opsMetricLabel">preflight tools</div></div></div>`}
-$('#clearV7Ops').onclick=()=>{if(!confirm('Is browser se SAARA operations state CLEAR karun?\n\nClear hoga: targets, credentials, favorites, preflight, active target, exam clock, evidence + stuck timers, bank checklist, credential test history, strategy progress (AD winning steps samet), rule lock, evidence vault, snapshots, board/guard/expert settings, revert + submission state, settings, attempt ledger, migration log, backup record, work-state, quick notes aur fatigue state. Secret persistence off ho jayega.\n\nPehle ek secret-free recovery snapshot banega.'))return;snapshotNow('operations state clear karne se pehle');['targets','credentials','favorites','preflight','activeTarget','examClock','evidenceTimer','evidenceTimerLog','stuckTimer','stuckLog','bankChecklist','credTested','freshness','preExam','lastExamStart','windowsStrategy','adFastPath','adEdgePlanner','credentialRoute','rubeusRoute','accessLadder','linuxStrategy','adWinningSteps','examRuleLock','view_scrolls','last_view','evidenceVault','autosnapshots','lastSnapshotAt','boardConfig','guardConfig','expertPrefs','revertState','submissionState','settings','persistSecrets','tapFeedback','attemptLedger','migration_log','backupFreshMinutes','lastExternalBackup','secret_lint_ack_v1','advanced_mode'].forEach(k=>safeStoreRemove(STORE+k));try{applySecretPersistence(false)}catch(e){}try{applyTapFeedback(false)}catch(e){}/* #530: "Clear ALL" clears clock, timers, bank, test history and `oscp:`
-   work-state (not tab-claim / runtime-error log / external-backup record). */try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('oscp:')&&k!=='oscp:tab-claim:v34'&&k!=='oscp:runtime-errors:v34')safeStoreRemove(k)}}catch(e){}try{if(window.OSCP_STUCK_RESET?.reset)window.OSCP_STUCK_RESET.reset()}catch(e){}timer.running=false;clearInterval(timer.tick);timer.tick=null;timer.elapsed=0;timer.started=0;timer.limitFired=false;examClock={start:''};targets=[];credentials=[];favorites=[];preflightData=null;activeTargetId='';sessionSecrets={};sessionCredentialSecrets={};sessionOnlyTargetIds.clear();sessionOnlyCredIds.clear();settings={...defaultSettings};boardConfig={rawPlanningTarget:null};try{guardConfig=normalizeGuardConfig({})}catch(e){}expertPrefs={rotation:30,break:120};revertState=normalizeRevertState({});submissionState={};evidenceVault=[];freshnessState={rulesVerified:V13_RULE_DEFAULT};preExamState={};renderTargets();renderAllV7();renderClock();updateTimer();toast('Operations state clear ho gaya — recovery snapshot rakha hai')};
+$('#clearV7Ops').onclick=()=>{if(!confirm('Is browser se SAARA operations state CLEAR karun?\n\nClear hoga: targets, credentials, favorites, preflight, active target, exam clock, evidence + stuck timers, bank checklist, credential test history, strategy progress (AD winning steps samet), rule lock, evidence vault, snapshots, board/guard/expert settings, revert + submission state, settings, attempt ledger, migration log, backup record, work-state, quick notes aur fatigue state. Secret persistence off ho jayega.\n\nPehle ek secret-free recovery snapshot banega.'))return;snapshotNow('operations state clear karne se pehle');['targets','credentials','favorites','preflight','activeTarget','examClock','evidenceTimer','evidenceTimerLog','stuckTimer','stuckLog','bankChecklist','credTested','freshness','preExam','lastExamStart','windowsStrategy','adFastPath','adEdgePlanner','credentialRoute','rubeusRoute','accessLadder','linuxStrategy','adWinningSteps','examRuleLock','view_scrolls','last_view','evidenceVault','autosnapshots','lastSnapshotAt','boardConfig','guardConfig','expertPrefs','revertState','submissionState','settings','persistSecrets','tapFeedback','attemptLedger','migration_log','backupFreshMinutes','lastExternalBackup','secret_lint_ack_v1','advanced_mode'].forEach(k=>safeStoreRemove(STORE+k));try{applySecretPersistence(false)}catch(e){}/* #530: "Clear ALL" clears clock, timers, bank, test history and `oscp:`
+   work-state (not tab-claim / runtime-error log / external-backup record). */try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('oscp:')&&k!=='oscp:tab-claim:v34'&&k!=='oscp:runtime-errors:v34')safeStoreRemove(k)}}catch(e){}try{if(window.OSCP_STUCK_RESET?.reset)window.OSCP_STUCK_RESET.reset()}catch(e){}examClock={start:''};targets=[];credentials=[];favorites=[];preflightData=null;activeTargetId='';sessionSecrets={};sessionCredentialSecrets={};sessionOnlyTargetIds.clear();sessionOnlyCredIds.clear();settings={...defaultSettings};boardConfig={rawPlanningTarget:null};try{guardConfig=normalizeGuardConfig({})}catch(e){}expertPrefs={rotation:30,break:120};revertState=normalizeRevertState({});submissionState={};evidenceVault=[];freshnessState={rulesVerified:V13_RULE_DEFAULT};preExamState={};renderAllV7();renderClock();toast('Operations state clear ho gaya — recovery snapshot rakha hai')};
 
-function renderAllV7(){renderOpsSelectors();renderWorkspace();renderCredentialMatrix();renderGraph();renderReport();renderFavorites();renderActiveSummary();renderCorePreflight();renderSessionStats()}
-$('#addTarget').onclick=()=>{const t=newTarget();targets.push(t);activeTargetId=t.id;saveTargets();renderTargets();renderAllV7()};
-$('#exportTargets').onclick=()=>downloadText('oscp-targets-'+stampFile()+'.json',JSON.stringify({app:'OSCP-V19-Targets',version:SESSION_SCHEMA_VERSION,exported:new Date().toISOString(),targets:targets.map(t=>({...t,creds:''}))},null,2),'application/json');
+function renderAllV7(){renderOpsSelectors();renderWorkspace();renderCredentialMatrix();renderReport();renderCorePreflight();renderSessionStats()}
 function validateTargetImportObject(o){
  if(!o||!Array.isArray(o.targets)||o.targets.some(x=>!x||typeof x!=='object'||!validRecordId(String(x.id||''))))throw new Error('targets missing hain ya target ID invalid hai');
  const ids=o.targets.map(x=>String(x.id));if(new Set(ids).size!==ids.length)throw new Error('duplicate target IDs hain');return o.targets;
@@ -579,7 +477,7 @@ function prepareTargetImport(incoming){const nextSecrets={},nextTargets=incoming
 
 
 const oldSwitchView=switchView;
-switchView=function(id){oldSwitchView(id);if(id==='workspaceView')renderWorkspace();if(id==='credentialsView')renderCredentialMatrix();if(id==='graphView')renderGraph();if(id==='reportsView')renderReport();if(id==='sessionView'){renderCorePreflight();renderSessionStats()}};
+switchView=function(id){oldSwitchView(id);if(id==='workspaceView')renderWorkspace();if(id==='credentialsView')renderCredentialMatrix();if(id==='graphView')if(id==='reportsView')renderReport();if(id==='sessionView'){renderCorePreflight();renderSessionStats()}};
 
 
 /* ===== V8 Scan Intake / Command Builder / Exam Board / Timeline ===== */
@@ -774,7 +672,7 @@ $('#importScanTargets').onclick=()=>{
   if(auto){const inf=inferFromPorts(t);if(t.role==='unknown'||t.role==='web')t.role=inf.role==='unknown'&&h.signals.includes('web')?'web':inf.role;t.signals=[...new Set([...(t.signals||[]),...inf.signals])]}
   if(doLog)logEvent(t,'scan',`Scan import ho gaya: ${t.ports.map(p=>p.port+'/'+p.proto).join(', ')||'host discovered'}`);
  });
- if(!activeTargetId&&targets.length)activeTargetId=targets[0].id;saveTargets();renderTargets();renderAllV8();toast(`Scan import ho gaya: ${created} bane, ${updated} update hue`);
+ if(!activeTargetId&&targets.length)activeTargetId=targets[0].id;saveTargets();renderAllV8();toast(`Scan import ho gaya: ${created} bane, ${updated} update hue`);
 };
 
 function resumeData(t){
@@ -792,7 +690,7 @@ function renderTimeline(t){
  const root=$('#workspaceTimeline');if(!root||!t)return;const items=(t.timeline||[]).slice().reverse();
  root.innerHTML=items.length?items.map(e=>`<div class="timelineItem"><div class="timelineType">${esc(e.type)}</div><div>${esc(e.text)}</div><div class="timelineTime">${new Date(e.at).toLocaleString()}</div></div>`).join(''):'<div class="muted">Abhi koi activity record nahi hui.</div>';
 }
-$('#quickLogAdd').onclick=()=>{const t=activeTarget(),txt=$('#quickLogText').value.trim();if(!t||!txt)return;logEvent(t,$('#quickLogType').value,txt);$('#quickLogText').value='';saveTargets();renderWorkspace();renderBoard()};
+$('#quickLogAdd').onclick=()=>{const t=activeTarget(),txt=$('#quickLogText').value.trim();if(!t||!txt)return;logEvent(t,$('#quickLogType').value,txt);$('#quickLogText').value='';saveTargets();renderWorkspace();};
 function renderServices(t){
  const root=$('#workspaceServices');if(!root||!t)return;
  root.innerHTML=t.ports?.length?`<table class="serviceTable"><thead><tr><th>Port</th><th>Service</th></tr></thead><tbody>${t.ports.map(p=>`<tr><td>${esc(p.port)}/${esc(p.proto)}</td><td>${esc((p.service||'')+(p.product?' · '+p.product:'')+(p.version?' '+p.version:''))}</td></tr>`).join('')}</tbody></table>`:'Koi imported service data nahi hai.';
@@ -810,25 +708,10 @@ $('#addPath').onclick=()=>{const before=activeTarget()?.path?.length||0;v8AddPat
 
 /* Board */
 function clampExamPoints(v){return window.OSCP_UTILS.clampExamPoints(v)}
-function renderBoard(){
- targets.forEach(t=>{t.pointsPossible=clampExamPoints(t.pointsPossible);t.pointsAwarded=Math.min(clampExamPoints(t.pointsAwarded),t.pointsPossible||100)});
- const awarded=targets.reduce((n,t)=>n+(+t.pointsAwarded||0),0),possible=targets.reduce((n,t)=>n+(+t.pointsPossible||0),0),goal=rawPlanningTarget(),remaining=goal===null?null:Math.max(0,goal-awarded);
- $('#boardAwarded').textContent=awarded;$('#boardPossible').textContent=possible;$('#boardRemaining').textContent=remaining===null?'—':remaining;$('#boardScoreBar').style.width=(possible>0?Math.min(100,awarded/possible*100):0)+'%';
- const sanity=[];if(possible>100)sanity.push(`Configured possible points ka total ${possible}, OSCP+ exam maximum 100 se zyada hai.`);if(awarded>100)sanity.push(`Recorded awarded estimate ${awarded}, exam maximum 100 se zyada hai.`);for(const t of targets)if((+t.pointsAwarded||0)>(+t.pointsPossible||0)&&(+t.pointsPossible||0)>0)sanity.push(`${targetLabel(t)} ke awarded points uske configured possible points se zyada hain.`);
- const bs=$('#boardSanity');if(bs){bs.innerHTML=(sanity.length?`<b>⚠ Score-model sanity check</b><br>${sanity.map(esc).join('<br>')}<br>`:'')+`<span class="tiny"><b>${esc(SCALED_SCORING_BANNER)}</b><br><b>Authority:</b> har target ke exact objectives aur values ke liye Exam Control Panel use karo. Ye board sirf tumhara local estimate hai; sirf raw points per machine — standalones 10 local + 10 privesc, AD 10/10/20. Ye pass predictor nahi hai.</span><label class="tiny" style="display:block;margin-top:6px">Raw-points planning target (optional, sirf raw-points planning ke liye — pass mark nahi hai): <input id="boardPlanningTarget" type="number" min="1" max="100" step="1" value="${goal===null?'':goal}" placeholder="koi nahi" style="width:65px"> / ${maxRawPoints()}</label>`;const pt=$('#boardPlanningTarget');if(pt)pt.onchange=()=>{const raw=pt.value.trim()===''?null:Math.round(Number(pt.value));boardConfig={...boardConfig,rawPlanningTarget:(Number.isFinite(raw)&&raw>0&&raw<=maxRawPoints())?raw:null};saveBoardConfig();renderBoard()}}
- $('#examBoard').innerHTML=targets.length?targets.map(t=>{const r=resumeData(t),age=t.lastActivity?Math.max(0,Math.floor((Date.now()-t.lastActivity)/60000)):0,miss=evidenceMissing(t);return `<div class="boardCard ${t.id===activeTargetId?'activeFocus':''}"><div class="row" style="justify-content:space-between"><div><b>${esc(targetLabel(t))}</b><div class="tiny">${esc(t.role)} · ${esc(t.stage)} · aakhri change ${age}m pehle</div></div><button class="btn boardFocus" data-tid="${esc(t.id)}">Focus karo</button></div><div class="row" style="margin-top:9px"><label>Possible <input class="boardPossibleInput" data-tid="${esc(t.id)}" type="number" min="0" max="100" value="${+t.pointsPossible||0}" style="width:65px"></label><label>Awarded <input class="boardAwardInput" data-tid="${esc(t.id)}" type="number" min="0" max="100" value="${+t.pointsAwarded||0}" style="width:65px"></label></div><div style="margin-top:9px"><b>Resume karo:</b> ${esc((r?.next?.[0]||r?.recs?.[0]?.title||'Enumerate karo / agli action record karo'))}</div><div class="tiny" style="margin-top:7px">${miss.length?`Claimed-objective evidence missing hai: ${miss.length}`:'✅ claimed-objective evidence gate poora hai'}</div></div>`}).join(''):'<div class="card muted gridEmpty">Koi target nahi hai.</div>';
- $$('.boardFocus').forEach(b=>b.onclick=()=>{setActiveTarget(b.dataset.tid);switchView('workspaceView')});
- $$('.boardPossibleInput').forEach(x=>x.onchange=()=>{const t=targets.find(t=>t.id===x.dataset.tid);if(!t)return;t.pointsPossible=clampExamPoints(x.value);if(t.pointsAwarded>t.pointsPossible&&t.pointsPossible>0){t.pointsAwarded=t.pointsPossible;toast('Awarded estimate is target ke configured possible points tak clamp kar diya')}saveTargets();renderBoard()});
- $$('.boardAwardInput').forEach(x=>x.onchange=()=>{const t=targets.find(t=>t.id===x.dataset.tid);if(!t)return;let v=clampExamPoints(x.value);if(t.pointsPossible>0&&v>t.pointsPossible){v=t.pointsPossible;toast('Awarded estimate is target ke configured possible points se zyada nahi ho sakta')}t.pointsAwarded=v;logEvent(t,'score',`Awarded point estimate set kar diya: ${t.pointsAwarded}`);saveTargets();renderBoard()});
- renderCockpitScore();
-}
-$('#openBoard').onclick=()=>{switchView('boardView');renderBoard()};
-function renderCockpitScore(){const root=$('#cockpitScore');if(!root)return;markMoveHubBofReference();const attempted=targets.filter(t=>(+t.pointsPossible||0)>0||(+t.pointsAwarded||0)>0),awarded=attempted.reduce((n,t)=>n+(+t.pointsAwarded||0),0),possible=attempted.reduce((n,t)=>n+(+t.pointsPossible||0),0);root.innerHTML=`<b>${awarded}</b> raw points awarded / <b>${possible}</b> possible, kul ${attempted.length} attempted machine(s) par${attempted.length===1?'':'s'}<div class="scoreBar" style="margin-top:7px"><div style="width:${possible>0?Math.min(100,awarded/possible*100):0}%"></div></div><div class="tiny" style="margin-top:6px">${esc(SCALED_SCORING_BANNER)}</div>`}
 
 /* Roast #31: the Move hub card lives in template.html, so the BOF
    reference-only note is added at runtime, once, from core-app.js. */
-function markMoveHubBofReference(){try{const steps=document.querySelectorAll('#simpleExamView .simpleStep');for(const s of steps){if(!/Move/.test(s.textContent||'')||s.querySelector('[data-bof-note]'))continue;const n=document.createElement('div');n.className='tiny';n.setAttribute('data-bof-note','');n.textContent='BOF: sirf reference hai, guaranteed target nahi hai.';s.appendChild(n)}}catch(e){}}
-try{markMoveHubBofReference()}catch(e){}
+
 
 /* Command Builder */
 const V8_CMD_SERVICES=['TRIAGE','NMAP','WEB','SMB','RPCBIND','MSRPC','NFS','WINRM','RDP','SSH','MSSQL','LDAP','KERBEROS','FILE TRANSFER'];
@@ -963,38 +846,7 @@ function credCommands(t,c,svc,lines){
 }
 function domainDN(d){return d?d.split('.').filter(Boolean).map(x=>'DC='+x).join(','):'DC=domain,DC=local'}
 function normalizeBaseDN(v){const s=String(v||'').trim();if(!s)return domainDN(settings.DOMAIN);return /(?:^|,)\s*(?:DC|OU|CN)=/i.test(s)?s:domainDN(s.replace(/^@/,''))}
-function renderCommandSelectors(){
- const t=$('#cmdTarget'),c=$('#cmdCredential'),s=$('#cmdService');if(!t||!c||!s)return;
- t.innerHTML=targets.map(x=>`<option value="${esc(x.id)}">${esc(targetLabel(x))}</option>`).join('')||'<option value="">Koi target nahi</option>';t.value=activeTargetId||targets[0]?.id||'';
- c.innerHTML='<option value="">Koi credential nahi</option>'+credentials.map(x=>`<option value="${esc(x.id)}">${esc(x.user)} · ${esc(x.type)}</option>`).join('');
- const detected=new Set((activeTarget()?.ports||[]).filter(p=>p.state!=='closed').map(p=>canonicalServiceName(p)).filter(Boolean));
- s.innerHTML=V8_CMD_SERVICES.map(x=>`<option>${detected.has(x)||[...detected].some(d=>d.includes(x))?'★ ':''}${x}</option>`).join('');
- [...s.options].forEach(o=>o.value=o.text.replace(/^★\s*/,''));
- renderCommandTemplates();
-}
-function openCommandBuilderFor(targetId,credentialId='',service='TRIAGE'){
- if(targetId&&targets.some(t=>t.id===targetId))setActiveTarget(targetId);
- switchView('commandsView');renderCommandSelectors();
- const ts=$('#cmdTarget'),cs=$('#cmdCredential'),ss=$('#cmdService');
- if(ts&&targetId&&[...ts.options].some(o=>o.value===targetId))ts.value=targetId;
- if(cs&&credentialId&&[...cs.options].some(o=>o.value===credentialId))cs.value=credentialId;
- if(ss&&service&&[...ss.options].some(o=>o.value===service))ss.value=service;
- selectedCmdTemplate='';renderCommandTemplates();
-}
 function templateMatches(k,svc){return V8_CMD_TEMPLATES[k].services.includes(svc)}
-function renderCommandTemplates(){
- const svc=$('#cmdService')?.value||'TRIAGE';const keys=Object.keys(V8_CMD_TEMPLATES).filter(k=>templateMatches(k,svc)||svc==='TRIAGE'&&k==='triage');
- if(!keys.includes(selectedCmdTemplate))selectedCmdTemplate=keys[0]||'triage';
- $('#commandTemplates').innerHTML=keys.map(k=>`<div class="cmdItem ${k===selectedCmdTemplate?'active':''}" data-ct="${k}"><b>${esc(V8_CMD_TEMPLATES[k].title)}</b></div>`).join('');
- $$('#commandTemplates [data-ct]').forEach(x=>x.onclick=()=>{selectedCmdTemplate=x.dataset.ct;renderBuiltCommands();renderCommandTemplates()});renderBuiltCommands();
-}
-function renderBuiltCommands(){
- const t=targets.find(x=>x.id===$('#cmdTarget')?.value)||activeTarget(),c=credentials.find(x=>x.id===$('#cmdCredential')?.value)||null,extra=$('#cmdExtra')?.value.trim()||'';
- const tpl=V8_CMD_TEMPLATES[selectedCmdTemplate]||V8_CMD_TEMPLATES.triage,lines=tpl.make(t||upgradeV8Target(newTarget()),c,extra);
- $('#cmdTitle').textContent=tpl.title;$('#builtCommands').textContent=lines.join('\n');$('#cmdCaution').textContent='Generated commands templates hain. Use karne se pehle scope, exact prerequisites, installed-tool syntax, aur current OffSec rules confirm karo.';
-}
-['cmdTarget','cmdCredential','cmdService'].forEach(id=>$('#'+id).onchange=()=>{if(id==='cmdTarget')setActiveTarget($('#'+id).value);renderCommandTemplates()});
-$('#cmdExtra').oninput=renderBuiltCommands;
 async function copyBuiltCommandsSafely(){
  const text=$('#builtCommands').textContent||'';
  const result=lintCommand(text);
@@ -1012,11 +864,9 @@ async function copyBuiltCommandsSafely(){
  }
  const _ok=await copyText(text);setCopyStatus($('#copyBuiltCommands'),_ok,'Guard check ho gaya — commands copy ho gaye','Browser ne copy block kiya');toast(_ok?'Guard check ho gaya — commands copy ho gaye':'Browser ne copy block kiya');
 }
-$('#copyBuiltCommands').onclick=copyBuiltCommandsSafely;
 
 /* Cockpit/workspace timeline integration. */
-function renderCockpitResume(){const r=$('#cockpitResume'),t=activeTarget();if(r)r.innerHTML=resumeHTML(t)}
-const v8ActiveSummary=renderActiveSummary;renderActiveSummary=function(){v8ActiveSummary();renderCockpitResume();renderCockpitScore()};
+
 
 /* Patch status changes into timeline. */
 ['wsRole','wsStage','wsConfidence'].forEach(id=>{
@@ -1025,11 +875,11 @@ const v8ActiveSummary=renderActiveSummary;renderActiveSummary=function(){v8Activ
 });
 
 /* Exam board shortcut */
-function renderAllV8(){renderAllV7();renderScanPreview();renderBoard();renderCommandSelectors();renderCockpitResume()}
+function renderAllV8(){renderAllV7();renderScanPreview();}
 const v8Switch=switchView;
-switchView=function(id){v8Switch(id);if(id==='intakeView')renderScanPreview();if(id==='boardView')renderBoard();if(id==='commandsView')renderCommandSelectors()};
+switchView=function(id){v8Switch(id);if(id==='intakeView')renderScanPreview();};
 
-/* ===== V9 Output Analyzer / Evidence Vault / Encrypted Recovery ===== */
+/* ===== V9 Output Analyzer / Evidence Vault / Recovery ===== */
 window.__OSCP_CORE_STAGE__='v9';
 let evidenceVault=safeStoredArray(STORE+'evidenceVault');
 let analyzerDetections=[];
@@ -1212,7 +1062,6 @@ function restoreV9Payload(o){
     rollback fail too (import-safety browser smoke, file mode). */
  for(const k of nonPayloadKeys)safeStoreRemove(STORE+k);
  try{if(window.OSCP_STUCK_RESET?.reset)window.OSCP_STUCK_RESET.reset()}catch(e){}
- timer.running=false;clearInterval(timer.tick);timer.tick=null;timer.elapsed=0;timer.started=0;timer.limitFired=false;
  /* #513/#526/#527: payload-carried state is restored, not cleared. */
  if(o.lastExamStart)safeStoreSet(STORE+'lastExamStart',JSON.stringify(o.lastExamStart));else safeStoreRemove(STORE+'lastExamStart');
  if(o.credTested&&typeof o.credTested==='object')safeStoreSet(STORE+'credTested',JSON.stringify(o.credTested));else safeStoreRemove(STORE+'credTested');
@@ -1226,7 +1075,7 @@ function restoreV9Payload(o){
    for(const [k,v] of Object.entries(o.oscpColon))safeStoreSet(k,String(v));
   }catch(e){}
  }
- updateTimer();
+ 
  targets.forEach(t=>{if(t.creds)sessionSecrets[t.id]=t.creds;if(!persistSecrets)t.creds=''});
  credentials.forEach(c=>{if(c.secret)sessionCredentialSecrets[c.id]=c.secret;if(!persistSecrets)c.secret=''});
  safeStoreSet(STORE+'boardConfig',JSON.stringify(boardConfig));
@@ -1234,57 +1083,16 @@ function restoreV9Payload(o){
 }
 /* Normal session import is validated before mutation and restored through the current restore chain. */
 
-/* AES-GCM encrypted backups */
-function b64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}
-function unb64(s){const raw=atob(s);return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+/* Session import size guard. Encrypted Session Backup removed 13 Dec 2026 at the
+   user's request ("itni koi sensitive cheez nhi hai ki mai encrypt kar k rakhu");
+   the plain secret-free session export/import above remains. */
 const MAX_IMPORT_FILE_BYTES=50_000_000;
 const MAX_TEXT_INTAKE_CHARS=10_000_000;
-const MAX_ENCRYPTED_PAYLOAD_BYTES=40_000_000;
 function assertImportFileSize(file,label='backup'){
  if(!file||!Number.isFinite(+file.size))return true;
  if(+file.size>MAX_IMPORT_FILE_BYTES)throw new Error(`${label} bahut bada hai (${Math.ceil(+file.size/1_000_000)} MB). ${MAX_IMPORT_FILE_BYTES/1_000_000} MB se badi files refuse karo taaki ye offline console safe rahe.`);
  return true;
 }
-function decodeBackupB64(value,label,exactLength=0,maxLength=MAX_ENCRYPTED_PAYLOAD_BYTES){
- if(typeof value!=='string'||!value.length)throw new Error(`${label} missing hai`);
- if(value.length>Math.ceil(maxLength*4/3)+8)throw new Error(`${label} bahut bada hai`);
- if(value.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))throw new Error(`${label} valid base64 nahi hai`);
- let bytes;try{bytes=unb64(value)}catch(_){throw new Error(`${label} valid base64 nahi hai`)}
- if(exactLength&&bytes.length!==exactLength)throw new Error(`${label} decode hokar ${exactLength} bytes hona chahiye`);
- if(bytes.length>maxLength)throw new Error(`${label} safe size limit se zyada hai`);
- return bytes;
-}
-function validateEncryptedContainer(container){
- if(!container||typeof container!=='object'||Array.isArray(container))throw new Error('Encrypted backup container ek object hona chahiye');
- if(container.format!=='OSCP-V10-AESGCM')throw new Error('Unsupported OSCP encrypted backup format hai');
- if(container.kdf!==undefined&&container.kdf!=='PBKDF2-SHA256')throw new Error('Unsupported encrypted-backup KDF hai');
- if(container.version!==undefined&&+container.version!==1)throw new Error('Unsupported encrypted-backup container version hai');
- const iterations=Number(container.iterations);if(!Number.isInteger(iterations)||iterations<100_000||iterations>1_000_000)throw new Error('Encrypted-backup PBKDF2 iterations 100000 aur 1000000 ke beech hone chahiye');
- const salt=decodeBackupB64(container.salt,'Encrypted-backup salt',16,16),iv=decodeBackupB64(container.iv,'Encrypted-backup IV',12,12),cipher=decodeBackupB64(container.ciphertext,'Encrypted-backup ciphertext',0,MAX_ENCRYPTED_PAYLOAD_BYTES);
- if(cipher.length<16)throw new Error('Encrypted-backup ciphertext bahut chhota hai');
- return{iterations,salt,iv,cipher};
-}
-function requireBackupCrypto(){if(!globalThis.crypto?.subtle||typeof crypto.getRandomValues!=='function')throw new Error('Encrypted backups ke liye Web Crypto chahiye. Is offline file ko aise modern browser context me kholo jo Web Crypto support karta ho.');return true}
-async function deriveBackupKey(pass,salt,iterations=250000){
- requireBackupCrypto();const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-}
-async function encryptPayload(obj,pass){
- requireBackupCrypto();const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iterations=250000,key=await deriveBackupKey(pass,salt,iterations);
- const clear=new TextEncoder().encode(JSON.stringify(obj));if(clear.length>MAX_ENCRYPTED_PAYLOAD_BYTES)throw new Error('Session safe encrypted browser backup ke liye bahut bada hai');
- const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,clear));
- return {format:'OSCP-V10-AESGCM',version:1,kdf:'PBKDF2-SHA256',iterations,salt:b64(salt),iv:b64(iv),ciphertext:b64(cipher),created:new Date().toISOString()};
-}
-async function decryptPayload(container,pass){
- const checked=validateEncryptedContainer(container),key=await deriveBackupKey(pass,checked.salt,checked.iterations);
- const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:checked.iv},key,checked.cipher);
- if(clear.byteLength>MAX_ENCRYPTED_PAYLOAD_BYTES)throw new Error('Decrypted backup safe size limit se zyada hai');
- return JSON.parse(new TextDecoder().decode(clear));
-}
-$('#exportEncrypted').onclick=async()=>{
- const pass=$('#encPassphrase').value;if(pass.length<8){alert('Kam se kam 8 characters ka passphrase use karo.');return}
- try{const obj=await encryptPayload(sessionPayload($('#encIncludeSecrets').checked),pass);downloadText('oscp-encrypted-backup.json',JSON.stringify(obj,null,2),'application/json');markExternalBackup('encrypted session');toast('Encrypted backup export ho gaya')}catch(e){alert('Encryption fail ho gaya: '+e.message)}
-};
 
 /* Secret-free autosnapshots */
 function snapshotPayload(){
@@ -1297,17 +1105,15 @@ function snapshotNow(reason='manual'){
   const dropOldest=n=>{let i=n.length-1;for(let j=n.length-1;j>=0;j--){if(!isPre(n[j])){i=j;break}}return n.splice(i,1)[0]};
   let next=[snap,...autosnapshots];const dropped=[];
   while(next.length>8)dropped.push(dropOldest(next));
-  let saved=false;while(next.length&&!saved){saved=safeStoreSet(STORE+'autosnapshots',JSON.stringify(next));if(!saved)dropped.push(dropOldest(next))}if(!saved)throw new Error('storage write fail ho gaya');autosnapshots=next;lastSnapshotAt=snap.at;safeStoreSet(STORE+'lastSnapshotAt',String(lastSnapshotAt));v9Dirty=false;renderSnapshots();renderCockpitRecovery();if(dropped.length)toast('Restore point save ho gaya; sabse purana snapshot hata diya'+(dropped.length===1?'':'s')+': '+dropped.map(s=>s.reason+' @ '+new Date(s.at).toLocaleTimeString()).join('; '));return snap;
+  let saved=false;while(next.length&&!saved){saved=safeStoreSet(STORE+'autosnapshots',JSON.stringify(next));if(!saved)dropped.push(dropOldest(next))}if(!saved)throw new Error('storage write fail ho gaya');autosnapshots=next;lastSnapshotAt=snap.at;safeStoreSet(STORE+'lastSnapshotAt',String(lastSnapshotAt));v9Dirty=false;renderSnapshots();if(dropped.length)toast('Restore point save ho gaya; sabse purana snapshot hata diya'+(dropped.length===1?'':'s')+': '+dropped.map(s=>s.reason+' @ '+new Date(s.at).toLocaleTimeString()).join('; '));return snap;
  }catch(e){toast('Autosnapshot fail ho gaya — browser storage full ho sakta hai');return false}
 }
 function renderSnapshots(){
  const root=$('#snapshotList');if(!root)return;root.innerHTML=autosnapshots.length?autosnapshots.map(s=>`<div class="snapshot"><div class="row" style="justify-content:space-between"><div><div class="snapshotTitle">${new Date(s.at).toLocaleString()}</div><div class="snapshotMeta">${esc(s.reason)} · ${(s.payload.targets||[]).length} targets · ${(s.payload.credentials||[]).length} credentials · dedicated secrets excluded hain</div></div><div><button class="btn snapRestore" data-sid="${esc(s.id)}">Restore karo</button><button class="btn bad snapDelete" data-sid="${esc(s.id)}" title="Recovery snapshot delete karo">Delete karo</button></div></div></div>`).join(''):'<div class="muted">Abhi koi autosnapshot nahi hai.</div>';
  $$('.snapRestore').forEach(b=>b.onclick=()=>{const s=autosnapshots.find(x=>x.id===b.dataset.sid);if(s&&confirm('Ye secret-field-free snapshot restore karun? Current state replace ho jayega.')){try{const pre=snapshotNow('snapshot restore se pehle');if(pre===false){alert('Tumhara current state save nahi ho saka — restore rok diya, kuch change nahi hua.');return}assertRestorableBackup(s.payload);restoreV9Payload(s.payload);toast('Snapshot restore ho gaya')}catch(err){alert('Snapshot kharab hai — restore blocked: '+err.message)}}});
- $$('.snapDelete').forEach(b=>b.onclick=()=>{const s=autosnapshots.find(x=>x.id===b.dataset.sid);if(!s||!confirm('Ye recovery snapshot delete karun? Ye undo nahi ho sakta.'))return;autosnapshots=autosnapshots.filter(x=>x.id!==b.dataset.sid);safeStoreSet(STORE+'autosnapshots',JSON.stringify(autosnapshots));renderSnapshots();renderCockpitRecovery()});
+ $$('.snapDelete').forEach(b=>b.onclick=()=>{const s=autosnapshots.find(x=>x.id===b.dataset.sid);if(!s||!confirm('Ye recovery snapshot delete karun? Ye undo nahi ho sakta.'))return;autosnapshots=autosnapshots.filter(x=>x.id!==b.dataset.sid);safeStoreSet(STORE+'autosnapshots',JSON.stringify(autosnapshots));renderSnapshots();});
 }
-function renderCockpitRecovery(){const r=$('#cockpitRecovery');if(!r)return;r.innerHTML=lastSnapshotAt?`Aakhri secret-field-free restore point: <b>${new Date(lastSnapshotAt).toLocaleString()}</b><br><span class="tiny">${autosnapshots.length} restore point(s) rakhe hain.</span>`:'Abhi koi restore point nahi bana.'}
 $('#manualSnapshot').onclick=()=>{snapshotNow('manual');toast('Restore point ban gaya')};
-$('#cockpitSnapshotNow').onclick=()=>{snapshotNow('cockpit');toast('Restore point ban gaya')};
 
 /* Mark dirty when V9 state changes without snapshotting every keystroke. */
 const v9SaveTargetsBase=saveTargets;
@@ -1334,7 +1140,7 @@ function renderSessionHealth(){
    state-migration.js runs first and already migrates v8 state to v16. */
 
 function renderAllV9(){
- renderAllV8();renderAnalyzerTarget();renderAnalyzer();renderVaultSelectors();renderVault();renderReportEvidenceManifest();renderSnapshots();renderCockpitRecovery();renderSessionHealth();
+ renderAllV8();renderAnalyzerTarget();renderAnalyzer();renderVaultSelectors();renderVault();renderReportEvidenceManifest();renderSnapshots();renderSessionHealth();
 }
 const v9SwitchView=switchView;
 switchView=function(id){v9SwitchView(id);if(id==='analyzerView'){renderAnalyzerTarget();renderAnalyzer()}if(id==='vaultView'){renderVaultSelectors();renderVault()}if(id==='sessionView'){renderSnapshots();renderSessionHealth()}};
@@ -1373,9 +1179,8 @@ function lintCommand(cmd){const issues=[],add=(sev,title,why,code)=>issues.push(
  const msfRestricted=/\bmsfconsole\b|\bmeterpreter\b|\buse\s+(?:exploit|auxiliary|post)\//.test(low),msfPivot=/\b(?:autoroute|socks_proxy|portfwd)\b|\broute\s+add\b/.test(low)&&/\b(?:meterpreter|msfconsole|use\s+)\b/.test(low);if(msfPivot)add('block','Metasploit pivoting pattern mila','Current OSCP+ FAQ kehta hai ki Metasploit pivoting ke liye use nahi ho sakta.','rule-msf-pivot');if(msfRestricted){const selected=targets.find(t=>t.id===guardConfig.msfTargetId);if(!selected)add('warn','Selected target ke bina restricted Metasploit functionality','Restricted Metasploit/Meterpreter usage ke liye commit kiya gaya ek target configure karo.','rule-msf-target');else{const bad=hosts.filter(parseIPv4).filter(ip=>ip!==selected.ip&&ip!==guardConfig.lhost);if(bad.length)add('block','Restricted Metasploit command doosre target ko reference karta hai',`Selected target hai ${selected.ip||targetLabel(selected)}; command reference karta hai ${bad.join(', ')}.`,'rule-msf-target');else add('info','Restricted Metasploit target configured hai',`Selected target: ${selected.ip||targetLabel(selected)}. Current guide kehta hai ki check ka use selected target ko commit kar deta hai.`,'rule-msf-info')}}if(!issues.length)add('good','Koi configured guard issue nahi mila','Ye sirf deterministic linting hai; phir bhi scope, prerequisites aur current official guide verify karo.','ok');return{issues,hosts}}
 function guardIssuesHTML(r){return r.issues.map(i=>`<div class="guardIssue ${i.sev}"><div class="row" style="justify-content:space-between"><b>${esc(i.title)}</b><span class="guardSev">${esc(i.sev)}</span></div><div class="tiny" style="margin-top:5px">${esc(i.why)}</div></div>`).join('')}
 async function guardedCopyText(text,label='Command',inlineEl=null,opts={}){text=String(text||'');const base=lintCommand(text);let issues=base.issues.map(i=>({...i}));if(opts.allowPlaceholders){issues=issues.map(i=>i.code==='placeholder'?{...i,sev:'warn',title:'Template placeholder(s) bache hain',why:i.why+' Execution se pehle unhe edit/replace karo.'}:i)}const result={...base,issues};if(inlineEl)inlineEl.innerHTML=guardIssuesHTML(result);const statusEl=opts.statusEl||null;const report=(ok,okText,failText)=>{if(statusEl)setCopyStatus(statusEl,ok,okText,failText)};const blockers=issues.filter(i=>i.sev==='block');if(blockers.length){toast(`${label} copy blocked — ${blockers.map(i=>i.title).join(' · ')}`);report(false,'',`${label} copy blocked — ${blockers.map(i=>i.title).join(' · ')}`);return false}const warnings=issues.filter(i=>i.sev==='warn');if(warnings.length){const ok=confirm('Guard warning(s):\n\n'+warnings.map(i=>'• '+i.title+': '+i.why).join('\n')+'\n\nPhir bhi copy karun?');if(!ok){toast(`${label} copy cancel ho gaya — guard warnings review karo`);report(false,'',`${label} copy cancel ho gaya — guard warnings review karo`);return false}}const ok=await copyText(text);toast(ok?`${label} guard ke baad copy ho gaya`:`${label} copy browser ne block kiya`);report(ok,`${label} guard ke baad copy ho gaya`,`${label} copy browser ne block kiya`);return ok}
-function renderGuard(){if(!$('#scopeEntries'))return;$('#scopeEntries').value=normalizedScope().join('\n');$('#guardRequireScope').checked=guardConfig.requireScope!==false;$('#guardPlaceholder').checked=guardConfig.checkPlaceholders!==false;$('#guardLhost').value=guardConfig.lhost||'';$('#scopeEntries').defaultValue=$('#scopeEntries').value;$('#guardLhost').defaultValue=$('#guardLhost').value;const s=$('#guardMsfTarget');s.innerHTML='<option value="">Select nahi kiya / restricted Metasploit use nahi kar raha</option>'+targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');s.value=guardConfig.msfTargetId||'';const e=normalizedScope();$('#scopeResolved').innerHTML=e.length?e.map(x=>`<span class="scopePill">${esc(x)}</span>`).join(''):'Koi scope configured nahi hai.';renderCockpitGuard()}
-function saveGuard(){const lh=$('#guardLhost').value.trim();if(lh&&!parseIPv4(lh)){alert('LHOST valid IPv4 address hona chahiye (jaise 10.10.14.5). Guard save nahi hua.');return}guardConfig={entries:$('#scopeEntries').value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean),requireScope:$('#guardRequireScope').checked,checkPlaceholders:$('#guardPlaceholder').checked,lhost:lh,msfTargetId:$('#guardMsfTarget').value};safeStoreSet(STORE+'guardConfig',JSON.stringify(guardConfig));v9Dirty=true;renderGuard();renderBuiltCommands();toast('Guard save ho gaya — '+guardConfig.entries.length+' scope entries')}$('#saveGuardConfig').onclick=saveGuard;$('#scopeFromTargets').onclick=()=>{const set=new Set([...normalizedScope(),...targets.map(t=>normalizeScopeEntry(t.ip)).filter(Boolean)]);$('#scopeEntries').value=[...set].join('\n');saveGuard()};$('#lintGuardCommand').onclick=()=>{$('#guardResults').innerHTML=guardIssuesHTML(lintCommand($('#guardCommand').value))};$('#openGuard').onclick=()=>{switchView('guardView');renderGuard()};function renderCockpitGuard(){const r=$('#cockpitGuard');if(!r)return;const e=normalizedScope();r.innerHTML=e.length?`<span class="guardStatus ok">${e.length} scope entr${e.length===1?'y':'ies'} configured hain</span><br><span class="tiny">Rule snapshot verified hai ${RULE_VERIFIED_DATE}; official guide is copy se upar hai.</span>`:'<span class="guardStatus warn">Scope allowlist configured nahi hai.</span><br><span class="tiny">Rule-sensitive linting phir bhi chalega, destination checks limited hain.</span>'}
-const v10BuiltBase=renderBuiltCommands;renderBuiltCommands=function(){v10BuiltBase();const r=$('#cmdGuardInline');if(r)r.innerHTML=guardIssuesHTML(lintCommand($('#builtCommands').textContent||''))};
+function renderGuard(){if(!$('#scopeEntries'))return;$('#scopeEntries').value=normalizedScope().join('\n');$('#guardRequireScope').checked=guardConfig.requireScope!==false;$('#guardPlaceholder').checked=guardConfig.checkPlaceholders!==false;$('#guardLhost').value=guardConfig.lhost||'';$('#scopeEntries').defaultValue=$('#scopeEntries').value;$('#guardLhost').defaultValue=$('#guardLhost').value;const s=$('#guardMsfTarget');s.innerHTML='<option value="">Select nahi kiya / restricted Metasploit use nahi kar raha</option>'+targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');s.value=guardConfig.msfTargetId||'';const e=normalizedScope();$('#scopeResolved').innerHTML=e.length?e.map(x=>`<span class="scopePill">${esc(x)}</span>`).join(''):'Koi scope configured nahi hai.';}
+function saveGuard(){const lh=$('#guardLhost').value.trim();if(lh&&!parseIPv4(lh)){alert('LHOST valid IPv4 address hona chahiye (jaise 10.10.14.5). Guard save nahi hua.');return}guardConfig={entries:$('#scopeEntries').value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean),requireScope:$('#guardRequireScope').checked,checkPlaceholders:$('#guardPlaceholder').checked,lhost:lh,msfTargetId:$('#guardMsfTarget').value};safeStoreSet(STORE+'guardConfig',JSON.stringify(guardConfig));v9Dirty=true;renderGuard();toast('Guard save ho gaya — '+guardConfig.entries.length+' scope entries')}$('#saveGuardConfig').onclick=saveGuard;$('#scopeFromTargets').onclick=()=>{const set=new Set([...normalizedScope(),...targets.map(t=>normalizeScopeEntry(t.ip)).filter(Boolean)]);$('#scopeEntries').value=[...set].join('\n');saveGuard()};$('#lintGuardCommand').onclick=()=>{$('#guardResults').innerHTML=guardIssuesHTML(lintCommand($('#guardCommand').value))};
 
 function inferJournalCategory(cmd){const l=cmd.toLowerCase();if(/\bnmap\b|ferox|ffuf|gobuster|whatweb|nikto|ldapsearch/.test(l))return'enum';if(/\bssh\b|evil-winrm|psexec|wmiexec|atexec|smbexec|mssqlclient/.test(l))return'access';if(/sudo\s+-l|find .*perm|winpeas|linpeas|whoami\s+\/priv|getcap|systemctl|schtasks/.test(l))return'privesc-enum';if(/ligolo|chisel|proxychains|ssh\s+-[ldr]|socat/.test(l))return'pivot';if(/local\.txt|proof\.txt|ipconfig|ip addr|ifconfig/.test(l))return'evidence';if(/hashcat|john|secretsdump|mimikatz/.test(l))return'credential';return'other'}
 function cleanPromptCommand(line,mode='auto'){let s=line.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g,'').trimEnd(),m;m=s.match(/^(?:PS\s+[^>]+>|[A-Za-z]:\\[^>]*>)\s*(.+)$/);if(m)return m[1].trim();m=s.match(/^(?:└─[$#]|[$#])\s*(.+)$/);if(m)return m[1].trim();m=s.match(/^[\w.@-]+(?::[^\n$#]+)?[$#]\s+(.+)$/);if(m)return m[1].trim();m=s.match(/^\s*\d+\s+(.+)$/);if((mode==='history'||mode==='auto')&&m)return m[1].trim();m=s.match(/^\s*\d{9,}:\d+;(.+)$/);if((mode==='history'||mode==='auto')&&m)return m[1].trim();return null}
@@ -1388,7 +1193,7 @@ function journalMarkdown(t){const items=(t?.journal||[]).filter(x=>x.includeRepo
 const v10ReportMarkdownBase=reportMarkdown;reportMarkdown=function(t){return v10ReportMarkdownBase(t)+(t?.journal?.some(x=>x.includeReport!==false)?'\n\n'+journalMarkdown(t):'')};const v10RenderReportBase=renderReport;renderReport=function(){v10RenderReportBase();renderReportJournalSummary()};
 const v10SessionPayloadBase=sessionPayload;sessionPayload=function(includeSecrets=false){const o=v10SessionPayloadBase(includeSecrets);o.app='OSCP-V10';o.version=10;o.guardConfig=guardConfig;return o};const v10RestoreBase=restoreV9Payload;restoreV9Payload=function(o){guardConfig=o?.guardConfig?normalizeGuardConfig(o.guardConfig):normalizeGuardConfig({});v10RestoreBase(o);guardConfig=normalizeGuardConfig(guardConfig);safeStoreSet(STORE+'guardConfig',JSON.stringify(guardConfig));renderGuard();renderAllV10()};
 function journalCount(){return targets.reduce((n,t)=>n+(t.journal?.length||0),0)}const v10HealthBase=renderSessionHealth;renderSessionHealth=function(){v10HealthBase();const root=$('#sessionHealth');if(root)root.innerHTML+=`<div class="healthBox"><div class="healthNum">${journalCount()}</div><div class="tiny">journal commands</div></div><div class="healthBox"><div class="healthNum">${normalizedScope().length}</div><div class="tiny">scope entries</div></div>`};
-function renderAllV10(){renderAllV9();renderGuard();renderJournalSelectors();renderJournalPreview();renderJournal();renderReportJournalSummary();renderCockpitGuard()}const v10Switch=switchView;switchView=function(id){v10Switch(id);if(id==='guardView')renderGuard();if(id==='journalView'){renderJournalSelectors();renderJournal();renderJournalPreview()}};
+function renderAllV10(){renderAllV9();renderGuard();renderJournalSelectors();renderJournalPreview();renderJournal();renderReportJournalSummary();}const v10Switch=switchView;switchView=function(id){v10Switch(id);if(id==='guardView')renderGuard();if(id==='journalView'){renderJournalSelectors();renderJournal();renderJournalPreview()}};
 
 /* ===== V11 Expert Operator / Coverage / Credential Debt ===== */
 window.__OSCP_CORE_STAGE__='v11';
@@ -1486,36 +1291,7 @@ function attentionQueue(t){
  const seen=new Set();return q.sort((a,b)=>a.p-b.p).filter(x=>{const k=x.title+'|'+x.tag;if(seen.has(k))return false;seen.add(k);return true}).slice(0,12)
 }
 function phaseFor(t){if(!t)return'enumeration';if(t.stage==='complete')return'closure';if(t.status.privesc||t.status.proof)return'evidence';if(t.status.foothold||hasSignal(t,'linux-shell')||hasSignal(t,'windows-shell'))return'privesc';if((t.findings||[]).some(f=>['high','prereq'].includes(f.confidence))||hasSignal(t,'creds'))return'validation';return'enumeration'}
-function renderOperator(){
- const t=activeTarget();renderOperatorSelectors();if(!t)return;
- const phases=[['enumeration','ENUM','Surfaces map karo, minimum service coverage poori karo'],['validation','VALIDATE','Sabse strong clue prove karo; weak hypotheses khatm karo'],['foothold','FOOTHOLD','Stable shell + local evidence + phir se enum'],['privesc','PRIVESC','Privilege + control + trigger'],['evidence','BANK','Proof, submit, journal, break lo']];const cur=phaseFor(t);
- $('#operatorPhases').innerHTML=phases.map(([k,a,b])=>`<div class="phase ${k===cur?'active':''}"><b>${a}</b>${b}</div>`).join('');
- const q=attentionQueue(t);$('#attentionCount').textContent=q.length+' item'+(q.length===1?'':'s');$('#attentionQueue').innerHTML=q.length?q.map(x=>`<div class="attention p${x.p}"><div class="row" style="justify-content:space-between"><div><div class="attentionTitle">${esc(x.title)}</div><div class="attentionWhy">${esc(x.why)}</div><div class="attentionMeta">${esc(x.kind)} · priority ${x.p}</div></div><button class="btn attTag" data-tag="${esc(x.tag)}">${esc(x.tag)}</button></div></div>`).join(''):'<div class="muted">Koi queued action nahi hai. Stuck Reset use karo aur assumptions inspect karo.</div>';
- $$('.attTag').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.tag;switchView('searchView');renderSearch(b.dataset.tag)});
- $('#operatorResume').innerHTML=resumeHTML(t);const hs=[];(t.findings||[]).filter(f=>['high','prereq','exploited'].includes(f.confidence)).forEach(f=>hs.push(`<span class="hs ${f.confidence==='high'?'green':f.confidence==='exploited'?'green':'yellow'}">${esc(f.confidence)}: ${esc(f.title)}</span>`));if(hasSignal(t,'creds'))hs.push('<span class="hs green">credential available hai</span>');if(hasSignal(t,'internal'))hs.push('<span class="hs yellow">nayi internal surface mili</span>');$('#operatorSignals').innerHTML=hs.join('')||'<span class="muted">Abhi koi high-signal fact mark nahi hua.</span>';
- const ci=closureItems(t);$('#operatorClosure').innerHTML=ci.length?ci.map(x=>`<div class="closureItem ${x.ok?'ok':'miss'}">${x.ok?'✅':'❌'} ${esc(x.l)}</div>`).join(''):'<div class="muted">Closure checklist foothold ke baad activate hoti hai.</div>';$('#closureAdvice').textContent=ci.some(x=>!x.ok)?'Machine ko dimaag me abhi banked mat gino.':'Evidence/closure checks abhi poore hain.';
- $('#expertRotation').value=expertPrefs.rotation||30;$('#expertBreak').value=expertPrefs.break||120;$('#expertRotation').defaultValue=$('#expertRotation').value;$('#expertBreak').defaultValue=$('#expertBreak').value;const age=Math.floor((Date.now()-(t.lastActivity||Date.now()))/60000);$('#operatorClockNote').textContent=age>=expertPrefs.rotation?`Lagbhag ${age}m se koi recorded change nahi: ek exact agla validation justify karo ya rotate karo.`:`Aakhri recorded change lagbhag ${age}m pehle hua.`;
- $('#operatorRules').innerHTML=[
-  'Agla tool chalane se pehle tool output padho.',
-  'Version vulnerability nahi hai; prerequisite exploit nahi hai.',
-  'Naya credential → sirf relevant exposed services par validate karo.',
-  'Naya shell → identity + network + internal listeners + privilege + flag.',
-  'Naya host/identity → local + AD attack surface phir se enumerate karo.',
-  'Privilege escalation ke liye chahiye: privileged actor + controllable input + trigger.',
-  'Agar 2+ exploit prerequisites pata nahi hain, to “PoCs try” karne ke badle enumerate karo.',
-  'Points bank ho jayein to extra points ke peeche bhaagne se pehle unhe protect karo.'
- ].map(x=>`<div class="operatorRule"><strong>→</strong> ${x}</div>`).join('');
-}
-function renderOperatorSelectors(){const opts=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');const s=$('#operatorTarget');if(s){s.innerHTML=opts||'<option>No targets</option>';s.value=activeTargetId||''}}
-$('#operatorTarget').onchange=e=>{setActiveTarget(e.target.value);renderOperator()};$('#operatorOpenWorkspace').onclick=()=>switchView('workspaceView');$('#openOperator').onclick=()=>{switchView('operatorView');renderOperator()};$('#coverageOpenOperator').onclick=()=>{switchView('operatorView');renderOperator()};$('#saveExpertPrefs').onclick=()=>{expertPrefs={rotation:Math.min(240,Math.max(5,Math.round(+$('#expertRotation').value||30))),break:Math.min(360,Math.max(15,Math.round(+$('#expertBreak').value||120)))};$('#expertRotation').value=expertPrefs.rotation;$('#expertBreak').value=expertPrefs.break;safeStoreSet(STORE+'expertPrefs',JSON.stringify(expertPrefs));renderOperator();toast('Expert preferences save ho gayi')};
 
-function renderCoverage(){
- const t=activeTarget(),body=$('#coverageBody'),sum=$('#coverageSummary');renderCoverageSelectors();if(!t||!body)return;const st=coverageStats(t),instances=serviceInstances(t);sum.innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="coverageScore">${st.pct}%</div><div class="muted">minimum service coverage (${st.done}/${st.total||0})</div></div><div style="min-width:260px"><div class="coverageBar"><div style="width:${st.pct}%"></div></div><div class="tiny" style="margin-top:5px">Command Journal + manual checkmarks se auto-detect hota hai. Ye methodology coverage measure karta hai, exploitation success nahi.</div></div></div>`;
- body.innerHTML=instances.length?instances.map(([n,pb,ports])=>{const rows=checkCoverage(t,n,pb),builder=V8_CMD_SERVICES.includes(n);return`<div class="coverageHost"><div class="row" style="justify-content:space-between"><div><b>${esc(n)}</b> · ${esc(ports.map(p=>`${p.port}/${p.proto}`).join(', '))}</div><div class="row">${builder?`<button class="btn covBuild" data-svc="${esc(n)}" data-tid="${esc(t.id)}">Commands banao</button>`:''}<button class="btn covTag" data-tag="${esc(pb.tag)}">${esc(pb.tag)}</button></div></div><div class="coverageService">${rows.map(r=>`<label class="coverageItem ${r.auto?'auto':''}"><input class="covCheck" data-svc="${esc(n)}" data-ck="${esc(r.id)}" type="checkbox" ${r.done?'checked':''} ${r.auto?'disabled':''}><span>${esc(r.label)}${r.auto?' <span class="tiny">(journal me mila)</span>':''}</span><span class="${r.done?'coverageDone':'coverageMiss'}">${r.done?'DONE':'MISSING'}</span></label>`).join('')}</div></div>`}).join(''):'<div class="card muted">Abhi koi imported open service nahi hai. Pehle Nmap XML/normal output import karo ya service manually add karo.</div>';
- $$('.covCheck').forEach(x=>x.onchange=()=>{t.coverage=t.coverage||{};t.coverage[x.dataset.svc]=t.coverage[x.dataset.svc]||{};t.coverage[x.dataset.svc][x.dataset.ck]=x.checked;saveTargets();clearTimeout(window.__oscpCovDebounce);window.__oscpCovDebounce=setTimeout(()=>{renderCoverage();renderOperator()},150)});$$('.covBuild').forEach(b=>b.onclick=()=>openCommandBuilderFor(b.dataset.tid,'',b.dataset.svc));$$('.covTag').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.tag;switchView('searchView');renderSearch(b.dataset.tag)});
-}
-function renderCoverageSelectors(){const opts=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');const s=$('#coverageTarget');if(s){s.innerHTML=opts||'<option>No targets</option>';s.value=activeTargetId||''}}
-$('#coverageTarget').onchange=e=>{setActiveTarget(e.target.value);renderCoverage()};
 
 function renderDebt(){
  const debts=credentialDebts(),body=$('#debtBody'),stats=$('#debtStats');if(!body)return;stats.innerHTML=`<div class="journalStat"><b>${debts.length}</b><br><span class="tiny">untested combinations</span></div><div class="journalStat"><b>${debts.filter(d=>d.p===1).length}</b><br><span class="tiny">high priority</span></div><div class="journalStat"><b>${new Set(debts.map(d=>d.c.id)).size}</b><br><span class="tiny">debt wale credentials</span></div>`;
@@ -1524,16 +1300,15 @@ function renderDebt(){
 $('#debtOpenMatrix').onclick=()=>switchView('credentialsView');
 
 function workspaceExpertHTML(t){const st=coverageStats(t),q=attentionQueue(t),closure=closureItems(t);return`<div class="row" style="justify-content:space-between"><div><b>Coverage ${st.pct}%</b> · ${q.length} attention item(s) · ${credentialDebts().filter(d=>d.t.id===t.id).length} credential debt</div><button class="btn" id="wsOpenExpert">Expert Operator →</button></div><div class="tiny" style="margin-top:6px">${closure.some(x=>!x.ok)?'Closure/evidence adhoora hai.':'Abhi koi closure blocker active nahi hai.'}</div>`}
-const v11WorkspaceBase=renderWorkspace;renderWorkspace=function(){v11WorkspaceBase();const t=activeTarget(),r=$('#workspaceExpertBar');if(t&&r){r.innerHTML=workspaceExpertHTML(t);$('#wsOpenExpert').onclick=()=>{switchView('operatorView');renderOperator()}}};
-function renderCockpitAttention(){const r=$('#cockpitAttention'),t=activeTarget();if(!r)return;const q=attentionQueue(t).slice(0,5);r.innerHTML=q.length?q.map(x=>`<div><b>P${x.p}</b> ${esc(x.title)}</div>`).join(''):'Active target ke liye koi queued action nahi hai.'}
-const v11ActiveBase=renderActiveSummary;renderActiveSummary=function(){v11ActiveBase();renderCockpitAttention()};
+const v11WorkspaceBase=renderWorkspace;renderWorkspace=function(){v11WorkspaceBase();const t=activeTarget(),r=$('#workspaceExpertBar');if(t&&r){r.innerHTML=workspaceExpertHTML(t);$('#wsOpenExpert').onclick=()=>{switchView('workspaceView');}}};
+
 
 /* Session backup includes expert preferences and coverage already lives in targets. */
 const v11SessionBase=sessionPayload;sessionPayload=function(includeSecrets=false){const o=v11SessionBase(includeSecrets);o.app='OSCP-V13';o.version=11;o.expertPrefs=expertPrefs;return o};
 const v11RestoreBase=restoreV9Payload;restoreV9Payload=function(o){expertPrefs=o?.expertPrefs||{rotation:30,break:120};v11RestoreBase(o);targets=targets.map(upgradeV11Target);safeStoreSet(STORE+'expertPrefs',JSON.stringify(expertPrefs));renderAllV11()};
 
-function renderAllV11(){renderAllV10();renderOperatorSelectors();renderOperator();renderCoverageSelectors();renderCoverage();renderDebt();renderCockpitAttention()}
-const v11Switch=switchView;switchView=function(id){v11Switch(id);if(id==='operatorView')renderOperator();if(id==='coverageView')renderCoverage();if(id==='debtView')renderDebt()};
+function renderAllV11(){renderAllV10();renderDebt();}
+const v11Switch=switchView;switchView=function(id){v11Switch(id);if(id==='debtView')renderDebt()};
 
 /* ===== V12 Exam Closer: hypotheses / correlation / consistency ===== */
 window.__OSCP_CORE_STAGE__='v12';
@@ -1637,21 +1412,7 @@ function hypothesisTemplates(t){
  return out.sort((a,b)=>a.rank-b.rank);
 }
 function hypothesisState(t,id){return t.hypothesisState?.[id]||'queued'}
-function renderHypSelectors(){
- const opts=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');
- const s=$('#hypTarget');if(s){s.innerHTML=opts||'<option value="">Koi target nahi</option>';s.value=activeTargetId||targets[0]?.id||''}
-}
 function hypBadge(st){return `<span class="hypStatus h-${st}">${esc(st.toUpperCase())}</span>`}
-function renderHypotheses(){
- renderHypSelectors();const t=activeTarget(),root=$('#hypothesisBody');if(!root)return;
- const hyps=hypothesisTemplates(t);
- root.innerHTML=hyps.length?hyps.map(h=>{const st=hypothesisState(t,h.id);return `<div class="hypCard rank${h.rank}"><div class="row" style="justify-content:space-between"><div><div class="hypTitle">${esc(h.title)}</div><div class="hypMeta">rank ${h.rank} · ${esc(h.tag)}</div></div>${hypBadge(st)}</div><div class="hypList"><b>Iske haq me evidence:</b><br>${h.evidence.map(x=>'• '+esc(x)).join('<br>')}</div><div class="hypList"><b>Prove karna hai:</b><br>${h.prereqs.map(x=>'□ '+esc(x)).join('<br>')}</div><div class="hypList"><b>Kill condition:</b><br>${esc(h.kill)}</div><div class="hypList"><b>Agla validation:</b><br>${esc(h.next)}</div><div class="row"><select class="hypStateSelect" data-hid="${h.id}"><option value="queued">queued (line me)</option><option value="validating">validating (check ho raha)</option><option value="proven">proven (sabit)</option><option value="killed">killed (khatm)</option><option value="parked">parked (rok diya)</option></select><button class="btn hypOpenTag" data-tag="${esc(h.tag)}">Reference kholo</button></div></div>`}).join(''):'<div class="card muted gridEmpty">Current state se koi strong deterministic hypothesis nahi bani. Service coverage poori karo ya concrete findings/signals mark karo.</div>';
- $$('.hypStateSelect').forEach(s=>{s.value=hypothesisState(t,s.dataset.hid);s.onchange=()=>{t.hypothesisState[s.dataset.hid]=s.value;logEvent(t,'hypothesis',`${s.dataset.hid} → ${s.value}`);saveTargets();renderHypotheses();renderOperator()}});
- $$('.hypOpenTag').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.tag;switchView('searchView');renderSearch(b.dataset.tag)});
-}
-$('#hypTarget').onchange=e=>{setActiveTarget(e.target.value);renderHypotheses()};
-$('#refreshHypotheses').onclick=renderHypotheses;
-$('#hypOpenOperator').onclick=()=>switchView('operatorView');
 
 /* Correlation */
 function subnet24(ip){const a=parseIPv4(ip);return a?`${a[0]}.${a[1]}.${a[2]}.0/24`:''}
@@ -1665,17 +1426,6 @@ function correlationData(){
  const userMap=new Map();credentials.forEach(c=>{const u=(c.user||'').toLowerCase();if(!u)return;const a=userMap.get(u)||[];a.push(c);userMap.set(u,a)});const repeatedUsers=[...userMap].filter(([u,a])=>a.length>1);
  return {sharedProducts,subnets,credReuse,repeatedUsers};
 }
-function renderCorrelation(){
- const d=correlationData(),stats=$('#correlationStats'),root=$('#correlationBody');if(!stats||!root)return;
- stats.innerHTML=`<div><b>${d.credReuse.length}</b><br><span class="tiny">credential reuse patterns</span></div><div><b>${d.sharedProducts.length}</b><br><span class="tiny">shared products/versions</span></div><div><b>${d.subnets.length}</b><br><span class="tiny">multi-target /24s</span></div><div><b>${d.repeatedUsers.length}</b><br><span class="tiny">repeated usernames</span></div>`;
- const blocks=[];
- blocks.push(`<div class="corrCard"><h2>Credentials jo kai jagah chal rahe hain</h2>${d.credReuse.length?d.credReuse.map(x=>`<div class="corrItem hot"><b>${esc(x.c.user)}</b><br>${x.hits.map(h=>`${esc(targetLabel(h.t))} → ${h.s} (${h.st})`).join('<br>')}</div>`).join(''):'<div class="muted">Abhi koi multi-target validated credential reuse nahi hai.</div>'}</div>`);
- blocks.push(`<div class="corrCard"><h2>Targets par wahi product/version</h2>${d.sharedProducts.length?d.sharedProducts.slice(0,30).map(x=>`<div class="corrItem"><b>${esc(x.k)}</b><br>${x.arr.map(y=>`${esc(targetLabel(y.t))}:${esc(y.p.port)}/${esc(y.p.proto)}`).join(' · ')}</div>`).join(''):'<div class="muted">Abhi koi repeated identified product/version nahi hai.</div>'}</div>`);
- blocks.push(`<div class="corrCard"><h2>Subnet clusters</h2>${d.subnets.length?d.subnets.map(([s,a])=>`<div class="corrItem"><b>${esc(s)}</b><br>${a.map(t=>esc(targetLabel(t))).join(' · ')}</div>`).join(''):'<div class="muted">Abhi koi multi-target /24 cluster nahi hai.</div>'}</div>`);
- blocks.push(`<div class="corrCard"><h2>Repeated usernames / multiple secrets</h2>${d.repeatedUsers.length?d.repeatedUsers.map(([u,a])=>`<div class="corrItem warn"><b>${esc(u)}</b><br>${a.length} credential records · scopes: ${[...new Set(a.map(c=>c.scope))].join(', ')}</div>`).join(''):'<div class="muted">Abhi koi repeated username record nahi hai.</div>'}</div>`);
- root.innerHTML=blocks.join('');
-}
-$('#corrOpenDebt').onclick=()=>switchView('debtView');
 
 /* Consistency / bankability */
 function explicitKnownOtherIPs(text,t){
@@ -1715,19 +1465,6 @@ function pointsAtRisk(){
  const total=targets.reduce((n,t)=>n+(+t.pointsAwarded||0),0),atRisk=targets.filter(t=>(+t.pointsAwarded||0)>0&&closureItems(t).some(x=>!x.ok)).reduce((n,t)=>n+(+t.pointsAwarded||0),0),completeRisk=targets.filter(t=>t.stage==='complete'&&consistencyAudit(t).some(x=>x.p===0)).length,unbanked=targets.filter(t=>(t.status.foothold||t.status.privesc)&&closureItems(t).some(x=>!x.ok)).length;
  return {total,atRisk,completeRisk,unbanked};
 }
-function renderAuditSelectors(){const s=$('#auditTarget'),opts=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');if(s){s.innerHTML=opts||'<option value="">Koi target nahi</option>';s.value=activeTargetId||targets[0]?.id||''}}
-function renderAudit(){
- renderAuditSelectors();const t=activeTarget(),root=$('#auditIssues');if(!t||!root)return;const issues=consistencyAudit(t),score=bankability(t),risk=pointsAtRisk();
- $('#auditScore').textContent=score+'%';$('#auditScoreText').textContent=score>=90?'Bankability strong hai. Submissions/screenshots ek baar aur manually verify karo.':score>=65?'Usable hai, par aage badhne se pehle high-priority inconsistencies theek karo.':'Is target ko abhi safely banked mat gino.';
- $('#auditRiskSummary').innerHTML=`<div><b>${risk.total}</b><br><span class="tiny">recorded awarded points</span></div><div><div><b>${risk.atRisk}</b><br><span class="tiny">adhoore closure wale points</span></div><div><b>${risk.unbanked}</b><br><span class="tiny">poori tarah bank na hue foothold/root targets</span></div><div><b>${risk.completeRisk}</b><br><span class="tiny">P0 inconsistency wale complete targets</span></div>`;
- /* #913: each issue is a button that jumps to its report section in the preview. */
- const auditJump=t=>{const map=[['Awarded points','## Evidence Gate'],['marked complete','## Evidence Gate'],['another known target IP','## Target'],['IP is missing','## Target'],['title/finding is empty','# '],['Reproduction command section khaali hai','## Exact Commands / Reproduction'],['placeholder/TODO','TODO'],['local-proof file','## Evidence / Screenshots'],['proof-class evidence file','## Evidence / Screenshots'],['IP visibility','## Evidence / Screenshots'],['proof visibility','## Evidence / Screenshots'],['Command Journal khaali hai','## Exact Commands / Reproduction'],['Service coverage abhi bhi kam hai','## Enumeration / Key Findings']];for(const [k,v] of map)if(String(t||'').includes(k))return v;return ''};
- root.innerHTML=issues.map(x=>x.p===9?`<div class="auditIssue ok"><b>${esc(x.title)}</b><div class="tiny">${esc(x.why)}</div></div>`:`<button type="button" class="auditIssue p${x.p}" data-jump="${esc(auditJump(x.title))}"><b>${esc(x.title)}</b><div class="tiny">${esc(x.why)}</div><div class="tiny">Report section par jao →</div></button>`).join('');
- $$('#auditIssues [data-jump]').forEach(b=>b.onclick=()=>{switchView('reportsView');renderReport();const pv=$('#reportPreview');if(!pv)return;const needle=b.dataset.jump||'';let i=needle?pv.value.indexOf(needle):0;if(i<0)i=0;const end=pv.value.indexOf('\n',i);pv.focus();try{pv.setSelectionRange(i,end<0?pv.value.length:end)}catch(_){}});
- $('#auditKnownTargets').innerHTML=targets.map(x=>`<button class="${x.id===t.id?'active':''}" data-at="${esc(x.id)}">${esc(targetLabel(x))}</button>`).join('');$$('#auditKnownTargets [data-at]').forEach(b=>b.onclick=()=>{setActiveTarget(b.dataset.at);renderAudit()});
-}
-$('#auditTarget').onchange=e=>{setActiveTarget(e.target.value);renderAudit()};
-$('#auditOpenReport').onclick=()=>switchView('reportsView');
 
 /* Operator enhancements */
 function parkDecision(t){
@@ -1741,25 +1478,16 @@ function parkDecision(t){
  if(!high&&uncoveredServices(t).length===0)return{go:true,title:'PARK KARNA THEEK HAI',why:'Koi high-signal path nahi bacha aur minimum imported-service coverage me koi obvious gap nahi hai.'};
  return{go:false,title:'METHOD SE JAARI RAKHO',why:'Ya coverage debt bacha hai ya concrete hypothesis. Ek baar me ek evidence dene wala action karo.'};
 }
-function renderOperatorV12(){
- const t=activeTarget();if(!t)return;
- const hyps=hypothesisTemplates(t).filter(h=>!['killed','parked'].includes(hypothesisState(t,h.id))).slice(0,4);
- $('#operatorHypotheses').innerHTML=hyps.length?hyps.map(h=>`<div class="corrItem ${h.rank===1?'hot':''}"><b>${esc(h.title)}</b> ${hypBadge(hypothesisState(t,h.id))}<br><span class="tiny">Agla step: ${esc(h.next)}</span></div>`).join(''):'<span class="muted">Koi ranked hypothesis nahi hai. Coverage poori karo ya concrete evidence mark karo.</span>';
- const pd=parkDecision(t);$('#operatorParkGate').innerHTML=`<div class="${pd.go?'parkYes':'parkNo'}">${esc(pd.title)}</div><div class="tiny" style="margin-top:6px">${esc(pd.why)}</div>`;
- const r=pointsAtRisk();$('#operatorPointsRisk').innerHTML=`<div><b>${r.total}</b><br><span class="tiny">awarded</span></div><div><b>${r.atRisk}</b><br><span class="tiny">risk par hain</span></div><div><b>${r.unbanked}</b><br><span class="tiny">unbanked targets</span></div><div><b>${r.completeRisk}</b><br><span class="tiny">complete + P0 issue</span></div>`;
-}
-const v12OperatorBase=renderOperator;renderOperator=function(){v12OperatorBase();renderOperatorV12()};
 
 /* Report audit summary */
-function renderReportConsistency(){const root=$('#reportConsistencySummary'),t=activeTarget();if(!root||!t)return;const is=consistencyAudit(t),p0=is.filter(x=>x.p===0).length,p1=is.filter(x=>x.p===1).length;root.innerHTML=`Bankability <b>${bankability(t)}%</b> · P0: <b>${p0}</b> · P1: <b>${p1}</b> <button class="btn" id="openAuditFromReport">Audit kholo →</button>`;$('#openAuditFromReport').onclick=()=>switchView('auditView')}
-const v12ReportBase=renderReport;renderReport=function(){v12ReportBase();renderReportConsistency()};
+const v12ReportBase=renderReport;renderReport=function(){v12ReportBase();};
 
 /* Session state */
 const v12SessionBase=sessionPayload;sessionPayload=function(includeSecrets=false){const o=v12SessionBase(includeSecrets);o.app='OSCP-V13';o.version=12;return o};
 const v12RestoreBase=restoreV9Payload;restoreV9Payload=function(o){v12RestoreBase(o);targets=targets.map(upgradeV12Target);renderAllV12()};
 
-function renderAllV12(){renderAllV11();renderHypSelectors();renderHypotheses();renderCorrelation();renderAudit();renderOperatorV12();renderReportConsistency()}
-const v12Switch=switchView;switchView=function(id){v12Switch(id);if(id==='hypothesisView')renderHypotheses();if(id==='correlationView')renderCorrelation();if(id==='auditView')renderAudit()};
+function renderAllV12(){renderAllV11();}
+const v12Switch=switchView;switchView=function(id){v12Switch(id);};
 
 /* ===== V13 Battle-Tested: sanity / regression / freshness ===== */
 window.__OSCP_CORE_STAGE__='v13';
@@ -1808,18 +1536,6 @@ function sanityIssues(t){
  if(!out.length)add(9,'Koi deterministic contradiction nahi mili','Ye sanity check hai, ye proof nahi ki enumeration ya reasoning poori hai.','','');
  return out.sort((a,b)=>a.p-b.p);
 }
-function renderSanitySelectors(){
- const s=$('#sanityTarget');if(!s)return;s.innerHTML=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('')||'<option value="">Koi target nahi</option>';s.value=activeTargetId||targets[0]?.id||'';
-}
-function renderSanity(){
- renderSanitySelectors();const t=activeTarget(),issues=sanityIssues(t),root=$('#sanityBody');if(!root||!t)return;
- const p0=issues.filter(x=>x.p===0).length,p1=issues.filter(x=>x.p===1).length,p2=issues.filter(x=>x.p===2).length;
- $('#sanityMetrics').innerHTML=`<div><b>${p0}</b><br><span class="tiny">P0 contradictions</span></div><div><b>${p1}</b><br><span class="tiny">P1 missed edges</span></div><div><b>${p2}</b><br><span class="tiny">P2 consistency hints</span></div><div><b>${coverageStats(t).pct}%</b><br><span class="tiny">minimum coverage</span></div>`;
- root.innerHTML=issues.map(x=>`<div class="sanityCard"><div class="sanityIssue ${x.p===9?'ok':'p'+x.p}"><div class="row" style="justify-content:space-between"><b>${esc(x.title)}</b><span class="chip">${x.p===9?'OK':'P'+x.p}</span></div><div class="tiny" style="margin-top:5px">${esc(x.why)}</div>${x.action?`<div style="margin-top:7px"><b>Karo:</b> ${esc(x.action)}</div>`:''}${x.tag?`<button class="btn sanityTag" data-tag="${esc(x.tag)}" style="margin-top:7px">${esc(x.tag)}</button>`:''}</div></div>`).join('');
- $$('.sanityTag').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.tag;switchView('searchView');renderSearch(b.dataset.tag)});
-}
-$('#sanityTarget').onchange=e=>{setActiveTarget(e.target.value);renderSanity()};
-$('#sanityOpenWorkspace').onclick=()=>switchView('workspaceView');
 
 /* Freshness */
 function utcDay(s){const d=new Date(s+'T00:00:00Z');return Number.isNaN(+d)?null:d}
@@ -1835,28 +1551,13 @@ const PRE_EXAM_ITEMS=[
  ['preflight','Kali tool preflight import/review kiya'],
  ['scope','Scope allowlist configured hai'],
  ['lhost','Sahi VPN/LHOST configured hai'],
- ['backup','Encrypted session backup test kiya'],
+ ['backup','Session backup export karke test-restore kiya'],
  ['browser','Console proctored exam host par offline khula'],
  ['devices','Phone/tablet/doosre electronic devices hataye ya door rakhe; koi extra unshared monitor/TV nahi'],
  ['proof','Proof/screenshot closure requirements review kiye'],
  ['clock','System clock/timezone sahi hai'],
  ['quickcard','Simple Exam / Decision Desk offline khulta hai aur searchable hai']
 ];
-function renderFreshness(){
- const rv=freshnessState.rulesVerified||V13_RULE_DEFAULT,age=ageDays(rv);
- $('#rulesFreshness').innerHTML=freshnessHTML('OSCP+ rules / reporting requirements',rv,14,'exam se turant pehle phir check karo')+`<div class="tiny">AI/LLM prohibition, proof submission, screenshots aur tool restrictions khaas taur par rule-sensitive hain.</div>`;
- $('#toolFreshness').innerHTML=V13_TOOL_SNAPSHOTS.map(x=>freshnessHTML(x.name,x.verified,x.maxDays,x.tag)).join('');
- $('#preExamGate').innerHTML=PRE_EXAM_ITEMS.map(([k,l])=>`<label><input class="preExamCheck" data-pk="${k}" type="checkbox" ${preExamState[k]?'checked':''}> ${esc(l)}</label>`).join('');
- $$('.preExamCheck').forEach(x=>x.onchange=()=>{preExamState[x.dataset.pk]=x.checked;preExamState._changedAt=Date.now();safeStoreSet(STORE+'preExam',JSON.stringify(preExamState));renderFreshness()});if(!$('#preExamReset')){const b=document.createElement('button');b.id='preExamReset';b.className='btn';b.type='button';b.textContent='Pre-exam checklist reset karo';b.onclick=()=>{if(!confirm('Pre-exam checklist reset karun? Saare ticks clear ho jayenge.'))return;PRE_EXAM_ITEMS.forEach(([k])=>{delete preExamState[k]});preExamState._changedAt=Date.now();safeStoreSet(STORE+'preExam',JSON.stringify(preExamState));renderFreshness()};$('#preExamGate').after(b)}
- const done=PRE_EXAM_ITEMS.filter(([k])=>preExamState[k]).length,stale=age>14;
- $('#preExamSummary').innerHTML=`<b>${done}/${PRE_EXAM_ITEMS.length}</b> pre-exam checks complete hain.${stale?' <span class="guardStatus bad">RULE SNAPSHOT PURANA HAI — OFFSEC PHIR CHECK KARO</span>':''}${preExamState._changedAt?` <span class="tiny">Aakhri change ${new Date(preExamState._changedAt).toLocaleString()}</span>`:''}`;
- renderOperatorFreshness();
-}
-$('#freshnessMarkRules').onclick=()=>{if(!confirm('Rules snapshot verified mark karne se pehle confirm karo ki tumne current official OffSec exam guide phir check kiya hai.'))return;freshnessState.rulesVerified=new Date().toISOString().slice(0,10);freshnessState.rulesSource='OffSec exam guide';safeStoreSet(STORE+'freshness',JSON.stringify(freshnessState));preExamState.rules=true;safeStoreSet(STORE+'preExam',JSON.stringify(preExamState));renderFreshness();toast('Rule snapshot date update ho gayi — source: OffSec exam guide')};
-function renderOperatorFreshness(){
- const root=$('#operatorFreshness');if(!root)return;const age=ageDays(freshnessState.rulesVerified||V13_RULE_DEFAULT),lvl=freshnessLevel(age,14),done=PRE_EXAM_ITEMS.filter(([k])=>preExamState[k]).length;
- root.innerHTML=`<div><span class="guardStatus ${lvl==='good'?'ok':lvl==='warn'?'warn':'bad'}">Rules ${age}d purane hain</span></div><div class="tiny" style="margin-top:6px">${done}/${PRE_EXAM_ITEMS.length} pre-exam gates checked hain.</div><button class="btn" id="operatorOpenFresh" style="margin-top:7px">Freshness →</button>`;$('#operatorOpenFresh').onclick=()=>switchView('freshnessView');
-}
 
 /* Real-engine regression harness */
 const REGRESSION_CASES=[
@@ -1897,29 +1598,18 @@ function evaluateRegression(tc){
  }finally{targets=saved.targets;credentials=saved.credentials;evidenceVault=saved.evidenceVault;activeTargetId=saved.activeTargetId}
 }
 function runRegressionSuite(){
- regressionResults=REGRESSION_CASES.map((tc,i)=>({...tc,...evaluateRegression(tc),i:i+1}));renderRegression();
+ regressionResults=REGRESSION_CASES.map((tc,i)=>({...tc,...evaluateRegression(tc),i:i+1}));
 }
-function renderRegression(){
- const body=$('#regressionBody'),sum=$('#regressionSummary');if(!body||!sum)return;
- const pass=regressionResults.filter(x=>x.pass).length,fail=regressionResults.filter(x=>!x.pass).length,total=regressionResults.length||REGRESSION_CASES.length;
- sum.innerHTML=`<div><b>${total}</b><br><span class="tiny">cases</span></div><div><b>${pass}</b><br><span class="tiny">pass</span></div><div><b>${fail}</b><br><span class="tiny">fail</span></div><div><b>${regressionResults.length?Math.round(pass/total*100):0}%</b><br><span class="tiny">methodology regression</span></div>`;
- body.innerHTML=regressionResults.length?regressionResults.map(r=>`<tr><td>${r.i}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.expect)}</td><td>${esc((r.observed||'').slice(0,360))}</td><td class="${r.pass?'regPass':'regFail'}">${r.pass?'PASS':'FAIL'}</td></tr>`).join(''):`<tr><td colspan="5" class="muted">Suite chalao. Ye tumhare asli targets ko haath nahi lagata.</td></tr>`;
-}
-$('#runRegression').onclick=runRegressionSuite;
 
 /* Operator integrations */
-function renderOperatorSanity(){
- const root=$('#operatorSanity'),t=activeTarget();if(!root||!t)return;const items=sanityIssues(t).filter(x=>x.p<9).slice(0,5);
- root.innerHTML=items.length?items.map(x=>`<div class="sanityIssue p${x.p}"><b>P${x.p} ${esc(x.title)}</b><div class="tiny">${esc(x.action||x.why)}</div></div>`).join(''):'<span class="guardStatus ok">Koi deterministic contradiction nahi mili.</span>';
-}
-const v13OperatorBase=renderOperator;renderOperator=function(){v13OperatorBase();renderOperatorSanity();renderOperatorFreshness()};
+
 
 /* Session payload */
 const v13SessionBase=sessionPayload;sessionPayload=function(includeSecrets=false){const o=v13SessionBase(includeSecrets);o.app='OSCP-V13';o.version=13;o.freshnessState=freshnessState;o.preExamState=preExamState;return o};
 const v13RestoreBase=restoreV9Payload;restoreV9Payload=function(o){freshnessState=o?.freshnessState||{rulesVerified:V13_RULE_DEFAULT};preExamState=o?.preExamState||{};v13RestoreBase(o);targets=targets.map(upgradeV13Target);safeStoreSet(STORE+'freshness',JSON.stringify(freshnessState));safeStoreSet(STORE+'preExam',JSON.stringify(preExamState));renderAllV13()};
 
-function renderAllV13(){renderAllV12();renderSanity();renderRegression();renderFreshness();renderOperatorSanity()}
-const v13Switch=switchView;switchView=function(id){v13Switch(id);if(id==='sanityView')renderSanity();if(id==='regressionView')renderRegression();if(id==='freshnessView')renderFreshness()};
+function renderAllV13(){renderAllV12();}
+const v13Switch=switchView;switchView=function(id){v13Switch(id);};
 
 /* ===== V14 Exam-Hardened Layer ===== */
 window.__OSCP_CORE_STAGE__='v14';
@@ -2118,7 +1808,7 @@ document.addEventListener('click',e=>{
 function renderClock(){
  if(!$('#examStart'))return;const d=clockDates(),now=new Date();
  // Countdown refresh must NEVER overwrite datetime-local while the operator is editing it.
- if(!d){$('#attackCountdown').textContent='--:--:--';$('#reportCountdown').textContent='--:--:--';$('#clockPhase').textContent='Exam start time set karo.';$('#clockDeadlines').innerHTML='';const u0=$('#clockUtcLine');if(u0)u0.textContent='Koi exam start set nahi hai.';renderOperatorClock();return}
+ if(!d){$('#attackCountdown').textContent='--:--:--';$('#reportCountdown').textContent='--:--:--';$('#clockPhase').textContent='Exam start time set karo.';$('#clockDeadlines').innerHTML='';const u0=$('#clockUtcLine');if(u0)u0.textContent='Koi exam start set nahi hai.';return}
  $('#attackCountdown').textContent=now>=d.attackEnd?'EXPIRED (samay khatm)':fmtRemain(+d.attackEnd-now);$('#reportCountdown').textContent=now>=d.reportEnd?'EXPIRED (samay khatm)':fmtRemain(+d.reportEnd-now);
  let phase='BEFORE EXAM (exam se pehle)';if(now>=d.start&&now<d.attackEnd)phase='ATTACK WINDOW (attack ka samay)';else if(now>=d.attackEnd&&now<d.reportEnd)phase='REPORTING WINDOW (report ka samay)';else if(now>=d.reportEnd)phase='REPORT DEADLINE PASSED (deadline nikal gayi)';
  const cp=$('#clockPhase'),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'local time';cp.textContent='';const cpb=document.createElement('b');cpb.textContent=phase;cp.append(cpb,document.createTextNode(' · attack khatm hoga '+d.attackEnd.toLocaleString()+' · report deadline hai '+d.reportEnd.toLocaleString()+' ('+tz+')'+(now<d.start?' · shuru hoga '+fmtRemain(+d.start-now):'')+(d.dstWarn?' · is window me DST transition hai — wall-clock deadlines hain, proctor time check karo':'')));
@@ -2136,16 +1826,10 @@ function renderClock(){
    $('#clockConfirmEmail').onchange=e=>{submissionState.confirmEmail=e.target.checked;saveSubmission()};
   }
  }
- renderOperatorClock();
+ 
 }
 /* #543: the operator clock mirrors the clock view's phases and stops
    urging submit/upload once the window has passed. */
-function renderOperatorClock(){const r=$('#operatorClock'),d=clockDates();if(!r)return;if(!r.querySelector('.opClockLabel')){r.innerHTML='<b class="opClockLabel"></b> <span class="opClockRemain"></span><br><span class="tiny opClockNote"></span><br><button class="btn opClockOpen">Clock →</button>';r.querySelector('.opClockOpen').onclick=()=>switchView('clockView')}if(!d){r.querySelector('.opClockLabel').textContent='Configured nahi hai.';r.querySelector('.opClockRemain').textContent='';r.querySelector('.opClockNote').textContent='Exam start time set karo.';r.querySelector('.opClockOpen').textContent='Clock set karo →';return}const now=new Date();let label,remain,note;
- if(now<d.start){label='BEFORE EXAM (exam se pehle)';remain=+d.start-now;note='Exam shuru nahi hua — proctor/control-panel time check karo.';}
- else if(now<d.attackEnd){label='ATTACK';remain=+d.attackEnd-now;note='Attack khatm hone se pehle proof values submit karo.';}
- else if(now<d.reportEnd){label='REPORTING';remain=+d.reportEnd-now;note='Deadline se pehle final archive upload karo.';}
- else{label='REPORT DEADLINE PASSED (deadline nikal gayi)';remain=0;note='Reporting window band ho gayi hai.';}
- r.querySelector('.opClockLabel').textContent=label+':';r.querySelector('.opClockRemain').textContent=label==='REPORT DEADLINE PASSED (deadline nikal gayi)'?'EXPIRED (samay khatm)':fmtRemain(remain);r.querySelector('.opClockNote').textContent=note;r.querySelector('.opClockOpen').textContent='Clock →'}
 const clockStartInput=$('#examStart'),clockFeedback=$('#clockInputFeedback');
 function clockLocalValue(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;}
 function clockFeedbackText(t){if(clockFeedback)clockFeedback.textContent=t;}
@@ -2169,20 +1853,19 @@ setInterval(renderClock,1000);
 function upgradeV14Target(t){t=upgradeV13Target(t);t.revertEpoch=+t.revertEpoch||0;t.needsReestablish=!!t.needsReestablish;t.reestablishNote=t.reestablishNote||'';return t}
 targets=targets.map(upgradeV14Target);
 const v14NewTargetBase=newTarget;newTarget=function(){return upgradeV14Target(v14NewTargetBase())};
-function saveReverts(){safeStoreSet(STORE+'revertState',JSON.stringify(revertState));v9Dirty=true;renderReverts();renderOperatorReverts()}
+function saveReverts(){safeStoreSet(STORE+'revertState',JSON.stringify(revertState));v9Dirty=true;renderReverts();}
 function renderRevertSelectors(){const o=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('');['revertTarget','incidentTarget'].forEach(id=>{const s=$('#'+id);if(s){s.innerHTML=o||'<option value="">Koi target nahi</option>';s.value=activeTargetId||targets[0]?.id||''}})}
 function renderReverts(){
  if(!$('#revertUsed'))return;renderRevertSelectors();const used=+revertState.bankUsed||0;$('#revertUsed').textContent=used;$('#revertRemaining').textContent=Math.max(0,24-used);$('#revertResetState').textContent=revertState.resetUsed?'used':'available';$('#incidentCount').textContent=(revertState.ledger||[]).filter(x=>x.kind==='incident').length;
  const pending=targets.filter(t=>t.needsReestablish);$('#reestablishQueue').innerHTML=pending.length?pending.map(t=>`<div class="ledgerItem revert"><div class="row" style="justify-content:space-between"><div><b>${esc(targetLabel(t))}</b> · epoch ${t.revertEpoch}<div class="tiny">${esc(t.reestablishNote||'Purana access/path phir establish karo.')}</div></div><button class="btn reestDone" data-tid="${esc(t.id)}">Phir establish ho gaya</button></div></div>`).join(''):'Koi nahi.';
  $$('.reestDone').forEach(b=>b.onclick=()=>{const t=targets.find(x=>x.id===b.dataset.tid);t.needsReestablish=false;logEvent(t,'revert','Revert ke baad purana access/path phir establish ho gaya');saveTargets();renderReverts()});
- $('#incidentLedger').innerHTML=(revertState.ledger||[]).length?(revertState.ledger||[]).slice().reverse().map(x=>`<div class="ledgerItem ${x.kind}"><div class="row" style="justify-content:space-between"><b>${esc(x.kind.toUpperCase())} · ${esc(x.target||'global')}</b><span class="tiny">${new Date(x.at).toLocaleString()}</span></div><div>${esc(x.text)}</div>${x.detail?`<div class="tiny">${esc(x.detail)}</div>`:''}</div>`).join(''):'<div class="muted">Koi revert/incident log nahi hua.</div>';renderOperatorReverts();
+ $('#incidentLedger').innerHTML=(revertState.ledger||[]).length?(revertState.ledger||[]).slice().reverse().map(x=>`<div class="ledgerItem ${x.kind}"><div class="row" style="justify-content:space-between"><b>${esc(x.kind.toUpperCase())} · ${esc(x.target||'global')}</b><span class="tiny">${new Date(x.at).toLocaleString()}</span></div><div>${esc(x.text)}</div>${x.detail?`<div class="tiny">${esc(x.detail)}</div>`:''}</div>`).join(''):'<div class="muted">Koi revert/incident log nahi hua.</div>';
 }
 $('#logRevert').onclick=()=>{const t=targets.find(x=>x.id===$('#revertTarget').value);if(!t)return;if((+revertState.bankUsed||0)>=24){alert('Current local 24-revert bank khatm ho gaya hai. One-time reset tabhi log karo jab tumne use OffSec control panel me sach me reset kiya ho.');return}if(!confirm(`Revert log karun, target: ${targetLabel(t)}?\n\nRevert target ko original state par le jata hai aur target-side changes kho jate hain.`))return;if($('#revertCheckpoint').checked)snapshotNow(`pre-revert ${targetLabel(t)}`);const reason=$('#revertReason').value,note=$('#revertRestoreNote').value.trim();revertState.bankUsed=(+revertState.bankUsed||0)+1;t.revertEpoch++;t.needsReestablish=true;t.reestablishNote=note||'Purana foothold/tunnel/target-side changes phir establish karo.';revertState.ledger.push({kind:'revert',at:Date.now(),target:targetLabel(t),targetId:t.id,text:`Revert log ho gaya: ${reason}`,detail:t.reestablishNote});logEvent(t,'revert',`Revert epoch ${t.revertEpoch}: ${reason}`);saveTargets();saveReverts();$('#revertRestoreNote').value='';toast('Revert log ho gaya')};
 $('#logRevertReset').onclick=()=>{if(revertState.resetUsed){alert('One-time reset pehle se used marked hai.');return}if(!confirm('Tabhi jaari rakho jab tumne OffSec revert limit sach me reset ki ho.'))return;revertState.ledger.push({kind:'support',at:Date.now(),target:'global',text:`Revert-limit reset log ho gaya, ${revertState.bankUsed||0} use(s) ke baad.`,detail:'Naya local 24-revert bank shuru ho gaya.'});revertState.resetUsed=true;revertState.bankUsed=0;saveReverts()};
 $('#logIncident').onclick=()=>{const t=targets.find(x=>x.id===$('#incidentTarget').value),s=$('#incidentSymptom').value.trim(),a=$('#incidentActions').value.trim();if(!s)return;revertState.ledger.push({kind:'incident',at:Date.now(),target:targetLabel(t),targetId:t?.id||'',text:s,detail:`${a}${$('#incidentProctor').checked?' · proctor/support se sampark kiya':''}`});if(t)logEvent(t,'incident',s);saveTargets();saveReverts();$('#incidentSymptom').value='';$('#incidentActions').value='';$('#incidentProctor').checked=false};
 function incidentMarkdown(){return`# OSCP Revert / Technical Incident Ledger\n\nGenerated: ${new Date().toISOString()}\n\nCurrent bank: ${revertState.bankUsed||0}/24 used\nOne-time reset used: ${revertState.resetUsed?'yes':'no'}\n\n`+(revertState.ledger||[]).map(x=>`## ${new Date(x.at).toISOString()} — ${x.kind.toUpperCase()} — ${x.target||'global'}\n\n${x.text}\n\n${x.detail||''}\n`).join('\n')}
 $('#exportIncidentLedger').onclick=()=>downloadText('OSCP-revert-incident-ledger.md',incidentMarkdown(),'text/markdown');
-function renderOperatorReverts(){const r=$('#operatorReverts');if(!r)return;r.innerHTML=`Current bank: <b>${revertState.bankUsed||0}/24</b> · reset ${revertState.resetUsed?'used':'available'}<br><span class="tiny">${targets.filter(t=>t.needsReestablish).length} target(s) ko phir establish karna hai · ${(revertState.ledger||[]).filter(x=>x.kind==='incident').length} incident(s)</span><br><button class="btn" id="opRevertOpen">Ledger →</button>`;$('#opRevertOpen').onclick=()=>switchView('revertView')}
 
 /* Submission gate */
 const SUB_CHECKS=[['reportOrderVerified','Target sections, IPs aur report order control panel se verify kiye'],['pdfReviewed','Export ke baad final PDF visually review kiya'],['createdOnKali','7z Kali se banaya aur upload kiya'],['archiveOnlyPdf','Archive me sirf final PDF hai'],['noPassword','7z archive password protected NAHI hai'],['archiveUnder200','Archive ≤ 200 MB hai'],['uploaded','Archive reporting window ke andar upload kiya'],['md5Match','Upload-site MD5 local MD5 ke barabar hai'],['submitClicked','Final Submit File button click kiya'],['confirmEmail','Acknowledgement/confirmation mil gaya']];
@@ -2228,8 +1911,6 @@ $('#subReset').onclick=()=>{if(confirm('Submission checklist reset karun? Curren
 function normVersion(s){const m=String(s||'').match(/(?:version[:\s]*|v)(\d+(?:\.\d+){1,3}(?:[-~._a-z0-9]+)?)/i)||String(s||'').match(/\b(\d+(?:\.\d+){1,3}(?:[-~._a-z0-9]+)?)\b/i);return m?m[1]:''}
 function findPreflightTool(ref){if(!preflightData?.tools)return null;for(const k of ref.keys){const x=preflightData.tools.find(t=>String(t.tool).toLowerCase()===k.toLowerCase());if(x)return x}return null}
 function compatibilityRows(){return V16_TOOL_REF.map(ref=>{const x=findPreflightTool(ref);if(!x)return{...ref,installed:'',status:'unknown',msg:'Imported preflight me maujood nahi hai.'};if(!x.present)return{...ref,installed:'missing',status:'bad',msg:'Command nahi mila.'};const inst=normVersion(x.version||x.path),ok=inst&&String(inst).startsWith(String(ref.version));return{...ref,installed:inst||x.version||x.path,status:ok?'ok':'warn',msg:ok?'Embedded reference se match karta hai.':'Version alag hai ya exactly parse nahi ho saka — local help/syntax verify karo.'}})}
-function renderCompat(){if(!$('#compatBody'))return;const rows=compatibilityRows();$('#compatBody').innerHTML=rows.map(r=>`<tr><td><b>${esc(r.name)}</b><div class="tiny">${esc(r.verified)}</div></td><td>${esc(r.version)}</td><td>${esc(r.installed||'koi preflight nahi')}</td><td class="${r.status==='ok'?'compatOk':r.status==='bad'?'compatBad':'compatWarn'}">${r.status.toUpperCase()}</td><td>${esc(r.msg)}<div class="tiny">${esc(r.note)}</div></td></tr>`).join('');$('#fallbackLadders').innerHTML=FALLBACK_LADDERS.map(([a,b,c])=>`<div class="fallbackCard"><b>${esc(a)}</b><div class="journalCmd">${esc(b)}</div><div class="tiny">${esc(c)}</div></div>`).join('');const mini=$('#freshCompatMini'),ok=rows.filter(r=>r.status==='ok').length,w=rows.filter(r=>r.status==='warn').length,b=rows.filter(r=>r.status==='bad').length;if(mini)mini.innerHTML=preflightData?`<b>${ok}</b> match · <b>${w}</b> drift · <b>${b}</b> missing`:'Installed versions compare karne ke liye optional inventory JSON import karo.'}
-$('#compatOpenSession').onclick=()=>switchView('sessionView');$('#freshOpenCompat').onclick=()=>switchView('compatView');
 
 /* Evidence confusion + revert consistency */
 function evidenceConfusionIssues(t){const mine=evidenceVault.filter(e=>e.targetId===t.id),others=evidenceVault.filter(e=>e.targetId!==t.id),names=new Set(others.map(e=>e.name.toLowerCase())),hashes=new Set(others.map(e=>e.sha256)),out=[];for(const e of mine){if(names.has(e.name.toLowerCase()))out.push(`Filename "${e.name}" doosre target par bhi use ho raha hai.`);if(e.sha256&&hashes.has(e.sha256))out.push(`SHA-256, file "${e.name}" ke liye, doosre target ko bhi assigned hai.`);const token=String(t.ip||t.host||'').toLowerCase();if(['proof','local-proof'].includes(e.kind)&&token&&!e.name.toLowerCase().includes(token))out.push(`Proof-class file "${e.name}" target ko identify nahi karti: ${token} — uske local filename me.`)}return[...new Set(out)]}
@@ -2242,16 +1923,16 @@ sessionPayload=function(includeSecrets=false){const o=v14SessionBase(includeSecr
 const v14RestoreBase=restoreV9Payload;
 restoreV9Payload=function(o){examClock=o?.examClock||{start:''};revertState=normalizeRevertState(o?.revertState||{});submissionState=o?.submissionState||{};v14RestoreBase(o);revertState=normalizeRevertState(revertState);targets=targets.map(upgradeV14Target);safeStoreSet(STORE+'examClock',JSON.stringify(examClock));safeStoreSet(STORE+'revertState',JSON.stringify(revertState));safeStoreSet(STORE+'submissionState',JSON.stringify(submissionState));syncClockInputFromSaved();renderAllV14()};
 
-function renderAllV14(){renderAllV13();renderClock();renderReverts();renderSubmission();renderCompat();renderToolArsenal()}
+function renderAllV14(){renderAllV13();renderClock();renderReverts();renderSubmission();renderToolArsenal()}
 const v14Switch=switchView;
-switchView=function(id){v14Switch(id);if(id==='clockView')renderClock();if(id==='revertView')renderReverts();if(id==='submissionView')renderSubmission();if(id==='compatView')renderCompat();if(id==='toolArsenalView')renderToolArsenal()};
+switchView=function(id){v14Switch(id);if(id==='clockView')renderClock();if(id==='revertView')renderReverts();if(id==='submissionView')renderSubmission();if(id==='compatView')if(id==='toolArsenalView')renderToolArsenal()};
 
 initToolArsenal();
 if(!autosnapshots.length&&targets.length){
  setTimeout(()=>{if(!autosnapshots.length)snapshotNow('initial state')},1500);
 }
 
-renderSettings();renderPlaceholders();prepareCode();renderTargets();refreshTimerTargets();renderPlaybooks();renderDecoder();renderEvidenceTemplate();updateTimer();
+renderSettings();renderPlaceholders();prepareCode();
 
 /* #460: readiness strip still "loading…" 8 s after boot means the recovery
    module never rendered it — show an error state + Reliability Center route. */
@@ -2293,8 +1974,8 @@ const v15AddFindingBase=$('#addFinding').onclick;$('#addFinding').onclick=()=>{c
 const v15AddPathBase=$('#addPath').onclick;$('#addPath').onclick=()=>{const t=activeTarget(),n=t?.path?.length||0;v15AddPathBase();if(t&&t.path.length>n){Object.assign(t.path[t.path.length-1],{id:t.path[t.path.length-1].id||v15Uuid(),epoch:+t.revertEpoch||0});saveTargets();renderV16Chain()}};
 
 function v15MarkRevertStale(t,oldEpoch,newEpoch){if(!t)return;t=upgradeV16Target(t);t.v15.liveStateStale=true;t.v15.staleSince=Date.now();t.v15.lastRevalidatedEpoch=Math.min(+t.v15.lastRevalidatedEpoch||oldEpoch,oldEpoch);logEvent(t,'stale',`Live state stale mark kiya, revert epoch ${oldEpoch} → ${newEpoch}`);}
-const v15RevertBase=$('#logRevert').onclick;$('#logRevert').onclick=()=>{const t=targets.find(x=>x.id===$('#revertTarget').value),old=+t?.revertEpoch||0;v15RevertBase();if(t&&(+t.revertEpoch||0)>old){v15MarkRevertStale(t,old,+t.revertEpoch);saveTargets();renderV16Reliability();renderV16Chain()}};
-function v15Revalidate(t){if(!t)return;t.v15=t.v15||{};t.v15.lastRevalidatedEpoch=+t.revertEpoch||0;t.v15.liveStateStale=false;t.v15.revalidatedAt=Date.now();t.needsReestablish=false;logEvent(t,'revalidate',`Live state revalidate ho gaya, revert epoch ${t.revertEpoch||0}`);saveTargets();renderReverts();renderV16Reliability();}
+const v15RevertBase=$('#logRevert').onclick;$('#logRevert').onclick=()=>{const t=targets.find(x=>x.id===$('#revertTarget').value),old=+t?.revertEpoch||0;v15RevertBase();if(t&&(+t.revertEpoch||0)>old){v15MarkRevertStale(t,old,+t.revertEpoch);saveTargets();renderV16Chain()}};
+function v15Revalidate(t){if(!t)return;t.v15=t.v15||{};t.v15.lastRevalidatedEpoch=+t.revertEpoch||0;t.v15.liveStateStale=false;t.v15.revalidatedAt=Date.now();t.needsReestablish=false;logEvent(t,'revalidate',`Live state revalidate ho gaya, revert epoch ${t.revertEpoch||0}`);saveTargets();renderReverts();}
 
 function v15StaleItems(t){if(!t)return[];const ep=+t.revertEpoch||0,out=[];const stale=t.v15?.liveStateStale||(+t.v15?.lastRevalidatedEpoch||0)<ep;
  if(!stale)return out;
@@ -2323,7 +2004,7 @@ function v15StateIssuesFor(state){
 }
 function v15StateIssues(){return v15StateIssuesFor({targets,credentials,evidenceVault,activeTargetId})}
 function v15SafeRepairPreview(){const r=[];if(targets.length&&(!activeTargetId||!targets.some(t=>t.id===activeTargetId)))r.push('Active target pehle valid target par set karo.');for(const t of targets){if(!t.v15)r.push(`Reliability state initialize karo, target: ${targetLabel(t)}.`);if((t.path||[]).some(x=>!x.id||!Number.isFinite(+x.epoch)))r.push(`Missing path IDs/epochs stamp karo, target: ${targetLabel(t)}.`);if((t.findings||[]).some(x=>!x.id||!Number.isFinite(+x.epoch)))r.push(`Missing finding IDs/epochs stamp karo, target: ${targetLabel(t)}.`)}return r}
-function v15ApplySafeRepair(){targets=targets.map(upgradeV16Target);if(targets.length&&(!activeTargetId||!targets.some(t=>t.id===activeTargetId)))activeTargetId=targets[0].id;saveTargets();saveOps();renderV16Reliability();toast('Safe repair apply ho gaya — koi record delete nahi hua')}
+function v15ApplySafeRepair(){targets=targets.map(upgradeV16Target);if(targets.length&&(!activeTargetId||!targets.some(t=>t.id===activeTargetId)))activeTargetId=targets[0].id;saveTargets();saveOps();toast('Safe repair apply ho gaya — koi record delete nahi hua')}
 
 function v15ScoreActions(t){if(!t)return[];const q=attentionQueue(t),rows=[];if(v15StaleItems(t).length)rows.push({title:'Revert ke baad live state revalidate karo',tag:'[STATE:STALE]',why:v15StaleItems(t).join(', '),score:99,parts:['+99 stale live-state blocker']});for(const x of q){let score={0:100,1:84,2:66,3:48,4:30}[x.p]??40,parts=[`base ${score} priority P se${x.p}`];if(x.kind==='evidence'){score+=15;parts.push('+15 evidence/points closure')}if(x.kind==='credential'){score+=10;parts.push('+10 credential coverage')}if(x.kind==='finding'){score+=7;parts.push('+7 high-signal validation')}if(x.kind==='coverage'){score+=3;parts.push('+3 explicit enumeration gap')}if(t.needsReestablish&&x.kind!=='evidence'){score-=12;parts.push('-12 target live state phir establish nahi hua')}score=Math.max(0,Math.min(100,score));rows.push({...x,score,parts})}return rows.sort((a,b)=>b.score-a.score).slice(0,8)}
 function v15Debt(t){if(!t)return{credential:0,coverage:0,evidence:0,validation:0,output:0};const credential=credentialDebts().filter(d=>d.t.id===t.id).length,coverage=uncoveredServices(t).reduce((n,x)=>n+x.missing.length,0),evidence=closureItems(t).filter(x=>!x.ok).length,validation=(t.findings||[]).filter(f=>['prereq','high'].includes(f.confidence)).length,output=analyzerDetections.filter(x=>x.selected&&!x.skipApply).length;return{credential,coverage,evidence,validation,output}}
@@ -2402,17 +2083,8 @@ function renderSimplePointProtection(){
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(targetLabel(t))}</b> · ${esc(String(t.stage||phaseFor(t)))}</div><b>${done}/${items.length} closure checks</b></div><div class="pointRail">${items.length?items.map(x=>`<span class="${x.ok?'ok':'miss'}">${x.ok?'✓':'○'} ${esc(x.l)}</span>`).join(''):'<span>Foothold/local access record hote hi closure activate ho jata hai.</span>'}</div><div class="tiny"><b>Abhi karo:</b> ${esc(missing.length?'Poora karo: '+missing[0].l:(next?.title||'Agla action likho; thakaan badh rahi hai to 5–10 minute break lo.'))}</div>`;
 }
 function renderV16ReliabilityMini(){renderSimplePointProtection();renderSimpleRiskStrip()}
-function renderV16Reliability(){
- const issues=v15StateIssues(),crit=issues.filter(x=>x.p===0).length,warn=issues.filter(x=>x.p===1).length;$('#v15IntegritySummary').innerHTML=`<b>${issues.length}</b> issue(s) · <span class="v15Fail">${crit} critical</span> · ${warn} warning`;
- $('#v15IntegrityList').innerHTML=issues.length?issues.slice(0,30).map(x=>`<div class="v15Issue p${x.p}"><b>P${x.p} ${esc(x.title)}</b><div class="v15Tiny">${esc(x.why)}</div></div>`).join(''):'<div class="v15Issue ok"><b>Koi state-integrity issue nahi mili.</b></div>';
- const t=activeTarget(),st=$('#v15StaleState');if(t){const si=v15StaleItems(t);st.innerHTML=si.length?`<div class="v15Stale"><b>${esc(targetLabel(t))} · epoch ${t.revertEpoch||0} · REVALIDATE KARO</b>${si.map(x=>`<div>⚠ ${esc(x)}</div>`).join('')}</div>`:`<div class="v15Stale live"><b>${esc(targetLabel(t))} · live state epoch ke liye current hai ${t.revertEpoch||0}</b></div>`;$('#v15MarkRevalidated').disabled=!si.length;
-  const act=v15ScoreActions(t);$('#v15ScoredActions').innerHTML=act.length?act.map(a=>`<div class="v15Score"><div class="v15ScoreNum">${a.score}</div><div><b>${esc(a.title)}</b><div class="v15Tiny">${esc(a.why||'')}</div><div class="v15Components">${esc((a.parts||[]).join(' · '))}</div></div></div>`).join(''):'<div class="muted">Abhi koi action score nahi hua.</div>';
-  const d=v15Debt(t);$('#v15DebtMetrics').innerHTML=Object.entries(d).map(([k,v])=>`<div class="v15DebtBox"><div class="v15Metric">${v}</div><div class="v15Tiny">${esc(k)}</div></div>`).join('');const total=Object.values(d).reduce((a,b)=>a+b,0);$('#v15DebtAdvice').textContent=total?`${total} unfinished obligation(s) hain. Low-signal research se pehle evidence aur credential debt clear karo.`:'Active target ke liye koi deterministic attention debt nahi mila.';
-  const rg=v15ReproItems(t);$('#v15ReproGate').innerHTML=rg.map(x=>`<div class="closureItem ${x.ok?'ok':'miss'}">${x.ok?'✅':'❌'} ${esc(x.l)}</div>`).join('');
- }else{st.textContent='Koi active target nahi hai.';$('#v15ScoredActions').textContent='Koi active target nahi hai.';$('#v15DebtMetrics').innerHTML='';$('#v15ReproGate').textContent='Koi active target nahi hai.'}
-}
 function renderV16Chain(){const t=activeTarget();const s=$('#v15ChainTarget');if(s){s.innerHTML=targets.map(x=>`<option value="${esc(x.id)}">${esc(targetLabel(x))}</option>`).join('')||'<option>No targets</option>';s.value=t?.id||''}if(!t)return;const c=v15Chain(t);for(const k of V16_CHAIN_KEYS){const el=$('#v15Chain'+k[0].toUpperCase()+k.slice(1));if(el)el.value=c[k]||''}$('#v15ChainBanked').checked=!!c.banked;const checks=v15ChainChecks(t);$('#v15ChainStatus').innerHTML=checks.map(x=>`<div class="v15ChainStatus ${x.ok?'ok':'miss'}">${x.ok?'✅':'❌'} ${esc(x.label)}</div>`).join('');$('#v15ChainRepro').innerHTML=v15ReproItems(t).map(x=>`<div class="closureItem ${x.ok?'ok':'miss'}">${x.ok?'✅':'❌'} ${esc(x.l)}</div>`).join('')}
-function renderV16(){renderV16Reliability();renderV16Chain();renderSimplePointProtection();renderSimpleRiskStrip();renderCaptureCommand(false)}
+function renderV16(){renderV16Chain();renderSimplePointProtection();renderSimpleRiskStrip();renderCaptureCommand(false)}
 
 const v16PointSetActiveBase=setActiveTarget;setActiveTarget=function(id){v16PointSetActiveBase(id);renderSimplePointProtection();renderSimpleRiskStrip();renderCaptureCommand(false)};
 const v16SaveOpsBase=saveOps;saveOps=function(){v16SaveOpsBase();renderSimpleRiskStrip()};
@@ -2425,29 +2097,19 @@ if($('#simpleRiskOpen'))$('#simpleRiskOpen').onclick=openHighestRisk;
 if($('#simpleSnapshotNow'))$('#simpleSnapshotNow').onclick=()=>{snapshotNow('simple start');toast('Secret-free recovery point ban gaya')};
 const v23PreRevertSnapshot=$('#v23PreRevertSnapshot');if(v23PreRevertSnapshot)v23PreRevertSnapshot.onclick=()=>{const t=activeTarget();snapshotNow(`pre-revert ${t?targetLabel(t):'current target'}`);toast('Pre-revert recovery point save ho gaya')};
 
-$('#v15RefreshIntegrity').onclick=renderV16Reliability;
-$('#v15PreviewRepair').onclick=()=>{const r=v15SafeRepairPreview();alert(r.length?'Safe repair preview:\n\n- '+r.join('\n- '):'Abhi koi safe repair zaroori nahi hai. App ambiguous data delete ya guess nahi karega.')};
-$('#v15ApplyRepair').onclick=v15ApplySafeRepair;
-$('#v15ExportDiagnostic').onclick=()=>downloadText('OSCP-state-diagnostic.json',JSON.stringify({generated:new Date().toISOString(),app:'OSCP-V19',issues:v15StateIssues(),stats:{targets:targets.length,credentials:credentials.length,evidence:evidenceVault.length},activeTargetId},null,2),'application/json');
-$('#v15MarkRevalidated').onclick=()=>v15Revalidate(activeTarget());
-$('#v15ChainTarget').onchange=e=>{setActiveTarget(e.target.value);renderV16Chain();renderV16Reliability()};
+$('#v15ChainTarget').onchange=e=>{setActiveTarget(e.target.value);renderV16Chain();};
 $('#v15SeedChain').onclick=()=>{v15SeedChainFromState(activeTarget());renderV16Chain()};
 $('#v15SaveChain').onclick=()=>{const t=activeTarget();if(!t)return;const c=v15Chain(t);for(const k of V16_CHAIN_KEYS){const el=$('#v15Chain'+k[0].toUpperCase()+k.slice(1));c[k]=el.value.trim()}c.banked=$('#v15ChainBanked').checked;saveTargets();renderV16Chain();toast('Causal chain save ho gayi')};
 $('#v15OpenReport').onclick=()=>{switchView('reportsView');renderReport()};
 
-$('#v15RunBackupTest').onclick=async()=>{const f=$('#v15BackupTestFile').files[0],box=$('#v15BackupTestResult');if(!f){box.innerHTML='<div class="v15Issue p0">Backup JSON file chuno.</div>';return}try{assertImportFileSize(f,'Backup');let o=JSON.parse(await f.text());if(o?.ciphertext){const pass=$('#v15BackupTestPass').value;if(!pass)throw new Error('Encrypted backup: passphrase daalo');o=await decryptPayload(o,pass)}const r=v15BackupValidate(o);box.innerHTML=`<div class="v15Issue ${r.ok?'ok':'p0'}"><b>${r.ok?'PASS — backup decrypt/parse ho gaya aur schema usable hai':'FAIL — backup safely restorable nahi hai'}</b><div class="v15Tiny">${esc(JSON.stringify(r.stats||{}))}</div>${r.issues.map(x=>`<div>❌ ${esc(x)}</div>`).join('')}</div>`}catch(e){box.innerHTML=`<div class="v15Issue p0"><b>FAIL</b><div class="v15Tiny">${esc(e.message)}</div></div>`}};
 
-/* V19 encryption label while retaining backward restore compatibility. */
-const v15EncryptPayloadBase=encryptPayload;encryptPayload=async function(obj,pass){const x=await v15EncryptPayloadBase(obj,pass);x.format='OSCP-V19-AESGCM';x.app='OSCP-V19';return x};
-const v15DecryptPayloadBase=decryptPayload;decryptPayload=async function(container,pass){if(container?.format==='OSCP-V19-AESGCM'||container?.format==='OSCP-V16-AESGCM'||container?.format==='OSCP-V15-AESGCM'){container={...container,format:'OSCP-V10-AESGCM'}}return v15DecryptPayloadBase(container,pass)};
-$('#exportEncrypted').onclick=async()=>{const pass=$('#encPassphrase').value;if(pass.length<8){alert('Kam se kam 8 characters ka passphrase use karo.');return}try{const obj=await encryptPayload(sessionPayload($('#encIncludeSecrets').checked),pass);downloadText('oscp-encrypted-backup.json',JSON.stringify(obj,null,2),'application/json');markExternalBackup('encrypted session');toast('Encrypted backup export ho gaya')}catch(e){alert('Encryption fail ho gaya: '+e.message)}};
 
 const V16_RUNBOOKS={
  'VPN / routing':`1. Confirm karo ki tun0 hai aur uska expected address hai.\n2. ip route aur exam subnet route check karo.\n3. Ek known target IP se test karo.\n4. VPN failure ko DNS failure se alag karo.\n5. Agar connectivity/target infrastructure toota hai, to timestamp + symptoms record karo aur turant proctor/support se sampark karo.\n6. Jab tak network layer prove na ho, attack hypothesis mat badlo.`,
  'Kerberos / AD auth':`1. Domain/DC sahi resolve karo.\n2. Attacker time DC se compare karo; clock skew theek karo.\n3. FQDN / realm / SPN spelling confirm karo.\n4. Credential format aur account scope confirm karo.\n5. 88/389/445 reachability confirm karo.\n6. Tools badalne se pehle ek minimal authentication check phir chalao.`,
  'Target badal gaya / revert':`1. Revert Ledger aur current target epoch check karo.\n2. Shell, tunnel, uploads, service/task edits aur temporary sessions ko stale samjho.\n3. Apne recorded steps se original foothold phir establish karo.\n4. Exact privilege/configuration prerequisite phir validate karo.\n5. Live state revalidated tabhi mark karo jab prove kar lo.\n6. Banked historical screenshots/proof evidence rehte hain; live-state assumptions nahi.`,
  'Tool achanak toot gaya':`1. Exact error/output inspect karo.\n2. Smart quotes/dashes/hidden characters sanitize karo.\n3. Local -h/--help aur --version chalao.\n4. IP/hostname/user/domain/LHOST aur route verify karo.\n5. Hypothesis strong rahe to EK alternate implementation/manual validation try karo.\n6. Dono implementations wahi prerequisite par fail hon to hypothesis kill/park karo.`,
- 'Console / session failure':`1. Browser storage clear mat karo.\n2. Sabse naya encrypted/session backup bina restore kiye test karo.\n3. Autosnapshots aur Session Health inspect karo.\n4. Recovery se pehle jo readable current state hai use export karo.\n5. Restore tabhi karo jab backup integrity check confirm kare ki schema usable hai.\n6. Restore ke baad State Integrity Doctor aur Functional Self-Test chalao.`,
+ 'Console / session failure':`1. Browser storage clear mat karo.\n2. Sabse naya session backup bina restore kiye test karo.\n3. Autosnapshots aur Session Health inspect karo.\n4. Recovery se pehle jo readable current state hai use export karo.\n5. Restore tabhi karo jab backup integrity check confirm kare ki schema usable hai.\n6. Restore ke baad State Integrity Doctor aur Functional Self-Test chalao.`,
  'Evidence / report failure':`1. Jab passing points is evidence par depend hon to attack roko.\n2. Confirm karo ki proof interactive shell me original location se aaya.\n3. Confirm karo ki screenshot me target IP visible hai.\n4. Confirm karo ki proof value attack end se pehle submit hua tha.\n5. Asli evidence directory par evidence-file audit chalao.\n6. Reproduction gate aur Submission Gate chalao; archive contents verify karne ke liye 7z l use karo, upload-site MD5 ko local md5sum se compare karo, phir Submit File click karo.`
 };
 function renderV16Disaster(){const root=$('#v15DisasterButtons');root.innerHTML=Object.keys(V16_RUNBOOKS).map(k=>`<button class="btn v15RunbookBtn" data-runbook="${esc(k)}"><b>${esc(k)}</b><br><span class="tiny">Deterministic recovery kholo</span></button>`).join('');$$('.v15RunbookBtn').forEach(b=>b.onclick=()=>{$('#v15RunbookTitle').textContent=b.dataset.runbook;$('#v15Runbook').textContent=V16_RUNBOOKS[b.dataset.runbook]})}
@@ -2487,35 +2149,13 @@ function runV16SelfTests(){const backTo=document.querySelector('.view.active')?.
     the user: restore the entry view without adding history. The summary
     is already assigned above, so the v15 wrapper's once-per-load guard
     does not re-run the suite on the restore. */
- try{if(document.querySelector('.view.active')?.id!==backTo)switchView(backTo,{history:false})}catch(e){}$('#v15TestSummary').innerHTML=`<div><b>${rows.length}</b><br><span class="tiny">tests</span></div><div><b class="v15Pass">${pass}</b><br><span class="tiny">pass</span></div><div><b class="v15Fail">${fail}</b><br><span class="tiny">fail</span></div>`;$('#v15TestBody').innerHTML=rows.map(r=>`<tr><td>${r.i}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.observed).slice(0,500)}</td><td class="${r.pass?'v15Pass':'v15Fail'}">${r.pass?'PASS':'FAIL'}</td></tr>`).join('');return window.__v15SelfTestSummary}
-$('#runV16SelfTests').onclick=runV16SelfTests;
+ try{if(document.querySelector('.view.active')?.id!==backTo)switchView(backTo,{history:false})}catch(e){}const _sts=$('#v15TestSummary');if(_sts)_sts.innerHTML=`<div><b>${rows.length}</b><br><span class="tiny">tests</span></div><div><b class="v15Pass">${pass}</b><br><span class="tiny">pass</span></div><div><b class="v15Fail">${fail}</b><br><span class="tiny">fail</span></div>`;const _stb=$('#v15TestBody');if(_stb)_stb.innerHTML=rows.map(r=>`<tr><td>${r.i}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.observed).slice(0,500)}</td><td class="${r.pass?'v15Pass':'v15Fail'}">${r.pass?'PASS':'FAIL'}</td></tr>`).join('');return window.__v15SelfTestSummary}
 
 /* Session payload/restore final V19 wrapper. */
 const v15SessionBase=sessionPayload;sessionPayload=function(includeSecrets=false){const o=v15SessionBase(includeSecrets);o.app='OSCP-V19';o.version=SESSION_SCHEMA_VERSION;o.ruleSnapshot=V16_RULE_VERIFIED;return o};
 const v15RestoreBase=restoreV9Payload;restoreV9Payload=function(o){v15RestoreBase(o);targets=targets.map(upgradeV16Target);saveTargets();renderV16()};
 
 /* Switch/render integration. */
-const v15SwitchBase=switchView;switchView=function(id){v15SwitchBase(id);if(id==='v15ReliabilityView')renderV16Reliability();if(id==='v15ChainView')renderV16Chain();if(id==='v15DisasterView')renderV16Disaster();if(id==='v15SelfTestView'){
- /* #447: run the suite once per page load on first entry; always stamp the
-   last-run time (the view used to show a stale PASS/FAIL). */
- try{
-  if(!window.__v15SelfTestSummary)runV16SelfTests();
-  window.__v15SelfTestRanAt=window.__v15SelfTestRanAt||Date.now();
-  const s=window.__v15SelfTestSummary;
-  let stamp=document.getElementById('v15TestLastRun');
-  if(!stamp){
-   stamp=document.createElement('div');stamp.id='v15TestLastRun';stamp.className='tiny muted';stamp.style.marginBottom='8px';
-   const card=document.querySelector('#v15SelfTestView .card');if(card)card.prepend(stamp);
-  }
-  if(stamp)stamp.textContent=s?('Aakhri run: '+new Date(window.__v15SelfTestRanAt).toLocaleString()+' · '+s.pass+'/'+s.total+' pass'):'Abhi chala nahi — "Run self-test" dabao.';
- }catch(e){}
-}};
-const v15RenderRevertsBase=renderReverts;renderReverts=function(){v15RenderRevertsBase();renderV16Reliability()};
-
-function scheduleInitialHeavyRenders(){
- const run=()=>setTimeout(()=>{renderAllV14();renderV16Disaster();renderV16();window.OSCP_INITIAL_RENDER_READY=true},120);
- if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});
-}
-scheduleInitialHeavyRenders();
-
+let __initialHeavyDone=false;function scheduleInitialHeavyRenders(){if(__initialHeavyDone)return;__initialHeavyDone=true;const run=()=>setTimeout(()=>{renderAllV14();renderV16Disaster();renderV16();window.OSCP_INITIAL_RENDER_READY=true},120);if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true})}
+const v15SwitchBase=switchView;switchView=function(id){v15SwitchBase(id);if(id==='v15ChainView')renderV16Chain();if(id==='v15DisasterView')renderV16Disaster();scheduleInitialHeavyRenders()};
 window.__OSCP_CORE_STAGE__='complete';

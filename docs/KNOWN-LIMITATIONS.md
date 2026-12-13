@@ -5,7 +5,7 @@ This app is designed as a fast offline exam companion, not an authoritative exam
 - **OffSec is authoritative.** Current exam instructions, the Exam Control Panel, and the proctor override anything cached in this repository.
 - **Use a modern browser you tested beforehand.** Deep reference hydration is local and lazy, but no longer requires the optional `DecompressionStream` API.
 - **Browser storage is origin/profile-specific.** State saved under GitHub Pages, localhost, and a directly opened local file are separate stores. Moving to another browser profile or VM does not carry state automatically.
-- **Autosnapshots are not disaster backups.** They protect against many in-app mistakes but live in browser storage. Keep a downloaded secret-free or encrypted full-session backup outside the browser profile.
+- **Autosnapshots are not disaster backups.** They protect against many in-app mistakes but live in browser storage. Keep a downloaded secret-free full-session backup outside the browser profile.
 - **Clipboard recovery is temporary.** “Copy recovery JSON” uses a secret-free payload but does not count as a durable external backup until you paste/save it somewhere reliable.
 - **Secret-free exports cannot identify arbitrary secrets typed into free-form notes.** Dedicated secret fields are excluded/redacted, but review free-text before sharing it.
 - **Encrypted backups depend on Web Crypto and your passphrase.** Losing the passphrase makes that backup unrecoverable.

@@ -74,179 +74,6 @@ test('emergency clipboard recovery uses the secret-free session payload',()=>{co
 // off by default, silent when off, fire-and-forget when on. The sandbox
 // below is deliberately bare — no safeStore helpers unless opts.safeStore
 // asks for them — so the localStorage fallback path is exercised too.
-function makeHapticsSandbox(opts={}){
-  const store=new Map();
-  const vibrateCalls=[];
-  const audio={contexts:0,oscillators:0,starts:0};
-  const clickListeners=[];
-  const elements={};
-  function makeEl(tag,attrs,parent){
-    const el={tagName:tag,disabled:!!(attrs&&attrs.disabled),checked:false,attrs:attrs||{},parent:parent||null,
-      closest(sel){
-        let cur=el;
-        while(cur){
-          for(const part of sel.split(',')){
-            const p=part.trim();
-            if(p==='button'&&cur.tagName==='BUTTON')return cur;
-            if(p==='[data-switchview]'&&cur.attrs&&('data-switchview' in cur.attrs))return cur;
-            if(p==='[data-view]'&&cur.attrs&&('data-view' in cur.attrs))return cur;
-            if(p==='[data-haptics-skip]'&&cur.attrs&&('data-haptics-skip' in cur.attrs))return cur;
-          }
-          cur=cur.parent;
-        }
-        return null;
-      }};
-    return el;
-  }
-  const sandbox={
-    console,
-    document:{
-      addEventListener(type,fn){if(type==='click')clickListeners.push(fn);},
-      getElementById(id){return elements[id]||null;},
-    },
-    localStorage:{
-      getItem:k=>store.has(k)?store.get(k):null,
-      setItem:(k,v)=>{store.set(k,String(v));},
-      removeItem:k=>{store.delete(k);},
-    },
-    navigator:{},
-  };
-  if(opts.vibrate!==false)sandbox.navigator.vibrate=ms=>{vibrateCalls.push(ms);};
-  if(opts.audio!==false){
-    sandbox.AudioContext=class{
-      constructor(){audio.contexts++;this.currentTime=0;this.state='running';this.destination={};}
-      createOscillator(){audio.oscillators++;return{type:'',frequency:{value:0},connect(){},start(){audio.starts++;},stop(){}};}
-      createGain(){return{gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}};}
-      resume(){return Promise.resolve();}
-    };
-  }
-  if(opts.safeStore){
-    sandbox.safeStoreGet=(k,fb)=>store.has(k)?store.get(k):fb;
-    sandbox.safeStoreSet=(k,v)=>{store.set(k,String(v));return true;};
-  }
-  sandbox.window=sandbox;
-  vm.createContext(sandbox);
-  vm.runInContext(read('src/features/haptics/haptics.js'),sandbox);
-  return {sandbox,store,vibrateCalls,audio,clickListeners,elements,makeEl,
-    click(el){for(const fn of clickListeners)fn({target:el});}};
-}
-test('tap feedback toggle defaults OFF and lives in Settings (4 Dec 2026)',()=>{
-  const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');
-  ok(src.includes("let tapFeedback=safeStoreGet(STORE+'tapFeedback','0')==='1'"),'toggle must default OFF (absent key reads as 0)');
-  ok(tpl.includes('id="tapFeedback"'),'Settings must carry the tap-feedback checkbox');
-  ok(tpl.includes('Tap feedback (sound + vibration)'),'checkbox label must name sound + vibration');
-  ok(!/id="tapFeedback"[^>]*checked/.test(tpl),'checkbox must not be pre-checked in the template');
-  ok(tpl.includes('Off by default'),'Settings must say the feature is off by default');
-  ok(src.includes("$('#tapFeedback').checked=tapFeedback"),'renderSettings must sync the checkbox');
-  ok(src.includes("$('#tapFeedback').onchange="),'checkbox must be wired in core-app');
-  ok(src.includes('function applyTapFeedback(want)'),'applyTapFeedback must exist');
-  ok(src.includes("'persistSecrets','tapFeedback'"),'clear-all must reset tap feedback with the other settings');
-  ok(src.includes('applyTapFeedback(false)'),'settings reset must switch tap feedback off');
-});
-test('tap feedback is silent when off: no vibrate, no AudioContext (4 Dec 2026)',()=>{
-  const h=makeHapticsSandbox({});
-  ok(h.sandbox.window.OSCP_HAPTICS,'OSCP_HAPTICS must be exposed');
-  eq(h.vibrateCalls.length,0,'nothing may vibrate on load');
-  eq(h.audio.contexts,0,'no AudioContext may be created on load');
-  eq(h.sandbox.window.OSCP_HAPTICS.enabled(),false,'must default OFF with empty storage');
-  h.sandbox.window.OSCP_HAPTICS.feedback();
-  eq(h.vibrateCalls.length,0,'feedback must not vibrate while off');
-  eq(h.audio.contexts,0,'feedback must not create an AudioContext while off');
-  h.click(h.makeEl('BUTTON'));
-  eq(h.vibrateCalls.length,0,'a button tap must stay silent while off');
-  eq(h.audio.contexts,0,'a button tap must not create an AudioContext while off');
-});
-test('tap feedback fires vibrate + tone when on, once per button tap (4 Dec 2026)',()=>{
-  const h=makeHapticsSandbox({safeStore:true});
-  const api=h.sandbox.window.OSCP_HAPTICS;
-  eq(api.setEnabled(true),true,'setEnabled must report on');
-  eq(api.enabled(),true,'enabled must read back on');
-  eq(h.store.get('oscp_v16_tapFeedback'),'1','preference must persist as 1');
-  api.feedback();
-  eq(h.vibrateCalls,[10],'feedback must vibrate once for 10 ms');
-  eq(h.audio.contexts,1,'feedback must create one AudioContext');
-  eq(h.audio.oscillators,1,'feedback must create one oscillator');
-  eq(h.audio.starts,1,'feedback must start the tone');
-  api.feedback();
-  eq(h.vibrateCalls.length,2,'a second tap vibrates again');
-  eq(h.audio.contexts,1,'the AudioContext must be reused, not recreated per tap');
-  h.click(h.makeEl('BUTTON'));
-  eq(h.vibrateCalls.length,3,'a button click must fire feedback');
-  h.click(h.makeEl('SPAN',{},h.makeEl('BUTTON')));
-  eq(h.vibrateCalls.length,4,'a tap on a child of a button must fire once');
-  h.click(h.makeEl('DIV',{'data-view':'settingsView'}));
-  eq(h.vibrateCalls.length,5,'a nav control with data-view must fire');
-  h.click(h.makeEl('DIV',{'data-switchview':'x'}));
-  eq(h.vibrateCalls.length,6,'a control with data-switchview must fire');
-  h.click(h.makeEl('INPUT',{type:'text'}));
-  eq(h.vibrateCalls.length,6,'a text input tap must not fire');
-  h.click(h.makeEl('INPUT',{type:'checkbox'}));
-  eq(h.vibrateCalls.length,6,'a checkbox tap must not fire');
-  h.click(h.makeEl('SELECT'));
-  eq(h.vibrateCalls.length,6,'a select tap must not fire');
-  h.click(h.makeEl('A'));
-  eq(h.vibrateCalls.length,6,'a link tap must not fire');
-  h.click(h.makeEl('BUTTON',{disabled:true}));
-  eq(h.vibrateCalls.length,6,'a disabled button must not fire');
-});
-test('tap feedback never throws when vibrate/AudioContext are absent (4 Dec 2026)',()=>{
-  const bare=makeHapticsSandbox({vibrate:false,audio:false});
-  const api=bare.sandbox.window.OSCP_HAPTICS;
-  ok(api,'OSCP_HAPTICS must exist without vibrate/AudioContext');
-  eq(api.setEnabled(true),true,'enabling must work without vibrate/AudioContext');
-  api.feedback();
-  ok(true,'feedback must not throw without vibrate/AudioContext');
-  bare.click(bare.makeEl('BUTTON'));
-  ok(true,'a button tap must not throw without vibrate/AudioContext');
-  const noNav={window:{},document:{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
-  noNav.window=noNav;
-  vm.createContext(noNav);
-  vm.runInContext(read('src/features/haptics/haptics.js'),noNav);
-  ok(noNav.window.OSCP_HAPTICS,'module must load with no navigator and no document.addEventListener');
-  noNav.window.OSCP_HAPTICS.setEnabled(true);
-  noNav.window.OSCP_HAPTICS.feedback();
-  ok(true,'feedback must not throw with no navigator at all');
-});
-test('tap feedback wiring: load order, template markers, registry (4 Dec 2026)',()=>{
-  const order=JSON.parse(read('src/data/load-order.json'));
-  const tpl=read('src/app/template.html'),src=read('src/features/haptics/haptics.js');
-  const reg=JSON.parse(read('src/data/storage-keys.json'));
-  const idx=order.scripts.indexOf('features/haptics/haptics.js');
-  ok(idx>order.scripts.indexOf('features/reference-find/reference-reader.js'),'haptics must load after reference-reader');
-  ok(idx<order.scripts.indexOf('features/reference-find/reference-find.js'),'haptics must load before the late tail');
-  ok(tpl.includes('/* @inject:script:features/haptics/haptics.js */'),'template must inject haptics');
-  ok(tpl.includes("__OSCP_BOOT_STAGE__='33-haptics'"),'template must carry the 33-haptics boot marker');
-  ok(reg.keys.includes('oscp_v16_tapFeedback'),'registry must list oscp_v16_tapFeedback');
-  ok(!src.includes('fetch('),'haptics must not fetch');
-  ok(!src.includes('XMLHttpRequest'),'haptics must not use XHR');
-  ok(!src.includes('WebSocket'),'haptics must not use WebSocket');
-  ok(src.includes("document.addEventListener('click'"),'haptics must use one delegated document click listener');
-  ok(src.includes('window.OSCP_HAPTICS'),'haptics must expose window.OSCP_HAPTICS');
-  ok(!src.includes('setInterval('),'haptics must not poll');
-});
-test('tap feedback cue is clearly perceptible: 120 ms at gain 0.15, with a Test tap preview (4 Dec 2026)',()=>{
-  const src=read('src/features/haptics/haptics.js'),tpl=read('src/app/template.html'),core=read('src/app/core-app.js');
-  ok(src.includes('var TONE_GAIN=0.15'),'tap tone gain must be 0.15 (the 0.06 tone was too quiet to notice on desktop speakers)');
-  ok(src.includes('var TONE_MS=0.12'),'tap tone must last 120 ms (the 60 ms tone was too short to notice)');
-  ok(src.includes('function preview()'),'haptics must expose a preview that plays even while off');
-  ok(src.includes('preview:preview'),'preview must be on the frozen OSCP_HAPTICS API');
-  ok(tpl.includes('id="tapFeedbackTest"'),'Settings must carry a Test tap button');
-  ok(tpl.includes('data-haptics-skip'),'Test tap button must be marked so one tap never plays the cue twice');
-  ok(tpl.includes('Test tap'),'Test tap button must be labelled');
-  ok(core.includes("$('#tapFeedbackTest').onclick"),'Test tap button must be wired in core-app');
-  ok(core.includes('OSCP_HAPTICS.preview'),'Test tap must call the haptics preview');
-  const h=makeHapticsSandbox({});
-  const api=h.sandbox.window.OSCP_HAPTICS;
-  eq(api.enabled(),false,'preview test starts with the feature off');
-  api.preview();
-  eq(h.vibrateCalls,[10],'preview must vibrate once even while off');
-  eq(h.audio.oscillators,1,'preview must play one tone even while off');
-  eq(h.audio.starts,1,'preview tone must start even while off');
-  const testBtn=h.makeEl('BUTTON',{'data-haptics-skip':''});
-  api.setEnabled(true);
-  h.click(testBtn);
-  eq(h.vibrateCalls.length,1,'a tap on the Test tap button must not fire the delegated listener as well (only the preview counts)');
-});
 test('recovery-risk status is isolated and event-driven',()=>{const tpl=read('src/app/template.html'),src=read('src/features/recovery/recovery-status.js');ok(tpl.includes('id="recoveryFreshness"'));ok(tpl.includes('@inject:script:features/recovery/recovery-status.js'));ok(src.includes('window.OSCP_RECOVERY_STATUS'));ok(src.includes("wrap('saveTargets',render)"));ok(src.includes("wrap('saveOps',render)"));ok(src.includes("wrap('snapshotNow',render)"));ok(src.includes("wrap('markExternalBackup',render)"));ok(!src.includes('setInterval('));});
 test('close warning fires only for recovery risk',()=>{const src=read('src/features/recovery/recovery-status.js');ok(src.includes("window.addEventListener('beforeunload'"));ok(src.includes("s.storageFailed||(s.dirty&&!s.backupFresh&&!ackFresh)"));ok(src.includes("e.returnValue=''"));ok(src.includes("{capture:true}"));});
 test('recovery status recalculates backup age without polling',()=>{const src=read('src/features/recovery/recovery-status.js');ok(src.includes('Date.now()-backupAt<=getFreshMinutes()*60000'));ok(src.includes("document.addEventListener('visibilitychange',render"));ok(src.includes("id==='sessionView'"));});
@@ -259,17 +86,35 @@ test('secret-free backups embed and transactional import verifies SHA-256 before
 test('state fingerprint is manual and timestamp-stable',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');const a=src.indexOf('async function currentStateFingerprint');const b=src.indexOf("let externalBackupMeta",a);const block=src.slice(a,b);ok(block.includes('delete payload.exported'));ok(block.includes('delete payload.integrity'));ok(tpl.includes('id="stateFingerprintBtn"'));ok(tpl.includes('id="stateFingerprint" aria-live="polite"'));ok(!block.includes('setInterval('))});
 test('clipboard recovery also carries integrity without marking durable backup',()=>{const src=read('src/app/core-app.js');const a=src.indexOf("$('#copySessionJson').onclick");const b=src.indexOf("$('#stateFingerprintBtn').onclick",a);const block=src.slice(a,b);ok(block.includes('withBackupIntegrity(sessionPayload(false))'));ok(!block.includes('markExternalBackup('))});
 
-test('external backup freshness is event-driven and export-backed',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');const a=src.indexOf('let externalBackupMeta=');const b=src.indexOf('/* AES-GCM encrypted backups */',a);const block=src.slice(a,b);ok(tpl.includes('id="backupFreshness"'));ok(block.includes("STORE+'lastExternalBackup'"));ok(block.includes("markExternalBackup('secret-free session')"));ok(src.includes("markExternalBackup('encrypted session')"));ok(!block.includes('setInterval('));ok(!block.includes('MutationObserver'));});
+test('external backup freshness is event-driven and export-backed',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');const a=src.indexOf('let externalBackupMeta=');const b=src.indexOf('/* Session import size guard.',a);const block=src.slice(a,b);ok(tpl.includes('id="backupFreshness"'));ok(block.includes("STORE+'lastExternalBackup'"));ok(block.includes("markExternalBackup('secret-free session')"));ok(!src.includes('exportEncrypted')&&!tpl.includes('Encrypted Session Backup'),'encrypted backup removed 13 Dec 2026 at user request');ok(!block.includes('setInterval('));ok(!block.includes('MutationObserver'));});
 test('clear-all button is visually explicit',()=>ok(read('src/app/template.html').includes('Clear ALL operations state')));
 
 test('report review flag persists on the target report object',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');ok(src.includes("reviewNeeded:false"));ok(src.includes("t.report.reviewNeeded=$('#rNeedsReview').checked"));ok(src.includes('REPORT REVIEW'));ok(tpl.includes('id="rNeedsReview"'));ok(tpl.includes('id="reportReviewStatus"'))});
 test('report review flag does not contaminate exported report markdown',()=>{const src=read('src/app/core-app.js');const a=src.indexOf('function reportMarkdown(t)');const b=src.indexOf('function renderReport()',a);const block=src.slice(a,b);ok(!block.includes('reviewNeeded'));ok(!block.includes('REPORT REVIEW'))});
 
-test('target deletion snapshots first and repairs active-target state',()=>{const src=read('src/app/core-app.js');const p=src.indexOf("el.querySelector('.delTarget').onclick");const block=src.slice(p,p+2200);ok(block.includes("snapshotNow('before target delete: '+label)"));ok(block.indexOf("snapshotNow('before target delete: '+label)")<block.indexOf('targets=targets.filter'));ok(block.includes("if(activeTargetId===id)activeTargetId=targets[0]?.id||''"));ok(block.includes('renderAllV7()'));ok(block.includes('Recovery snapshot retained'))});
+test('target deletion snapshots first and repairs active-target state',()=>{const src=read('src/app/core-app.js');const p=src.indexOf("$('#workspaceDeleteTarget').onclick");const block=src.slice(p,p+2200);ok(block.includes("snapshotNow('before target delete: '+label)"));ok(block.indexOf("snapshotNow('before target delete: '+label)")<block.indexOf('targets=targets.filter'));ok(block.includes("if(activeTargetId===id)activeTargetId=targets[0]?.id||''"));ok(block.includes('renderAllV7()'));ok(block.includes('Recovery snapshot retained'))});
 
+test('runtime error chip counts this session only, deduped, retained clues expire',()=>{
+ /* 13 Dec 2026: user saw "14 runtime errors" in the top bar — every error
+    ever retained in the profile, duplicates included, presented as current.
+    The chip must count distinct errors from this session only; the retained
+    list stays in Session diagnostics and expires after 14 days. */
+ const d=read('src/features/diagnostics/runtime-diagnostics.js');
+ ok(d.includes('const sessionKeys=new Set()')&&d.includes('function sessionErrorCount()'),'session-scoped error tracking exists');
+ ok(d.includes('const n=sessionErrorCount();chip.hidden=!n'),'chip counts this session only, not retained history');
+ ok(d.includes('existing.count=(+existing.count||1)+1'),'identical errors dedupe with a repeat count');
+ ok(d.includes('MAX_AGE_MS=14*24*60*60*1000')&&d.includes('+e.at>cutoff'),'retained errors expire after 14 days');
+ ok(d.includes("record('resource'"),'resource-load failures are labelled with what failed, not unknown');
+ const g=read('src/app/storage-guard.js');
+ ok(g.includes("if(raw===null||raw==='')return fallback"),'absent storage key is not wrong-shaped (no fresh-profile warning)');
+ ok(read('src/features/command-layer/command-stability.js').includes('{quiet:true}'),'shape self-test does not warn in the console');
+ const nav=read('src/features/navigation/navigation-reliability.js'),tpl=read('src/app/template.html');
+ ok(!tpl.includes('methodTreesView'),'method trees view removed 13 Dec 2026 (dead-weight batch)');
+ ok(nav.includes('!/Pivot & transfer/.test(btn.textContent)')&&nav.includes('!/Web access/.test(btn.textContent)'),'drift patches only fire when the template actually needs them');
+});
 test('static parser diagnostics cover major UI regions',()=>{const t=read('src/app/template.html'),s=read('tools/smoke/browser-smoke.mjs');for(const x of ['body-start','pre-main','workspace','reports','settings','ui-complete'])ok(t.includes("__OSCP_PARSE_STAGE__='"+x+"'"),x);ok(s.includes('parseStage:window.__OSCP_PARSE_STAGE__'))});
 
-test('boot-stage diagnostics cover all inline startup modules',()=>{const t=read('src/app/template.html'),s=read('tools/smoke/browser-smoke.mjs');ok(t.includes("window.__OSCP_BOOT_STAGE__='start'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='06-core-app'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='29-exam-integration'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='complete-scripts'"));ok(s.includes("stage:window.__OSCP_BOOT_STAGE__"))});
+test('boot-stage diagnostics cover all inline startup modules',()=>{const t=read('src/app/template.html'),s=read('tools/smoke/browser-smoke.mjs');ok(t.includes("window.__OSCP_BOOT_STAGE__='start'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='06-core-app'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='27-exam-integration'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='complete-scripts'"));ok(s.includes("stage:window.__OSCP_BOOT_STAGE__"))});
 
 test('core boot diagnostics cover legacy layer boundaries',()=>{const s=read('src/app/core-app.js'),b=read('tools/smoke/browser-smoke.mjs');for(const x of ["'base'","'v7'","'v8'","'v9'","'v10'","'v11'","'v12'","'v13'","'v14'","'v19'","'complete'"])ok(s.includes("__OSCP_CORE_STAGE__="+x),x);ok(b.includes("coreStage:window.__OSCP_CORE_STAGE__"))});
 
@@ -286,14 +131,13 @@ test('boot diagnostics emit console-backed module boundaries',()=>{const t=read(
 
 test('browser hang diagnostics capture live JavaScript stack',()=>{const s=read('tools/smoke/browser-smoke.mjs');ok(s.includes("Debugger.enable"));ok(s.includes("Debugger.pause"));ok(s.includes("Debugger.paused"));ok(s.includes("stack="))});
 
-test('V28 strip observer cannot observe its own button edits',()=>{const s=read('src/features/competitive-core/competitive-core.js');ok(s.includes("new MutationObserver(()=>renderStripButton()).observe(root,{childList:true})"));ok(!s.includes("observe(root,{childList:true,subtree:true})"))});
 
-test('browser gate exercises real exam interactions (smoke-presence only — execution is a CI gate, roast #556)',()=>{const smoke=read('tools/smoke/browser-smoke.mjs');ok(smoke.includes("i.value='seimpersonte'"));ok(smoke.includes("querySelectorAll('#searchResults .result')"));ok(smoke.includes("readerContrastToggle"));ok(smoke.includes("document.body.classList.contains('examHighContrast')"));ok(smoke.includes("document.getElementById('addTarget')?.click()"));ok(smoke.includes("target creation did not render exactly one new target"));});
+test('browser gate exercises real exam interactions (smoke-presence only — execution is a CI gate, roast #556)',()=>{const smoke=read('tools/smoke/browser-smoke.mjs');ok(smoke.includes("i.value='seimpersonte'"));ok(smoke.includes("querySelectorAll('#searchResults .result')"));ok(smoke.includes("readerContrastToggle"));ok(smoke.includes("document.body.classList.contains('examHighContrast')"));ok(smoke.includes("document.getElementById('workspaceAddTarget')?.click()"));ok(smoke.includes("target creation did not render exactly one new target"));});
 
 test('browser render is a required bounded CI gate (smoke-presence only — execution is a CI gate, roast #556)',()=>{const ci=read('.github/workflows/ci.yml'),smoke=read('tools/smoke/browser-smoke.mjs'),harness=read('tools/smoke/harness.mjs');ok(ci.includes('Headless browser gates'));ok(ci.includes('npm run test:browser'));ok(!ci.includes('continue-on-error: true'));ok(harness.includes('remote-debugging-port=0'));ok(harness.includes('DevToolsActivePort'));ok(harness.includes('DevTools listening on ws:'));ok(harness.includes('40000'));ok(harness.includes("'about:blank'"));ok(harness.includes("START_VIEW='simpleExamView'"));ok(smoke.includes("Page.navigate',{url:appUrl+'#view='+START_VIEW}"));ok(smoke.includes("app did not reboot after offline exercise"));ok(smoke.includes("http.createServer"));ok(smoke.includes("server.listen(0,'127.0.0.1'"));ok(smoke.includes('Runtime.evaluate'));ok(smoke.includes('Page.captureScreenshot'));ok(smoke.includes('Emulation.setDeviceMetricsOverride'));ok(smoke.includes('[1,1.25,1.5]'));ok(smoke.includes('globalSearch'));ok(smoke.includes('serviceRouterView'));ok(smoke.includes('Runtime.exceptionThrown'));ok(harness.includes("child.kill('SIGKILL')"));ok(!smoke.includes("'--dump-dom'"));});
 
 test('validator rejects broken view, reference and ARIA targets',()=>{const v=read('tools/check/validate.mjs');for(const marker of ['Broken switchView target(s)','Broken openRef target(s)','Broken ARIA/label target(s)'])ok(v.includes(marker),marker);});
-test('browser gate keeps cross-app functional and responsive sweeps',()=>{const s=read('tools/smoke/browser-smoke.mjs');for(const marker of ['cross-application functional audit failed','target-state functional audit failed','whole-app responsive sweep failed','evidence rotation timer','AD username generator','scan intake parser','output analyzer','command Unicode sanitizer','attempt ledger','credential add flow','report generator'])ok(s.includes(marker),marker);});
+test('browser gate keeps cross-app functional and responsive sweeps',()=>{const s=read('tools/smoke/browser-smoke.mjs');for(const marker of ['cross-application functional audit failed','target-state functional audit failed','whole-app responsive sweep failed','AD username generator','scan intake parser','output analyzer','command Unicode sanitizer','credential add flow','report generator'])ok(s.includes(marker),marker);});
 
 test('validator rejects undefined base grid spans',()=>{const v=read('tools/check/validate.mjs');ok(v.includes('Undefined base grid span class(es)'));ok(v.includes('usedGridSpans'));});
 test('nested resume and health grids cannot force page overflow',()=>{const css=read('src/styles/base.css')+read('src/styles/base-layers.css'); /* R2 #717 (2 Dec 2026): base split — resume packet rules live in base-layers.css */ ok(css.includes('.health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))'));ok(css.includes('.health>.opsSpan12{grid-column:1/-1'));ok(css.includes('.resumeCard{')&&css.includes('overflow-wrap:anywhere'));ok(css.includes('.resumePacketShell>*{min-width:0;max-width:100%}'));ok(css.includes('.resumePacketGrid textarea{min-height:76px;line-height:1.45;width:100%;min-width:0;max-width:100%}'));});
@@ -458,19 +302,19 @@ test('readable day/night theme maintains AA text contrast and safe reference wid
  const reader=read('src/features/reference-find/reference-reader.js');
  const rules=parseCssRules(css);
  for(const [label,fgSel,bgSel,fg,bg] of [
-  ['app text','body','body','#e9f0ee','#131c25'],
-  ['app muted','var(--muted)','body','#b6c7d1','#131c25'],
-  ['navigation','.navbtn','.side','#c3d2d6','#17222b'],
-  ['active nav','#referenceView .refReaderLink.active','#referenceView .refReaderLink.active','#e1f2ec','#264843'],
+  ['app text','body','body','#e8e9eb','#16181b'],
+  ['app muted','var(--muted)','body','#b3b6bc','#16181b'],
+  ['navigation','.navbtn','.side','#a7abb3','#1b1d21'],
+  ['active nav','#referenceView .refReaderLink.active','#referenceView .refReaderLink.active','#e6edf5','#2b3542'],
   ['paper body','#referenceView .reference','#referenceView .reference','#20323b','#ecf0eb'],
   ['paper summary','#referenceView .reference summary','#referenceView .reference','#225065','#ecf0eb'],
   ['paper link','#referenceView .reference a','#referenceView .reference','#165974','#ecf0eb'],
   ['paper inline code','#referenceView .reference :not(pre)>code','#referenceView .reference :not(pre)>code','#284958','#e2ebe6'],
-  ['night body','html[data-theme="dusk"] #referenceView .reference#referenceRoot','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#e5efed','#1e2b34'],
-  ['night summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#d5e8e2','#1e2b34'],
-  ['night link','html[data-theme="dusk"] #referenceView .reference#referenceRoot a','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#a1ddda','#1e2b34'],
-  ['terminal','pre','pre','#e3edef','#14212b'],
-  ['copy','.copybtn','.copybtn','#e8f2ee','#344752'],
+  ['night body','html[data-theme="dusk"] #referenceView .reference#referenceRoot','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#e6e7ea','#1a1c20'],
+  ['night summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#dde0e4','#1a1c20'],
+  ['night link','html[data-theme="dusk"] #referenceView .reference#referenceRoot a','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#9db8d2','#1a1c20'],
+  ['terminal','pre','pre','#e6e7ea','#121418'],
+  ['copy','.copybtn','.copybtn','#e8e9eb','#2e3138'],
   ['find highlight','#referenceView .reference mark.refFindMark','#referenceView .reference mark.refFindMark','#162a35','#fce8a2'],
  ]){
    const eff=cssEffective(rules,'body',fgSel,bgSel);
@@ -491,6 +335,11 @@ test('readable day/night theme maintains AA text contrast and safe reference wid
 test('reference reader prevents character-wide word wrapping',()=>{
  const css=read('src/features/reference-find/reference-comfort.css')+read('src/features/reference-find/reference-comfort-light.css');
  ok(css.includes('grid-template-columns:minmax(0,1fr)'),'sidebar quick buttons must stack');
+ /* 13 Dec 2026 neutral dark: dusk surfaces must not be green/teal-tinted.
+    The old teal palette (#131c25 body, #a5ddd6 accent, #1e2b34 reference)
+    must not return in the dark layers. */
+ for(const stale of ['#131c25','#a5ddd6','#1e2b34','#264843','#2c453f','#8fb7a6'])ok(!css.includes(stale)&&!read('src/styles/themes/paper-dusk.css').includes(stale),'green/teal dark colour must stay gone: '+stale);
+ ok(read('src/styles/themes/paper-dusk.css').includes('--bg:#16181b')&&read('src/styles/themes/paper-dusk.css').includes('--accent:#9db8d2'),'dusk variables are neutral dark with muted blue-grey accent');
  ok(!css.includes('repeat(3,minmax(0,1fr))'),'three tiny columns break labels into one-character lines');
  ok(!css.includes('max-width:95ch'),'remove unneeded prose width clamp');
  ok(css.includes('grid-template-columns:minmax(220px,260px) minmax(0,1fr)'),'article must have shrinkable grid column');
@@ -551,7 +400,7 @@ test('pre-engagement tmux setup is separate from during-exam tmux runbook',()=>{
 });
 test('browser-safe navigation shortcuts do not conflict with feature handlers',()=>{
  const src=read('src/features/navigation/navigation-reliability.js'),tpl=read('src/app/template.html');
- ok(src.includes("'w':'hypothesisView','a':'adHubView'")&&src.includes("'l':'privescUnifiedView'"),'G workflow destinations');
+ ok(src.includes("'w':'workspaceView','a':'adHubView'")&&src.includes("'l':'privescUnifiedView'"),'G workflow destinations');
  ok(src.includes("const GO_ACTIONS=Object.freeze({")&&src.includes("goTimer=setTimeout(cancelGo,2000)"),'two-key actions and expiry');
  ok(src.includes("e.target?.closest?.('input,textarea,select"),'text editing protected');
  const alt=src.slice(src.indexOf('const SHORTCUTS='),src.indexOf('const ALT_ACTIONS='));
@@ -564,12 +413,12 @@ test('Alt shortcuts are owned by the central router exactly once (roast #840, 2 
  /* ALT_ACTIONS owns all nine feature Alt keys; each entry calls the same
     API the old feature handler called, with the same !editing guard (the
     router computes editing once, before the Alt branch). */
- for(const [k,api] of [['n','OSCP_V25?.note?.(true)'],['b','OSCP_PROOF_BANK?.open?.()'],['z','OSCP_READER?.toggleFocus?.()'],['h','OSCP_V26?.openWork?.()'],['i',"OSCP_V27?.openIndex?.('services')"],['j','OSCP_NEXT_ACTIONS?.open?.()'],['d','OSCP_V33?.openDossier?.()'],['f','OSCP_V33?.openPreflight?.()'],['r','OSCP_PASSER_LOOP?.open?.()']])ok(nav.includes(`'${k}':()=>window.${api}`),'router ALT_ACTIONS must own Alt+'+k.toUpperCase()+' via '+api);
+ for(const [k,api] of [['n','OSCP_V25?.note?.(true)'],['b','OSCP_PROOF_BANK?.open?.()'],['z','OSCP_READER?.toggleFocus?.()'],['h','OSCP_V26?.openWork?.()'],['j','OSCP_NEXT_ACTIONS?.open?.()'],['d','OSCP_V33?.openDossier?.()'],['f','OSCP_V33?.openPreflight?.()']])ok(nav.includes(`'${k}':()=>window.${api}`),'router ALT_ACTIONS must own Alt+'+k.toUpperCase()+' via '+api);
  ok(nav.includes('const act=ALT_ACTIONS[k];if(act){e.preventDefault();e.stopImmediatePropagation();act();return;}'),'router must dispatch ALT_ACTIONS with preventDefault + stopImmediatePropagation');
  /* No feature file may keep its own positive Alt-key handler (a second
     listener = a load-order race / double-fire). The only altKey text left
     in them is the !e.altKey exclusion guard on non-Alt keys ('/', '?', '.'). */
- for(const f of ['src/features/command-layer/command-layer.js','src/features/exam-bank/exam-bank.js','src/features/readability/readability.js','src/features/scratch/scratch-architecture.js','src/features/passer-research/passer-research.js','src/features/diagnostics/exam-integration.js','src/features/passer-loop/passer-loop.js']){const s=read(f);ok(!s.includes('e.altKey&&!e.ctrlKey')&&!s.includes('if(e.altKey)'),'no Alt-key handler may remain in '+f)}
+ for(const f of ['src/features/command-layer/command-layer.js','src/features/exam-bank/exam-bank.js','src/features/readability/readability.js','src/features/scratch/scratch-architecture.js','src/features/diagnostics/exam-integration.js','src/features/diagnostics/runtime-diagnostics.js']){const s=read(f);ok(!s.includes('e.altKey&&!e.ctrlKey')&&!s.includes('if(e.altKey)'),'no Alt-key handler may remain in '+f)}
  /* The one deliberate exception: exam-stuck.js keeps Alt+0 as the fallback
     for a router that never registered (the router stops propagation, so it
     never double-fires when the router loads). */
@@ -582,10 +431,10 @@ test('G→D opens the dossier and G→R opens fresh-eyes; reference keeps Alt+5 
  const go=src.slice(src.indexOf('const GO_KEYS='),src.indexOf('let goPending'));
  ok(!go.includes("'d':'adHubView'"),'G→D must not duplicate G→A (adHubView)');
  ok(go.includes("'d':()=>window.OSCP_V33?.openDossier?.()"),'G→D must open the service dossier');
- ok(go.includes("'r':()=>window.OSCP_PASSER_LOOP?.open?.()"),'G→R must open the fresh-eyes reset');
+ ok(!go.includes('OSCP_PASSER_LOOP'),'passer loop removed 13 Dec 2026');
  ok(!go.includes("'r':'referenceView'"),'G→R no longer opens the reference');
  ok(src.includes("'5':'referenceView'"),'reference keeps its Alt+5 shortcut after G→R moves to fresh-eyes');
- ok(src.includes("'d':['Service dossier'")&&src.includes("'r':['Fresh-eyes reset'"),'generated help labels must name the dossier and fresh-eyes, not AD/reference');
+ ok(src.includes("'d':['Service dossier'"),'generated help labels must name the dossier');
 });
 test('target change is an event: setActiveTarget dispatches it, next-actions re-ranks, top context drops the 5 s poll (roast #827/#925)',()=>{
  const core=read('src/app/core-app.js');
@@ -679,7 +528,7 @@ test('copy failures are never silent and leave a persistent status (roast #885, 
  ok(core.includes('anchor.__oscpCopyStatus'),'the status node must be kept on its anchor so a second copy reuses it instead of stacking nodes');
  ok(core.includes('const statusEl=opts.statusEl||null;const report=(ok,okText,failText)=>{if(statusEl)setCopyStatus(statusEl,ok,okText,failText)}'),'guardedCopyText must report every outcome (guard block / cancel / copy) to the caller status node');
  /* Every direct copyText site in core-app reports through it. */
- for(const s of ["setCopyStatus(x.closest('table')||x,ok,'SHA-256 copied','Copy blocked — select the hash manually')","setCopyStatus($('#copyEvidence'),ok,'Evidence template copied'","setCopyStatus($('#copyReport'),ok,'Report copied'","setCopyStatus($('#copySessionJson'),ok,","setCopyStatus($('#copyBuiltCommands'),_ok,'Guard checked — commands copied'","setCopyStatus($('#copySubmissionCommands'),ok,'Final submission commands copied'","setCopyStatus($('#copyCaptureFilename'),ok,'Screenshot filename copied'","setCopyStatus(b,ok,'Configuration copied'"])ok(core.includes(s),'core-app copy site must leave a persistent status: '+s.slice(0,60));
+ for(const s of ["setCopyStatus(x.closest('table')||x,ok,'SHA-256 copied','Copy blocked — select the hash manually')","setCopyStatus($('#copyReport'),ok,'Report copied'","setCopyStatus($('#copySessionJson'),ok,","setCopyStatus($('#copySubmissionCommands'),ok,'Final submission commands copied'","setCopyStatus($('#copyCaptureFilename'),ok,'Screenshot filename copied'","setCopyStatus(b,ok,'Configuration copied'"])ok(core.includes(s),'core-app copy site must leave a persistent status: '+s.slice(0,60));
  /* Every guardedCopyText caller in core-app passes its button as statusEl. */
  for(const s of ["statusEl:b","statusEl:$('#copyJournalCommands')","statusEl:$('#copySanitizedCommand')","statusEl:$('#copyCaptureCommand')"])ok(core.includes(s),'core-app guarded copy caller must pass statusEl: '+s);
  /* Every feature copy path reports through it too (direct sites + guarded statusEl). */
@@ -691,8 +540,7 @@ test('copy failures are never silent and leave a persistent status (roast #885, 
  feat('src/features/ad-tools/ad-username-generator.js',"setCopyStatus(document.getElementById('adUsernameCopy'),ok,'Username candidates copied'");
  feat('src/features/ad-tools/ad-username-generator.js',"statusEl:document.getElementById('adUsernameKerbrute')");
  feat('src/features/scratch/scratch-architecture.js',"setCopyStatus($id('workCopyPacket'),ok,'Rotation packet copied'");
- feat('src/features/diagnostics/runtime-diagnostics.js',"setCopyStatus($id('runtimeDiagCopy'),ok,'Diagnostics copied'");
- feat('src/features/tooling/tooling-2026.js',"setCopyStatus(document.getElementById('toolingCopyInventory'),ok,'Kali readiness script copied'");
+  feat('src/features/tooling/tooling-2026.js',"setCopyStatus(document.getElementById('toolingCopyInventory'),ok,'Kali readiness script copied'");
  feat('src/features/import-safety/import-safety.js',"setCopyStatus(document.getElementById('credExportSummary'),ok,'Credential summary copied (secret-free)'");
  feat('src/features/strategies/ad-workbench.js','statusEl:b');
  feat('src/features/strategies/ad-workbench.js',"statusEl:$('#adEdgeCopyPlan')");
@@ -750,7 +598,7 @@ test('innerHTML counter is string/comment/regex-aware and matches the raw count 
  ok(!val.includes("(js.match(/\\.innerHTML"),'validate must not keep the raw-regex count');
  const loadOrder=JSON.parse(read('src/data/load-order.json'));
  const total=loadOrder.scripts.reduce((n,s)=>n+countInnerHTMLAssignments(read('src/'+s)),0);
- ok(total===174,'disciplined count across load-order JS must be 174, equal to the ceiling (got '+total+')');
+ ok(total===96,'disciplined count across load-order JS must be 96, equal to the ceiling (got '+total+')');
 });
 test('prose URLs are linkified and labelled pre-exam-only; 19.4 points at the single source of truth; badge renders from build.json (roast #775-779/#215/#817/#846)',()=>{
  for(const f of ['src/content/10-enumerate/02-enumeration.html','src/content/40-escalate/06-privilege-escalation.html','src/content/30-active-directory/04-active-directory.html']){
@@ -789,7 +637,7 @@ test('Unified privesc + AD hub are the first-class exam desks (old desks removed
 });
 test('Old desk view ids redirect to the unified privesc desk (removed outright 6 Dec 2026)',()=>{
  const nav=read('src/features/navigation/navigation-reliability.js'),lin=read('src/features/strategies/linux-strategy.js'),win=read('src/features/strategies/windows-strategy.js'),truth=read('src/features/access-truth/handoff-access-truth.js');
- ok(nav.includes("LEGACY_VIEW_MAP={linuxStrategyView:{view:'privescUnifiedView',os:'linux'},windowsStrategyView:{view:'privescUnifiedView',os:'windows'}}"),'legacy map must send both old desk ids to privescUnifiedView with the right OS');
+ ok(nav.includes("linuxStrategyView:{view:'privescUnifiedView',os:'linux'}")&&nav.includes("windowsStrategyView:{view:'privescUnifiedView',os:'windows'}"),'legacy map must send both old desk ids to privescUnifiedView with the right OS');
  ok(nav.includes('function safeView(id){const leg=LEGACY_VIEW_MAP[id]'),'safeView must apply the legacy map');
  ok(nav.includes('applyLegacyOs(legacy)')&&nav.includes('applyLegacyOs(bootLegacy)')&&nav.includes('applyLegacyOs(legacyPop)')&&nav.includes('applyLegacyOs(legacyHash)'),'legacy OS pre-select must run on switch, boot restore, popstate and hashchange');
  ok(nav.indexOf('if(bootLegacy)initial=bootLegacy.view;')!==-1&&nav.indexOf('if(bootLegacy)initial=bootLegacy.view;')<nav.indexOf('SIMPLE_VIEWS.has(initial)'),'a stored legacy id must map before the simple-mode gate or it would be forced to Start');
@@ -852,7 +700,7 @@ test('AD hub: one place, 12 winning steps in 14 entries, nothing AD lost',()=>{
  ok(!/\.innerHTML\s*=/.test(h),'AD hub must not grow innerHTML ratchet');
  ok(!h.includes("STORE+'adHub"),'AD hub must reuse the adWinningSteps store, no new storage key');
 });
-test('simple-mode restore includes every primary exam-core workflow',()=>{const src=read('src/features/navigation/navigation-reliability.js');for(const id of ['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','methodTreesView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView'])ok(src.includes("'"+id+"'"),id);});
+test('simple-mode restore includes every primary exam-core workflow',()=>{const src=read('src/features/navigation/navigation-reliability.js');for(const id of ['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','analyzerView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView'])ok(src.includes("'"+id+"'"),id);});
 test('real browser gate requires openRef success contract',()=>{const src=read('tools/smoke/browser-smoke.mjs');ok(src.includes('directOpenResult!==true'));ok(src.includes('localOpenResult!==true'));});
 
 test('bracket links are incremental and non-blocking at startup',()=>{const src=read('src/features/bracket-links/bracket-links.js');const start=src.slice(src.indexOf('function start()'),src.indexOf("if(document.readyState==='loading')"));ok(src.includes('function linkifyIncremental'));ok(src.includes('setTimeout(pump,0)'));ok(start.includes('linkifyIncremental(root'));ok(!start.includes('linkify(root)'));ok(src.includes('window.OSCP_TAG_LINKS.complete=true'))});
@@ -863,7 +711,7 @@ test('initial heavy compatibility rendering waits until after window load',()=>{
 
 test('deep reference is inert during parser boot and hydrated after load',()=>{const tpl=read('src/app/template.html'),build=read('tools/build/build.mjs'),h=read('src/features/reference-find/reference-hydrator.js'),core=read('src/app/core-app.js');ok(tpl.includes('id="referencePayload"'));ok(tpl.includes('@inject:reference-payload'));ok(!tpl.includes('@inject:reference -->'));ok(!build.includes('JSON.stringify(referenceHtml)'),'payload must be embedded raw, not JSON-stringified (17 KB escaping overhead)');ok(build.includes("replace(/</g,'\\\\u003c')"));ok(!build.includes('gzipSync'));ok(build.includes("replace('<!-- @inject:reference-payload -->',()=>referencePayload)"));ok(h.includes("window.addEventListener('load'"));ok(h.includes('JSON.parse(raw)'));ok(!h.includes('DecompressionStream'));ok(!h.includes('atob(raw)'));ok(h.includes('createContextualFragment'));ok(!h.includes('.innerHTML='));ok(h.includes('hydrateReferenceOnce'));ok(!h.includes('requestIdleCallback'));ok(h.includes("CustomEvent('oscp-reference-ready')"));ok(core.includes('if(!window.OSCP_REFERENCE_READY)'))});
 test('browser reference fallback works without DecompressionStream',()=>{const smoke=read('tools/smoke/browser-smoke.mjs');ok(smoke.includes("Object.defineProperty(globalThis,'DecompressionStream'"));ok(smoke.includes("noDecompressionStream:typeof globalThis.DecompressionStream==='undefined'"));ok(smoke.includes('did not reach a usable state without DecompressionStream'));});
-test('reference-dependent navigation refreshes after hydration',()=>{const nav=read('src/features/exam-navigator/exam-navigator.js'),idx=read('src/features/passer-research/passer-research.js');ok(nav.includes("document.addEventListener('oscp-reference-ready'"));ok(idx.includes("document.addEventListener('oscp-reference-ready'"))});
+test('reference-dependent navigation refreshes after hydration',()=>{const nav=read('src/features/exam-navigator/exam-navigator.js');ok(nav.includes("document.addEventListener('oscp-reference-ready'"))});
 
 test('skip link is keyboard visible and reference breadcrumb tracks position',()=>{const tpl=read('src/app/template.html'),css=read('src/features/exam-navigator/exam-navigator.css'),nav=read('src/features/exam-navigator/exam-navigator.js');ok(tpl.includes('class="skipLink"'));ok(css.includes('.skipLink:focus'));ok(nav.includes('id="refBreadcrumb"'));ok(nav.includes('aria-current="location"'));ok(nav.includes('function renderRefBreadcrumb()'));ok(nav.includes('renderRefBreadcrumb();updatePinButton()'));});
 
@@ -884,7 +732,7 @@ test('search and keyboard accessibility stay explicit',()=>{const tpl=read('src/
 
 test('boot path does not eagerly render empty search',()=>{const src=read('src/app/core-app.js');const boot=src.match(/renderSettings\(\);renderPlaceholders\(\);prepareCode\(\);[^\n]+/)?.[0]||'';ok(boot);ok(!boot.includes("renderSearch('')"));ok(!boot.includes('ensureSearchItems()'))});
 test('deep search index is lazy and avoids layout-forcing innerText',()=>{const src=read('src/app/core-app.js');const build=src.slice(src.indexOf('function buildSearchItems()'),src.indexOf("const STORE='oscp_v16_'"));ok(src.includes('let SEARCH_ITEMS=[]'));ok(src.includes('function ensureSearchItems()'));ok(src.includes('window.OSCP_SEARCH_INDEX'));ok(!src.includes('let SEARCH_ITEMS=buildSearchItems()'));ok(!build.includes('innerText'));ok(build.includes('textContent'));ok(src.includes('ensureSearchItems().map'))});
-test('lazy search consumers build only on explicit use',()=>{const bracket=read('src/features/bracket-links/bracket-links.js'),scratch=read('src/features/scratch/scratch-architecture.js'),passer=read('src/features/passer-research/passer-research.js'),integ=read('src/features/diagnostics/exam-integration.js');ok(bracket.includes("typeof ensureSearchItems==='function'"));ok(scratch.includes("typeof ensureSearchItems==='function'"));ok(passer.includes("typeof ensureSearchItems==='function'"));ok(integ.includes('Lazy index not built yet'));ok(integ.includes("status:searchReady?"))});
+test('lazy search consumers build only on explicit use',()=>{const bracket=read('src/features/bracket-links/bracket-links.js'),scratch=read('src/features/scratch/scratch-architecture.js'),integ=read('src/features/diagnostics/exam-integration.js');ok(bracket.includes("typeof ensureSearchItems==='function'"));ok(scratch.includes("typeof ensureSearchItems==='function'"));ok(integ.includes('Lazy index not built yet'));ok(integ.includes("status:searchReady?"))});
 
 test('generated artifact',()=>{const m=JSON.parse(read('src/data/build.json')),h=read('index.html');ok(!/@inject:|__(?:OSCP_VERSION|OSCP_VERSION_LABEL|OSCP_BUILD_DATE)__/.test(h));ok(h.includes('<span class="badgeVer" title="Build '+m.label+' — app build version from src/data/build.json">'+m.label+'</span>')&&h.includes('<span class="badgeText"> · EXAM ONLY · OFFLINE · NO AI</span>'),'badge must carry the version label labelled as the build version and the EXAM ONLY text (two spans since roast #841; title added roast #846)')});
 test('browser Service Router delegates pure core',()=>ok(read('src/features/service-router/service-router.js').includes('window.OSCP_SERVICE_CORE')));
@@ -921,12 +769,12 @@ test('V33 template injects integration layer',()=>{
 // inject); load-order.json is the single source of load order. If the
 // two disagree, either a script is injected twice or the tail is not
 // really last — both break the boot sequence silently.
-test('template-derived late tail equals the last 6 load-order entries (roast #743)',()=>{
+test('template-derived late tail equals the last 4 load-order entries (roast #743)',()=>{
   const order=JSON.parse(read('src/data/load-order.json'));
   const tpl=read('src/app/template.html');
   const late=order.scripts.filter(s=>!tpl.includes('/* @inject:script:'+s+' */'));
   eq(late,order.scripts.slice(-order.lateScriptCount),'late tail (template-derived) differs from the last '+order.lateScriptCount+' load-order entries');
-  eq(order.lateScriptCount,6,'lateScriptCount must be 6');
+  eq(order.lateScriptCount,4,'lateScriptCount must be 4 (passer-loop removed 13 Dec 2026 dead-weight batch)');
 });
 
 // Round 2 #739: the theme-override allowlist in source-hygiene.mjs
@@ -1247,7 +1095,7 @@ test('smoke last-run record carries a date and a status (roast #556)',()=>{
   ok(/^\d{4}-\d{2}-\d{2}$/.test(lastRun.lastRun),'lastRun must be a YYYY-MM-DD date, got '+lastRun.lastRun);
   ok(!isNaN(Date.parse(lastRun.lastRun)),'lastRun must parse as a real date');
   ok(typeof lastRun.status==='string'&&lastRun.status.length>0,'lastRun must carry a status string (a CI-status check cannot be queried from this VM)');
-  ok(Array.isArray(lastRun.smokeFiles)&&lastRun.smokeFiles.length===8,'lastRun must list the 8 smoke suites (7 English + hinglish-smoke, added 11 Dec 2026)');
+  ok(Array.isArray(lastRun.smokeFiles)&&lastRun.smokeFiles.length===7,'lastRun must list the 7 smoke suites (passer-loop smoke removed 13 Dec 2026)');
 });
 test('generated inventory agrees with fresh measurements (roast #600/#800)',()=>{
   const inv=read('docs/INVENTORY.md');
@@ -1269,7 +1117,7 @@ test('generated inventory agrees with fresh measurements (roast #600/#800)',()=>
   ok(inv.includes('## Storage-key registry')&&inv.includes('## Legacy migration blocks')&&inv.includes('## CSS audit'),'inventory must carry the storage, migration, and CSS sections');
 });
 test('named DOM-using files cannot take a file-level DOM ban (roast #629)',()=>{
-  for(const f of ['src/features/passer-loop/passer-loop.js','src/features/tooling/tooling-2026.js','src/features/reliability-preflight/reliability-safety.js','src/features/import-safety/import-safety.js','src/features/exam-bank/exam-bank.js']){
+  for(const f of ['src/features/exam-stuck/exam-stuck.js','src/features/tooling/tooling-2026.js','src/features/reliability-preflight/reliability-safety.js','src/features/import-safety/import-safety.js','src/features/exam-bank/exam-bank.js']){
     const src=read(f);
     ok((src.match(/document\./g)||[]).length>0,f+' genuinely uses document.* — a file-level DOM ban cannot apply');
   }
@@ -1304,17 +1152,17 @@ test('template 900px/1100px rules are intentional overrides, not exact duplicate
   ok(tpl.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'template 1100px block must exist');
   ok(!base.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'base.css 1100px block must not duplicate the template rule');
 });
-test('boot stages are load-order positions 1-39, one marker per script (roast #667)',()=>{
+test('boot stages are load-order positions 1-34, one marker per script (roast #667)',()=>{
   const tpl=read('src/app/template.html'),build=read('tools/build/build.mjs'),order=JSON.parse(read('src/data/load-order.json'));
   // Template holds 01-33: one marker immediately after each injected script.
   const injected=[...tpl.matchAll(/\/\* @inject:script:([^*]+?) \*\//g)].map(m=>m[1].trim());
-  eq(injected.length,33,'template must inject exactly 33 scripts (the other 6 are the late tail)');
+  eq(injected.length,30,'template must inject exactly 30 scripts (the other 4 are the late tail)');
   const stages=[...tpl.matchAll(/__OSCP_BOOT_STAGE__='([^']+)'/g)].map(m=>m[1]);
   eq(stages[0],'start','first stage marker must be start');
   eq(stages[stages.length-1],'complete-scripts','last stage marker must be complete-scripts');
   const numbered=stages.slice(1,-1);
-  eq(numbered.length,33,'template must hold 33 numbered stage markers');
-  const expectedNames={ 'app/build-meta.js':'build-meta','app/core-utils.js':'core-utils','features/search/search-core.js':'search-core','app/storage-guard.js':'storage-guard','app/state-migration.js':'state-migration','app/core-app.js':'core-app','features/command-layer/command-stability.js':'command-stability','features/strategies/windows-strategy.js':'windows-strategy','features/strategies/linux-strategy.js':'linux-strategy','features/strategies/ad-workbench.js':'ad-workbench','features/strategies/ad-strategy.js':'ad-strategy','features/privesc/privesc-unified.js':'privesc-unified','features/ad-tools/ad-hub.js':'ad-hub','features/access-truth/handoff-access-truth.js':'handoff-access-truth','features/navigation/navigation-reliability.js':'navigation-reliability','features/ad-tools/ad-username-generator.js':'ad-username-generator','features/service-router/service-router-core.js':'service-router-core','features/service-router/service-router.js':'service-router','features/exam-stuck/exam-stuck.js':'exam-stuck','features/exam-bank/exam-bank.js':'exam-bank','features/bracket-links/bracket-links.js':'bracket-links','features/readability/readability.js':'readability','features/exam-navigator/exam-navigator.js':'exam-navigator','features/command-layer/command-layer.js':'command-layer','features/scratch/scratch-architecture.js':'scratch-architecture','features/passer-research/passer-research.js':'passer-research','features/competitive-core/competitive-core.js':'competitive-core','features/diagnostics/runtime-diagnostics.js':'runtime-diagnostics','features/diagnostics/exam-integration.js':'exam-integration','features/reference-find/reference-hydrator.js':'reference-hydrator','features/recovery/recovery-status.js':'recovery-status','features/reference-find/reference-reader.js':'reference-reader','features/haptics/haptics.js':'haptics'};
+  eq(numbered.length,30,'template must hold 30 numbered stage markers');
+  const expectedNames={ 'app/build-meta.js':'build-meta','app/core-utils.js':'core-utils','features/search/search-core.js':'search-core','app/storage-guard.js':'storage-guard','app/state-migration.js':'state-migration','app/core-app.js':'core-app','features/command-layer/command-stability.js':'command-stability','features/strategies/windows-strategy.js':'windows-strategy','features/strategies/linux-strategy.js':'linux-strategy','features/strategies/ad-workbench.js':'ad-workbench','features/strategies/ad-strategy.js':'ad-strategy','features/privesc/privesc-unified.js':'privesc-unified','features/ad-tools/ad-hub.js':'ad-hub','features/access-truth/handoff-access-truth.js':'handoff-access-truth','features/navigation/navigation-reliability.js':'navigation-reliability','features/ad-tools/ad-username-generator.js':'ad-username-generator','features/service-router/service-router-core.js':'service-router-core','features/service-router/service-router.js':'service-router','features/exam-stuck/exam-stuck.js':'exam-stuck','features/exam-bank/exam-bank.js':'exam-bank','features/bracket-links/bracket-links.js':'bracket-links','features/readability/readability.js':'readability','features/exam-navigator/exam-navigator.js':'exam-navigator','features/command-layer/command-layer.js':'command-layer','features/scratch/scratch-architecture.js':'scratch-architecture','features/diagnostics/runtime-diagnostics.js':'runtime-diagnostics','features/diagnostics/exam-integration.js':'exam-integration','features/reference-find/reference-hydrator.js':'reference-hydrator','features/recovery/recovery-status.js':'recovery-status','features/reference-find/reference-reader.js':'reference-reader'};
   injected.forEach((f,i)=>{
     const want=String(i+1).padStart(2,'0')+'-'+expectedNames[f];
     eq(numbered[i],want,'stage '+(i+1)+' must be '+want+' (load-order position, not a V-number)');
@@ -1324,25 +1172,24 @@ test('boot stages are load-order positions 1-39, one marker per script (roast #6
   });
   // No V-number stage labels survive.
   for(const old of ['03-core-app','19-v33-exam-integration','18b-v34-runtime-diagnostics','21-recovery-status','00-service-router-core','09-v20-service-router'])ok(!tpl.includes("__OSCP_BOOT_STAGE__='"+old+"'"),'old stage label '+old+' must be gone');
-  // The late tail (34-39) is emitted by the build, one marker per late script in load-order order.
+  // The late tail (34-38) is emitted by the build, one marker per late script in load-order order.
   const late=order.scripts.filter(s=>!injected.includes(s));
-  eq(late.length,6,'late tail must be exactly 6 scripts');
+  eq(late.length,4,'late tail must be exactly 4 scripts (passer-loop removed 13 Dec 2026)');
   ok(build.includes('templateStageCount'),'build.mjs must derive the late-marker base from the template marker count');
   ok(build.includes('lateStageBase'),'build.mjs must emit one boot-stage marker per late script');
-  late.forEach((f,i)=>{const name=f.split('/').pop().replace(/\.js$/,'');ok(build.includes('lateStageBase+i'), 'build must number late markers from the derived base');ok(['reference-find','passer-loop','tooling-2026','reliability-safety','import-safety','exam-freeze'][i]===name,'late script '+(34+i)+' must be '+name)});
+  late.forEach((f,i)=>{const name=f.split('/').pop().replace(/\.js$/,'');ok(build.includes('lateStageBase+i'), 'build must number late markers from the derived base');ok(['reference-find','tooling-2026','reliability-safety','import-safety'][i]===name,'late script '+(31+i)+' must be '+name)});
   // runtime-diagnostics has its own stage now (it used to run unattributed between competitive-core and exam-integration).
-  ok(tpl.indexOf('@inject:script:features/diagnostics/runtime-diagnostics.js')<tpl.indexOf("__OSCP_BOOT_STAGE__='28-runtime-diagnostics'"),'28-runtime-diagnostics marker must follow runtime-diagnostics.js');
+  ok(tpl.indexOf('@inject:script:features/diagnostics/runtime-diagnostics.js')<tpl.indexOf("__OSCP_BOOT_STAGE__='26-runtime-diagnostics'"),'26-runtime-diagnostics marker must follow runtime-diagnostics.js');
   // 31-recovery-status follows recovery-status.js and precedes reference-reader.js (the old misattribution).
-  ok(tpl.indexOf('@inject:script:features/recovery/recovery-status.js')<tpl.indexOf("__OSCP_BOOT_STAGE__='31-recovery-status'"),'31-recovery-status marker must follow recovery-status.js, not reference-reader.js');
-  ok(tpl.indexOf("__OSCP_BOOT_STAGE__='31-recovery-status'")<tpl.indexOf('@inject:script:features/reference-find/reference-reader.js'),'31-recovery-status marker must precede reference-reader.js');
+  ok(tpl.indexOf('@inject:script:features/recovery/recovery-status.js')<tpl.indexOf("__OSCP_BOOT_STAGE__='29-recovery-status'"),'31-recovery-status marker must follow recovery-status.js, not reference-reader.js');
+  ok(tpl.indexOf("__OSCP_BOOT_STAGE__='29-recovery-status'")<tpl.indexOf('@inject:script:features/reference-find/reference-reader.js'),'31-recovery-status marker must precede reference-reader.js');
 });
 test('one click cannot close two dialogs: backdrops are guarded siblings (roast #820)',()=>{
-  const integ=read('src/features/diagnostics/exam-integration.js'),loop=read('src/features/passer-loop/passer-loop.js');
+  const integ=read('src/features/diagnostics/exam-integration.js');
   const guarded="back.addEventListener('click',e=>{if(e.target===back)";
   eq((integ.split(guarded).length-1),3,'exam-integration must have exactly 3 guarded backdrop handlers');
-  eq((loop.split(guarded).length-1),1,'passer-loop must have exactly 1 guarded backdrop handler');
-  ok(integ.includes('document.body.append(back)')&&loop.includes('document.body.append(back)'),'backdrops must be siblings appended directly to document.body');
-  for(const f of ['src/features/scratch/scratch-architecture.js','src/features/passer-research/passer-research.js','src/features/command-layer/command-layer.js'])
+  ok(integ.includes('document.body.append(back)'),'backdrops must be siblings appended directly to document.body');
+  for(const f of ['src/features/scratch/scratch-architecture.js','src/features/command-layer/command-layer.js'])
     ok(!read(f).includes('back.addEventListener'),'the roast-named file '+f+' has no backdrop handler at all');
 });
 test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
@@ -1353,8 +1200,8 @@ test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
   eq(q.maxBaseCssBytes,Buffer.byteLength(read('src/styles/base.css')),'maxBaseCssBytes must equal measured base.css');
   eq(q.maxBaseLayersCssBytes,Buffer.byteLength(read('src/styles/base-layers.css')),'maxBaseLayersCssBytes must equal measured base-layers.css (R2 #717 split, 2 Dec 2026)');
   const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
-  eq(themes,73752,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface)');
-  eq(q.maxThemeBytes-themes,9,'theme headroom must be 9 bytes (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
+  eq(themes,73809,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage)');
+  eq(q.maxThemeBytes-themes,0,'theme headroom must be 0 bytes after 13 Dec 2026 dead-weight ratchet re-baseline (was 9 (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
 });
 test('legacy migration blocks are deleted, state-migration.js is the only path (roast #476)',()=>{
   const core=read('src/app/core-app.js');
@@ -1381,7 +1228,7 @@ test('legacy migration never persists secrets (roast #477 — load-time path aft
   ok(core.includes('sessionOnlyCredIds=new Set()'),'session-only credential id set must remain (roast #477)');
   ok(core.includes('persistSecrets&&!sessionOnlyTargetIds.has(t.id)'),'saveTargets must skip re-injection for session-only target ids (roast #477)');
   ok(core.includes('persistSecrets&&!sessionOnlyCredIds.has(c.id)'),'saveOps must skip re-injection for session-only credential ids (roast #477)');
-  ok(core.includes('sessionOnlyTargetIds.delete(id)'),'editing the creds field must release the id for persistence (roast #477)');
+  ok(core.includes('sessionOnlyTargetIds=new Set()'),'session-only set exists; creds field was in removed Target Tracker, Workspace has no creds field (13 Dec 2026)');
   // The only persistSecrets-guarded scrubs left are the intentional ones:
   // the global load-time scrub (2), the import-path scrub (1) and the
   // backup-restore scrub (2) — none of them is a legacy migration block.
@@ -1450,9 +1297,7 @@ test('AD reference pages are inlined into index.html as static srcdoc (6 Dec 202
   ok(built.includes('sinogear'),'the sinogear attribution comment must survive the inline');
   const report=JSON.parse(read('src/data/build-report.json'));
   ok(typeof report.minified.adPayloadBytes==='number'&&report.minified.adPayloadBytes>600000,'build-report must record the inlined AD bytes, got '+report.minified.adPayloadBytes);
-  const cheat=read('src/content/30-active-directory/ad-cheat-sheet.html');
-  ok(!cheat.includes('What is NOT in the single file'),'cheat sheet must no longer claim the full pages are outside the single file');
-  ok(cheat.includes('are inlined into <code>index.html</code>'),'cheat sheet must say the full pages are inlined');
+  ok(!tpl.includes('ad-cheat-sheet'),'AD cheat sheet removed 13 Dec 2026 dead-weight batch');
   const nav=read('src/features/navigation/navigation-reliability.js');
   ok(nav.includes("frame.hasAttribute('srcdoc')"),'anchor deep-linking must branch on srcdoc, not set frame.src to about:srcdoc');
   ok(nav.includes("el.scrollIntoView()"),'srcdoc anchor jumps must scroll inside the iframe document');
@@ -1474,13 +1319,11 @@ test('CI status is recorded by the workflow, never by querying the Actions API f
   for(const f of ['src/app/core-app.js','src/features/navigation/navigation-reliability.js','tools/smoke/browser-smoke.mjs'])ok(!read(f).includes('api.github.com'),'no app or smoke code may query the GitHub API: '+f);
   ok(!read('tools/smoke/last-run.json').includes('api.github.com'),'the last-run record must not claim an API query either');
 });
-test('dates are labelled by kind: build V34, rules snapshot 24 Sep 2026, passer synthesis 1 Oct 2026 (roast #846)',()=>{
+test('dates are labelled by kind: build V34, rules snapshot 24 Sep 2026 (roast #846)',()=>{
   const tpl=read('src/app/template.html');
   ok(tpl.includes('title="Build V34 — app build version from src/data/build.json"'),'the badge must label V34 as the build version');
   ok(tpl.includes('Rules snapshot — re-checked 24 Sep 2026'),'the rule lock must label 24 Sep 2026 as the rules snapshot');
   ok(tpl.includes('Rules snapshot — verified 24 Sep 2026 against OffSec OSCP+ Exam Guide / FAQ'),'the rule snapshot card must label 24 Sep 2026 as the rules snapshot');
-  const syn=read('src/content/60-finish/11-2026-passer-synthesis.html');
-  ok(syn.includes('Passer synthesis, 1 Oct 2026 — first-attempt pass'),'the 1 Oct 2026 bullet must label itself passer synthesis');
   const rules=read('OSCP-RULES.md');
   ok(rules.includes('build V34.80.1, checked 29 Nov 2026'),'OSCP-RULES.md must label its build and check date');
   ok(rules.includes('rules snapshot verified 24 Sep 2026'),'OSCP-RULES.md must label 24 Sep 2026 as the rules snapshot');
@@ -1568,7 +1411,7 @@ test('Start page is simplified: no duplicate Start-here card, essentials first, 
   ok(tpl.includes('<details class="startDetails"><summary>Show the 5 bank-the-points steps</summary>'),'bank rail must collapse');
   ok(tpl.includes('<details class="card span12 startDetails"><summary><b>Before you change anything</b>'),'before-change checks must collapse into one card');
   // Plain-language nav labels; every renamed button keeps its data-view.
-  for(const [label,view] of [['Cockpit — points','dashboardView'],['High-Signal — what matters now','v16HighSignalView'],['Self-Test — check the app','v15SelfTestView'],['Freshness — is it stale?','freshnessView'],['Across Targets — compare','correlationView'],['Credentials — untested','debtView']]){ok(tpl.includes(label),label+' label missing');ok(tpl.includes('data-view="'+view+'"'),view+' nav target missing')}
+  for(const [label,view] of [['High-Signal — what matters now','v16HighSignalView'],['Credentials — untested','debtView']]){ok(tpl.includes(label),label+' label missing');ok(tpl.includes('data-view="'+view+'"'),view+' nav target missing')}
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

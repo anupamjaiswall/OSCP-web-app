@@ -1,6 +1,6 @@
 # Import Safety
 
-Session, encrypted-session and target-only imports use one transactional owner in `src/features/import-safety/import-safety.js`.
+Session and target-only imports use one transactional owner in `src/features/import-safety/import-safety.js`.
 
 The restore sequence is:
 

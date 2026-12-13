@@ -93,8 +93,7 @@ const VM_EXECUTED = [
   'core-utils', 'search-core', 'service-router-core',
   'linux-strategy', 'windows-strategy', 'ad-workbench', 'ad-strategy',
   'privesc-unified', 'ad-hub', 'import-safety', 'reliability-safety',
-  'exam-bank', 'exam-freeze', 'storage-guard', 'tooling-2026', 'passer-loop',
-  'haptics',
+  'exam-bank', 'storage-guard', 'tooling-2026',
 ];
 
 export function generateInventory() {
@@ -256,16 +255,16 @@ export function generateInventory() {
   const stages = [...template.matchAll(/__OSCP_BOOT_STAGE__='([^']+)'/g)].map(m => m[1]);
 
   // --- backdrop handlers (#820) ---
-  const backdropFiles = ['src/features/diagnostics/exam-integration.js', 'src/features/passer-loop/passer-loop.js'];
+  const backdropFiles = ['src/features/diagnostics/exam-integration.js'];
   const backdropHandlers = backdropFiles.reduce((n, f) => n + countSub(read(f), "back.addEventListener('click',e=>{if(e.target===back)"), 0);
   const backdropAppends = backdropFiles.reduce((n, f) => n + countSub(read(f), 'document.body.append(back)'), 0);
-  const noBackdropFiles = ['src/features/scratch/scratch-architecture.js', 'src/features/passer-research/passer-research.js', 'src/features/command-layer/command-layer.js'];
+  const noBackdropFiles = ['src/features/scratch/scratch-architecture.js', 'src/features/command-layer/command-layer.js'];
   const noBackdropCount = noBackdropFiles.reduce((n, f) => n + countSub(read(f), 'back.addEventListener'), 0);
 
   // --- pure cores (#629) ---
   const domCandidates = [
     'src/features/search/search-core.js', 'src/features/service-router/service-router-core.js',
-    'src/features/passer-loop/passer-loop.js', 'src/features/tooling/tooling-2026.js',
+    'src/features/tooling/tooling-2026.js',
     'src/features/reliability-preflight/reliability-safety.js', 'src/features/import-safety/import-safety.js',
     'src/features/exam-bank/exam-bank.js',
   ];

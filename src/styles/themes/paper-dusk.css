@@ -1,11 +1,16 @@
 /* V34.75 — Paper / Dusk design system. Final colour authority. Round 2 #745: .btn is
    restyled in 7 places here (generic dusk+paper block, hover, primary/good/bad, pre
    .copybtn, 3 paper blocks); effective colours per theme are asserted in contrast-audit.mjs. */
+/* Neutral dark (13 Dec 2026, user: "the dark mode in application is green
+   it should be dark"): surfaces are neutral greys (R~G~B), accent/focus a
+   muted blue-grey, semantic good/warn/bad keep their meaning colours.
+   reference-comfort.css body{} carries the same values because its body
+   variables override the html ones for descendants. */
 [data-theme="dusk"]{
- --bg:#1d1f21;--panel:#25282b;--panel2:#2d3032;--sunk:#181a1c;
- --line:#414448;--text:#d8d5cc;--muted:#aaa79e;--accent:#8fb7a6;
- --good:#9bbf8f;--warn:#d6a85a;--bad:#d1797f;--chip:#303633;
- --shadow:none;--focus:#a5cbbc;--selection:#384b44;
+ --bg:#16181b;--panel:#202228;--panel2:#282a30;--sunk:#101215;
+ --line:#3d4048;--text:#e8e9eb;--muted:#b3b6bc;--accent:#9db8d2;
+ --good:#8fbf7f;--warn:#d6a85a;--bad:#d98a90;--chip:#2a2c31;
+ --shadow:none;--focus:#a8c4e0;--selection:#33404f;
  color-scheme:dark;
 }
 /* The theme lives on html; override legacy hardcoded styling without
@@ -235,3 +240,16 @@ html[data-theme] #themeBtn[hidden]{display:none!important}
    and restore base .btn metrics (covers parchment too). */
 html[data-theme] .top .btn,html[data-theme] .top #examStuckBtn,html[data-theme] .top #examBankBtn,html[data-theme] .top #readabilityBtn,html[data-theme] .top #examHelpBtn,html[data-theme] .top #v33TopCheck,html[data-theme] .top #stuckTopTimer,html[data-theme] .top #evidenceHeaderTimer,html[data-theme] #historyNavControls .btn{font-size:16px;padding:9px 12px;min-height:40px;white-space:nowrap;flex-shrink:0}
 html[data-theme] .topThemeControl select{font-size:14px;min-height:40px}
+
+/* Neutral-dark follow-through (13 Dec 2026): feature CSS written for the
+   old teal dark defaults. Nav section labels were #718096 (3.83:1 on the
+   sidebar, below AA), work-strip cells are <button>s with no background
+   so Chromium painted them buttonface grey behind muted text (3.07:1),
+   and the work strip itself carried a navy surface. Dusk only; light
+   themes keep their own overrides. */
+html[data-theme="dusk"] .navSectionLabel{color:#9aa0a8}
+html[data-theme="dusk"] .activeWorkStrip{background:rgba(22,24,27,.97);border-color:var(--line)}
+html[data-theme="dusk"] .workStripCell{background:transparent}
+html[data-theme="dusk"] .workStripCell:hover{background:var(--panel2)}
+html[data-theme="dusk"] #referenceView .reference .copybtn{background:#2e3138;color:#e8e9eb;border-color:#4a4e57}
+html[data-theme="dusk"] .reference .v16-ref-core{background:#1e2b22;color:#8fbf7f;border-color:#3f6b4a}

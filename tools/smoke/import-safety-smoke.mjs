@@ -36,8 +36,8 @@ async function main(){
     const ev=expression=>evaluate(rpc,expression);
     const ready=await waitFor(async()=>await ev(`document.readyState==='complete'&&typeof window.OSCP_IMPORT_SAFETY?.ownsHandlers==='function'&&window.OSCP_IMPORT_SAFETY.ownsHandlers()===true`),25000);
     if(!ready) throw new Error('Import safety did not own all handlers');
-    const owner=JSON.parse(await ev(`(()=>{const a=window.OSCP_IMPORT_SAFETY,h=a.handlers;return JSON.stringify({session:document.getElementById('importSession').onchange===h.session,encrypted:document.getElementById('importEncrypted').onchange===h.encrypted,targets:document.getElementById('importTargets').onchange===h.targets,schema:window.OSCP_SESSION_SCHEMA_VERSION,sessionExport:sessionPayload(false).version,targetExport:targetOnlyPayload().version})})()`));
-    if(!owner.session||!owner.encrypted||!owner.targets||owner.schema!==19||owner.sessionExport!==19||owner.targetExport!==19) throw new Error('Import handler/schema ownership failed: '+JSON.stringify(owner));
+    const owner=JSON.parse(await ev(`(()=>{const a=window.OSCP_IMPORT_SAFETY,h=a.handlers;return JSON.stringify({session:document.getElementById('importSession').onchange===h.session,targets:document.getElementById('importTargets').onchange===h.targets,schema:window.OSCP_SESSION_SCHEMA_VERSION,sessionExport:sessionPayload(false).version,targetExport:targetOnlyPayload().version})})()`));
+    if(!owner.session||!owner.targets||owner.schema!==19||owner.sessionExport!==19||owner.targetExport!==19) throw new Error('Import handler/schema ownership failed: '+JSON.stringify(owner));
     const migrations=JSON.parse(await ev(`(async()=>{const fixtures=${fixturesJSON},out=[];for(const f of fixtures){await window.OSCP_IMPORT_SAFETY.restoreObject(f,'schema fixture v'+f.version);const p=sessionPayload(false);out.push({from:f.version,to:p.version,id:p.targets[0]?.id,active:p.activeTargetId})}return JSON.stringify(out)})()`));
     for(const x of migrations) {
       if(x.to!==19||x.id!==`fixture-v${x.from}`||x.active!==x.id) throw new Error('Schema fixture migration failed: '+JSON.stringify(x))
@@ -56,43 +56,10 @@ async function main(){
     if(fault.injected<1||fault.targetWrites<3||!/automatically restored/i.test(fault.error)||fault.beforeId!==fault.afterId||fault.beforeActive!==fault.afterActive||fault.persisted!==fault.beforeId||!/^before fault injection/.test(fault.snapReason||'')) throw new Error('localStorage fault rollback failed: '+JSON.stringify(fault));
     const marker=await ev(`document.getElementById('importSafetyStatus')?.textContent||''`);
     if(!/read back persisted state/i.test(marker)) throw new Error('Persistence-verification status missing');
-    // Round 1 #595: a wrong passphrase must fail in the real browser with the
-    // actionable message — at the crypto API and through the file-input UI —
-    // and must leave the live session untouched.
-    const wrongPass=JSON.parse(await ev(`(async()=>{
-      const before=sessionPayload(false);
-      const container=await encryptPayload(before,'smoke-right-pass');
-      let apiErr='';
-      try{await decryptPayload(container,'smoke-wrong-pass')}catch(e){apiErr=e.message||String(e)}
-      let okErr='';
-      try{const back=await decryptPayload(container,'smoke-right-pass');okErr=back.targets.length===before.targets.length?'restored':('count '+(back.targets.length))}catch(e){okErr='threw: '+(e.message||e)}
-      return JSON.stringify({apiErr,okErr,beforeTargets:before.targets.length});
-    })()`));
-    if(!/Wrong passphrase or corrupted backup file/.test(wrongPass.apiErr)) throw new Error('Wrong-passphrase decrypt did not throw the expected error: '+JSON.stringify(wrongPass));
-    if(wrongPass.okErr!=='restored') throw new Error('Right-passphrase decrypt did not restore: '+JSON.stringify(wrongPass));
-    const uiWrong=await ev(`(async()=>{
-      const payload=sessionPayload(false);
-      const container=await encryptPayload(payload,'smoke-right-pass');
-      const file=new File([JSON.stringify(container)],'smoke-encrypted-backup.json',{type:'application/json'});
-      const dt=new DataTransfer();dt.items.add(file);
-      const input=document.getElementById('importEncrypted');
-      input.files=dt.files;
-      document.getElementById('encPassphrase').value='smoke-wrong-pass';
-      const beforeId=sessionPayload(false).targets[0]?.id||'';
-      input.dispatchEvent(new Event('change',{bubbles:true}));
-      return JSON.stringify({beforeId});
-    })()`);
-    const wrongDialog=await waitForDialog(rpc,10000);
-    if(!wrongDialog||!/Wrong passphrase or corrupt file/.test(wrongDialog.params?.message||'')) throw new Error('Wrong-passphrase UI did not alert the actionable message: '+JSON.stringify(wrongDialog?.params||null));
-    await rpc.send('Page.handleJavaScriptDialog',{accept:true});
-    const uiWrongState=JSON.parse(await ev(`JSON.stringify({id:sessionPayload(false).targets[0]?.id||'',passCleared:document.getElementById('encPassphrase')?.value===''})`));
-    const uiWrongBefore=JSON.parse(uiWrong);
-    if(uiWrongState.id!==uiWrongBefore.beforeId) throw new Error('Wrong-passphrase attempt changed the live session: '+JSON.stringify(uiWrongState));
-    if(!uiWrongState.passCleared) throw new Error('Passphrase field was not cleared after the failed import');
     const exceptions=rpc.events.filter(e=>e.method==='Runtime.exceptionThrown');
     if(exceptions.length) throw new Error('Uncaught browser exception: '+JSON.stringify(exceptions[0].params?.exceptionDetails||{}).slice(0,1000));
     close();
-    console.log('Import safety browser gate passed:',JSON.stringify({mode:MODE,handlerIdentity:true,schemas:[1,9,16,17,18,19],orphanRepair:true,persistenceFaultRollback:true,status:true,wrongPassphrase:true}));
+    console.log('Import safety browser gate passed:',JSON.stringify({mode:MODE,handlerIdentity:true,schemas:[1,9,16,17,18,19],orphanRepair:true,persistenceFaultRollback:true,status:true}));
   }finally{
     chrome.kill();
     if(server)try{server.close()}catch(_){}

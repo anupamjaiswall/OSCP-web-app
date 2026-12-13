@@ -67,8 +67,6 @@
    "boardConfig",
    "credTested",
    "credentials",
-   "evidenceTimer",
-   "evidenceTimerLog",
    "evidenceVault",
    "examClock",
    "expertPrefs",
@@ -86,7 +84,6 @@
    "settings",
    "stuckLog",
    "submissionState",
-   "tapFeedback",
    "targets"
   ],
   "features/command-layer/command-stability.js": [

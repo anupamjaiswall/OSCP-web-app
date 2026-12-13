@@ -3,7 +3,7 @@
 This repository intentionally produces one offline `index.html`, but source changes belong under `src/` and are built into that artifact.
 
 ## File layout (restructured 29 Nov 2026 — see RESTRUCTURE-NOTES.md)
-- `src/app/`: shell — `template.html`, `core-utils.js`, `build-meta.js`, `storage-guard.js`, `state-migration.js`, `exam-freeze.js`, and the frozen `core-app.js` (never grow it; extract instead).
+- `src/app/`: shell — `template.html`, `core-utils.js`, `build-meta.js`, `storage-guard.js`, `state-migration.js`, and the frozen `core-app.js` (never grow it; extract instead).
 - `src/features/<job>/`: one folder per exam job, named by job not version, JS + CSS together (e.g. `features/exam-stuck/exam-stuck.js` + `exam-stuck.css`). Pure/shared cores that should avoid DOM and storage live here too (`features/search/search-core.js`, `features/service-router/service-router-core.js`).
 - `src/styles/`: `base.css` plus `themes/` (paper-dusk, vintage). Feature CSS lives with its feature; reference-reader comfort styles live in `src/features/reference-find/reference-comfort.css`, not under `src/styles/`.
 - `src/content/<phase>/`: deep-reference methodology fragments only; no script/style tags. Phases: `00-start-here`, `10-enumerate`, `20-access`, `30-active-directory`, `40-escalate`, `50-move`, `60-finish`. Filenames inside a phase keep their old `NN-` numbers; never renumber without updating `manifest.json` and deep links together.

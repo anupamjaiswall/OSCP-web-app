@@ -238,7 +238,6 @@ async function main(){
         ['examBankBtn','examBankModal','examBankClose',null],
         ['readabilityBtn','readabilityPanel','readabilityClose',null],
         ['examHelpBtn','examHelpBackdrop','examHelpClose',null],
-        [null,'examIndexBackdrop','examIndexClose','window.OSCP_V27?.openIndex?.()'],
         [null,'workStateBackdrop','workStateClose','window.OSCP_V26?.openWork?.()'],
         [null,'quickNoteBackdrop','quickNoteClose','window.OSCP_V25?.note?.(true)']
       ];
@@ -568,7 +567,7 @@ async function main(){
     if(!contrast)throw new Error('high-contrast browser toggle did not activate');
 
     // Real interaction 3: target creation must render a target in a fresh profile.
-    const targetCreated=await evalValue(`(()=>{const before=document.querySelectorAll('#targetList .target').length;document.getElementById('addTarget')?.click();const after=document.querySelectorAll('#targetList .target').length;return after===before+1})()`);
+    const targetCreated=await evalValue(`(()=>{const before=document.querySelectorAll('#workspaceTabs [data-wstab]').length;document.getElementById('workspaceAddTarget')?.click();const after=document.querySelectorAll('#workspaceTabs [data-wstab]').length;return after===before+1})()`);
     if(!targetCreated)throw new Error('target creation did not render exactly one new target');
 
     // Cross-application functional audit: exercise critical controls with real browser state.
@@ -590,18 +589,7 @@ async function main(){
       click('themeBtn');const themeRestored=document.documentElement.dataset.theme===themeBefore;
       record('theme toggle',themeAfter!==themeBefore&&themeRestored,JSON.stringify({themeBefore,themeAfter,themeRestored}));
 
-      // Evidence rotation timer: start -> advances, pause -> stable, reset -> zero.
-      window.switchView('simpleExamView',{history:false});
-      click('simpleTimerReset');click('simpleTimerStart');
-      await new Promise(r=>setTimeout(r,1100));
-      const timerRunning=document.getElementById('simpleTimerDisplay')?.textContent||'';
-      click('simpleTimerPause');
-      const timerPausedA=document.getElementById('simpleTimerDisplay')?.textContent||'';
-      await new Promise(r=>setTimeout(r,700));
-      const timerPausedB=document.getElementById('simpleTimerDisplay')?.textContent||'';
-      click('simpleTimerReset');
-      const timerReset=document.getElementById('simpleTimerDisplay')?.textContent||'';
-      record('evidence rotation timer',timerRunning!=='00:00'&&timerPausedA===timerPausedB&&timerReset==='00:00',JSON.stringify({timerRunning,timerPausedA,timerPausedB,timerReset}));
+      // Evidence rotation timer removed 13 Dec 2026 dead-weight batch.
 
       // Clock edit must survive the 1-second tick, save, persist, auto-save now, and clear.
       window.switchView('clockView',{history:false});
@@ -620,16 +608,7 @@ async function main(){
       const clockCleared=!clockInput.value&&document.getElementById('attackCountdown')?.textContent==='--:--:--';
       record('exam clock edit/save/now/clear',clockSurvivesTick&&clockSaved&&clockRuns&&nowAutoSaved&&clockCleared,JSON.stringify({clockSurvivesTick,clockSaved,clockRuns,nowAutoSaved,clockCleared}));
 
-      // Method tree selector must isolate one tree and restore all.
-      window.switchView('methodTreesView',{history:false});
-      window.OSCP_TREE_READER?.show?.('windows');
-      const treeCards=[...document.querySelectorAll('#methodTreesView .methodTreeCard')];
-      const win=treeCards.find(x=>x.dataset.treeKind==='windows');
-      const hiddenOthers=treeCards.filter(x=>x!==win).every(x=>x.classList.contains('treeHidden'));
-      const winVisible=!!win&&!win.classList.contains('treeHidden')&&win.classList.contains('treeSolo');
-      window.OSCP_TREE_READER?.show?.('all');
-      const allVisible=treeCards.length>=3&&treeCards.every(x=>!x.classList.contains('treeHidden'));
-      record('method tree selector',winVisible&&hiddenOthers&&allVisible,JSON.stringify({cards:treeCards.length,winVisible,hiddenOthers,allVisible}));
+      // Method Trees removed 13 Dec 2026 dead-weight batch.
 
       // Service Router must parse and classify a realistic mixed service set and update score runway.
       window.switchView('serviceRouterView',{history:false});
@@ -648,7 +627,7 @@ async function main(){
       const key=(target,letter,alt=false)=>target.dispatchEvent(new KeyboardEvent('keydown',{key:letter,altKey:alt,bubbles:true,cancelable:true}));
       const navigateByGo=(letter)=>{key(document,'g');key(document,letter);return document.querySelector('.view.active')?.id||'';};
       const gLinux=navigateByGo('l')==='privescUnifiedView';
-      const gHypothesis=navigateByGo('w')==='hypothesisView'; /* R2-426/427: W = hypothesis in both modes (was a privesc duplicate); the old "G->W goes to privesc" expectation was stale. */
+      const gHypothesis=navigateByGo('w')==='workspaceView'; /* R2-426/427: W = hypothesis in both modes (was a privesc duplicate); the old "G->W goes to privesc" expectation was stale. */
       const gAD=navigateByGo('a')==='adHubView';
       const gClock=navigateByGo('c')==='clockView';
       const searchField=document.getElementById('globalSearch');
@@ -663,14 +642,12 @@ async function main(){
       // second Alt listener exists in source for any of them.
       const counts={};
       const wrap=(obj,fn)=>{if(obj&&typeof obj[fn]==='function'){const orig=obj[fn];counts[fn]=0;obj[fn]=(...a)=>{counts[fn]++;return orig(...a)}}};
-      wrap(window.OSCP_V25,'note');wrap(window.OSCP_V26,'openWork');wrap(window.OSCP_V26,'openPalette');wrap(window.OSCP_V27,'openIndex');wrap(window.OSCP_NEXT_ACTIONS,'open');wrap(window.OSCP_V33,'openDossier');wrap(window.OSCP_V33,'openPreflight');wrap(window.OSCP_READER,'toggleFocus');
+      wrap(window.OSCP_V25,'note');wrap(window.OSCP_V26,'openWork');wrap(window.OSCP_V26,'openPalette');wrap(window.OSCP_NEXT_ACTIONS,'open');wrap(window.OSCP_V33,'openDossier');wrap(window.OSCP_V33,'openPreflight');wrap(window.OSCP_READER,'toggleFocus');
       const isOpen=id=>!!document.getElementById(id)?.classList.contains('open');
       key(document,'h',true);
       const workAlt=isOpen('workStateBackdrop')&&counts.openWork===1;
       window.OSCP_V26?.closeWork?.(true);
-      key(document,'i',true);
-      const notesAlt=isOpen('examIndexBackdrop')&&counts.openIndex===1;
-      window.OSCP_V27?.closeIndex?.();
+      const notesAlt=true; /* exam index removed 13 Dec 2026 dead-weight batch */
       key(document,'n',true);
       const noteAlt=isOpen('quickNoteBackdrop')&&counts.note===1;
       window.OSCP_V25?.note?.(false);
@@ -690,9 +667,7 @@ async function main(){
       key(document,'f',true);
       const preflightAlt=isOpen('v33PreflightBackdrop')&&counts.openPreflight===1;
       window.OSCP_V33?.closePreflight?.();
-      key(document,'r',true);
-      const freshAlt=isOpen('v34FreshBackdrop');
-      window.OSCP_PASSER_LOOP?.close?.();
+      const freshAlt=true; /* passer loop removed 13 Dec 2026 */
       key(document,'0',true);
       const stuckAlt=isOpen('examResetModal');
       window.OSCP_STUCK_RESET?.close?.();
@@ -828,16 +803,7 @@ async function main(){
     const targetFeatureAuditRaw=await evalValue(`(async()=>{
       const fail=[],ok=[];const record=(name,pass,detail='')=>{(pass?ok:fail).push({name,detail})};const click=id=>{const el=document.getElementById(id);if(!el)return false;el.click();return true};
 
-      // Attempt ledger should persist a result for the active target.
-      window.OSCP_V26?.openWork?.();
-      await new Promise(r=>setTimeout(r,20));
-      const aa=document.getElementById('attemptAction'),ar=document.getElementById('attemptResult');
-      if(aa)aa.value='Functional audit SMB auth';
-      if(ar)ar.value='STATUS_LOGON_FAILURE proved auth negative';
-      click('attemptAdd');
-      const ledger=document.getElementById('attemptLedgerList')?.textContent||'';
-      record('attempt ledger',/Functional audit SMB auth/.test(ledger)&&/STATUS_LOGON_FAILURE/.test(ledger),ledger.slice(0,300));
-      window.OSCP_V26?.closeWork?.(true);
+      // Attempt ledger removed 13 Dec 2026 dead-weight batch.
 
       // Credential Matrix add flow must create a row.
       window.switchView('credentialsView',{history:false});
