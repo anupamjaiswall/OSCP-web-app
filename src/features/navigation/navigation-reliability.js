@@ -1148,12 +1148,12 @@
       const text=step.textContent||'';
       const btn=step.querySelector('button');
       if(!btn)return;
-      if(/Pivot, transfer, execution/.test(text)&&!step.querySelector('[data-oscp-move-patched]')){
+      if(/Pivot, transfer, execution/.test(text)&&!step.querySelector('[data-oscp-move-patched]')&&!/Pivot & transfer/.test(btn.textContent)){
         btn.textContent='Pivot & transfer →';
         btn.onclick=()=>{try{switchView('referenceView');openRef('ref-14-2-modern-pivot-tool-selection')}catch(e){}};
         mark(step);step.dataset.oscpMovePatched='1';
       }
-      if(/Web, credentials, shells/.test(text)&&!step.querySelector('[data-oscp-access-patched]')){
+      if(/Web, credentials, shells/.test(text)&&!step.querySelector('[data-oscp-access-patched]')&&!/Web access/.test(btn.textContent)){
         btn.textContent='Web access →';
         btn.onclick=()=>{try{switchView('referenceView');openRef('ref-6-1-web-pentest-methodology-full-checklist')}catch(e){}};
         const second=document.createElement('button');second.type='button';second.className='btn';
@@ -1168,7 +1168,7 @@
     if(srH1&&/Service-First Router/.test(srH1.textContent)){srH1.childNodes[0].textContent='Service Router ';mark(srH1);}
     /* #449: drop the stale "V21" tag and use phase order in the title. */
     const mtH1=document.querySelector('#methodTreesView h1');
-    if(mtH1&&/Method Trees/.test(mtH1.textContent)){
+    if(mtH1&&/Method Trees/.test(mtH1.textContent)&&(/Windows \/ Linux/.test(mtH1.textContent)||mtH1.querySelector('.chip'))){
       const chip=mtH1.querySelector('.chip');if(chip)chip.remove();
       mtH1.childNodes[0].textContent='Linux / Windows / AD Method Trees ';mark(mtH1);
     }

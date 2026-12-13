@@ -52,11 +52,17 @@ function safeStoredArray(key){
  console.warn('[OSCP] Ignoring wrong-shaped saved array:',key);
  return [];
 }
-function safeStoredRecord(key,fallback={}){
+function safeStoredRecord(key,fallback={},opts){
+ /* 13 Dec 2026: an absent key is not wrong-shaped. safeStoredRecord(key,null)
+    used to warn on every fresh profile (renderSubmission restore check)
+    because the null fallback itself failed the object test. */
+ try{const raw=localStorage.getItem(key);if(raw===null||raw==='')return fallback}catch(_){}
  const value=safeStoredJSON(key,fallback);
  if(value&&typeof value==='object'&&!Array.isArray(value))return value;
- if(!window.__OSCP_CORRUPT_STORAGE__.includes(key+':shape'))window.__OSCP_CORRUPT_STORAGE__.push(key+':shape');
- console.warn('[OSCP] Ignoring wrong-shaped saved object:',key);
+ if(!(opts&&opts.quiet)){
+  if(!window.__OSCP_CORRUPT_STORAGE__.includes(key+':shape'))window.__OSCP_CORRUPT_STORAGE__.push(key+':shape');
+  console.warn('[OSCP] Ignoring wrong-shaped saved object:',key);
+ }
  return fallback;
 }
 let __oscpStorageWriteWarned=false;

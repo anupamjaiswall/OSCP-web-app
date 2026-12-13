@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:dadc7125a3351320c23a1f460468ef51d8965d325fe4fd707298b89f351e1401 -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:395d00c1641bd7f3dc13464d0a93eb0e1d0d9cd8fbafa5317d0fbe1acafe311d -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -27,8 +27,8 @@ These files are **inlined** into the single-file `index.html` download (static i
 
 | File | Scope | Size |
 |---|---|---|
-| `src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html` | BloodHound ACL abuse — all edges (full reference) | 549,569 bytes |
-| `src/content/30-active-directory/ad-commands-quick-reference.html` | AD commands quick reference (full reference) | 140,726 bytes |
+| `src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html` | BloodHound ACL abuse — all edges (full reference) | 549,619 bytes |
+| `src/content/30-active-directory/ad-commands-quick-reference.html` | AD commands quick reference (full reference) | 140,805 bytes |
 
 ## Template-inline content (roast #451)
 
@@ -37,7 +37,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 17,061 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 181,622 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 181,592 bytes |
 
 ## Size notes (roast #43/#44)
 

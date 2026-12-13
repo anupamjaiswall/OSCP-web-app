@@ -267,6 +267,24 @@ test('report review flag does not contaminate exported report markdown',()=>{con
 
 test('target deletion snapshots first and repairs active-target state',()=>{const src=read('src/app/core-app.js');const p=src.indexOf("el.querySelector('.delTarget').onclick");const block=src.slice(p,p+2200);ok(block.includes("snapshotNow('before target delete: '+label)"));ok(block.indexOf("snapshotNow('before target delete: '+label)")<block.indexOf('targets=targets.filter'));ok(block.includes("if(activeTargetId===id)activeTargetId=targets[0]?.id||''"));ok(block.includes('renderAllV7()'));ok(block.includes('Recovery snapshot retained'))});
 
+test('runtime error chip counts this session only, deduped, retained clues expire',()=>{
+ /* 13 Dec 2026: user saw "14 runtime errors" in the top bar — every error
+    ever retained in the profile, duplicates included, presented as current.
+    The chip must count distinct errors from this session only; the retained
+    list stays in Session diagnostics and expires after 14 days. */
+ const d=read('src/features/diagnostics/runtime-diagnostics.js');
+ ok(d.includes('const sessionKeys=new Set()')&&d.includes('function sessionErrorCount()'),'session-scoped error tracking exists');
+ ok(d.includes('const n=sessionErrorCount();chip.hidden=!n'),'chip counts this session only, not retained history');
+ ok(d.includes('existing.count=(+existing.count||1)+1'),'identical errors dedupe with a repeat count');
+ ok(d.includes('MAX_AGE_MS=14*24*60*60*1000')&&d.includes('+e.at>cutoff'),'retained errors expire after 14 days');
+ ok(d.includes("record('resource'"),'resource-load failures are labelled with what failed, not unknown');
+ const g=read('src/app/storage-guard.js');
+ ok(g.includes("if(raw===null||raw==='')return fallback"),'absent storage key is not wrong-shaped (no fresh-profile warning)');
+ ok(read('src/features/command-layer/command-stability.js').includes('{quiet:true}'),'shape self-test does not warn in the console');
+ const nav=read('src/features/navigation/navigation-reliability.js'),tpl=read('src/app/template.html');
+ ok(tpl.includes('<h1>Linux / Windows / AD Method Trees</h1>')&&!tpl.includes('chip">V21'),'method trees heading fixed in template, stale V21 chip gone');
+ ok(nav.includes('!/Pivot & transfer/.test(btn.textContent)')&&nav.includes('!/Web access/.test(btn.textContent)'),'drift patches only fire when the template actually needs them');
+});
 test('static parser diagnostics cover major UI regions',()=>{const t=read('src/app/template.html'),s=read('tools/smoke/browser-smoke.mjs');for(const x of ['body-start','pre-main','workspace','reports','settings','ui-complete'])ok(t.includes("__OSCP_PARSE_STAGE__='"+x+"'"),x);ok(s.includes('parseStage:window.__OSCP_PARSE_STAGE__'))});
 
 test('boot-stage diagnostics cover all inline startup modules',()=>{const t=read('src/app/template.html'),s=read('tools/smoke/browser-smoke.mjs');ok(t.includes("window.__OSCP_BOOT_STAGE__='start'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='06-core-app'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='29-exam-integration'"));ok(t.includes("window.__OSCP_BOOT_STAGE__='complete-scripts'"));ok(s.includes("stage:window.__OSCP_BOOT_STAGE__"))});
@@ -458,19 +476,19 @@ test('readable day/night theme maintains AA text contrast and safe reference wid
  const reader=read('src/features/reference-find/reference-reader.js');
  const rules=parseCssRules(css);
  for(const [label,fgSel,bgSel,fg,bg] of [
-  ['app text','body','body','#e9f0ee','#131c25'],
-  ['app muted','var(--muted)','body','#b6c7d1','#131c25'],
-  ['navigation','.navbtn','.side','#c3d2d6','#17222b'],
-  ['active nav','#referenceView .refReaderLink.active','#referenceView .refReaderLink.active','#e1f2ec','#264843'],
+  ['app text','body','body','#e8e9eb','#16181b'],
+  ['app muted','var(--muted)','body','#b3b6bc','#16181b'],
+  ['navigation','.navbtn','.side','#a7abb3','#1b1d21'],
+  ['active nav','#referenceView .refReaderLink.active','#referenceView .refReaderLink.active','#e6edf5','#2b3542'],
   ['paper body','#referenceView .reference','#referenceView .reference','#20323b','#ecf0eb'],
   ['paper summary','#referenceView .reference summary','#referenceView .reference','#225065','#ecf0eb'],
   ['paper link','#referenceView .reference a','#referenceView .reference','#165974','#ecf0eb'],
   ['paper inline code','#referenceView .reference :not(pre)>code','#referenceView .reference :not(pre)>code','#284958','#e2ebe6'],
-  ['night body','html[data-theme="dusk"] #referenceView .reference#referenceRoot','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#e5efed','#1e2b34'],
-  ['night summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#d5e8e2','#1e2b34'],
-  ['night link','html[data-theme="dusk"] #referenceView .reference#referenceRoot a','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#a1ddda','#1e2b34'],
-  ['terminal','pre','pre','#e3edef','#14212b'],
-  ['copy','.copybtn','.copybtn','#e8f2ee','#344752'],
+  ['night body','html[data-theme="dusk"] #referenceView .reference#referenceRoot','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#e6e7ea','#1a1c20'],
+  ['night summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#dde0e4','#1a1c20'],
+  ['night link','html[data-theme="dusk"] #referenceView .reference#referenceRoot a','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#9db8d2','#1a1c20'],
+  ['terminal','pre','pre','#e6e7ea','#121418'],
+  ['copy','.copybtn','.copybtn','#e8e9eb','#2e3138'],
   ['find highlight','#referenceView .reference mark.refFindMark','#referenceView .reference mark.refFindMark','#162a35','#fce8a2'],
  ]){
    const eff=cssEffective(rules,'body',fgSel,bgSel);
@@ -491,6 +509,11 @@ test('readable day/night theme maintains AA text contrast and safe reference wid
 test('reference reader prevents character-wide word wrapping',()=>{
  const css=read('src/features/reference-find/reference-comfort.css')+read('src/features/reference-find/reference-comfort-light.css');
  ok(css.includes('grid-template-columns:minmax(0,1fr)'),'sidebar quick buttons must stack');
+ /* 13 Dec 2026 neutral dark: dusk surfaces must not be green/teal-tinted.
+    The old teal palette (#131c25 body, #a5ddd6 accent, #1e2b34 reference)
+    must not return in the dark layers. */
+ for(const stale of ['#131c25','#a5ddd6','#1e2b34','#264843','#2c453f','#8fb7a6'])ok(!css.includes(stale)&&!read('src/styles/themes/paper-dusk.css').includes(stale),'green/teal dark colour must stay gone: '+stale);
+ ok(read('src/styles/themes/paper-dusk.css').includes('--bg:#16181b')&&read('src/styles/themes/paper-dusk.css').includes('--accent:#9db8d2'),'dusk variables are neutral dark with muted blue-grey accent');
  ok(!css.includes('repeat(3,minmax(0,1fr))'),'three tiny columns break labels into one-character lines');
  ok(!css.includes('max-width:95ch'),'remove unneeded prose width clamp');
  ok(css.includes('grid-template-columns:minmax(220px,260px) minmax(0,1fr)'),'article must have shrinkable grid column');
@@ -1353,7 +1376,7 @@ test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
   eq(q.maxBaseCssBytes,Buffer.byteLength(read('src/styles/base.css')),'maxBaseCssBytes must equal measured base.css');
   eq(q.maxBaseLayersCssBytes,Buffer.byteLength(read('src/styles/base-layers.css')),'maxBaseLayersCssBytes must equal measured base-layers.css (R2 #717 split, 2 Dec 2026)');
   const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
-  eq(themes,73752,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface)');
+  eq(themes,73817,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css)');
   eq(q.maxThemeBytes-themes,9,'theme headroom must be 9 bytes (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
 });
 test('legacy migration blocks are deleted, state-migration.js is the only path (roast #476)',()=>{
