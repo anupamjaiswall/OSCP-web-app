@@ -15,6 +15,7 @@
 #referenceView .refReaderLink{display:block;width:100%;text-align:left;appearance:none;border:0;border-radius:6px;background:transparent;padding:7px 10px;font-size:12px;line-height:1.35;color:#c1cad7;cursor:pointer;overflow-wrap:anywhere}
 #referenceView .refReaderLink:hover,#referenceView .refReaderLink:focus-visible{color:white;background:#243a4a;outline:1px solid #486279}
 #referenceView .refReaderLink.active{background:#143c3b;color:#a5efdd;border-left:3px solid #59d5bd;padding-left:7px}
+#referenceView .refReaderHeadingLink{font-weight:750;margin-top:6px}
 #referenceView .refReaderLink[hidden],#referenceView .refReaderGroup[hidden]{display:none}
 #referenceView .refReaderArticleCol{min-width:0}
 #referenceView .refReaderArticleCol .reference{max-width:none;margin:0}

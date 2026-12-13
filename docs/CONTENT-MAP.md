@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:5ad98309885cc80ac210b1b785b5d8935b094cab22522cb3b79dd8c9e1e18577 -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:e39f7f2b47f10c2a9364ee64049b167869cac3e6529c95ceb1e583bb6a3b7588 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -9,13 +9,13 @@
 | `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (43,854 bytes) |
 | `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,896 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (124,217 bytes) |
-| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (94,795 bytes) |
-| `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (84,636 bytes) |
+| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (94,796 bytes) |
+| `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (84,637 bytes) |
 | `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (14,330 bytes) |
 | `40-escalate/06-privilege-escalation.html` | Escalate — privilege escalation | Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index (170,465 bytes) |
-| `50-move/07-pivot-transfer-execution.html` | Move — pivot, transfer, execution | Pivot, transfer and execution — lateral movement (41,226 bytes) |
+| `50-move/07-pivot-transfer-execution.html` | Move — pivot, transfer, execution | Pivot, transfer and execution — lateral movement (41,222 bytes) |
 | `60-finish/09-reporting-exam-references.html` | Finish — reporting, evidence, online resources | Reporting and documentation, exam references (52,155 bytes) |
-| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (19,475 bytes) |
+| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (19,470 bytes) |
 
 ## Inlined into index.html — AD reference pages
 
@@ -33,7 +33,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 17,061 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 139,881 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 139,952 bytes |
 
 ## Size notes (roast #43/#44)
 
