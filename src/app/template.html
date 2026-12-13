@@ -843,14 +843,13 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
   <button class="btn primary" id="refReaderFullscreen" type="button" aria-pressed="false">⛶ Full screen</button>
   <button class="btn" id="refReaderTheme" type="button" hidden aria-hidden="true" tabindex="-1" aria-pressed="false" title="Switch daytime/nighttime reference colours">☾ Night notes</button>
   <button class="btn" id="refReaderExit" type="button">Exit to app</button>
-  <button class="btn" id="collapseDetails" type="button">Collapse all</button>
-  <button class="btn" id="expandDetails" type="button">Expand all</button>
  </div>
 </div>
 <div class="refReaderCanvas">
  <aside class="refReaderTocWrap" id="refReaderTocWrap" aria-label="Full reference left navigation">
   <div class="refReaderTocHeader">Reference index <span id="refReaderCount">Loading…</span></div>
   <div class="row"><input id="refReaderFilter" type="search" autocomplete="off" aria-label="Filter reference sections" placeholder="Filter sections: tmux, AD, nmap…" style="flex:1"><button class="btn" id="refReaderClear" type="button" aria-label="Clear index filter">×</button></div>
+  <div class="row" style="margin:6px 0"><button class="btn" id="collapseDetails" type="button" style="flex:1">Collapse all</button><button class="btn" id="expandDetails" type="button" style="flex:1">Expand all</button></div>
   <div class="refReaderQuick"><button class="btn" id="refReaderStart" type="button">Start here</button><button class="btn" id="refReaderPre" type="button">Setup</button><button class="btn" id="refReaderDuring" type="button">During exam</button></div>
   <nav id="refReaderToc" aria-label="Reference section tree"><span class="tiny">The offline reference index loads automatically.</span></nav>
   <div class="tiny">Select a heading to jump directly. The main app navigation remains unchanged.</div>

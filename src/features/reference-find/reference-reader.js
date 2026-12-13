@@ -87,30 +87,33 @@
    b.title=title;b.addEventListener('click',()=>jump(anchor));
    return b;
  }
+ /* 13 Dec 2026: index groups by exam phase (was one group per <h2>, 45 groups);
+    entry order inside a phase follows content order; anchors unchanged. */
+ const PHASES=['Setup — Start here','Enumerate','Access — web, credentials, shells','Active Directory (40 points)','Escalate — privilege escalation','Move — pivot, transfer, execution','Finish — reporting, evidence, online resources'];
+ function phaseOf(anchor){
+   if(/^ref-(preface|exam-format|v19|read-this|bank-points|technical-incident|mutation|2026-exam-rules|v5-|table-of-contents|variables|c\d|0-|1-|appendix-a|exam-)/.test(anchor))return 0;
+   if(/^ref-[2-5]-/.test(anchor))return 1;
+   if(/^ref-[6-8]-/.test(anchor)||anchor==='ref-appendix-2026-cve-triage')return 2;
+   if(/^ref-9-/.test(anchor))return 3;
+   if(anchor==='ref-post-shell-enumeration'||/^ref-1[0-3]-/.test(anchor))return 4;
+   if(/^ref-1[4-6]-/.test(anchor))return 5;
+   return 6;
+ }
  function build(){
    if(!window.OSCP_REFERENCE_READY||!root.querySelector('h2[id]'))return false;
    toc.replaceChildren();entries=[];allGroups=[];
-   const headings=[...root.querySelectorAll('h2[id], details[id]')];
-   let group=null,count=0;
-   for(const node of headings){
-     if(node.matches('h2[id]')){
-       group=document.createElement('details');group.className='refReaderGroup';group.open=count<3;
-       const sum=document.createElement('summary');sum.textContent=(node.textContent||'Section').trim().slice(0,88);group.append(sum);
-       toc.append(group);allGroups.push(group);count++;
-       const anchor=node.id;
-       const headingLink=makeButton(anchor,'↳ Open section','refReaderHeadingLink');
-       group.append(headingLink);
-       entries.push({anchor,group,button:headingLink,top:true,text:sum.textContent.toLowerCase()});
-     }else if(node.matches('details[id]')){
-       if(!group){
-         group=document.createElement('details');group.className='refReaderGroup';group.open=true;
-         const sum=document.createElement('summary');sum.textContent='Reference';group.append(sum);
-         toc.append(group);allGroups.push(group);
-       }
-       const title=(node.querySelector(':scope > summary')?.textContent||node.id).replace(/\s+/g,' ').trim();
-       const btn=makeButton(node.id,title);
-       group.append(btn);entries.push({anchor:node.id,group,button:btn,text:title.toLowerCase(),top:false});
-     }
+   const groups=PHASES.map((title,i)=>{
+     const group=document.createElement('details');group.className='refReaderGroup';group.open=i===0;
+     const sum=document.createElement('summary');sum.textContent=title;group.append(sum);
+     toc.append(group);allGroups.push(group);return group;
+   });
+   for(const node of root.querySelectorAll('h2[id], details[id]')){
+     const isHeading=node.matches('h2[id]');
+     const title=(isHeading?(node.textContent||'Section'):(node.querySelector(':scope > summary')?.textContent||node.id)).replace(/\s+/g,' ').trim();
+     const group=groups[phaseOf(node.id)];
+     const btn=makeButton(node.id,title,isHeading?'refReaderHeadingLink':'');
+     group.append(btn);
+     entries.push({anchor:node.id,group,button:btn,top:isHeading,text:(PHASES[phaseOf(node.id)]+' '+title).toLowerCase()});
    }
    built=!!entries.length;
    $('refReaderCount').textContent=entries.length+' sections';

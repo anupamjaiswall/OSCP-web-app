@@ -843,14 +843,13 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
   <button class="btn primary" id="refReaderFullscreen" type="button" aria-pressed="false">⛶ Full screen</button>
   <button class="btn" id="refReaderTheme" type="button" hidden aria-hidden="true" tabindex="-1" aria-pressed="false" title="Daytime/nighttime reference colours switch karo">☾ Night notes</button>
   <button class="btn" id="refReaderExit" type="button">App par wapas jao</button>
-  <button class="btn" id="collapseDetails" type="button">Sab collapse karo</button>
-  <button class="btn" id="expandDetails" type="button">Sab expand karo</button>
  </div>
 </div>
 <div class="refReaderCanvas">
  <aside class="refReaderTocWrap" id="refReaderTocWrap" aria-label="Full reference left navigation">
   <div class="refReaderTocHeader">Reference index <span id="refReaderCount">Load ho raha hai…</span></div>
   <div class="row"><input id="refReaderFilter" type="search" autocomplete="off" aria-label="Reference sections filter karo" placeholder="Sections filter karo: tmux, AD, nmap…" style="flex:1"><button class="btn" id="refReaderClear" type="button" aria-label="Index filter saaf karo">×</button></div>
+  <div class="row" style="margin:6px 0"><button class="btn" id="collapseDetails" type="button" style="flex:1">Sab collapse karo</button><button class="btn" id="expandDetails" type="button" style="flex:1">Sab expand karo</button></div>
   <div class="refReaderQuick"><button class="btn" id="refReaderStart" type="button">Yahan se shuru karo</button><button class="btn" id="refReaderPre" type="button">Setup</button><button class="btn" id="refReaderDuring" type="button">Exam ke dauraan</button></div>
   <nav id="refReaderToc" aria-label="Reference section tree"><span class="tiny">Offline reference index automatically load hota hai.</span></nav>
   <div class="tiny">Seedha jump karne ke liye heading select karo. Main app navigation unchanged rehta hai.</div>

@@ -118,3 +118,15 @@ html[data-theme="dusk"] #referenceView .reference#referenceRoot .refExamQuicksta
     colour was unified to #172127 — deleted as duplicates, not moved. */
 }
 
+
+/* 13 Dec 2026 minimisation (user: some things in Full Reference can be
+   minimised): long code/table blocks scroll inside a capped box instead
+   of stretching the page (outside-details <pre> alone measured ~12.5k px
+   of the ~46k px initial reference height); big index/quickstart divs
+   cap the same way; details boxes sit tighter. Content, search, copy
+   and anchors unchanged; print uncaps everything. */
+#referenceView .reference pre{max-height:360px;overflow:auto}
+#referenceView .reference table{display:block;max-height:440px;overflow:auto}
+#referenceView .reference :is(.refExamQuickstart,.privescUnifiedIndex){max-height:520px;overflow:auto}
+#referenceView .reference details{padding:8px 11px;margin:6px 0}
+@media print{#referenceView .reference pre,#referenceView .reference table,#referenceView .reference :is(.refExamQuickstart,.privescUnifiedIndex){max-height:none;overflow:visible}}
