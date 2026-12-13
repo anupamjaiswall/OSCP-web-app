@@ -761,6 +761,8 @@ nxc smb $IP --shares -u '' -p ''
 nxc smb $IP --shares -u 'guest' -p ''
 
 # ── SHARES SE CONNECT KARO ──
+# -p trap: smbclient me bhi -p PORT hai, password nahi (upar nxc/smbmap -p se alag) —
+# password -U '$USER%$PASS' me % ke baad jata hai, ya prompt par do.
 smbclient //$IP/SHARE -N
 smbclient "//$IP/SHARE" -U "user"           # password prompt
 smbclient "//$IP/SHARE" -U "domain\\user"   # password prompt
@@ -914,6 +916,10 @@ rpcinfo -p $IP
 nmap --script rpcinfo -p111 $IP
 
 # ── RPCCLIENT (135) ──
+# WARNING: yahan -p PORT hai, password nahi — `rpcclient -p $IP` IP ko port ki value
+# bana leta hai, host bachta hi nahi, aur usage print ho jata hai. (upar rpcinfo -p $IP alag tool hai.)
+# Password -U me jata hai: rpcclient -U "$DOMAIN/$USER%$PASS" $IP
+# Port wala form sirf: rpcclient -p 445 -U "" -N $IP   # host aakhir me
 rpcclient -U "" -N $IP         # Null session
 # Gate: modern Windows (RestrictAnonymous=1, Server 2003 SP1 se default) anonymous
 # SAM enumeration rokta hai — agar null session fail ho to neeche authenticated form se dobara chalao,
