@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:6eff71bc53337ce37c9183b403e0ef43e79834b5b0fcfa5dae22cbec05cc6fdf -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:acff5e4d2f6545fa5786695979aa23bcac514adf49a6a98570430e04939b95c8 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -8,7 +8,6 @@
 |---|---|---|
 | `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (43,854 bytes) |
 | `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,906 bytes) |
-| `00-start-here/hinglish-me-seekho.html` | Setup — Start here | Hinglish me Seekho — poora exam methodology Roman Hinglish me (study page; commands English, baaki pages se exact) (11,902 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (123,803 bytes) |
 | `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (94,757 bytes) |
 | `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (84,642 bytes) |
