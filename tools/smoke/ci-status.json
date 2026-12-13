@@ -3,11 +3,11 @@
  "checkedAt": "2026-12-13",
  "source": "ci-workflow",
  "workflow": ".github/workflows/ci.yml",
- "runId": "49095156433",
- "sha": "b03236accaa5b22bba5dde74b4514bd507b590f5",
+ "runId": "49096915648",
+ "sha": "6aaed6db63f13d96a4092f01658630c24b4c18fa",
  "lastKnownRun": {
-  "runId": "49095156433",
-  "sha": "b03236accaa5b22bba5dde74b4514bd507b590f5",
+  "runId": "49096915648",
+  "sha": "6aaed6db63f13d96a4092f01658630c24b4c18fa",
   "date": "2026-12-13"
  },
  "reason": "Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.",
