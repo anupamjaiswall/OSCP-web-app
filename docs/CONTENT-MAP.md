@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:366aa550bf2c942ee266487859c1b881d808c272eb5f3cf8fe3b787061db3456 -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:5ad98309885cc80ac210b1b785b5d8935b094cab22522cb3b79dd8c9e1e18577 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 

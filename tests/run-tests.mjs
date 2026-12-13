@@ -302,19 +302,19 @@ test('readable day/night theme maintains AA text contrast and safe reference wid
  const reader=read('src/features/reference-find/reference-reader.js');
  const rules=parseCssRules(css);
  for(const [label,fgSel,bgSel,fg,bg] of [
-  ['app text','body','body','#e8e9eb','#000000'],
-  ['app muted','var(--muted)','body','#b3b6bc','#000000'],
+  ['app text','body','body','#d6d8db','#000000'],
+  ['app muted','var(--muted)','body','#a8adb4','#000000'],
   ['navigation','.navbtn','.side','#a7abb3','#050506'],
-  ['active nav','#referenceView .refReaderLink.active','#referenceView .refReaderLink.active','#e6edf5','#16202c'],
+  ['active nav','#referenceView .refReaderLink.active','#referenceView .refReaderLink.active','#d7e0ea','#16202c'],
   ['paper body','#referenceView .reference','#referenceView .reference','#20323b','#ecf0eb'],
   ['paper summary','#referenceView .reference summary','#referenceView .reference','#225065','#ecf0eb'],
   ['paper link','#referenceView .reference a','#referenceView .reference','#165974','#ecf0eb'],
   ['paper inline code','#referenceView .reference :not(pre)>code','#referenceView .reference :not(pre)>code','#284958','#e2ebe6'],
-  ['night body','html[data-theme="dusk"] #referenceView .reference#referenceRoot','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#e6e7ea','#000000'],
-  ['night summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#dde0e4','#000000'],
-  ['night link','html[data-theme="dusk"] #referenceView .reference#referenceRoot a','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#9db8d2','#000000'],
-  ['terminal','pre','pre','#e6e7ea','#000000'],
-  ['copy','.copybtn','.copybtn','#e8e9eb','#0d0d0f'],
+  ['night body','html[data-theme="dusk"] #referenceView .reference#referenceRoot','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#d6d8db','#000000'],
+  ['night summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#cfd2d6','#000000'],
+  ['night link','html[data-theme="dusk"] #referenceView .reference#referenceRoot a','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#93aec9','#000000'],
+  ['terminal','pre','pre','#d6d8db','#000000'],
+  ['copy','.copybtn','.copybtn','#d6d8db','#0d0d0f'],
   ['find highlight','#referenceView .reference mark.refFindMark','#referenceView .reference mark.refFindMark','#162a35','#fce8a2'],
  ]){
    const eff=cssEffective(rules,'body',fgSel,bgSel);
@@ -339,7 +339,7 @@ test('reference reader prevents character-wide word wrapping',()=>{
     #000000 and surfaces near-black; the old teal palette (#131c25 body,
     #a5ddd6 accent, #1e2b34 reference) must not return in dark layers. */
  for(const stale of ['#131c25','#a5ddd6','#1e2b34','#264843','#2c453f','#8fb7a6'])ok(!css.includes(stale)&&!read('src/styles/themes/paper-dusk.css').includes(stale),'green/teal dark colour must stay gone: '+stale);
- ok(read('src/styles/themes/paper-dusk.css').includes('--bg:#000000')&&read('src/styles/themes/paper-dusk.css').includes('--panel:#0a0a0b')&&read('src/styles/themes/paper-dusk.css').includes('--accent:#9db8d2'),'dusk variables are pure OLED black with muted blue-grey accent');
+ ok(read('src/styles/themes/paper-dusk.css').includes('--bg:#000000')&&read('src/styles/themes/paper-dusk.css').includes('--panel:#0a0a0b')&&read('src/styles/themes/paper-dusk.css').includes('--accent:#93aec9'),'dusk variables are pure OLED black, softened text, muted blue-grey accent');
  ok(!css.includes('repeat(3,minmax(0,1fr))'),'three tiny columns break labels into one-character lines');
  ok(!css.includes('max-width:95ch'),'remove unneeded prose width clamp');
  ok(css.includes('grid-template-columns:minmax(220px,260px) minmax(0,1fr)'),'article must have shrinkable grid column');
@@ -1200,7 +1200,7 @@ test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
   eq(q.maxBaseCssBytes,Buffer.byteLength(read('src/styles/base.css')),'maxBaseCssBytes must equal measured base.css');
   eq(q.maxBaseLayersCssBytes,Buffer.byteLength(read('src/styles/base-layers.css')),'maxBaseLayersCssBytes must equal measured base-layers.css (R2 #717 split, 2 Dec 2026)');
   const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
-  eq(themes,75347,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css)');
+  eq(themes,75222,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css; 75222 after the same-day OLED text/border softening, comment trim only, hex values same length)');
   eq(q.maxThemeBytes-themes,0,'theme headroom must be 0 bytes after 13 Dec 2026 dead-weight ratchet re-baseline (was 9 (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
 });
 test('legacy migration blocks are deleted, state-migration.js is the only path (roast #476)',()=>{
