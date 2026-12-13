@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:acff5e4d2f6545fa5786695979aa23bcac514adf49a6a98570430e04939b95c8 -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:fc5c74741c90f29828a3c4f998b8b17b84d3fd750ba90ef1f296bc97e36cfe63 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -8,11 +8,11 @@
 |---|---|---|
 | `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (43,854 bytes) |
 | `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,906 bytes) |
-| `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (123,803 bytes) |
+| `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (123,764 bytes) |
 | `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (94,757 bytes) |
-| `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (84,642 bytes) |
+| `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (84,636 bytes) |
 | `30-active-directory/ad-cheat-sheet.html` | Active Directory (40 points) | AD cheat sheet, condensed — winning line, 14 edge plans, Kerberoast/AS-REP, credential and Rubeus routes, LAPS/gMSA/DCSync, rollback (11,803 bytes) |
-| `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (14,272 bytes) |
+| `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (14,330 bytes) |
 | `40-escalate/06-privilege-escalation.html` | Escalate — privilege escalation | Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index (170,465 bytes) |
 | `50-move/07-pivot-transfer-execution.html` | Move — pivot, transfer, execution | Pivot, transfer and execution — lateral movement (41,226 bytes) |
 | `50-move/08-buffer-overflow.html` | Move — pivot, transfer, execution | Buffer overflow, Windows x86 — reference only, no standalone BOF machine in the current exam (16,282 bytes) |
@@ -43,7 +43,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 
 - Reference payload (manifest content, source bytes): the largest driver of artifact size — review content by bytes, not by section.
 - Most lopsided fragments: `40-escalate/06-privilege-escalation.html` (170,465 bytes) vs `60-finish/10-penelope-shell-handler.html` (3,055 bytes), a 55.8× spread. Do not add to `40-escalate/06-privilege-escalation.html` without a size check; splitting it is a content decision (roast #44).
-- `40-escalate/06-privilege-escalation.html` (170,465 bytes) vs `40-escalate/05-post-exploitation.html` (14,272 bytes).
+- `40-escalate/06-privilege-escalation.html` (170,465 bytes) vs `40-escalate/05-post-exploitation.html` (14,330 bytes).
 
 ## The 48 views (roast #50 — the roast said 49, then 50; the true count is 48: two desk views were removed in the 29 Nov size cut, and simpleExamView carries class="view active" so a literal class="view" match undercounts by one)
 
