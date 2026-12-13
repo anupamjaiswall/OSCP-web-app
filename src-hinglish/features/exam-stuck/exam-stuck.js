@@ -123,112 +123,6 @@
     /* #737/#842: the top-bar button title is rendered from STUCK_RULE, so
        the template hardcode can never drift from the 20/90 rule again. */
     openBtn.title='Stuck reset — '+STUCK_RULE.PARK_MIN+' min park niyam (Alt+0)';
-    /* #542: wall-clock sleep must not fire a false expiry. Any tick gap
-       over 60 s is treated as sleep: the deadline shifts forward by the
-       gap. lastTick is persisted (throttled to 30 s) so a boot after sleep
-       can compensate too — see restore() below. */
-    const nowMs=Date.now();
-    const sShift=(typeof window.oscpSleepShift==='function')?window.oscpSleepShift(nowMs,state.lastTick):((state.lastTick&&nowMs-state.lastTick>(window.OSCP_SLEEP_GAP_MS||60000))?nowMs-state.lastTick:0);if(isRunning()&&sShift){state.deadline+=sShift;persist();}
-    state.lastTick=nowMs;
-    if(nowMs-lastPersist>30000){lastPersist=nowMs;persist();}
-    /* #538: flush a queued ledger prefill when the input next exists and
-       is empty. */
-    try{
-      const q=storeGet(QUEUE_KEY,null);
-      const arr=Array.isArray(q)?q:(q&&q.line?[q]:[]);
-      if(arr.length){const input=$('attemptAction');if(input&&!input.value){input.value=arr[0].line;input.defaultValue=arr[0].line;storeSet(QUEUE_KEY,arr.slice(1));}}
-      let note=$('stuckQueueNote');
-      if(arr.length&&!note){note=document.createElement('div');note.id='stuckQueueNote';note.className='tiny';modal.appendChild(note)}
-      if(note)note.textContent=arr.length?arr.length+' line me lage ledger note'+(arr.length===1?'':'s')+' — jab input khaali hoga tab ledger me khulega.':'';
-    }catch(e){}
-    /* R2-498: the stuck timer's target was deleted — pause it, naming the target. */
-    if(state.targetKey&&isRunning()){let gone=false;try{gone=typeof targets!=='undefined'&&!targets.some(t=>t.id===state.targetKey)}catch(e){}if(gone){const lbl=state.targetLabel||state.targetKey;state.pausedRemainingMs=remainingMs();state.deadline=0;state.expired=false;persist();try{if(typeof toast==='function')toast('Stuck timer ruka — target '+lbl+' delete ho gaya tha.')}catch(e){}}}
-    const leftMs=remainingMs(),leftSec=Math.ceil(leftMs/1000);
-    const expired=state.expired||(state.deadline&&leftMs<=0);
-    if(expired&&!state.expired){onExpire();return}
-    const text=state.expired?'EXPIRED':fmt(leftSec);
-    const stLine=$('stuckStatusLine');
-    if(stLine)stLine.textContent=(state.expired?'Samay khatm':(isRunning()?'Chal raha hai':(state.pausedRemainingMs>0?'Ruka hua':'Shuru nahi hua')))+' — '+text+' bacha · target '+(state.targetLabel||'koi nahi');
-    if(timerEl){
-      timerEl.textContent=text;
-      timerEl.setAttribute('aria-live','polite');
-      timerEl.setAttribute('aria-label',state.expired?'Stuck timer ka samay khatm':('Stuck timer me bacha '+text));
-    }
-    if(startBtn)startBtn.textContent=state.expired?'Shuru karo '+STUCK_RULE.PARK_MIN+'m':(isRunning()?'Roko':(state.pausedRemainingMs>0?'Phir chalao':'Shuru karo '+STUCK_RULE.PARK_MIN+'m'));
-    /* #53 — mirror in the sticky top bar (click reopens the modal) and in
-       the active-work strip. The strip is re-rendered by scratch, so the
-       mirror is re-asserted on every tick. */
-    const top=$('stuckTopTimer');
-    if(top){
-      top.hidden=false;
-      top.textContent=state.expired?'STUCK: SAMAY KHATM — park/rotate':(state.deadline||state.pausedRemainingMs>0?('STUCK '+text+' · '+STUCK_RULE.PARK_MIN+'m ki had'):'STUCK '+STUCK_RULE.PARK_MIN+'m');
-      top.setAttribute('aria-live','polite');
-      top.classList.toggle('expired',!!state.expired);
-      top.title=state.expired?('Stuck ki had aa gayi. '+STUCK_RULE.label+' — dobara kholne ke liye click karo'):('Stuck timer — '+STUCK_RULE.label+'. Dobara kholne ke liye click karo.');
-    }
-    const strip=$('activeWorkStrip');
-    if(strip&&(state.deadline||state.pausedRemainingMs>0||state.expired)){
-      let mirror=$('stuckStripMirror');
-      if(!mirror){
-        const actions=strip.querySelector('.workStripActions');
-        if(actions){
-          mirror=document.createElement('button');
-          mirror.type='button';mirror.id='stuckStripMirror';mirror.className='btn';
-          mirror.addEventListener('click',open);
-          actions.appendChild(mirror);
-        }
-      }
-      if(mirror){
-        mirror.textContent=state.expired?'STUCK: SAMAY KHATM':('STUCK '+text);
-        mirror.classList.toggle('bad',!!state.expired);
-        mirror.title=STUCK_RULE.label+' — stuck reset dobara kholne ke liye click karo.';
-      }
-    } else if($('stuckStripMirror')&&!state.deadline&&!state.pausedRemainingMs&&!state.expired){
-      $('stuckStripMirror').remove();
-    }
-    /* #54 — persistent header evidence-rotation mirror. The evidence timer
-       is core-owned (STORE+'evidenceTimer'); we only READ its stored state
-       and mirror it, never write it, so stored state cannot break. */
-    const ev=$('evidenceHeaderTimer');
-    if(ev){
-      try{
-        /* R2-556: read core's live timer object when available (same-window
-           classic-script scope); stored state is only the fallback, so the
-           mirror no longer lags the live timer by up to a write. */
-        const saved=(typeof timer!=='undefined'&&timer&&typeof timer==='object')?timer:storeGet('oscp_v16_evidenceTimer',null);
-        if(saved&&typeof saved==='object'&&(saved.running||saved.elapsed>0)){
-          const limMin=Number(saved.limitMinutes)||20;
-          const elapsedMs=Number(saved.elapsed||0)+(saved.running?Date.now()-Number(saved.started||Date.now()):0);
-          const left=Math.max(0,limMin*60-Math.floor(elapsedMs/1000));
-          ev.hidden=false;
-          ev.textContent='Saboot (evidence) '+fmt(left)+' / '+limMin+'m'+(saved.running?'':' (ruka hua)');
-          ev.title='Evidence rotation timer (har target ke liye alag rakha jata hai). Start rotation card kholne ke liye click karo.';
-          /* #735: the rotation limit — the timer the user actually lives by —
-             expired silently for screen-reader users. Announce it once per
-             timer start, mirroring the stuck timer's expiry pattern. */
-          if(left===0&&saved.running){
-            const key=String(saved.started||'')+'/'+limMin;
-            if(__evAnnouncedKey!==key){
-              __evAnnouncedKey=key;
-              const msg=$('simpleTimerMsg');
-              if(msg){msg.setAttribute('aria-live','polite');msg.textContent='Evidence rotation ki had aa gayi — gayab shart likho, raasta park karo, aur rotate karo.'}
-            }
-          }
-        } else ev.hidden=true;
-      }catch(e){ev.hidden=true}
-    }
-    /* #191 — keep the rotation progressbar's accessible value in sync. */
-    try{
-      const bar=$('simpleTimerBar'),disp=$('simpleTimerDisplay');
-      if(bar){
-        bar.setAttribute('role','progressbar');
-        bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
-        const w=parseFloat(String(bar.style.width||'0'))||0;
-        bar.setAttribute('aria-valuenow',String(Math.round(Math.min(100,Math.max(0,w)))));
-        bar.setAttribute('aria-label','Evidence rotation ki pragati');
-      }
-      if(disp)disp.setAttribute('aria-live','polite');
-    }catch(e){}
   }
   function start(){
     if(state.expired){reset();start();return}
@@ -287,7 +181,6 @@
     try{if(typeof toast==='function')toast('Stuck expiry manzoor — naya 20-min timer shuru ho gaya. Expiry stuck log me rahegi (oscp_v16_stuckLog).')}catch(e){}
   });
   $('stuckTopTimer')?.addEventListener('click',open);
-  $('evidenceHeaderTimer')?.addEventListener('click',()=>{try{switchView('simpleExamView')}catch(e){}});
   /* #711: this listener is the modal's single Esc owner — the shared
      focus trap deliberately no-ops on Escape (see navigation-reliability.js). */
   document.addEventListener('keydown',e=>{

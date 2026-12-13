@@ -250,7 +250,7 @@ if(read('CHANGELOG.md').split('\n').filter(l=>l==='# Changelog').length!==1)thro
 // in-page script inside a template literal — newlines cannot go inside
 // it without changing the string, so the ceiling allows it).
 // browser-smoke.mjs is excluded: it was already multi-line.
-for(const f of ['import-safety-smoke','passer-loop-smoke','reference-find-smoke','reliability-smoke','session-lifecycle-smoke','tooling-smoke']){
+for(const f of ['import-safety-smoke','reference-find-smoke','reliability-smoke','session-lifecycle-smoke','tooling-smoke']){
   const lines=read('tools/smoke/'+f+'.mjs').split('\n');
   if(lines.length<50)throw new Error('Smoke file '+f+'.mjs is suspiciously short ('+lines.length+' lines); it may have been re-minified (roast #587)');
   const longest=Math.max(...lines.map(l=>l.length));

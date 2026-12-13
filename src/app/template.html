@@ -28,10 +28,6 @@
 <style id="v25ExamCommandLayerStyles">/* @inject:style:features/command-layer/command-layer.css */</style>
 
 <style id="v26ScratchArchitectureStyles">/* @inject:style:features/scratch/scratch-architecture.css */</style>
-
-<style id="v27PasserResearchStyles">/* @inject:style:features/passer-research/passer-research.css */</style>
-
-<style id="v28CompetitiveCoreStyles">/* @inject:style:features/competitive-core/competitive-core.css */</style>
 <style id="v34RuntimeDiagnosticsStyles">/* @inject:style:features/diagnostics/runtime-diagnostics.css */</style>
 <style id="v33ExamIntegrationStyles">/* @inject:style:features/diagnostics/exam-integration.css */</style>
 <style id="referenceReaderStyles">/* @inject:style:features/reference-find/reference-reader.css */</style>
@@ -52,7 +48,7 @@
 .oscpCorruptHead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
 .oscpCorruptRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .oscpCorruptRaw{flex-basis:100%;max-height:160px;overflow:auto;white-space:pre-wrap;font-size:12px;background:#070a0f;border:1px solid var(--line);border-radius:8px;padding:8px}
-#stuckTopTimer,#evidenceHeaderTimer{white-space:nowrap;font-size:13px}
+#stuckTopTimer{white-space:nowrap;font-size:13px}
 #stuckTopTimer.expired{border-color:#c0392b;color:#ffb3ab}
 .readinessChip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:13px;margin:2px 4px 2px 0}
 .readinessChip.good{border-color:#2f7a55;color:#7ddba8}
@@ -104,11 +100,7 @@
    <label><span>Next decisive test</span><textarea id="workNextTest" placeholder="One test that can materially confirm or kill the hypothesis."></textarea></label>
    <label class="workWide"><span>Return trigger</span><textarea id="workReturn" placeholder="Come back only when this exact evidence/prerequisite appears."></textarea></label>
   </div>
-  <div class="attemptLedgerPanel">
-   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">Tried / result ledger</h3><div class="muted">Record the branch, not every keystroke. Exact repeats are flagged before you add them.</div></div><span id="attemptStreak" class="attemptStreak">0 non-progress</span></div>
-   <div class="attemptEntryGrid"><input id="attemptAction" autocomplete="off" placeholder="What did you test? e.g. SMB auth as CORP\alice (secret omitted)" aria-label="Attempt tested — what did you test?"><select id="attemptOutcome" aria-label="Attempt outcome"><option value="evidence">new evidence</option><option value="success">worked / path opened</option><option value="negative">decisive negative</option><option value="blocked">blocked / prerequisite missing</option></select><input id="attemptResult" autocomplete="off" placeholder="Exact result / error / what it proved" aria-label="Attempt result — exact result or error"><button class="btn primary" id="attemptAdd" type="button">Log attempt</button></div>
-   <div id="attemptDuplicateHint" class="attemptDuplicateHint" role="status" aria-live="polite" aria-atomic="true"></div><div id="attemptLedgerList" class="attemptLedgerList" aria-label="Attempt ledger"></div>
-  </div>
+  
   <div class="workStateFooter"><div class="tiny" id="workStateSaved">Saved locally per target.</div><div class="row"><button class="btn" id="workCopyPacket" type="button">Copy rotation packet</button><button class="btn" id="workClearState" type="button">Clear state</button><button class="btn primary" id="workSaveClose" type="button">Save & close</button></div></div>
  </div>
 </div>
@@ -139,7 +131,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <div class="examHelpHead"><div><h2 id="examHelpTitle" style="margin:0">Exam navigation help</h2><div class="muted">Use G → key for browser-safe navigation. Press ? for this guide.</div></div><button class="btn" id="examHelpClose" type="button" aria-label="Close help">×</button></div>
   <p class="muted" style="margin:8px 0 12px"><b>Reliable browser shortcuts:</b> tap <kbd>G</kbd>, release it, then tap the next key within two seconds. Do not hold both keys. They work on the page (not while typing into an input). Alt+letter and G→letter are different maps — the same letter can mean different things. The <kbd>Alt</kbd> shortcuts below may not work — use <kbd>G</kbd>→key instead — because your browser/OS may reserve them.</p>
   <div class="examHelpGrid">
-   <div class="examHelpKey"><kbd>G</kbd> → <kbd>W</kbd><br><b>Hypothesis Workbench</b><div class="muted">Ranked hypotheses with kill conditions.</div></div>
+   
    <div class="examHelpKey"><kbd>G</kbd> → <kbd>A</kbd><br><b>AD — One Place</b><div class="muted">12-step AD chain.</div></div>
    <div class="examHelpKey"><kbd>G</kbd> → <kbd>C</kbd><br><b>Exam Clock</b><div class="muted">Jump to countdown.</div></div>
    <div class="examHelpKey"><kbd>G</kbd> → <kbd>T</kbd><br><b>Method Trees</b><div class="muted">Linux / Windows / AD flows.</div></div>
@@ -188,7 +180,6 @@ Return trigger:" aria-label="Quick exam note"></textarea>
     <button class="btn" id="navForwardBtn" type="button" title="Forward to next app view (Alt+Right)" aria-label="Forward">Forward</button>
   </div>
   <button class="btn bad" id="stuckTopTimer" type="button" hidden aria-live="polite" title="Stuck timer — 20 min no-new-evidence → park, 90 min hard pivot. Click to reopen.">STUCK 20:00</button>
-  <button class="btn" id="evidenceHeaderTimer" type="button" hidden aria-live="polite" title="Evidence rotation timer. Click to open the Start rotation card.">Evidence --:--</button>
   <label class="topThemeControl" title="Theme — one control, one saved value, whole app">Theme <select id="themePickerTop" aria-label="Choose website theme"><option value="parchment">Vintage parchment</option><option value="paper">Light</option><option value="dusk">Dark</option></select></label>
   <button class="btn bad" id="examStuckBtn" type="button" title="Stuck reset — 20 min park rule (Alt+0)" aria-label="Stuck reset — 20 min park rule, Alt+0" aria-haspopup="dialog">↺ STUCK <span class="topBarKey">Alt+0</span></button>
   <button class="btn good" id="examBankBtn" type="button" title="Score-safe proof banking (Alt+B)" aria-label="Score-safe proof banking, Alt+B" aria-haspopup="dialog">✓ BANK <span class="topBarKey">Alt+B</span></button>
@@ -210,7 +201,6 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <button class="navbtn" data-view="toolArsenalView" type="button">🧰 Best Tools</button>
   <div class="navSectionLabel">Phase 1 · Enumerate</div>
   <button class="navbtn" data-view="serviceRouterView" type="button">⚡ Service Router</button>
-  <button class="navbtn" data-view="methodTreesView" type="button">🌳 Method Trees</button>
   <div class="navSectionLabel">Phase 2 · Access</div>
   <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-post-shell-enumeration">Post-Shell Enumeration</button>
   <div class="navSectionLabel">Phase 3 · AD — start at One Place</div>
@@ -230,40 +220,21 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <button class="navbtn" data-view="reportsView" type="button">📝 Evidence & Report</button>
   <button class="btn modeToggle" id="advancedToggle" type="button" aria-pressed="false">Show all views</button>
   <div class="navsep advancedNav"></div>
-  <button class="navbtn" data-view="dashboardView" type="button">Cockpit — points &amp; progress</button>
-  <button class="navbtn" data-view="operatorView" type="button">➜ Expert Operator — advanced tools</button>
-  <button class="navbtn" data-view="coverageView" type="button">✅ Coverage Audit</button>
   <button class="navbtn" data-view="debtView" type="button">🔑 Credentials — untested</button>
-  <button class="navbtn" data-view="hypothesisView" type="button">⚗ Hypothesis Workbench</button>
-  <button class="navbtn" data-view="correlationView" type="button">↔ Across Targets — compare</button>
-  <button class="navbtn" data-view="auditView" type="button">📄 Report Check — consistency</button>
-  <button class="navbtn" data-view="sanityView" type="button">⚠ Missed Edges — what you missed</button>
-  <button class="navbtn" data-view="regressionView" type="button">⚗ Decision Check — past choices</button>
-  <button class="navbtn" data-view="freshnessView" type="button">🕒 Freshness — is it stale?</button>
   <button class="navbtn" data-view="clockView" type="button">⏱️ Exam Clock</button>
   <button class="navbtn" data-view="revertView" type="button">♻️ Revert &amp; Incidents</button>
   <button class="navbtn" data-view="submissionView" type="button">📦 Submission Gate</button>
-  <button class="navbtn" data-view="compatView" type="button">⚙ Tool Compatibility</button>
   <button class="navbtn" data-view="v16HighSignalView" type="button">⚡ High-Signal — what matters now</button>
-  <button class="navbtn" data-view="v15ReliabilityView" type="button">↔ Reliability — app health checks</button>
   <button class="navbtn" data-view="v15ChainView" type="button">🔗 Causal Chain — why it happened</button>
   <button class="navbtn" data-view="v15DisasterView" type="button">🚨 Disaster Mode — when it breaks</button>
-  <button class="navbtn" data-view="v15SelfTestView" type="button">✅ Self-Test — check the app</button>
   <button class="navbtn" data-view="searchView" type="button">🔎 Search</button>
-  <button class="navbtn" data-view="targetsView" type="button">🎯 Target Tracker</button>
   <button class="navbtn" data-view="intakeView" type="button">📥 Scan Intake</button>
-  <button class="navbtn" data-view="boardView" type="button">📊 Exam Board</button>
-  <button class="navbtn" data-view="commandsView" type="button">⌨️ Command Builder</button>
   <button class="navbtn" data-view="analyzerView" type="button">★ Output Analyzer</button>
   <button class="navbtn" data-view="vaultView" type="button">🗂️ Evidence Vault</button>
   <button class="navbtn" data-view="guardView" type="button">🛡️ Scope & Rule Guard</button>
   <button class="navbtn" data-view="journalView" type="button">📜 Command Journal</button>
   <button class="navbtn" data-view="credentialsView" type="button">🔐 Credentials — Matrix</button>
-  <button class="navbtn" data-view="graphView" type="button">🕸️ Attack Graph</button>
   <button class="navbtn" data-view="sessionView" type="button">💾 Session backup</button>
-  <button class="navbtn" data-view="playbooksView" type="button">🗺️ Playbooks</button>
-  <button class="navbtn" data-view="decoderView" type="button">👁️ Output Decoder</button>
-  <button class="navbtn" data-view="evidenceView" type="button" aria-label="Evidence Packet">📸 Evidence Packet</button>
   <button class="navbtn" data-view="settingsView" type="button">⚙️ Settings</button>
   <div class="navsep"></div>
   <div class="tiny">Embedded current exam reference<br>Self-contained HTML<br>No external assets</div>
@@ -300,7 +271,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <div class="simpleFlow">
     <div class="simpleStep"><b><span class="num">0</span>Setup</b>Start here, rules lock, clock.<br><button class="btn primary" type="button" data-switchview="methodologyView">Start here →</button></div>
     <div class="simpleStep"><b><span class="num">1</span>Enumerate</b>Full scan, then every service.<br><button class="btn" type="button" data-switchview="serviceRouterView">Service Router →</button></div>
-    <div class="simpleStep"><b><span class="num">2</span>Access</b>Web, credentials, shells.<br><button class="btn" type="button" data-view="referenceView" data-openref="ref-6-1-web-pentest-methodology-full-checklist">Web access →</button> <button class="btn" type="button" data-switchview="methodTreesView">Method Trees →</button></div>
+    <div class="simpleStep"><b><span class="num">2</span>Access</b>Web, credentials, shells.<br><button class="btn" type="button" data-view="referenceView" data-openref="ref-6-1-web-pentest-methodology-full-checklist">Web access →</button></div>
     <div class="simpleStep"><b><span class="num">3</span>AD</b>Graph, Kerberos, edges, CS.<br><button class="btn primary" type="button" data-switchview="adHubView">AD — One Place →</button> <button class="btn" type="button" data-switchview="bloodhoundAclView">BloodHound ACL →</button> <button class="btn" type="button" data-switchview="adCommandsQuickRefView">AD Commands →</button> <button class="btn" type="button" data-switchview="adStrategyView">🛠 AD tools →</button></div>
     <div class="simpleStep"><b><span class="num">4</span>Escalate</b>Linux / Windows privesc — one place, same 12 steps.<br><button class="btn primary" type="button" data-switchview="privescUnifiedView">PrivEsc — One Place →</button></div>
     <div class="simpleStep"><b><span class="num">5</span>Move</b>Pivot, transfer, execution.<br><button class="btn" type="button" data-view="referenceView" data-openref="ref-14-2-modern-pivot-tool-selection">Pivot &amp; transfer →</button></div>
@@ -336,7 +307,6 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <details class="startDetails"><summary>Show the 5 bank-the-points steps</summary><div id="simplePointProtectionStatus" class="pointStatus">No active target. Add the current exam target to make this gate state-aware.</div>
    <div class="pointRail"><div><b>1 · Stay interactive</b>Keep the target shell open. A web shell or downloaded/copied flag is not valid proof.</div><div><b>2 · Read in place</b>Use <code>cat</code>/<code>type</code> on the original absolute flag path.</div><div><b>3 · One screenshot</b>Show full flag contents + target IP via <code>ip addr</code>, <code>ifconfig</code>, or <code>ipconfig</code>.</div><div id="proofSubmissionVerifyGuard"><b>4 · Submit + compare</b>Enter the exact value in the control panel before the attack window ends, then compare it character-for-character against the original shell output. <strong>The control panel does not validate whether the submitted proof is correct.</strong></div><div><b>5 · Make reproducible</b>Save a unique screenshot name (<code>TARGET_local_YYYYMMDD-HHMMZ.png</code> / <code>TARGET_proof_YYYYMMDD-HHMMZ.png</code>, UTC), exact commands, path, source URL and exploit changes.</div></div></details>
   </div>
-  <div class="card span12"><h2>Evidence rotation timer</h2><div class="timer" id="simpleTimerDisplay">00:00</div><div class="muted" id="simpleTimerMsg" aria-live="polite">Ready — start when testing one hypothesis</div><div class="progress" style="margin:12px 0"><div class="bar" id="simpleTimerBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Evidence rotation progress"></div></div><p>Stay while tests produce new evidence. At the limit—or after two failed decisive tests—write the missing prerequisite, park the path, and rotate.</p><p class="tiny">The rule: <b>20 min no-new-evidence → park · 90 min hard pivot.</b> Two timers enforce it differently — this evidence timer tracks time on one hypothesis; the Stuck timer enforces the 20/90 rule.</p><div class="row simpleTimerControls"><label>Limit <input id="simpleRotateMinutes" type="number" min="10" max="120" value="20" aria-label="Rotation limit in minutes"> min</label><button class="btn good" id="simpleTimerStart" type="button">Start</button><button class="btn" id="simpleTimerPause" type="button">Pause</button><button class="btn bad" id="simpleTimerReset" type="button">Reset</button></div></div>
   <div class="card span12"><h2>I have this — what next?</h2><div class="simpleDecisionGrid">
    <div class="decisionRow"><h3>Only an IP</h3><div>Full TCP scan, quick focused scan in parallel, then targeted UDP when the host role justifies it. Save raw output.</div><button class="btn" data-openref="ref-3-1-nmap-workflow-fast-default-adaptive-rate" type="button">Exact scan flow →</button></div>
    <div class="decisionRow"><h3>A port or service</h3><div>Use the native client. Test anonymous/default/known credentials and record access, role, data and the next manual proof.</div><button class="btn" data-openref="ref-4-service-enumeration-every-port" type="button">Service playbooks →</button></div>
@@ -355,7 +325,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <div class="decisionRow"><h3>Shell, no escalation</h3><div>Re-check identity and privileges. Rank writable privileged execution, credentials and internal-only services above kernel exploits.</div><button class="btn" data-openref="ref-12-31-linux-practical-attack-trees-finding-validation-path" type="button">Escalation trees →</button></div>
    <div class="decisionRow"><h3>Credential fails</h3><div>Separate authentication from authorization; fix domain/user format, DNS/time and protocol. Check lockout risk before retrying.</div><button class="btn" data-openref="ref-8-password-attacks-credential-abuse" type="button">Credential reset →</button></div>
    <div class="decisionRow"><h3>Pivot is broken</h3><div>Prove reachability from the pivot host, then verify tunnel session, route and connection direction.</div><button class="btn" data-openref="ref-14-2-modern-pivot-tool-selection" type="button">Pivot reset →</button></div>
-   <div class="decisionRow"><h3>Tool is failing</h3><div>Read the error and local help, make one native/manual request, then try one alternate implementation only.</div><button class="btn" data-switchview="compatView" type="button">Fallback ladder →</button></div>
+   <div class="decisionRow"><h3>Tool is failing</h3><div>Read the error and local help, make one native/manual request, then try one alternate implementation only.</div></div>
    <div class="decisionRow"><h3>Root / SYSTEM reached</h3><div>Stop exploitation. Capture proof + IP in the interactive shell, submit the flag, and finish report notes now.</div><button class="btn" data-switchview="reportsView" type="button">Evidence gate →</button></div>
   </div></div>
   <div class="card span12" id="v21RevertGuard" style="padding:12px 16px;border-color:#7a6030">
@@ -444,62 +414,22 @@ credential → DNS/time/DC → SMB/LDAP/WinRM/RDP
 </section>
 
 <script>window.__OSCP_PARSE_STAGE__='dashboard';</script>
-<section id="dashboardView" class="view">
-<div id="v16StorageWarning" class="card" style="display:none;border-color:var(--warn);margin-bottom:12px"><b>⚠ Browser storage is unavailable.</b><div class="tiny">The console is running with temporary in-memory state. Keep an exported session backup because closing this tab may lose state.</div></div>
- <div class="hero"><div><h1>Exam Cockpit</h1><div class="muted">Observation → highest-signal next check → validate → exploit → evidence → re-enumerate. The app also verifies state freshness and reportability. Cockpit is clocks and status — for points and rotation, use the Exam Board.</div></div><div class="chips"><span class="chip">EXAM MODE</span><span class="chip">Local-only</span><span class="chip">OFFLINE REFERENCE</span></div></div>
- <div class="grid">
-  <div class="card span8"><h2>I have…</h2><div class="quickgrid" id="quickActions"></div></div>
-  <div class="card span4"><h2>Rotation</h2><div class="timer" id="timerDisplay">00:00</div><div class="muted" id="timerMsg">No timer running</div><div class="progress" style="margin:12px 0"><div class="bar" id="timerBar"></div></div><div class="row"><select id="timerTarget" aria-label="Active target for rotation timer"><option value="">Target / surface</option></select><input id="rotateMinutes" type="number" min="10" max="120" value="20" style="width:76px" aria-label="Rotation timer length in minutes"><button class="btn good" id="timerStart" type="button">Start</button><button class="btn" id="timerPause" type="button">Pause</button><button class="btn bad" id="timerReset" type="button">Reset</button></div></div>
-  <div class="card span6"><h2>20-second loop</h2><div class="flow"><span class="step">Observation</span><span class="arrow">→</span><span class="step">What does it prove?</span><span class="arrow">→</span><span class="step">Next check ≤5m?</span><span class="arrow">→</span><span class="step">New evidence?</span></div><p class="muted">If two critical exploit prerequisites are still unknown, enumerate instead of “trying it anyway.”</p></div>
-  <div class="card span6"><h2>Proof before moving on</h2><div class="checks"><label class="check"><input type="checkbox"> proof file from original location</label><label class="check"><input type="checkbox"> target IP visible</label><label class="check"><input type="checkbox"> interactive shell</label><label class="check"><input type="checkbox"> flag submitted</label><label class="check"><input type="checkbox"> exact commands recorded</label><label class="check"><input type="checkbox"> exploit modifications saved</label></div></div>
-  <div class="card span12"><h2>Active placeholders</h2><div class="chips" id="placeholderChips"></div><p class="muted">Commands in the full reference are rendered with your local placeholder values. Password is session-only by default.</p></div>
-  <div class="card span7"><h2>⭐ Pinned Reference</h2><div id="favoriteList"><div class="muted">Pin useful search results and they stay here.</div></div></div>
-  <div class="card span5"><h2>Keyboard-first</h2><div class="shortcutGrid"><div class="shortcut"><b>Ctrl K</b><br>Search</div><div class="shortcut"><b>Alt 1</b><br>Start</div><div class="shortcut"><b>Alt M</b><br>Method</div><div class="shortcut"><b>Alt 2</b><br>Workspace</div><div class="shortcut"><b>Alt 3</b><br>Credentials</div><div class="shortcut"><b>Alt 4</b><br>Reports</div><div class="shortcut"><b>Alt 5</b><br>Reference</div><div class="shortcut"><b>Alt 6</b><br>Tools</div><div class="shortcut"><b>Alt W</b><br>Windows</div><div class="shortcut"><b>Alt P</b><br>Command palette</div><div class="shortcut"><b>Alt K</b><br>Clock</div><div class="shortcut"><b>Alt Left</b><br>Back</div><div class="shortcut"><b>Alt Right</b><br>Forward</div></div></div>
-  <div class="card span12"><h2>🎯 Active Target</h2><div id="activeTargetSummary" class="muted">No active target. Add/select one in Workspace.</div></div>
-  <div class="card span7"><h2>↩ Resume Active Target</h2><div id="cockpitResume" class="muted">No active target.</div></div>
-  <div class="card span5"><h2>SOS Recovery</h2><div id="cockpitRecovery" class="muted">Autosnapshot status unavailable.</div><button class="btn" id="cockpitSnapshotNow" style="margin-top:8px" type="button">Create restore point</button></div>
-  <div class="card span7"><h2>🛡️ Command Guard</h2><div id="cockpitGuard" class="muted">Configure scope to enable command linting.</div><button class="btn" id="openGuard" style="margin-top:8px" type="button">Open guard →</button></div>
-  <div class="card span12"><h2>➜ Expert Attention Queue</h2><div id="cockpitAttention" class="muted">No active operator queue yet.</div><button class="btn primary" id="openOperator" style="margin-top:8px" type="button">Open Expert Operator →</button></div>
-  <div class="card span5"><h2>📊 Exam Board</h2><div id="cockpitScore" class="muted">No scoring configured.</div><button class="btn" id="openBoard" style="margin-top:8px" type="button">Open board →</button></div>
- </div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='search';</script>
 <section id="searchView" class="view"><div class="hero"><div><h1>Search</h1><div class="muted">Title/tag matches rank above body-text matches. Press Ctrl+K anywhere. Enter opens the best match, ↑/↓ move between results, Esc returns focus to where you were.</div></div></div><div id="searchStats" class="muted" role="status" aria-live="polite" aria-atomic="true" style="margin-bottom:10px"></div><div class="searchResults" id="searchResults" role="region" aria-label="Search results"></div></section>
 
 <script>window.__OSCP_PARSE_STAGE__='targets';</script>
-<section id="targetsView" class="view"><div class="hero"><div><h1>Target State Tracker</h1><div class="muted">Progress persists in this browser via localStorage. Secrets persist only if you explicitly enable it.</div></div><div class="row"><button class="btn primary" id="addTarget" type="button">+ Target</button><button class="btn" id="exportTargets" type="button">Export JSON (no secrets)</button><label class="btn">Import JSON<input type="file" id="importTargets" accept="application/json" hidden></label></div></div><div class="targetList" id="targetList"></div></section>
+
 
 
 
 
 <script>window.__OSCP_PARSE_STAGE__='operator';</script>
-<section id="operatorView" class="view">
- <div class="hero"><div><h1>Expert Operator Mode</h1><div class="muted">One screen for the exam: bank points, test credentials, validate strong hypotheses, close enumeration gaps, then rotate. Deterministic and offline.</div></div><div class="row"><select id="operatorTarget" aria-label="Active target for Expert Operator"></select><button class="btn" id="operatorOpenWorkspace" type="button">Workspace →</button></div></div>
- <div class="operatorGrid">
-  <div class="card op12"><div class="phaseStrip" id="operatorPhases"></div></div>
-  <div class="card op8"><div class="row" style="justify-content:space-between"><h2>🚨 Attention Queue</h2><span id="attentionCount" class="chip"></span></div><div id="attentionQueue"></div></div>
-  <div class="card op4"><h2>★ Never-break methodology</h2><div id="operatorRules"></div></div>
-  <div class="card op7"><h2>🎯 Current target resume</h2><div id="operatorResume"></div><h2 style="margin-top:14px">High-signal facts</h2><div id="operatorSignals" class="highSignal"></div></div>
-  <div class="card op5"><h2>🏁 Box closure</h2><div id="operatorClosure" class="closure"></div><div id="closureAdvice" class="muted" style="margin-top:9px"></div></div>
-  
-  
-  <div class="card op7"><h2>⚠ Missed edges / contradictions</h2><div id="operatorSanity" class="muted"></div></div>
-  <div class="card op5"><h2>🕒 Knowledge freshness</h2><div id="operatorFreshness" class="muted"></div></div>
-  <div class="card op7"><h2>♻️ Revert / incident state</h2><div id="operatorReverts" class="muted"></div></div>
-  <div class="card op5"><h2>⏱️ Exam clock</h2><div id="operatorClock" class="muted">Not configured.</div></div>
-  <div class="card op7"><h2>⚗ Best current hypotheses</h2><div id="operatorHypotheses" class="muted"></div></div>
-  <div class="card op5"><h2>🅿️ Park / Continue Gate</h2><div id="operatorParkGate" class="parkGate"></div></div>
-  <div class="card op12"><h2>💰 Points at risk</h2><div id="operatorPointsRisk" class="pointsRisk"></div></div>
-  <div class="card op12"><h2>⏱️ Rotation / fatigue discipline</h2><div class="row"><label>Evidence clock <input id="expertRotation" type="number" min="20" max="120" value="30" style="width:70px" aria-label="Expert rotation minutes"> min</label><label>Long-break reminder <input id="expertBreak" type="number" min="60" max="360" value="120" style="width:70px" aria-label="Expert break minutes"> min</label><button class="btn" id="saveExpertPrefs" type="button">Save</button><span id="operatorClockNote" class="muted"></span></div><div class="operatorRule"><strong>Rotate because evidence stopped changing, not because a stopwatch beeped.</strong> Stay only when you can name the exact prerequisite you are validating next.</div><div class="operatorRule"><strong>After a root/SYSTEM:</strong> evidence → submit → notes → short break → next target. Do not keep “exploring” a solved machine.</div></div>
- </div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='coverage';</script>
-<section id="coverageView" class="view">
- <div class="hero"><div><h1>Service Coverage Audit</h1><div class="muted">Compares every imported open service with your command journal and manual coverage checks. Nmap service names are recognized even on non-standard ports; truly unknown ports stay visible as explicit coverage debt.</div></div><div class="row"><select id="coverageTarget" aria-label="Active target for coverage audit"></select><button class="btn" id="coverageOpenOperator" type="button">Expert Operator →</button></div></div>
- <div id="coverageSummary" class="card"></div><div id="coverageBody"></div>
-</section>
+
 
 <section id="debtView" class="view">
  <div class="hero"><div><h1>Credentials — Debt (untested)</h1><div class="muted">Every discovered credential creates work. This view shows valid/new credentials that still have relevant untested services across your targets.</div></div><button class="btn" id="debtOpenMatrix" type="button">Open Credentials — Matrix →</button></div>
@@ -507,54 +437,18 @@ credential → DNS/time/DC → SMB/LDAP/WinRM/RDP
 </section>
 
 
-<section id="hypothesisView" class="view">
- <div class="hero"><div><h1>Hypothesis Workbench</h1><div class="muted">A finding is not a plan. Current evidence is turned into ranked hypotheses with prerequisites, kill conditions and one next validation step.</div></div><div class="row"><select id="hypTarget" aria-label="Active target for hypothesis workbench"></select><button class="btn" id="hypOpenOperator" type="button">Expert Operator →</button></div></div>
- <div class="card"><div class="row" style="justify-content:space-between"><div><b>Rule:</b> one hypothesis earns time only while evidence is changing or one precise prerequisite remains.</div><button class="btn" id="refreshHypotheses" type="button">Recompute</button></div></div>
- <div id="hypothesisBody" class="hypGrid"></div>
-</section>
-
-<section id="correlationView" class="view">
- <div class="hero"><div><h1>Cross-Target Correlation</h1><div class="muted">Experienced operators do not treat machines as isolated islands. Correlate credentials, usernames, products, versions, subnets and access states across the exam.</div></div><button class="btn" id="corrOpenDebt" type="button">Credentials — Debt (untested) →</button></div>
- <div class="card"><div id="correlationStats" class="pointsRisk"></div></div>
- <div id="correlationBody" class="corrGrid" style="margin-top:12px"></div>
-</section>
-
-<section id="auditView" class="view">
- <div class="hero"><div><h1>Report / Bankability Consistency Audit</h1><div class="muted">Before mentally counting points, check target state, evidence, report, journal and known target identities for contradictions.</div></div><div class="row"><select id="auditTarget" aria-label="Active target for consistency audit"></select><button class="btn primary" id="auditOpenReport" type="button">Open Report →</button></div></div>
- <div class="auditGrid">
-  <div class="card opsSpan4"><h2>Bankability</h2><div id="auditScore" class="bankScore">0%</div><div id="auditScoreText" class="muted"></div></div>
-  <div class="card opsSpan8"><h2>Points-at-risk summary</h2><div id="auditRiskSummary" class="pointsRisk"></div></div>
-  <div class="card opsSpan12"><h2>Consistency findings</h2><div id="auditIssues"></div></div>
-  <div class="card opsSpan12"><h2>Known identities</h2><div id="auditKnownTargets" class="targetStrip"></div></div>
- </div>
-</section>
 
 
-<section id="sanityView" class="view">
- <div class="hero"><div><h1>Missed-Edge / Contradiction Detector</h1><div class="muted">The detector compares ports, role, signals, credential state, hypotheses, path, evidence and scoring. It looks for state that an experienced operator would call “that doesn’t add up.”</div></div><div class="row"><select id="sanityTarget" aria-label="Active target for missed-edge detector"></select><button class="btn" id="sanityOpenWorkspace" type="button">Workspace →</button></div></div>
- <div class="card"><div id="sanityMetrics" class="regSummary"></div></div>
- <div id="sanityBody" class="sanityGrid" style="margin-top:12px"></div>
-</section>
 
-<section id="regressionView" class="view">
- <div class="hero"><div><h1>Decision Regression Suite</h1><div class="muted">A built-in test harness exercises the current decision functions against OSCP-style states. If a future edit breaks the methodology priorities, this screen should show it.</div></div><button class="btn primary" id="runRegression" type="button">Run all tests</button></div>
- <div class="card"><div id="regressionSummary" class="regSummary"></div></div>
- <div class="card" style="margin-top:12px;overflow:auto"><table class="regressionTable"><thead><tr><th>#</th><th>Scenario</th><th>Expectation</th><th>Observed</th><th>Result</th></tr></thead><tbody id="regressionBody"></tbody></table></div>
-</section>
 
-<section id="freshnessView" class="view">
- <div class="hero"><div><h1>Freshness Watchdog</h1><div class="muted">Offline notes become dangerous when old information still looks authoritative. The watchdog tracks rule/tool-note age and tells you what must be rechecked before exam day.</div></div><button class="btn" id="freshnessMarkRules" type="button">I rechecked official rules today</button></div>
- <div class="sanityGrid">
-  <div class="sanityCard"><h2>OffSec rule snapshot</h2><div id="rulesFreshness"></div></div>
-  <div class="sanityCard"><h2>Tool syntax snapshots</h2><div id="toolFreshness"></div></div><div class="sanityCard"><h2>Installed-version drift</h2><div id="freshCompatMini" class="muted">Import optional inventory JSON to compare installed versions.</div><button class="btn" id="freshOpenCompat" style="margin-top:8px" type="button">Tool Compatibility →</button></div>
-  <div class="card opsSpan12"><h2>Pre-exam readiness gate</h2><div id="preExamGate" class="preExam"></div><div id="preExamSummary" class="muted" style="margin-top:10px"></div></div>
-  <div class="card opsSpan12"><h2>Authoritative sources to re-check</h2><div class="muted"><b>PRE-EXAM ONLY — do not open during the exam/reporting window.</b> Keep these as plain references; this offline app does not connect to them.</div><pre>OffSec OSCP+ Exam Guide:
-<a href="https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide" data-pre-exam-only target="_blank" rel="noopener noreferrer">https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide ↗</a>
 
-OffSec OSCP+ Exam FAQ:
-<a href="https://help.offsec.com/hc/en-us/articles/4412170923924-OSCP-Exam-FAQ" data-pre-exam-only target="_blank" rel="noopener noreferrer">https://help.offsec.com/hc/en-us/articles/4412170923924-OSCP-Exam-FAQ ↗</a></pre></div>
- </div>
-</section>
+
+
+
+
+
+
+
 
 
 <section id="clockView" class="view">
@@ -594,11 +488,7 @@ md5sum OSCP-OS-XXXXX-Exam-Report.7z
 </section>
 
 <script>window.__OSCP_PARSE_STAGE__='compat';</script>
-<section id="compatView" class="view">
- <div class="hero"><div><h1>Tool Compatibility & Fallback Ladders</h1><div class="muted">Compare optional imported Kali tool inventory with the embedded verified snapshot. Version drift means re-check local help/syntax, not automatically downgrade.</div></div><button class="btn" id="compatOpenSession" type="button">Import inventory →</button></div>
- <div class="card"><h2>Installed vs embedded reference</h2><div class="tableScroll"><table class="compatTable"><thead><tr><th>Tool</th><th>Reference</th><th>Installed</th><th>Status</th><th>Notes</th></tr></thead><tbody id="compatBody"></tbody></table></div></div>
- <div class="card" style="margin-top:12px"><h2>Same hypothesis, alternate implementation</h2><p class="muted">If evidence is strong but one tool fails, try one alternate implementation/manual validation before killing the hypothesis.</p><div id="fallbackLadders" class="fallbackGrid"></div></div>
-</section>
+
 
 <section id="toolArsenalView" class="view">
  <div class="hero"><div><h1>Best Tools</h1><div class="muted">The recommended set is shown first. Use the smallest tool that answers the current question; open the full arsenal only when the core set is insufficient.</div></div><div class="chips"><span class="chip">28 RECOMMENDED</span><span class="chip">OFFLINE</span><span class="chip">Alt 6</span></div></div>
@@ -699,155 +589,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { . .\PrivescCheck
 </section>
 
 
-<section id="methodTreesView" class="view">
- <div class="hero methodTreeHero"><div><h1>Linux / Windows / AD Method Trees</h1><div class="muted">Fast branch logic for Linux post-shell, Windows post-shell, and domain-credential to domain-control workflow. Read top-to-bottom, take one proven branch, then re-enumerate.</div></div><div class="chips"><span class="chip">ALT+Y</span><span class="chip">OFFLINE</span><span class="chip">TREE FLOW</span><span class="chip">ROTATE WHEN STUCK</span></div></div>
- <div class="grid">
-  <div class="card span12 methodTreeIntro"><b>How to use these trees:</b> do not follow every branch. Start at the top, answer the question with evidence, take only the matching branch, and stop as soon as one branch gives a stronger next step than the others. Every new shell, user, token, route, ticket or credential means <b>re-enumerate again</b>.</div>
-  <div class="span12 methodTreeGrid">
-   <div class="methodTreeCard">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><h2>Linux methodology tree</h2><span class="chip">post-shell to root</span></div>
-    <div class="treeMeta"><span class="chip">shell baseline</span><span class="chip">sudo / suid / caps</span><span class="chip">cron / systemd</span><span class="chip">secrets / services</span></div>
-<pre class="treePre">[LINUX FLOW]
-Start
-└─► Got a shell?
-    ├─ No
-    │   ├─ Service-first enum → web / files / creds / source / config
-    │   ├─ SSH creds or key? → prove with ssh -vvv
-    │   └─ Rotate if no new evidence
-    └─ Yes
-        ├─ Baseline now
-        │   ├─ whoami ; id ; hostname ; uname -a
-        │   ├─ ip a ; ss -lntup ; ps aux --forest
-        │   ├─ pwd ; env ; history ; sudo -l
-        │   └─ save loot + note writable paths
-        ├─ Already root?
-        │   ├─ Yes → proof + secrets + internal routes + re-enum services
-        │   └─ No
-        ├─ Credential branch
-        │   ├─ keys / .env / configs / backups / history / DB creds
-        │   └─ try one justified reuse path
-        ├─ Permission branch
-        │   ├─ sudo -l → direct command / env / editor / pager escape
-        │   ├─ SUID → known GTFOBin or custom binary analysis
-        │   ├─ capabilities → getcap -r / 2>/dev/null
-        │   └─ groups → docker / lxd / disk / shadow / adm / journal
-        ├─ Execution branch
-        │   ├─ cron / timers / anacron
-        │   ├─ systemd service / timer / env file
-        │   ├─ internal services / local-only apps / sockets
-        │   └─ writable root-called scripts / files / mounts
-        ├─ Kernel / host branch
-        │   ├─ container / namespace / breakout clues?
-        │   └─ kernel only after userland paths look weak
-        └─ After each win
-            ├─ re-run id / sudo -l / listeners / secrets
-            └─ proof screenshot from original path</pre>
-    <ul class="treeList"><li>Prioritize <b>sudo</b>, <b>custom SUID</b>, <b>capabilities</b>, <b>cron/systemd</b>, credential reuse and internal services before kernel exploits.</li><li>If a route requires a write, prove the writable object, trigger and effective user first.</li><li>Search with <code>[LINUX:SUID]</code>, <code>[LINUX:CAPS]</code>, <code>[LINUX:CRON]</code> or <code>ref-c4</code>.</li></ul>
-    <div class="treeActions"><button class="btn primary" data-switchview="privescUnifiedView" type="button">PrivEsc — One Place →</button><button class="btn" data-openref="ref-12-privilege-escalation-linux-every-vector" type="button">Linux deep reference →</button></div>
-   </div>
 
-   <div class="methodTreeCard">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><h2>Windows methodology tree</h2><span class="chip">post-shell to admin/SYSTEM</span></div>
-    <div class="treeMeta"><span class="chip">whoami /all first</span><span class="chip">token vs admin</span><span class="chip">services / tasks</span><span class="chip">secrets / software</span></div>
-<pre class="treePre">[WINDOWS FLOW]
-Start
-└─► Only creds, not shell?
-    ├─ Prove auth on one host
-    │   ├─ SMB / WinRM / RDP / MSSQL in exact local-vs-domain scope
-    │   └─ auth ≠ admin ≠ command execution ≠ interactive shell
-    └─ Got a shell
-        ├─ Baseline
-        │   ├─ whoami /all
-        │   ├─ hostname &amp; ipconfig /all
-        │   ├─ systeminfo ; tasklist /svc ; netstat -ano
-        │   └─ services / tasks / installed software
-        ├─ Already admin or SYSTEM?
-        │   ├─ Yes → proof + secrets + routes + local creds
-        │   └─ No
-        ├─ Token / privilege branch
-        │   ├─ SeImpersonate / SeAssignPrimaryToken?
-        │   ├─ SeBackup / SeRestore / SeTakeOwnership / SeLoadDriver?
-        │   └─ prove exact primitive and trigger, not privilege name only
-        ├─ Secret branch
-        │   ├─ unattended / sysprep / autologon / configs / source / DB strings
-        │   └─ can a secret become runas / WinRM / SMB / RDP / MSSQL?
-        ├─ Service / task branch
-        │   ├─ unquoted path / weak service perms / writable binary/config?
-        │   ├─ writable scheduled-task action/script?
-        │   └─ confirm trigger and execution identity
-        ├─ Software / filesystem
-        │   ├─ AlwaysInstallElevated?
-        │   ├─ writable app dirs / DLL search order / PATH issues?
-        │   └─ internal listeners or local apps?
-        ├─ Access branch
-        │   ├─ local admin? → prove with one remote/admin action
-        │   └─ dump only when rights are proven
-        ├─ Domain-aware branch
-        │   ├─ cached creds / tickets / group membership?
-        │   └─ if domain path strengthens → switch to AD tree
-        └─ After each win
-            ├─ re-run whoami /all + access validation
-            └─ proof screenshot from original path</pre>
-    <ul class="treeList"><li>Keep <b>authentication</b>, <b>admin</b>, <b>code execution</b> and <b>interactive shell</b> as separate facts.</li><li><b>SeImpersonate</b> matters only when token context and a compatible trigger are real.</li><li>Search with <code>[WIN:SEIMPERSONATE]</code>, <code>[WIN:SERVICE]</code>, <code>[WIN:TASKS]</code> or <code>ref-c5</code>.</li></ul>
-    <div class="treeActions"><button class="btn primary" data-switchview="privescUnifiedView" type="button">PrivEsc — One Place →</button><button class="btn" data-openref="ref-13-0-v16-windows-post-shell-workflow" type="button">Windows deep reference →</button></div>
-   </div>
-
-   <div class="methodTreeCard">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><h2>AD methodology tree</h2><span class="chip">domain creds to domain progress</span></div>
-    <div class="treeMeta"><span class="chip">DNS/time first</span><span class="chip">BloodHound / Certipy</span><span class="chip">edge execution</span><span class="chip">re-collect after change</span></div>
-<pre class="treePre">[ACTIVE DIRECTORY FLOW]
-Start
-└─► What do you have?
-    ├─ No creds
-    │   ├─ names / emails / docs / SMB shares / web leaks
-    │   ├─ AS-REP only after usernames exist
-    │   └─ one credential or foothold starts the tree
-    └─ Have domain context or creds
-        ├─ Establish context
-        │   ├─ DOMAIN / DC / DC_IP / BASE_DN / FQDN
-        │   ├─ DNS works? time close? key ports open?
-        │   └─ correct bind scope/format?
-        ├─ Prove authentication
-        │   ├─ SMB + LDAP
-        │   └─ one manual/native truth check if wrapper disagrees
-        ├─ Identity expansion
-        │   ├─ shares / SYSVOL / NETLOGON / users / groups / computers
-        │   ├─ usernames → AS-REP where justified
-        │   ├─ SPNs → Kerberoast
-        │   └─ docs/config/GPP/secrets may give stronger creds
-        ├─ Graph environment
-        │   ├─ BloodHound CE
-        │   ├─ Certipy
-        │   └─ classify best edge:
-        │       ├─ credential path
-        │       ├─ ACL path
-        │       ├─ delegation path
-        │       └─ AD CS path
-        ├─ Execute one edge safely
-        │   ├─ exact source principal + target object + permission
-        │   ├─ prove read-only prerequisite
-        │   ├─ minimum change
-        │   ├─ validate resulting identity/access
-        │   └─ record rollback for mutations
-        ├─ Outcome
-        │   ├─ local admin? → shell host → re-enumerate host + domain
-        │   ├─ new user/hash/ticket/cert? → re-auth + re-collect
-        │   ├─ DA/DC path? → objective proof carefully
-        │   └─ weak edge? → rotate to shares/creds/member servers/web
-        └─ After every material change
-            ├─ re-collect graph/cert/rights
-            └─ re-check protocols with new identity</pre>
-    <ul class="treeList"><li>Do not mistake DNS/time/bind-format failures for bad credentials.</li><li>Do not treat a BloodHound edge label as an already-exploited path; prove prerequisites first.</li><li>Search with <code>[AD:KERBEROS]</code>, <code>[AD:BLOODHOUND]</code>, <code>[AD:ACL]</code>, <code>[AD:ADCS]</code> or <code>ref-c6</code>.</li></ul>
-    <div class="treeActions"><button class="btn primary" data-switchview="adHubView" type="button">AD — One Place →</button><button class="btn" data-openref="ref-c6-i-have-domain-credentials-what-now" type="button">AD deep reference →</button></div>
-   </div>
-  </div>
-  <div class="span12 treeLegend">
-   <div class="card"><b>When stuck on Linux</b><div class="muted">Did I finish sudo, custom SUID/caps, cron/systemd, secrets, internal services and writable root-called files before kernel exploit?</div></div>
-   <div class="card"><b>When stuck on Windows</b><div class="muted">Am I confusing login with admin or shell? Did I read whoami /all, service/task permissions, secrets and software paths?</div></div>
-   <div class="card"><b>When stuck in AD</b><div class="muted">Is this DNS/time/bind format, or a real negative result? Is there a better identity, ticket, certificate, share or member-server route?</div></div>
-  </div>
- </div>
-</section>
 
 
 
@@ -980,19 +722,9 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
  </div>
 </section>
 
-<section id="boardView" class="view">
- <div class="hero"><div><h1>Exam Board</h1><div class="muted">Resume-and-rotation board. From 1 Dec 2026 OffSec uses scaled scoring (100-500, 400 passes); a raw total is not a pass guarantee. Enter target/objective points only from your Exam Control Panel. Board is points and rotation — for clocks and status, use the Exam Cockpit.</div></div><div class="row"><span class="chip">Scaled scoring from 1 Dec 2026: <b>400/500</b></span></div></div>
- <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-around"><div><div class="scoreNum" id="boardAwarded">0</div><div class="opsMetricLabel">awarded</div></div><div><div class="scoreNum" id="boardPossible">0</div><div class="opsMetricLabel">possible</div></div><div><div class="scoreNum" id="boardRemaining">0</div><div class="opsMetricLabel">to configured target</div></div></div><div class="scoreBar" style="margin-top:12px"><div id="boardScoreBar"></div></div></div>
- <div id="boardSanity" class="card muted" style="margin-bottom:12px"></div><div class="board" id="examBoard"></div>
-</section>
 
-<section id="commandsView" class="view">
- <div class="hero"><div><h1>Context Command Builder</h1><div class="muted">Generate commands from the selected target, service and credential. Guard + Copy blocks unresolved placeholders, out-of-scope destinations and prohibited patterns before they reach your clipboard. It never executes commands.</div></div><button class="btn primary" id="copyBuiltCommands" type="button">Guard + Copy</button></div>
- <div class="opsGrid">
-  <div class="card opsSpan12"><div class="row"><select id="cmdTarget" aria-label="Target for command builder"></select><select id="cmdCredential" aria-label="Credential for command builder"><option value="">No credential</option></select><select id="cmdService" aria-label="Service for command builder"></select><input id="cmdExtra" placeholder="Optional domain/base-DN/vhost override" aria-label="Optional domain, base-DN or vhost override"></div></div>
-  <div class="card opsSpan12"><div class="cmdGrid"><div class="cmdList" id="commandTemplates"></div><div><div class="row" style="justify-content:space-between"><h2 id="cmdTitle">Commands</h2><span class="autoBadge">LOCAL GENERATOR</span></div><pre id="builtCommands" class="cmdOutput"></pre><div id="cmdCaution" class="muted"></div><div id="cmdGuardInline" style="margin-top:10px"></div></div></div></div>
- </div>
-</section>
+
+
 
 
 <section id="analyzerView" class="view">
@@ -1037,15 +769,15 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 <script>window.__OSCP_PARSE_STAGE__='workspace';</script>
 <section id="workspaceView" class="view">
  <div class="hero"><div><h1>Per-Target Workspace</h1><div class="muted">One target, one state: signals → findings → attack path → evidence → next actions.</div></div>
- <div class="row"><select id="workspaceTarget" aria-label="Active workspace target"></select><button class="btn primary" id="workspaceAddTarget" type="button">+ Target</button></div></div>
+ <div class="row"><select id="workspaceTarget" aria-label="Active workspace target"></select><button class="btn primary" id="workspaceAddTarget" type="button">+ Target</button><button class="btn bad" id="workspaceDeleteTarget" type="button">Delete target</button></div></div>
  <div id="workspaceTabs" class="opsTabs"></div><div id="workspaceEmpty" class="card muted">Add a target to begin.</div>
  <div id="workspaceBody" style="display:none"><div class="opsGrid">
-   <div class="card opsSpan4"><h2>Target state</h2><div class="row"><select id="wsRole" aria-label="Target role"><option>unknown</option><option>linux</option><option>windows</option><option>web</option><option>ad-member</option><option>dc</option><option>pivot</option></select><select id="wsStage" aria-label="Target stage"><option>enumeration</option><option>validation</option><option>foothold</option><option>privesc</option><option>lateral</option><option>evidence</option><option>complete</option></select></div><div class="row" style="margin-top:8px"><input id="wsIP" placeholder="IP" aria-label="Workspace target IP"><input id="wsHost" placeholder="hostname" aria-label="Workspace target hostname"></div><div class="field"><label>Overall technique confidence</label><select id="wsConfidence" aria-label="Overall technique confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select></div><div id="wsMetrics" class="row" style="justify-content:space-around;margin-top:12px"></div></div>
+   <div class="card opsSpan4"><h2>Target state</h2><div class="row"><select id="wsRole" aria-label="Target role"><option>unknown</option><option>linux</option><option>windows</option><option>web</option><option>ad-member</option><option>dc</option><option>pivot</option></select><select id="wsStage" aria-label="Target stage"><option>enumeration</option><option>validation</option><option>foothold</option><option>privesc</option><option>lateral</option><option>evidence</option><option>complete</option></select></div><div class="row" style="margin-top:8px"><input id="wsIP" placeholder="IP" aria-label="Workspace target IP"><input id="wsHost" placeholder="hostname" aria-label="Workspace target hostname"></div><div class="field"><label>Overall technique confidence</label><select id="wsConfidence" aria-label="Overall technique confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select></div><div class="row" style="margin-top:8px"><input id="wsPointsPossible" type="number" min="0" step="1" placeholder="Points possible" aria-label="Points possible"><input id="wsPointsAwarded" type="number" min="0" step="1" placeholder="Points awarded" aria-label="Points awarded"></div><div id="wsMetrics" class="row" style="justify-content:space-around;margin-top:12px"></div></div>
    
    <div class="card opsSpan8"><h2>↩ Resume / Park Packet</h2><div id="workspaceResume" class="resumeCard"></div></div>
    <div class="card opsSpan4"><h2>Open services</h2><div class="tableScroll"><div id="workspaceServices" class="muted">No imported service data.</div></div></div>
    <div class="card opsSpan12"><h2>✅ Expert coverage / closure</h2><div id="workspaceExpertBar" class="muted"></div></div>
-<div class="card opsSpan12 attemptWorkspaceCard"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>🧪 Tried / Result Ledger</h2><div class="muted">Do not spend exam time rediscovering the same dead branch.</div></div><button class="btn" id="workspaceAttemptOpen" type="button">Open ledger →</button></div><div id="workspaceAttemptLedger" class="attemptWorkspaceList muted">No attempts logged for this target.</div></div>
+
 <div class="card opsSpan8"><h2>Deterministic next-action engine</h2><div class="muted">Generated only from the state/signals you mark below. No AI.</div><div id="nextActionEngine"></div></div>
    <div class="card opsSpan12"><h2>Signals / observations</h2><div class="signalGrid" id="signalGrid"></div></div>
    <div class="card opsSpan7"><h2>Findings & confidence</h2><div class="row"><input id="findingTitle" placeholder="e.g. SeImpersonate Enabled / custom SUID" aria-label="Finding title"><input id="findingTag" placeholder="[WIN:SEIMPERSONATE]" aria-label="Finding tag"><select id="findingConfidence" aria-label="Finding confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select><button class="btn primary" id="addFinding" type="button">Add</button></div><div id="findingsList" style="margin-top:8px"></div></div>
@@ -1064,10 +796,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
  <div class="credWrap"><table class="credTable"><thead><tr id="credHead"></tr></thead><tbody id="credBody"></tbody></table></div><div id="credMatrixHint" class="muted" style="margin-top:10px"></div>
 </section>
 
-<section id="graphView" class="view">
- <div class="hero"><div><h1>Attack-Path Graph</h1><div class="muted">Visualize the recorded chain so you can resume a machine without reconstructing the story from memory.</div></div><select id="graphTarget" aria-label="Active target for attack graph"></select></div>
- <div class="graphShell"><svg id="attackGraph" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="card" style="margin-top:12px"><h2>Path transcript</h2><div id="graphTranscript" class="muted"></div></div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='reports';</script>
 <section id="reportsView" class="view">
@@ -1090,21 +819,21 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 
 <section id="sessionView" class="view">
  <div class="hero"><div><h1>Session backup</h1><div class="muted">Back up the whole exam state to one JSON file. Optional tool-inventory import is available for version drift checks.</div></div></div>
- <div class="opsGrid"><div class="card opsSpan6"><h2>Full session snapshot</h2><div class="privacy"><b>Plain JSON is always secret-free.</b><div class="tiny">Passwords, hashes, keys and tickets never leave in this export — that prevents an accidental plaintext secret export.</div></div><div class="row" style="margin-top:10px"><button class="btn good" id="exportSession" type="button">Export secret-free session</button><span aria-hidden="true" style="border-left:1px solid var(--line);margin:0 2px"></span><button class="btn" id="copySessionJson" title="Emergency clipboard copy; secret-free and not a durable backup" type="button">Copy (emergency only — not a backup)</button><label class="btn">Import session<input type="file" id="importSession" accept="application/json" hidden></label></div><div id="sessionStats" class="muted" style="margin-top:10px"></div><div id="backupFreshness" class="tiny" data-state="warn" style="margin-top:8px">External backup: none recorded in this browser profile yet.</div><div id="recoveryFreshness" class="tiny" data-state="warn" role="status" aria-live="polite" style="margin-top:6px">Recovery status becomes available after startup.</div><div class="row" style="margin-top:8px"><button class="btn" id="undoSafetySnapshot" type="button" disabled>Restore latest safety snapshot</button><span class="tiny" id="undoSafetyMeta">No pre-destructive safety snapshot is currently retained.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="manualBackupAck" type="button">I backed up — mark backup fresh</button><span class="tiny">Use after an external backup (USB / another device) so the leave-page guard stops warning for this backup window.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="stateFingerprintBtn" type="button">Fingerprint current state</button><code id="stateFingerprint" aria-live="polite">Not calculated</code></div><p class="tiny">New plain session exports embed a SHA-256 integrity value when Web Crypto is available; imports verify it before replacing live state. The manual fingerprint excludes the volatile export timestamp. Dedicated secret fields are omitted and known session secrets are redacted from journal/report text. Unknown secrets manually typed into arbitrary free-text may still exist—review before sharing.</p></div>
+ <div class="opsGrid"><div class="card opsSpan6"><h2>Full session snapshot</h2><div class="privacy"><b>Plain JSON is always secret-free.</b><div class="tiny">Passwords, hashes, keys and tickets never leave in this export — that prevents an accidental plaintext secret export.</div></div><div class="row" style="margin-top:10px"><button class="btn good" id="exportSession" type="button">Export secret-free session</button><span aria-hidden="true" style="border-left:1px solid var(--line);margin:0 2px"></span><button class="btn" id="copySessionJson" title="Emergency clipboard copy; secret-free and not a durable backup" type="button">Copy (emergency only — not a backup)</button><label class="btn">Import session<input type="file" id="importSession" accept="application/json" hidden></label><label class="btn">Import targets JSON<input id="importTargets" type="file" accept=".json,application/json" hidden></label></div><div id="sessionStats" class="muted" style="margin-top:10px"></div><div id="backupFreshness" class="tiny" data-state="warn" style="margin-top:8px">External backup: none recorded in this browser profile yet.</div><div id="recoveryFreshness" class="tiny" data-state="warn" role="status" aria-live="polite" style="margin-top:6px">Recovery status becomes available after startup.</div><div class="row" style="margin-top:8px"><button class="btn" id="undoSafetySnapshot" type="button" disabled>Restore latest safety snapshot</button><span class="tiny" id="undoSafetyMeta">No pre-destructive safety snapshot is currently retained.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="manualBackupAck" type="button">I backed up — mark backup fresh</button><span class="tiny">Use after an external backup (USB / another device) so the leave-page guard stops warning for this backup window.</span></div><div class="row" style="margin-top:8px"><button class="btn" id="stateFingerprintBtn" type="button">Fingerprint current state</button><code id="stateFingerprint" aria-live="polite">Not calculated</code></div><p class="tiny">New plain session exports embed a SHA-256 integrity value when Web Crypto is available; imports verify it before replacing live state. The manual fingerprint excludes the volatile export timestamp. Dedicated secret fields are omitted and known session secrets are redacted from journal/report text. Unknown secrets manually typed into arbitrary free-text may still exist—review before sharing.</p></div>
  <div class="card opsSpan6"><h2>Optional tool inventory</h2><p class="tiny">No helper is required or bundled. If you already have a compatible inventory JSON, import it here; otherwise installed <code>-h/--help</code> and version output are the syntax authority.</p><label class="btn">Import inventory JSON<input type="file" id="importPreflight" accept="application/json" hidden></label><div id="preflightSummary" class="muted" style="margin-top:10px">No preflight imported.</div><div style="overflow:auto"><table class="preflightTable"><thead><tr><th>Tool</th><th>Class</th><th>Status</th><th>Version / path</th></tr></thead><tbody id="preflightBody"></tbody></table></div></div>
  
  <div class="card opsSpan6"><h2>🕘 Autosnapshots</h2><div class="row"><button class="btn primary" id="manualSnapshot" type="button">Create now</button><span class="muted">Secret-field-free restore points, max 8; known journal/report secrets are redacted.</span></div><div id="snapshotList"></div></div>
  <div class="card opsSpan12"><h2>⚕ Session Health</h2><div id="sessionHealth" class="health"></div></div>
- <div class="card opsSpan12"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>🧪 Runtime Diagnostics</h2><div class="muted">Bounded, secret-free browser diagnostics. Errors are retained locally so a reload does not erase the clue.</div></div><div class="row"><button class="btn" id="runtimeDiagRefresh" type="button">Refresh</button><button class="btn" id="runtimeDiagCopy" type="button">Copy diagnostics</button><button class="btn bad" id="runtimeDiagClear" type="button">Clear error log</button></div></div><div id="runtimeDiagSummary" class="runtimeDiagStatus" role="status" aria-live="polite"><div class="runtimeDiagLine"><b>Build</b><span id="runtimeDiagBuild">Loading…</span></div><div class="runtimeDiagLine"><b>Runtime errors</b><span id="runtimeDiagErrorCount">Loading…</span></div><div class="runtimeDiagLine"><b>Multi-tab safety</b><span id="runtimeDiagTabStatus">Loading…</span></div></div><div id="runtimeErrorList" class="runtimeDiagErrors"></div></div>
+ <div class="card opsSpan12"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row"><button class="btn" id="runtimeDiagRefresh" type="button">Refresh</button><button class="btn" id="runtimeDiagCopy" type="button">Copy diagnostics</button><button class="btn bad" id="runtimeDiagClear" type="button">Clear error log</button></div></div><div id="runtimeDiagSummary" class="runtimeDiagStatus" role="status" aria-live="polite"><div class="runtimeDiagLine"><b>Build</b><span id="runtimeDiagBuild">Loading…</span></div><div class="runtimeDiagLine"><b>Runtime errors</b><span id="runtimeDiagErrorCount">Loading…</span></div><div class="runtimeDiagLine"><b>Multi-tab safety</b><span id="runtimeDiagTabStatus">Loading…</span></div></div><div id="runtimeErrorList" class="runtimeDiagErrors"></div></div>
 <div class="card opsSpan12"><h2>Browser-resident state</h2><div id="storageSummary"></div><div class="row" style="margin-top:10px"><button class="btn bad" id="clearV7Ops" title="Clears ALL targets, credentials, favorites and preflight after creating a recovery snapshot" type="button">Clear ALL operations state</button></div></div></div>
 </section>
 
-<section id="playbooksView" class="view"><div class="hero"><div><h1>Machine Archetype Playbooks</h1><div class="muted">Pattern recognition: follow the likely chain, but let evidence override the archetype.</div></div></div><div class="grid" id="playbooks"></div></section>
-
-<section id="decoderView" class="view"><div class="hero"><div><h1>Output Decoder</h1><div class="muted">Train your eyes to recognize high-signal output and the next validation step.</div></div><input id="decoderSearch" placeholder="Filter clues…" aria-label="Filter output clues"></div><div class="decoderGrid" id="decoderGrid"></div></section>
 
 
-<section id="evidenceView" class="view"><div class="hero"><div><h1>Evidence Packet</h1><div class="muted">Use per host. Copy a report-ready template after checking the proof requirements.</div></div><button class="btn primary" id="copyEvidence" type="button">Copy template</button></div><div class="card"><div class="evidenceGrid" id="evidenceChecks"></div><h3>Per-host packet</h3><pre id="evidenceTemplate"></pre></div></section>
+
+
+
+
 
 <section id="referenceView" class="view">
 <div class="refReaderToolbar noPrint">
@@ -1140,20 +869,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 </section>
 
 
-<section id="v15ReliabilityView" class="view">
- <div class="hero"><div><h1>Reliability Center</h1><div class="muted">State integrity, revert freshness, explainable decisions, attention debt, backup testing and report reproducibility — all local/offline.</div></div><div class="chips"><span class="chip">EXAM MODE</span><span class="chip">FAILURE-RESISTANT</span><span class="chip">HIGH-SIGNAL</span><span class="chip">NO AI</span></div></div>
- <div class="v15Grid">
-  <div class="card v15Span7"><div class="row" style="justify-content:space-between"><h2>⚕ State Integrity Doctor</h2><div class="row"><button class="btn" id="v15RefreshIntegrity" type="button">Refresh</button><button class="btn" id="v15PreviewRepair" type="button">Preview safe repair</button><button class="btn good" id="v15ApplyRepair" type="button">Apply safe repair</button></div></div><div id="v15IntegritySummary" class="muted"></div><div id="v15IntegrityList"></div><button class="btn" id="v15ExportDiagnostic" type="button">Export diagnostic</button></div>
-  <div class="card v15Span5"><h2>♻️ Revert-aware live state</h2><div id="v15StaleState"></div><button class="btn good" id="v15MarkRevalidated" type="button">Mark active target revalidated</button><p class="tiny">Banked proof/evidence remains historical evidence. Live shells, tunnels, target-side modifications and pre-revert assumptions must be revalidated.</p></div>
-  <div class="card v15Span7"><h2>🎯 Explainable next actions</h2><div id="v15ScoredActions"></div></div>
-  <div class="card v15Span5"><h2>📉 Attention Debt</h2><div class="v15Debt" id="v15DebtMetrics"></div><div id="v15DebtAdvice" class="muted" style="margin-top:10px"></div></div>
-  <div class="card v15Span6"><h2>SOS Backup Integrity Check</h2><p class="muted">Tests a session backup in temporary memory. It does not restore or replace your current state.</p><div class="field"><label>Backup file</label><input id="v15BackupTestFile" type="file" accept=".json,application/json" aria-label="Backup file to test"></div><button class="btn primary" id="v15RunBackupTest" type="button">Test backup without restoring</button><div id="v15BackupTestResult" style="margin-top:10px"></div></div>
-  <div class="card v15Span6"><h2>📑 Report Reproduction Gate</h2><div id="v15ReproGate"></div><p class="tiny">Goal: a technically competent reader should be able to reproduce the chain from your recorded context, commands and evidence.</p></div>
-  <div class="card v15Span12"><h2>📸 Actual Evidence File Reconciliation</h2><p>The browser vault intentionally stores metadata/hashes, not copies of screenshots. This repository does not ship an external evidence-audit helper, so reconcile the real evidence directory directly before reporting:</p><pre>find ~/oscp/evidence -type f -printf '%P\n' | sort | tee ~/oscp/evidence-files.txt
-find ~/oscp/evidence -type f -exec sha256sum {} + | sort -k2 | tee ~/oscp/evidence-sha256.txt
-find ~/oscp/evidence -type f -printf '%f\n' | sort | uniq -d</pre><div class="tiny">Check for missing screenshots, duplicate filenames and target-name confusion; visually verify every proof screenshot before finalizing the report.</div></div>
- </div>
-</section>
+
 
 <section id="v15ChainView" class="view">
  <div class="hero"><div><h1>Causal Attack-Path Validator</h1><div class="muted">Force every serious path to explain the causal chain from observation to banked evidence.</div></div><div class="row"><select id="v15ChainTarget" aria-label="Active target for causal chain"></select><button class="btn" id="v15SeedChain" type="button">Seed from current state</button></div></div>
@@ -1177,13 +893,10 @@ find ~/oscp/evidence -type f -printf '%f\n' | sort | uniq -d</pre><div class="ti
  <div class="v15Grid"><div class="card v15Span5"><div class="v15Disaster" id="v15DisasterButtons"></div></div><div class="card v15Span7"><h2 id="v15RunbookTitle">Choose the failure mode</h2><div class="v15Runbook" id="v15Runbook">VPN / Kerberos / target state / tool / console / evidence-report recovery procedures are available here.</div></div></div>
 </section>
 
-<section id="v15SelfTestView" class="view">
- <div class="hero"><div><h1>Functional Self-Test</h1><div class="muted">Runs deterministic tests against app state logic without touching your real exam targets.</div></div><button class="btn primary" id="runV16SelfTests" type="button">Run self-test</button></div>
- <div class="card"><div id="v15TestSummary" class="row"></div><div style="overflow:auto"><table class="v15Tests"><thead><tr><th>#</th><th>Test</th><th>Observed</th><th>Status</th></tr></thead><tbody id="v15TestBody"><tr><td colspan="4" class="muted">Not run yet.</td></tr></tbody></table></div></div>
-</section>
+
 
 <script>window.__OSCP_PARSE_STAGE__='settings';</script>
-<section id="settingsView" class="view"><div class="hero"><div><h1>Local Settings & Placeholder Replacement</h1><div class="muted">Values never leave this file. Persistent fields are stored in browser localStorage.</div></div></div><div class="card"><div class="privacy"><strong>Privacy:</strong> this page contains no network calls or third-party assets. Placeholder replacement never injects secrets into the reference. Credential secrets stay session-only unless “Persist secrets” is explicitly enabled.</div><div class="settingsGrid" id="settingsGrid" style="margin-top:14px"></div><div class="row" style="margin-top:12px"><label><input id="persistSecrets" type="checkbox"> Persist target credentials in localStorage (plain text on this device)</label></div><div class="row" style="margin-top:12px"><label><input id="tapFeedback" type="checkbox"> Tap feedback (sound + vibration)</label><button class="btn" id="tapFeedbackTest" type="button" data-haptics-skip>Test tap</button><span class="muted">Off by default. When on, buttons give one short tap tone and a 10 ms vibration. Fully offline — no audio files, no network — and never fires on page load. “Test tap” previews the sound even while off.</span></div><div class="row" style="margin-top:12px"><button class="btn primary" id="saveSettings" type="button">Apply placeholders</button><button class="btn" id="resetSettingsOnly" title="Resets placeholders and persistence preference only; exam data is kept" type="button">Reset settings only</button></div></div><div class="card" style="margin-top:14px"><h2>Exam-safe operating reminder</h2><pre>NO AI/LLM during exam/reporting
+<section id="settingsView" class="view"><div class="hero"><div><h1>Local Settings & Placeholder Replacement</h1><div class="muted">Values never leave this file. Persistent fields are stored in browser localStorage.</div></div></div><div class="card"><div class="privacy"><strong>Privacy:</strong> this page contains no network calls or third-party assets. Placeholder replacement never injects secrets into the reference. Credential secrets stay session-only unless “Persist secrets” is explicitly enabled.</div><div class="settingsGrid" id="settingsGrid" style="margin-top:14px"></div><div class="row" style="margin-top:12px"><label><input id="persistSecrets" type="checkbox"> Persist target credentials in localStorage (plain text on this device)</label></div><div class="row" style="margin-top:12px"><button class="btn primary" id="saveSettings" type="button">Apply placeholders</button><button class="btn" id="resetSettingsOnly" title="Resets placeholders and persistence preference only; exam data is kept" type="button">Reset settings only</button></div></div><div class="card" style="margin-top:14px"><h2>Exam-safe operating reminder</h2><pre>NO AI/LLM during exam/reporting
 NO SQLmap/automatic exploitation
 NO spoofing/poisoning
 NO mass vulnerability scanners
@@ -1301,24 +1014,16 @@ Re-check official OffSec rules immediately before exam day.</pre></div></section
 
 <script id="v26ScratchArchitectureScript">/* @inject:script:features/scratch/scratch-architecture.js */</script>
 <script>window.__OSCP_BOOT_STAGE__='25-scratch-architecture';console.log('[OSCP_BOOT_STAGE]','25-scratch-architecture');</script>
-
-<script id="v27PasserResearchLayerScript">/* @inject:script:features/passer-research/passer-research.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='26-passer-research';console.log('[OSCP_BOOT_STAGE]','26-passer-research');</script>
-
-<script id="v28CompetitiveCoreScript">/* @inject:script:features/competitive-core/competitive-core.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='27-competitive-core';console.log('[OSCP_BOOT_STAGE]','27-competitive-core');</script>
 <script id="v34RuntimeDiagnosticsScript">/* @inject:script:features/diagnostics/runtime-diagnostics.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='28-runtime-diagnostics';console.log('[OSCP_BOOT_STAGE]','28-runtime-diagnostics');</script>
+<script>window.__OSCP_BOOT_STAGE__='26-runtime-diagnostics';console.log('[OSCP_BOOT_STAGE]','26-runtime-diagnostics');</script>
 <script id="v33ExamIntegrationScript">/* @inject:script:features/diagnostics/exam-integration.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='29-exam-integration';console.log('[OSCP_BOOT_STAGE]','29-exam-integration');</script>
+<script>window.__OSCP_BOOT_STAGE__='27-exam-integration';console.log('[OSCP_BOOT_STAGE]','27-exam-integration');</script>
 <script type="application/json" id="referencePayload"><!-- @inject:reference-payload --></script>
 <script id="referenceHydratorScript">/* @inject:script:features/reference-find/reference-hydrator.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='30-reference-hydrator';console.log('[OSCP_BOOT_STAGE]','30-reference-hydrator');</script>
+<script>window.__OSCP_BOOT_STAGE__='28-reference-hydrator';console.log('[OSCP_BOOT_STAGE]','28-reference-hydrator');</script>
 <script id="recoveryStatusScript">/* @inject:script:features/recovery/recovery-status.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='31-recovery-status';console.log('[OSCP_BOOT_STAGE]','31-recovery-status');</script>
+<script>window.__OSCP_BOOT_STAGE__='29-recovery-status';console.log('[OSCP_BOOT_STAGE]','29-recovery-status');</script>
 <script id="referenceReaderScript">/* @inject:script:features/reference-find/reference-reader.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='32-reference-reader';console.log('[OSCP_BOOT_STAGE]','32-reference-reader');</script>
-<script id="hapticsScript">/* @inject:script:features/haptics/haptics.js */</script>
-<script>window.__OSCP_BOOT_STAGE__='33-haptics';console.log('[OSCP_BOOT_STAGE]','33-haptics');</script>
+<script>window.__OSCP_BOOT_STAGE__='30-reference-reader';console.log('[OSCP_BOOT_STAGE]','30-reference-reader');</script>
 <script>window.__OSCP_BOOT_STAGE__='complete-scripts';console.log('[OSCP_BOOT_STAGE]','complete-scripts');</script>
 </body></html>

@@ -21,7 +21,7 @@ Everything is in one place, grouped by exam phase, not by version number. See [R
 ```text
 src/app/            template + shell (core-app.js is frozen under the exam freeze — no extraction/refactor before the exam — 371,094 bytes measured 30 Nov 2026, over its 335,773-byte ratchet; see src/data/quality.json artifactSizeNote)
 src/features/       one folder per exam job: search, service-router, exam-stuck,
-                    exam-bank, reference-find, passer-loop, reliability-preflight,
+                    exam-bank, reference-find, reliability-preflight,
                     import-safety, tooling, strategies, ad-tools, privesc, …
                     privesc/ = Privilege Escalation — One Place (Linux + Windows,
                     same 12 steps); ad-tools/ad-hub.js = AD — One Place (12-entry
@@ -121,7 +121,6 @@ npm run build
 npm run check
 npm run browser-smoke
 npm run reference-find-smoke
-npm run passer-loop-smoke
 npm run tooling-smoke
 npm run reliability-smoke
 npm run import-safety-smoke

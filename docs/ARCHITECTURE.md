@@ -10,7 +10,7 @@ src/app/template.html            shell; src/app/core-app.js is FROZEN (371,094 b
  ├─ src/styles/base.css + themes/ (comfort, paper-dusk, vintage)
  ├─ src/features/<job>/          one folder per exam job, JS + CSS together
  │    ├─ search/, service-router/, exam-stuck/, exam-bank/, reference-find/
- │    ├─ passer-loop/, reliability-preflight/, import-safety/, tooling/
+ │    ├─ reliability-preflight/, import-safety/, tooling/
  │    └─ strategies/, ad-tools/, diagnostics/, recovery/, …
  ├─ src/content/<phase>/         00-start-here … 60-finish (see manifest.json)
  │    └─ 30-active-directory/ also holds the two AD quick references
@@ -27,7 +27,7 @@ template injects every script except the late tail, in exactly that order;
 `tools/check/source-hygiene.mjs` all fail if the template order drifts from
 it. The late tail is derived, not listed: it is the load-order entries the
 template does NOT inject with an `@inject:script:` marker (exactly 6:
-reference-find, passer-loop, tooling-2026, reliability-safety,
+reference-find, tooling-2026, reliability-safety,
 import-safety) — `load-order.json` carries no separate
 `lateScripts` list and no positional `slice(-6)` anymore, so the three
 tools cannot disagree about what "late" means (roast #166/#607/#618).
@@ -72,7 +72,7 @@ There are no runtime imports, fetches, CDNs, or module loaders.
 
 ## Pure logic
 
-DOM-free logic should be extracted into testable modules instead of remaining buried in UI IIFEs. The test surface (13 Dec 2026) is 15 suites, 197 tests, 2,685 assertions under `npm test` (`tests/run-all.mjs`): `run-tests` (core contracts: escaping, scoring, evidence, Service Router parsing/classification, storage guard, migration), `vm-harness` (desk modules executed in a Node vm: privesc/AD strategies, workbench, hub, classifier), `import-safety` (backup parse/repair/transactional apply incl. hostile + truncated fixtures), `reliability-safety`, `context-actions`, `passer-loop`, `online-resources`, `tooling-2026`, `proof-bank`, `tmux-scripts`, `minify`, `build-payload`, `storage-guard`, `major-modules`, and `size-regression` (artifact size vs the hard limit). 16/16 suites pass in the 6 Dec 2026 verification run, after the 3 Dec 2026 Worker 3 pass (fetch-probe removal, tmux vendoring, legacy-migration deletion, canonical storage registry, CI-status record, date labelling, Preflight glyph, menu-row advanced toggle, pasted Control Panel objectives) re-baselined the byte ratchets to the measured 3 Dec 2026 values with a dated note in quality.json artifactSizeNote (the 2 Dec 2026 roast leftover pass had re-baselined them to the measured 2 Dec 2026 values with a dated coordinator decision in quality.json artifactSizeNote (the 1 Dec central consolidation had re-baselined them to the measured 1 Dec 2026 values) (the CSS ratchet test had been failing on concurrent 1 Dec edits by sibling agents that grew CSS without updating the ratchets; the smoke-presence test from the same batch was fixed by checking its moved markers in the shared harness, tools/smoke/harness.mjs, where the #588 dedup put them). The size-regression gate passes: the artifact is under the owner-raised hard limit of 3,000,000 (raised 6 Dec 2026 for the AD inline). The old 15/16 state (size-regression failing on the old 1,750,000 hard limit) is documented in `docs/KNOWN-LIMITATIONS.md`. The totals are the sum of every suite's own `passed:` line (run-all only sums passing suites in its headline — see `tests/run-all.mjs`); a meta-test in `tests/run-all.mjs` (roast #738) asserts these totals match this paragraph. The 4 Dec 2026 tap-feedback pass added 5 tests / 53 assertions in `tests/run-tests.mjs` (defaults OFF, silent when off, fires when on, never throws without vibrate/AudioContext, wiring/registry). The 4 Dec 2026 tap-feedback audibility fix added 1 test / 14 assertions (120 ms tone at gain 0.15, Test tap preview even while off, no double-fire on the Test tap button). The 4 Dec 2026 simplify pass added 1 test / 25 assertions in `tests/run-tests.mjs` (no duplicate Start-here card, essentials before phases, secondary Start cards collapsed, plain-language nav labels). The 6 Dec 2026 AD-inline pass added 1 test / 57 assertions in `tests/run-tests.mjs` (srcdoc markers in the template, no AD file src, two srcdoc iframes in the built artifact with the full page titles and attribution, build-report adPayloadBytes, cheat-sheet wording, srcdoc anchor/fullscreen branches, no .srcdoc assignment in app JS) and updated the owner-size test to the 6 Dec 2026 limits (soft 2,700,000, hard 3,000,000). The 6 Dec 2026 old-desk removal pass added 1 test / 8 assertions in `tests/run-tests.mjs` (legacy `linuxStrategyView` / `windowsStrategyView` ids redirect to `privescUnifiedView` with the OS pre-selected on switch, boot restore, popstate and hashchange — including the stored-id mapping running before the simple-mode gate, caught by the removal probe; both render shims gone; access-truth calls `renderAccessLadder` directly; dead `#winStrategyTarget` binding gone). The 6 Dec 2026 PR #21 CI-fix pass (plain-HTTP smoke 390px overflow on the privesc desk, HEAD-hostile link, deterministic build timestamps) kept the totals at 196 tests / 2,685 assertions; built artifact 2,659,874 bytes, SHA-256 f9e5781edfe9e723d51591f7c7c1c40ecf59a4f6ac1c517ec1d5c864af51d085; PR run 47633947539 passed, merged to main, main run 47634180575 passed and is recorded in `tools/smoke/ci-status.json`. The 6 Dec 2026 removal of one online-resource section (§22.9) deleted its locking test, so the totals are now 196 tests / 2,677 assertions. The 13 Dec 2026 removal of the Hinglish me Seekho study page (both builds) dropped 3 assertions tied to that page's sections, so the totals were 196 tests / 2,686 assertions. The 13 Dec 2026 neutral-dusk + runtime-error batch added 1 test / 16 assertions (session-only deduped runtime chip, 14-day expiry, resource labelling, absent-key storage, drift guards), so the totals were 197 tests / 2,702 assertions. The same-day Encrypted Session Backup removal (user request) deleted the exam-freeze suite and its encrypted-backup assertions, so the totals are now 15 suites, 197 tests / 2,685 assertions.
+DOM-free logic should be extracted into testable modules instead of remaining buried in UI IIFEs. The test surface (13 Dec 2026) is 14 suites, 190 tests, 2,492 assertions under `npm test` (`tests/run-all.mjs`): `run-tests` (core contracts: escaping, scoring, evidence, Service Router parsing/classification, storage guard, migration), `vm-harness` (desk modules executed in a Node vm: privesc/AD strategies, workbench, hub, classifier), `import-safety` (backup parse/repair/transactional apply incl. hostile + truncated fixtures), `reliability-safety`, `context-actions`, `online-resources`, `tooling-2026`, `proof-bank`, `tmux-scripts`, `minify`, `build-payload`, `storage-guard`, `major-modules`, and `size-regression` (artifact size vs the hard limit). 16/16 suites pass in the 6 Dec 2026 verification run, after the 3 Dec 2026 Worker 3 pass (fetch-probe removal, tmux vendoring, legacy-migration deletion, canonical storage registry, CI-status record, date labelling, Preflight glyph, menu-row advanced toggle, pasted Control Panel objectives) re-baselined the byte ratchets to the measured 3 Dec 2026 values with a dated note in quality.json artifactSizeNote (the 2 Dec 2026 roast leftover pass had re-baselined them to the measured 2 Dec 2026 values with a dated coordinator decision in quality.json artifactSizeNote (the 1 Dec central consolidation had re-baselined them to the measured 1 Dec 2026 values) (the CSS ratchet test had been failing on concurrent 1 Dec edits by sibling agents that grew CSS without updating the ratchets; the smoke-presence test from the same batch was fixed by checking its moved markers in the shared harness, tools/smoke/harness.mjs, where the #588 dedup put them). The size-regression gate passes: the artifact is under the owner-raised hard limit of 3,000,000 (raised 6 Dec 2026 for the AD inline). The old 15/16 state (size-regression failing on the old 1,750,000 hard limit) is documented in `docs/KNOWN-LIMITATIONS.md`. The totals are the sum of every suite's own `passed:` line (run-all only sums passing suites in its headline — see `tests/run-all.mjs`); a meta-test in `tests/run-all.mjs` (roast #738) asserts these totals match this paragraph. The 4 Dec 2026 tap-feedback pass added 5 tests / 53 assertions in `tests/run-tests.mjs` (defaults OFF, silent when off, fires when on, never throws without vibrate/AudioContext, wiring/registry). The 4 Dec 2026 tap-feedback audibility fix added 1 test / 14 assertions (120 ms tone at gain 0.15, Test tap preview even while off, no double-fire on the Test tap button). The 4 Dec 2026 simplify pass added 1 test / 25 assertions in `tests/run-tests.mjs` (no duplicate Start-here card, essentials before phases, secondary Start cards collapsed, plain-language nav labels). The 6 Dec 2026 AD-inline pass added 1 test / 57 assertions in `tests/run-tests.mjs` (srcdoc markers in the template, no AD file src, two srcdoc iframes in the built artifact with the full page titles and attribution, build-report adPayloadBytes, cheat-sheet wording, srcdoc anchor/fullscreen branches, no .srcdoc assignment in app JS) and updated the owner-size test to the 6 Dec 2026 limits (soft 2,700,000, hard 3,000,000). The 6 Dec 2026 old-desk removal pass added 1 test / 8 assertions in `tests/run-tests.mjs` (legacy `linuxStrategyView` / `windowsStrategyView` ids redirect to `privescUnifiedView` with the OS pre-selected on switch, boot restore, popstate and hashchange — including the stored-id mapping running before the simple-mode gate, caught by the removal probe; both render shims gone; access-truth calls `renderAccessLadder` directly; dead `#winStrategyTarget` binding gone). The 6 Dec 2026 PR #21 CI-fix pass (plain-HTTP smoke 390px overflow on the privesc desk, HEAD-hostile link, deterministic build timestamps) kept the totals at 196 tests / 2,685 assertions; built artifact 2,659,874 bytes, SHA-256 f9e5781edfe9e723d51591f7c7c1c40ecf59a4f6ac1c517ec1d5c864af51d085; PR run 47633947539 passed, merged to main, main run 47634180575 passed and is recorded in `tools/smoke/ci-status.json`. The 6 Dec 2026 removal of one online-resource section (§22.9) deleted its locking test, so the totals are now 196 tests / 2,677 assertions. The 13 Dec 2026 removal of the Hinglish me Seekho study page (both builds) dropped 3 assertions tied to that page's sections, so the totals were 196 tests / 2,686 assertions. The 13 Dec 2026 neutral-dusk + runtime-error batch added 1 test / 16 assertions (session-only deduped runtime chip, 14-day expiry, resource labelling, absent-key storage, drift guards), so the totals were 197 tests / 2,702 assertions. The same-day Encrypted Session Backup removal (user request) deleted the exam-freeze suite and its encrypted-backup assertions, so the totals were 15 suites, 197 tests / 2,685 assertions. The same-day dead-weight removal batch (user approved the audit list, Online Resources kept) removed the passer-loop suite and the tap-feedback tests, so the totals are now 14 suites, 190 tests / 2,492 assertions.
 
 The browser Service Router delegates to `OSCP_SERVICE_CORE`; it no longer owns its parser implementation. The pure cores that must stay DOM-free are `features/search/search-core.js` and `features/service-router/service-router-core.js` — `validate.mjs` asserts the whole list (roast #629). `features/competitive-core/competitive-core.js` is named `-core` but touches document/localStorage and is a browser layer, not a pure core. The other five files roast #629 named as "DOM-free cores" were re-measured 1 Dec 2026 and genuinely use DOM APIs — passer-loop.js (`document.` ×14, storage ×3), tooling-2026.js (×8, ×0), reliability-safety.js (×9, ×15), import-safety.js (×5, ×13), exam-bank.js (×34, ×2) — so a file-level DOM ban cannot apply to them; the counts are also in `docs/INVENTORY.md` and pinned by a test in `tests/run-tests.mjs`.
 
@@ -159,53 +159,25 @@ CI rebuilds `index.html` and fails on drift.
   generation from the tree (roast #600/#800): load/style order, storage-key
   registry, migration blocks, and every CSS measurement. The file itself is
   regenerated at build time by `tools/build/build.mjs`.
-- Runtime cover is the browser smoke gate (`npm run test:browser`, 8 smokes incl. hinglish-smoke)
+- Runtime cover is the browser smoke gate (`npm run test:browser`, 7 smokes incl. hinglish-smoke)
   and the vm harness (`tests/vm-harness.mjs`).
 
 Reliability beats architectural purity: behavioral rewrites should be incremental and test-covered.
 
-## The 48 views (roast #50)
+## The 28 views
 
-The app has **48 views** (the roast said 49, then 50 — `simpleExamView` carries
-`class="view active"` and was missed by a literal `class="view"` match;
-two desk views were removed in the 29 Nov 2026 size cut. `validate.mjs`
-now counts `class="view` with a following space or quote and the count is
-an exact ratchet in `quality.json` `maxViewCount` = 48, so a silent
-deletion fails too).
-Owners are the feature that renders the view's content; `navigation-reliability.js`
-knows every view id (simple-mode restore list) but owns none of them.
-
-| View | Owner |
-|---|---|
-| `simpleExamView` (Start, default) | `src/app/core-app.js` (frozen) |
-| `methodologyView` | core-app.js |
-| `dashboardView` | template (Start hub) |
-| `searchView` | `features/search/` + `features/exam-stuck/` |
-| `targetsView` | template + core-app.js |
-| `operatorView` | core-app.js |
-| `coverageView`, `debtView`, `correlationView`, `auditView`, `sanityView`, `regressionView`, `freshnessView`, `revertView`, `commandsView`, `vaultView`, `guardView`, `journalView` | core-app.js |
-| `hypothesisView`, `graphView`, `v15ReliabilityView`, `v15ChainView`, `v15DisasterView` | core-app.js |
-| `clockView` | core-app.js + `features/recovery/` |
-| `submissionView` | `features/command-layer/` |
-| `compatView`, `toolArsenalView` | `features/tooling/` |
-| `v16HighSignalView` | `features/command-layer/` |
-| `serviceRouterView` | `features/service-router/` |
-| `methodTreesView` | `features/command-layer/` + `features/strategies/` |
-| `privescUnifiedView` | `features/privesc/` (unified desk; Linux/Windows step data lives in `features/strategies/linux-strategy.js` / `windows-strategy.js`, views removed 29 Nov 2026) |
-| `adHubView` | `features/ad-tools/ad-hub.js` (AD hub) |
-| `adStrategyView` | AD tools — planners/routers/toolbox (`features/strategies/ad-workbench.js`); the 12-step desk view was removed 29 Nov 2026, step data lives in `features/strategies/ad-strategy.js` |
-| `intakeView` | `features/service-router/` |
-| `boardView` | `features/passer-loop/` |
-| `analyzerView` | `features/diagnostics/` |
-| `workspaceView` | `features/service-router/` + `features/command-layer/` |
-| `credentialsView` | `features/command-layer/` |
-| `reportsView` | `features/exam-bank/` |
-| `sessionView` | `src/app/storage-guard.js` + `features/diagnostics/` |
-| `playbooksView`, `decoderView`, `settingsView` | template |
-| `evidenceView` | core-app.js |
-| `referenceView` | `features/reference-find/` + `features/exam-navigator/` |
-| `v15SelfTestView` | `features/diagnostics/` |
-| `bloodhoundAclView`, `adCommandsQuickRefView` | template iframes with build-time `srcdoc` (full pages inlined into `index.html`, 6 Dec 2026; sources in `src/content/30-active-directory/`) |
+The app has **28 views** after the 13 Dec 2026 dead-weight removal batch
+(user approved the audit list; Online Resources kept): 48 → 28, exact
+ratchet `quality.json` `maxViewCount` = 28. Removed views redirect via
+`LEGACY_VIEW_MAP` in navigation-reliability.js to survivors (Workspace,
+Evidence & Report, Best Tools, Methodology, Output Analyzer, Start).
+Survivors: Start, Methodology, Search, Credentials-untested, Exam Clock,
+Revert, Submission, Best Tools, High-Signal, Service Router, PrivEsc
+unified, AD hub, AD tools/strategy, Scan Intake, Output Analyzer,
+Evidence Vault, Scope & Rule Guard, Command Journal, Workspace
+(per-target, incl. points editing + target deletion), Credentials
+Matrix, Evidence & Report, Session backup, Full Reference, Causal
+Chain, Disaster Mode, Settings, BloodHound ACL, AD Commands.
 
 ## AD three-file split (roast #49)
 

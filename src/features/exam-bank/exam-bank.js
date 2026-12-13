@@ -613,7 +613,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   try{
     if(window.OSCP_TAG_LINKS?.goToTag){window.OSCP_TAG_LINKS.goToTag('[EVIDENCE:PACKET]');return}
   }catch(e){}
-  try{switchView('evidenceView');toastSafe('Tag links unavailable — opened the Evidence Packet for the active target instead.')}catch(err){
+  try{switchView('reportsView');toastSafe('Tag links unavailable — opened the Evidence & Report for the active target instead.')}catch(err){
     const q=document.getElementById('globalSearch');
     if(!q)return;
     q.value='[EVIDENCE:PACKET]';

@@ -51,7 +51,7 @@
   }
 
   function setupTreeTabs(){
-    const view=$id('methodTreesView');
+    const view=$id('methodologyView');
     const grid=view?.querySelector('.methodTreeGrid');
     if(!grid||grid.dataset.readerTabs==='1')return;
     grid.dataset.readerTabs='1';
@@ -134,8 +134,7 @@
       if(typeof V16_SELF_TESTS!=='undefined'){
         V16_SELF_TESTS.push(
           ['Exam padhne ki suvidha controls',()=>[!!$id('readabilityBtn')&&!!$id('readabilityPanel'),'reader controls']],
-          ['Focus karke padhne ka mode',()=>[typeof toggleFocus==='function'&&!!$id('focusExitBtn'),'focus mode']],
-          ['Method tree tabs',()=>[!!document.querySelector('.methodTreeTabs')&&!!window.OSCP_TREE_READER,'tree tabs']]
+          ['Focus karke padhne ka mode',()=>[typeof toggleFocus==='function'&&!!$id('focusExitBtn'),'focus mode']]
         );
       }
     }catch(_){}

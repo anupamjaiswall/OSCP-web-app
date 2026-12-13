@@ -6,9 +6,9 @@
   {id:'start',icon:'🏠',title:'Start / exam flow',desc:'Saade exam operating loop par wapas jao',kind:'screen',keys:'start home exam flow shuruaat ghar',run:()=>switchView('simpleExamView')},
   {id:'target',icon:'🎯',title:'Abhi ke target ka workspace',desc:'Active target ke signals, findings, agale actions aur saboot',kind:'screen',keys:'target workspace current host abhi ka target',run:()=>switchView('workspaceView')},
   {id:'ports',icon:'⚡',title:'Service Router',desc:'Ports ya Nmap output ko pehle-wali enumeration queue me badlo',kind:'workflow',keys:'ports scan nmap service enumeration port dekho',run:()=>{switchView('serviceRouterView');setTimeout(()=>document.getElementById('serviceRouterInput')?.focus(),30)}},
-  {id:'linux',icon:'🐧',title:'Linux methodology tree',desc:'Linux shell → root saboot tree',kind:'workflow',keys:'linux shell root sudo suid capabilities cron systemd',run:()=>{switchView('methodTreesView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('linux'),30)}},
-  {id:'windows',icon:'▣',title:'Windows methodology tree',desc:'Windows shell → admin/SYSTEM saboot tree',kind:'workflow',keys:'windows shell admin system seimpersonate services tasks',run:()=>{switchView('methodTreesView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('windows'),30)}},
-  {id:'ad',icon:'🏰',title:'Active Directory methodology tree',desc:'Domain context/creds → graph → ek saabit edge',kind:'workflow',keys:'active directory ad domain kerberos ldap bloodhound certipy',run:()=>{switchView('methodTreesView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('ad'),30)}},
+  {id:'linux',icon:'🐧',title:'Linux methodology tree',desc:'Linux shell → root saboot tree',kind:'workflow',keys:'linux shell root sudo suid capabilities cron systemd',run:()=>{switchView('methodologyView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('linux'),30)}},
+  {id:'windows',icon:'▣',title:'Windows methodology tree',desc:'Windows shell → admin/SYSTEM saboot tree',kind:'workflow',keys:'windows shell admin system seimpersonate services tasks',run:()=>{switchView('methodologyView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('windows'),30)}},
+  {id:'ad',icon:'🏰',title:'Active Directory methodology tree',desc:'Domain context/creds → graph → ek saabit edge',kind:'workflow',keys:'active directory ad domain kerberos ldap bloodhound certipy',run:()=>{switchView('methodologyView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('ad'),30)}},
   {id:'addesk',icon:'🏰',title:'AD tools',desc:'AD chain ke planners, routers aur toolbox (hub me 12 steps hain)',kind:'screen',keys:'win ad domain desk kerberos bloodhound certipy active directory',run:()=>switchView('adStrategyView')},
   {id:'privesc',icon:'⬆',title:'Privilege Escalation — Ek Jagah',desc:'Linux + Windows, wahi 12 steps, wahi kram',kind:'screen',keys:'privesc privilege escalation linux windows root system sudo suid services token potato dpapi upar badho',run:()=>switchView('privescUnifiedView')},
   {id:'adhub',icon:'🕸',title:'AD — Ek Jagah',desc:'AD chain kram se: context → auth → graph → edge → saabit karo → rollback',kind:'screen',keys:'ad active directory hub chain kerberos bloodhound edge rubeus laps dcsync',run:()=>switchView('adHubView')},
@@ -154,7 +154,7 @@
  }
 
  function healthCheck(){
-   const requiredIds=['globalSearch','simpleExamView','workspaceView','serviceRouterView','methodTreesView','privescUnifiedView','adHubView','adStrategyView','reportsView','referenceView','examBankBtn','examStuckBtn','activeWorkStrip'];
+   const requiredIds=['globalSearch','simpleExamView','workspaceView','serviceRouterView','methodologyView','privescUnifiedView','adHubView','adStrategyView','reportsView','referenceView','examBankBtn','examStuckBtn','activeWorkStrip'];
    const missing=requiredIds.filter(id=>!$id(id));
    const ids=[...document.querySelectorAll('[id]')].map(x=>x.id),seen=new Set(),dupes=[];
    ids.forEach(id=>{if(seen.has(id)&&!dupes.includes(id))dupes.push(id);seen.add(id)});

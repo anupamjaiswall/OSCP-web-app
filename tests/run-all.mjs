@@ -39,7 +39,6 @@ const suites=[
   'tests/storage-guard.mjs',
   'tests/proof-bank.mjs',
   'tests/context-actions.mjs',
-  'tests/passer-loop.mjs',
   'tests/online-resources.mjs',
   'tests/tooling-2026.mjs',
   'tests/reliability-safety.mjs',

@@ -147,14 +147,13 @@
   const ready=node('details','toolingReadiness');ready.open=!importedPreflight(); /* #928: closed once an inventory is imported */
   const sum=node('summary','', 'Exam se pehle Kali toolchain readiness');
   const readyHead=node('div','toolingReadinessHead');const status=node('span','chip','Koi Kali inventory import nahi hua');status.id='toolingReadinessStatus';
-  const actions=node('div','row');const copy=node('button','btn','Readiness script copy karo');copy.id='toolingCopyInventory';copy.type='button';const imp=node('button','btn','JSON import karo');imp.id='toolingImportInventory';imp.type='button';const compat=node('button','btn','Compatibility dekho');compat.id='toolingOpenCompat';compat.type='button';actions.append(copy,imp,compat);readyHead.append(status,actions);
+  const actions=node('div','row');const copy=node('button','btn','Readiness script copy karo');copy.id='toolingCopyInventory';copy.type='button';const imp=node('button','btn','JSON import karo');imp.id='toolingImportInventory';imp.type='button';actions.append(copy,imp);readyHead.append(status,actions);
   const note=node('div','tiny','Copied script usi Kali VM par chalao jo tum use karne wale ho. Ye sirf local command-presence checks karta hai—koi installs, updates ya network requests nahi—phir ~/oscp-tool-preflight.json banata hai.');
   const readyRows=node('div','toolingReadyGrid');readyRows.id='toolingReadinessRows';ready.append(sum,readyHead,note,readyRows);card.append(ready);
   card.append(node('div','toolingResearch','Aakhri review 3 Oct 2026 — exam se pehle dobara check karo; installed -h/--help aur live OffSec rules hi authoritative hain.'));
   const gridEl=view.querySelector('.grid');if(gridEl)view.insertBefore(card,gridEl);else view.prepend(card); /* #927: desk goes before the tool grid, not after the hero's next sibling */
   copy.addEventListener('click',copyInventory);
   imp.addEventListener('click',()=>{const input=$('importPreflight');if(input)input.click();else if(typeof switchView==='function')switchView('sessionView')});
-  compat.addEventListener('click',()=>{if(typeof switchView==='function')switchView('compatView')});
   const input=$('importPreflight');if(input)input.addEventListener('change',()=>{setTimeout(renderReadiness,400)});
   renderReadiness();
  }

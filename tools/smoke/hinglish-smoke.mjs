@@ -49,7 +49,7 @@ async function main(){
       startVisible:!!document.querySelector('#simpleExamView.active, #simpleExamView:not([hidden])')
     })`));
     if(probe.lang!=='hi')throw new Error('Hinglish lang attribute is not hi: '+JSON.stringify(probe));
-    if(probe.views!==48)throw new Error('Hinglish view count is not 48: '+JSON.stringify(probe));
+    if(probe.views!==28)throw new Error('Hinglish view count is not 28: '+JSON.stringify(probe));
     if(probe.controls.some(c=>!c))throw new Error('Hinglish critical controls missing: '+JSON.stringify(probe));
     if(!probe.crossLink)throw new Error('Hinglish English-version cross-link missing');
     if(!(probe.referencePayload>100000))throw new Error('Hinglish reference payload missing or truncated: '+probe.referencePayload);
