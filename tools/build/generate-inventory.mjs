@@ -93,7 +93,7 @@ const VM_EXECUTED = [
   'core-utils', 'search-core', 'service-router-core',
   'linux-strategy', 'windows-strategy', 'ad-workbench', 'ad-strategy',
   'privesc-unified', 'ad-hub', 'import-safety', 'reliability-safety',
-  'exam-bank', 'exam-freeze', 'storage-guard', 'tooling-2026', 'passer-loop',
+  'exam-bank', 'storage-guard', 'tooling-2026', 'passer-loop',
   'haptics',
 ];
 

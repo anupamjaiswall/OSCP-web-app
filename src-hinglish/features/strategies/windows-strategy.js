@@ -47,7 +47,7 @@ if(typeof OUTPUT_RULES!=='undefined'){
 }
 
 
-/* Include strategy progress in normal and encrypted session backups. */
+/* Include strategy progress in session backups. */
 const winStrategySessionBase=sessionPayload;sessionPayload=function(includeSecrets=false){const o=winStrategySessionBase(includeSecrets);o.app='OSCP-V'+SESSION_SCHEMA_VERSION;o.version=SESSION_SCHEMA_VERSION;o.releaseVersion=OSCP_RELEASE_VERSION;o.windowsStrategyState=windowsStrategyState;o.examRuleLockState=examRuleLockState;return o};
 const winStrategyRestoreBase=restoreV9Payload;restoreV9Payload=function(o){if(o?.windowsStrategyState&&typeof o.windowsStrategyState==='object'){const known=new Set(WINDOWS_STRATEGY_STEPS.map(s=>s.id));windowsStrategyState={};for(const [t,steps] of Object.entries(o.windowsStrategyState)){if(!steps||typeof steps!=='object')continue;const clean={};for(const k of Object.keys(steps))if(known.has(k))clean[k]=!!steps[k];windowsStrategyState[t]=clean}}if(o?.examRuleLockState&&typeof o.examRuleLockState==='object')examRuleLockState=o.examRuleLockState;winStrategyRestoreBase(o);saveWindowsStrategy();saveExamRuleLock();renderExamRuleLock()};
 try{V16_SELF_TESTS.push(

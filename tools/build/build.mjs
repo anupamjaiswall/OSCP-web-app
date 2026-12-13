@@ -70,7 +70,7 @@ html=html.replace(/\/\* @inject:script:([^*]+?) \*\//g,(_,f)=>minifyJs(read('src
 // not hard-coded: the template holds 'start' + 32 numbered markers +
 // 'complete-scripts', so the late tail starts at (markers − 2) + 1 = 33.
 // The stage name is the script's basename (reference-find, passer-loop,
-// tooling-2026, reliability-safety, import-safety, exam-freeze).
+// tooling-2026, reliability-safety, import-safety).
 const templateStageCount=(html.match(/__OSCP_BOOT_STAGE__='/g)||[]).length-2;
 const lateStageBase=templateStageCount+1;
 const lateHtml=lateScripts.map((f,i)=>{

@@ -259,7 +259,7 @@ test('secret-free backups embed and transactional import verifies SHA-256 before
 test('state fingerprint is manual and timestamp-stable',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');const a=src.indexOf('async function currentStateFingerprint');const b=src.indexOf("let externalBackupMeta",a);const block=src.slice(a,b);ok(block.includes('delete payload.exported'));ok(block.includes('delete payload.integrity'));ok(tpl.includes('id="stateFingerprintBtn"'));ok(tpl.includes('id="stateFingerprint" aria-live="polite"'));ok(!block.includes('setInterval('))});
 test('clipboard recovery also carries integrity without marking durable backup',()=>{const src=read('src/app/core-app.js');const a=src.indexOf("$('#copySessionJson').onclick");const b=src.indexOf("$('#stateFingerprintBtn').onclick",a);const block=src.slice(a,b);ok(block.includes('withBackupIntegrity(sessionPayload(false))'));ok(!block.includes('markExternalBackup('))});
 
-test('external backup freshness is event-driven and export-backed',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');const a=src.indexOf('let externalBackupMeta=');const b=src.indexOf('/* AES-GCM encrypted backups */',a);const block=src.slice(a,b);ok(tpl.includes('id="backupFreshness"'));ok(block.includes("STORE+'lastExternalBackup'"));ok(block.includes("markExternalBackup('secret-free session')"));ok(src.includes("markExternalBackup('encrypted session')"));ok(!block.includes('setInterval('));ok(!block.includes('MutationObserver'));});
+test('external backup freshness is event-driven and export-backed',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');const a=src.indexOf('let externalBackupMeta=');const b=src.indexOf('/* Session import size guard.',a);const block=src.slice(a,b);ok(tpl.includes('id="backupFreshness"'));ok(block.includes("STORE+'lastExternalBackup'"));ok(block.includes("markExternalBackup('secret-free session')"));ok(!src.includes('exportEncrypted')&&!tpl.includes('Encrypted Session Backup'),'encrypted backup removed 13 Dec 2026 at user request');ok(!block.includes('setInterval('));ok(!block.includes('MutationObserver'));});
 test('clear-all button is visually explicit',()=>ok(read('src/app/template.html').includes('Clear ALL operations state')));
 
 test('report review flag persists on the target report object',()=>{const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');ok(src.includes("reviewNeeded:false"));ok(src.includes("t.report.reviewNeeded=$('#rNeedsReview').checked"));ok(src.includes('REPORT REVIEW'));ok(tpl.includes('id="rNeedsReview"'));ok(tpl.includes('id="reportReviewStatus"'))});
@@ -949,7 +949,7 @@ test('template-derived late tail equals the last 6 load-order entries (roast #74
   const tpl=read('src/app/template.html');
   const late=order.scripts.filter(s=>!tpl.includes('/* @inject:script:'+s+' */'));
   eq(late,order.scripts.slice(-order.lateScriptCount),'late tail (template-derived) differs from the last '+order.lateScriptCount+' load-order entries');
-  eq(order.lateScriptCount,6,'lateScriptCount must be 6');
+  eq(order.lateScriptCount,5,'lateScriptCount must be 5 (was 6 until exam-freeze.js, the encrypted-backup wrapper, was removed 13 Dec 2026)');
 });
 
 // Round 2 #739: the theme-override allowlist in source-hygiene.mjs
@@ -1327,11 +1327,11 @@ test('template 900px/1100px rules are intentional overrides, not exact duplicate
   ok(tpl.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'template 1100px block must exist');
   ok(!base.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'base.css 1100px block must not duplicate the template rule');
 });
-test('boot stages are load-order positions 1-39, one marker per script (roast #667)',()=>{
+test('boot stages are load-order positions 1-38, one marker per script (roast #667)',()=>{
   const tpl=read('src/app/template.html'),build=read('tools/build/build.mjs'),order=JSON.parse(read('src/data/load-order.json'));
   // Template holds 01-33: one marker immediately after each injected script.
   const injected=[...tpl.matchAll(/\/\* @inject:script:([^*]+?) \*\//g)].map(m=>m[1].trim());
-  eq(injected.length,33,'template must inject exactly 33 scripts (the other 6 are the late tail)');
+  eq(injected.length,33,'template must inject exactly 33 scripts (the other 5 are the late tail)');
   const stages=[...tpl.matchAll(/__OSCP_BOOT_STAGE__='([^']+)'/g)].map(m=>m[1]);
   eq(stages[0],'start','first stage marker must be start');
   eq(stages[stages.length-1],'complete-scripts','last stage marker must be complete-scripts');
@@ -1347,12 +1347,12 @@ test('boot stages are load-order positions 1-39, one marker per script (roast #6
   });
   // No V-number stage labels survive.
   for(const old of ['03-core-app','19-v33-exam-integration','18b-v34-runtime-diagnostics','21-recovery-status','00-service-router-core','09-v20-service-router'])ok(!tpl.includes("__OSCP_BOOT_STAGE__='"+old+"'"),'old stage label '+old+' must be gone');
-  // The late tail (34-39) is emitted by the build, one marker per late script in load-order order.
+  // The late tail (34-38) is emitted by the build, one marker per late script in load-order order.
   const late=order.scripts.filter(s=>!injected.includes(s));
-  eq(late.length,6,'late tail must be exactly 6 scripts');
+  eq(late.length,5,'late tail must be exactly 5 scripts (exam-freeze removed 13 Dec 2026)');
   ok(build.includes('templateStageCount'),'build.mjs must derive the late-marker base from the template marker count');
   ok(build.includes('lateStageBase'),'build.mjs must emit one boot-stage marker per late script');
-  late.forEach((f,i)=>{const name=f.split('/').pop().replace(/\.js$/,'');ok(build.includes('lateStageBase+i'), 'build must number late markers from the derived base');ok(['reference-find','passer-loop','tooling-2026','reliability-safety','import-safety','exam-freeze'][i]===name,'late script '+(34+i)+' must be '+name)});
+  late.forEach((f,i)=>{const name=f.split('/').pop().replace(/\.js$/,'');ok(build.includes('lateStageBase+i'), 'build must number late markers from the derived base');ok(['reference-find','passer-loop','tooling-2026','reliability-safety','import-safety'][i]===name,'late script '+(34+i)+' must be '+name)});
   // runtime-diagnostics has its own stage now (it used to run unattributed between competitive-core and exam-integration).
   ok(tpl.indexOf('@inject:script:features/diagnostics/runtime-diagnostics.js')<tpl.indexOf("__OSCP_BOOT_STAGE__='28-runtime-diagnostics'"),'28-runtime-diagnostics marker must follow runtime-diagnostics.js');
   // 31-recovery-status follows recovery-status.js and precedes reference-reader.js (the old misattribution).
@@ -1376,7 +1376,7 @@ test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
   eq(q.maxBaseCssBytes,Buffer.byteLength(read('src/styles/base.css')),'maxBaseCssBytes must equal measured base.css');
   eq(q.maxBaseLayersCssBytes,Buffer.byteLength(read('src/styles/base-layers.css')),'maxBaseLayersCssBytes must equal measured base-layers.css (R2 #717 split, 2 Dec 2026)');
   const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
-  eq(themes,73817,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css)');
+  eq(themes,73809,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage)');
   eq(q.maxThemeBytes-themes,9,'theme headroom must be 9 bytes (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
 });
 test('legacy migration blocks are deleted, state-migration.js is the only path (roast #476)',()=>{

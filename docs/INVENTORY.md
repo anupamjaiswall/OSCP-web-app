@@ -6,32 +6,32 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,684,766 bytes (SHA-256 `c7a5249bb598e7efc757c18907d62e0c814043e2896529291c0a44e53ce29947`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 15,234); hard limit 3,000,000 bytes (headroom 315,234). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,684,766 bytes.
+- Built artifact: 2,671,905 bytes (SHA-256 `4cb08dca2f4920077acc31dae2d582d36a6e2945cfffea6231ae640818ac3000`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 28,095); hard limit 3,000,000 bytes (headroom 328,095). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,671,905 bytes.
 
 ## Load order — single source (roast #573)
 
-- 39 scripts in `src/data/load-order.json` (late tail: last 6, derived from the template markers — see roast #743); 21 styles in `src/data/style-order.json`.
+- 38 scripts in `src/data/load-order.json` (late tail: last 5, derived from the template markers — see roast #743); 21 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 1,047,238 bytes (cap 1,047,238); core-app.js 376,009 bytes (cap 376,009); template 194,942 bytes (cap 194,942); reference payload 719,431 bytes (cap 719,431).
+- Total load-order JS: 1,035,546 bytes (cap 1,035,546); core-app.js 371,044 bytes (cap 371,044); template 193,126 bytes (cap 193,126); reference payload 719,431 bytes (cap 719,431).
 
 ### Scripts (load order, bytes)
 
 - `app/build-meta.js` — 874
 - `app/core-utils.js` — 4,633
 - `features/search/search-core.js` — 17,240
-- `app/storage-guard.js` — 9,893
+- `app/storage-guard.js` — 9,871
 - `app/state-migration.js` — 8,388
-- `app/core-app.js` — 376,009
+- `app/core-app.js` — 371,044
 - `features/command-layer/command-stability.js` — 14,172
-- `features/strategies/windows-strategy.js` — 10,967
+- `features/strategies/windows-strategy.js` — 10,946
 - `features/strategies/linux-strategy.js` — 10,343
 - `features/strategies/ad-workbench.js` — 50,974
 - `features/strategies/ad-strategy.js` — 10,536
 - `features/privesc/privesc-unified.js` — 17,959
 - `features/ad-tools/ad-hub.js` — 15,903
-- `features/access-truth/handoff-access-truth.js` — 58,320
+- `features/access-truth/handoff-access-truth.js` — 57,524
 - `features/navigation/navigation-reliability.js` — 76,066
 - `features/ad-tools/ad-username-generator.js` — 9,126
 - `features/service-router/service-router-core.js` — 17,536
@@ -55,12 +55,11 @@
 - `features/passer-loop/passer-loop.js` — 18,189
 - `features/tooling/tooling-2026.js` — 21,761
 - `features/reliability-preflight/reliability-safety.js` — 19,682
-- `features/import-safety/import-safety.js` — 38,203
-- `app/exam-freeze.js` — 1,192
+- `features/import-safety/import-safety.js` — 33,507
 
 ### Styles (style order, bytes)
 
-- `src/styles/base.css` — 23,840
+- `src/styles/base.css` — 23,708
 - `src/styles/base-layers.css` — 29,906
 - `src/features/exam-stuck/exam-stuck.css` — 1,235
 - `src/features/exam-bank/exam-bank.css` — 2,789
@@ -80,7 +79,7 @@
 - `src/features/reference-find/reference-comfort-light.css` — 22,081
 - `src/features/readability/readability.css` — 5,634
 - `src/styles/themes/paper-dusk.css` — 17,014
-- `src/styles/themes/vintage-coverage.css` — 23,795
+- `src/styles/themes/vintage-coverage.css` — 23,787
 
 ## Storage-key registry — canonical, generated from code (roast #480)
 
@@ -103,7 +102,7 @@
 
 ## CSS audit
 
-- Total CSS 169,652 bytes (cap 169,652, headroom 0); base.css 23,840 bytes + base-layers.css 29,906 bytes (caps 23,840 + 29,906, headroom 0); themes (comfort + paper-dusk + vintage) 73,817 bytes (cap 73,826, headroom 9). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 169,512 bytes (cap 169,512, headroom 0); base.css 23,708 bytes + base-layers.css 29,906 bytes (caps 23,708 + 29,906, headroom 0); themes (comfort + paper-dusk + vintage) 73,809 bytes (cap 73,818, headroom 9). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 29 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 5, `src/styles/base-layers.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/paper-dusk.css` 5, `src/styles/themes/vintage-coverage.css` 3.
 - Theme mechanisms (roast #648 — unified 2 Dec 2026, CDP-verified in all 3 themes screen+print): ONE mechanism, html[data-theme] (parchment/paper/dusk, set by reference-reader.js syncTheme); comfort.css uses `html[data-theme]` 349×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); paper-dusk.css uses `data-theme` 139×; vintage-coverage.css uses `data-theme` 125×. The JS switcher no longer toggles body.themeLight / #referenceRoot.darkRef either (removed R1 #648, 2 Dec 2026 — CDP-verified identical computed styles in all 3 themes screen+print, and the smoke now proves forcing those classes changes nothing); core-app.js no longer injects a .darkRef fallback style.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.
@@ -113,12 +112,12 @@
 - base.css + base-layers.css top-level repeated selectors (roast #650): 0 — the premise (repeated .top/.main/.side blocks) is disproved by measurement; repeats live only inside different @media contexts, which is responsive design, not duplication.
 - Duplicate-check exemptions, scoped to named selectors (roast #641 / #642, 2 Dec 2026): `reference-comfort.css` is no longer exempt as a whole file from the same-file check — its 44 distinct repeated selectors (53 repeat occurrences across its 254 rules) are named one by one in `sameFileAllowlist` in `tools/check/source-hygiene.mjs`; the cross-file exemption is likewise named selectors in `allowCrossFile` there (24 comfort selectors / 8 readability selectors are also defined in another file, plus the reader/comfort component overlaps). Any other repeat fails the gate.
 - paper-dusk.css `.btn` rules (roast #745): 10 rules name `.btn` (generic, hover, primary/good/bad, reader-quick, and 3 paper rules); effective colours per theme are asserted by `tools/check/contrast-audit.mjs`. No consolidation — needs browser verification.
-- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 10,927 bytes + reference-comfort-light.css 22,081 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 23,840 bytes + base-layers.css 29,906 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
+- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 10,927 bytes + reference-comfort-light.css 22,081 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 23,708 bytes + base-layers.css 29,906 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
 
 ## Boot stages (roast #667)
 
 - Template stage labels (35): `start`, `01-build-meta`, `02-core-utils`, `03-search-core`, `04-storage-guard`, `05-state-migration`, `06-core-app`, `07-command-stability`, `08-windows-strategy`, `09-linux-strategy`, `10-ad-workbench`, `11-ad-strategy`, `12-privesc-unified`, `13-ad-hub`, `14-handoff-access-truth`, `15-navigation-reliability`, `16-ad-username-generator`, `17-service-router-core`, `18-service-router`, `19-exam-stuck`, `20-exam-bank`, `21-bracket-links`, `22-readability`, `23-exam-navigator`, `24-command-layer`, `25-scratch-architecture`, `26-passer-research`, `27-competitive-core`, `28-runtime-diagnostics`, `29-exam-integration`, `30-reference-hydrator`, `31-recovery-status`, `32-reference-reader`, `33-haptics`, `complete-scripts`.
-- Renumbered 2 Dec 2026 to load-order positions 1–38 (roast #667): the template holds 01–32 (one marker immediately after each injected script, plus the 'start' and 'complete-scripts' bookends); the build emits `34-reference-find`, `35-passer-loop`, `36-tooling-2026`, `37-reliability-safety`, `38-import-safety`, `39-exam-freeze` for the late tail, so every one of the 39 load-order scripts has a position marker and a misattributed stage sends the debugger to the right file.
+- Renumbered 2 Dec 2026 to load-order positions 1–38 (roast #667): the template holds 01–32 (one marker immediately after each injected script, plus the 'start' and 'complete-scripts' bookends); the build emits `34-reference-find`, `35-passer-loop`, `36-tooling-2026`, `37-reliability-safety`, `38-import-safety` for the late tail, so every one of the 38 load-order scripts has a position marker and a misattributed stage sends the debugger to the right file.
 
 ## Backdrop handlers (roast #820)
 
@@ -137,7 +136,7 @@
 
 ## VM surface (roast #555 / #665 — accepted risk)
 
-- 17 of 39 load-order files are executed in a Node vm across the test suites (verified: each name below is referenced by a tests/*.mjs suite): `core-utils`, `search-core`, `service-router-core`, `linux-strategy`, `windows-strategy`, `ad-workbench`, `ad-strategy`, `privesc-unified`, `ad-hub`, `import-safety`, `reliability-safety`, `exam-bank`, `exam-freeze`, `storage-guard`, `tooling-2026`, `passer-loop`, `haptics`. The other 22 files are covered only by static scans (audit syntax parse, validate concatenated parse, hygiene scans) plus the browser smoke gate. Splitting a mixed core out of its UI layer so it can run in a vm is post-exam work, not a test gap. See docs/ARCHITECTURE.md "Accepted risks".
+- 16 of 38 load-order files are executed in a Node vm across the test suites (verified: each name below is referenced by a tests/*.mjs suite): `core-utils`, `search-core`, `service-router-core`, `linux-strategy`, `windows-strategy`, `ad-workbench`, `ad-strategy`, `privesc-unified`, `ad-hub`, `import-safety`, `reliability-safety`, `exam-bank`, `storage-guard`, `tooling-2026`, `passer-loop`, `haptics`. The other 22 files are covered only by static scans (audit syntax parse, validate concatenated parse, hygiene scans) plus the browser smoke gate. Splitting a mixed core out of its UI layer so it can run in a vm is post-exam work, not a test gap. See docs/ARCHITECTURE.md "Accepted risks".
 
 ## Smoke last-run (roast #556)
 

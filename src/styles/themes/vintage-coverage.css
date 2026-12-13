@@ -159,7 +159,7 @@ html[data-theme="parchment"] :is(.btn.primary,.btn.good,.btn.bad):hover {backgro
 html[data-theme="parchment"] :is(.shortcut,.cmdItem,.cmdList,.flow .step,
   .evidenceGrid label,.preflightTable,.credWrap,.credTable,.serviceTable,
   .attemptRow,.attemptResult,.attemptEntryGrid input,.attemptEntryGrid select,
-  .graphShell,.encBox,.ruleLockCheck,.simpleStep,.serviceRoleHint,.serviceCard .ports) {
+  .graphShell,.ruleLockCheck,.simpleStep,.serviceRoleHint,.serviceCard .ports) {
   background:var(--v-panel);color:var(--v-ink);border-color:var(--v-line);
   box-shadow:none;border-radius:3px;
 }

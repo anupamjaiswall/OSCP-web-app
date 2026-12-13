@@ -222,7 +222,7 @@ function applyPlaceholders(){ $$('#referenceRoot pre code').forEach(code=>{if(co
 
 function applySecretPersistence(want){persistSecrets=!!want;safeStoreSet(STORE+'persistSecrets',persistSecrets?'1':'0');saveTargets();if(typeof saveOps==='function')saveOps();return persistSecrets}
 function applyTapFeedback(want){tapFeedback=!!want;safeStoreSet(STORE+'tapFeedback',tapFeedback?'1':'0');return tapFeedback}
-$('#saveSettings').onclick=saveSettings;$('#persistSecrets').onchange=e=>{const want=!!e.target.checked;if(want&&!confirm('Secrets is browser me persist karun?\n\nIsse target/credential secret fields is profile ke localStorage me plaintext me store honge. Session-only secrets + encrypted backup behtar hai, jab tak tum ye risk saaf taur par accept na karo.')){e.target.checked=false;return}applySecretPersistence(want);toast(want?'Secret persistence on — plaintext localStorage ka risk accept kiya gaya':'Secret persistence off — saved target aur credential secret fields saaf kar diye gaye')};
+$('#saveSettings').onclick=saveSettings;$('#persistSecrets').onchange=e=>{const want=!!e.target.checked;if(want&&!confirm('Secrets is browser me persist karun?\n\nIsse target/credential secret fields is profile ke localStorage me plaintext me store honge. Session-only secrets behtar hain, jab tak tum ye risk saaf taur par accept na karo.')){e.target.checked=false;return}applySecretPersistence(want);toast(want?'Secret persistence on — plaintext localStorage ka risk accept kiya gaya':'Secret persistence off — saved target aur credential secret fields saaf kar diye gaye')};
 $('#tapFeedback').onchange=e=>{applyTapFeedback(e.target.checked);toast(e.target.checked?'Tap feedback on — buttons par short tone + vibration':'Tap feedback off')};
 $('#tapFeedbackTest').onclick=()=>{try{if(window.OSCP_HAPTICS&&typeof window.OSCP_HAPTICS.preview==='function')window.OSCP_HAPTICS.preview();}catch(_){}};
 function resetSettingsOnly(){
@@ -1029,7 +1029,7 @@ function renderAllV8(){renderAllV7();renderScanPreview();renderBoard();renderCom
 const v8Switch=switchView;
 switchView=function(id){v8Switch(id);if(id==='intakeView')renderScanPreview();if(id==='boardView')renderBoard();if(id==='commandsView')renderCommandSelectors()};
 
-/* ===== V9 Output Analyzer / Evidence Vault / Encrypted Recovery ===== */
+/* ===== V9 Output Analyzer / Evidence Vault / Recovery ===== */
 window.__OSCP_CORE_STAGE__='v9';
 let evidenceVault=safeStoredArray(STORE+'evidenceVault');
 let analyzerDetections=[];
@@ -1234,57 +1234,16 @@ function restoreV9Payload(o){
 }
 /* Normal session import is validated before mutation and restored through the current restore chain. */
 
-/* AES-GCM encrypted backups */
-function b64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}
-function unb64(s){const raw=atob(s);return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+/* Session import size guard. Encrypted Session Backup removed 13 Dec 2026 at the
+   user's request ("itni koi sensitive cheez nhi hai ki mai encrypt kar k rakhu");
+   the plain secret-free session export/import above remains. */
 const MAX_IMPORT_FILE_BYTES=50_000_000;
 const MAX_TEXT_INTAKE_CHARS=10_000_000;
-const MAX_ENCRYPTED_PAYLOAD_BYTES=40_000_000;
 function assertImportFileSize(file,label='backup'){
  if(!file||!Number.isFinite(+file.size))return true;
  if(+file.size>MAX_IMPORT_FILE_BYTES)throw new Error(`${label} bahut bada hai (${Math.ceil(+file.size/1_000_000)} MB). ${MAX_IMPORT_FILE_BYTES/1_000_000} MB se badi files refuse karo taaki ye offline console safe rahe.`);
  return true;
 }
-function decodeBackupB64(value,label,exactLength=0,maxLength=MAX_ENCRYPTED_PAYLOAD_BYTES){
- if(typeof value!=='string'||!value.length)throw new Error(`${label} missing hai`);
- if(value.length>Math.ceil(maxLength*4/3)+8)throw new Error(`${label} bahut bada hai`);
- if(value.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))throw new Error(`${label} valid base64 nahi hai`);
- let bytes;try{bytes=unb64(value)}catch(_){throw new Error(`${label} valid base64 nahi hai`)}
- if(exactLength&&bytes.length!==exactLength)throw new Error(`${label} decode hokar ${exactLength} bytes hona chahiye`);
- if(bytes.length>maxLength)throw new Error(`${label} safe size limit se zyada hai`);
- return bytes;
-}
-function validateEncryptedContainer(container){
- if(!container||typeof container!=='object'||Array.isArray(container))throw new Error('Encrypted backup container ek object hona chahiye');
- if(container.format!=='OSCP-V10-AESGCM')throw new Error('Unsupported OSCP encrypted backup format hai');
- if(container.kdf!==undefined&&container.kdf!=='PBKDF2-SHA256')throw new Error('Unsupported encrypted-backup KDF hai');
- if(container.version!==undefined&&+container.version!==1)throw new Error('Unsupported encrypted-backup container version hai');
- const iterations=Number(container.iterations);if(!Number.isInteger(iterations)||iterations<100_000||iterations>1_000_000)throw new Error('Encrypted-backup PBKDF2 iterations 100000 aur 1000000 ke beech hone chahiye');
- const salt=decodeBackupB64(container.salt,'Encrypted-backup salt',16,16),iv=decodeBackupB64(container.iv,'Encrypted-backup IV',12,12),cipher=decodeBackupB64(container.ciphertext,'Encrypted-backup ciphertext',0,MAX_ENCRYPTED_PAYLOAD_BYTES);
- if(cipher.length<16)throw new Error('Encrypted-backup ciphertext bahut chhota hai');
- return{iterations,salt,iv,cipher};
-}
-function requireBackupCrypto(){if(!globalThis.crypto?.subtle||typeof crypto.getRandomValues!=='function')throw new Error('Encrypted backups ke liye Web Crypto chahiye. Is offline file ko aise modern browser context me kholo jo Web Crypto support karta ho.');return true}
-async function deriveBackupKey(pass,salt,iterations=250000){
- requireBackupCrypto();const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-}
-async function encryptPayload(obj,pass){
- requireBackupCrypto();const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iterations=250000,key=await deriveBackupKey(pass,salt,iterations);
- const clear=new TextEncoder().encode(JSON.stringify(obj));if(clear.length>MAX_ENCRYPTED_PAYLOAD_BYTES)throw new Error('Session safe encrypted browser backup ke liye bahut bada hai');
- const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,clear));
- return {format:'OSCP-V10-AESGCM',version:1,kdf:'PBKDF2-SHA256',iterations,salt:b64(salt),iv:b64(iv),ciphertext:b64(cipher),created:new Date().toISOString()};
-}
-async function decryptPayload(container,pass){
- const checked=validateEncryptedContainer(container),key=await deriveBackupKey(pass,checked.salt,checked.iterations);
- const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:checked.iv},key,checked.cipher);
- if(clear.byteLength>MAX_ENCRYPTED_PAYLOAD_BYTES)throw new Error('Decrypted backup safe size limit se zyada hai');
- return JSON.parse(new TextDecoder().decode(clear));
-}
-$('#exportEncrypted').onclick=async()=>{
- const pass=$('#encPassphrase').value;if(pass.length<8){alert('Kam se kam 8 characters ka passphrase use karo.');return}
- try{const obj=await encryptPayload(sessionPayload($('#encIncludeSecrets').checked),pass);downloadText('oscp-encrypted-backup.json',JSON.stringify(obj,null,2),'application/json');markExternalBackup('encrypted session');toast('Encrypted backup export ho gaya')}catch(e){alert('Encryption fail ho gaya: '+e.message)}
-};
 
 /* Secret-free autosnapshots */
 function snapshotPayload(){
@@ -1835,7 +1794,7 @@ const PRE_EXAM_ITEMS=[
  ['preflight','Kali tool preflight import/review kiya'],
  ['scope','Scope allowlist configured hai'],
  ['lhost','Sahi VPN/LHOST configured hai'],
- ['backup','Encrypted session backup test kiya'],
+ ['backup','Session backup export karke test-restore kiya'],
  ['browser','Console proctored exam host par offline khula'],
  ['devices','Phone/tablet/doosre electronic devices hataye ya door rakhe; koi extra unshared monitor/TV nahi'],
  ['proof','Proof/screenshot closure requirements review kiye'],
@@ -2435,19 +2394,15 @@ $('#v15SeedChain').onclick=()=>{v15SeedChainFromState(activeTarget());renderV16C
 $('#v15SaveChain').onclick=()=>{const t=activeTarget();if(!t)return;const c=v15Chain(t);for(const k of V16_CHAIN_KEYS){const el=$('#v15Chain'+k[0].toUpperCase()+k.slice(1));c[k]=el.value.trim()}c.banked=$('#v15ChainBanked').checked;saveTargets();renderV16Chain();toast('Causal chain save ho gayi')};
 $('#v15OpenReport').onclick=()=>{switchView('reportsView');renderReport()};
 
-$('#v15RunBackupTest').onclick=async()=>{const f=$('#v15BackupTestFile').files[0],box=$('#v15BackupTestResult');if(!f){box.innerHTML='<div class="v15Issue p0">Backup JSON file chuno.</div>';return}try{assertImportFileSize(f,'Backup');let o=JSON.parse(await f.text());if(o?.ciphertext){const pass=$('#v15BackupTestPass').value;if(!pass)throw new Error('Encrypted backup: passphrase daalo');o=await decryptPayload(o,pass)}const r=v15BackupValidate(o);box.innerHTML=`<div class="v15Issue ${r.ok?'ok':'p0'}"><b>${r.ok?'PASS — backup decrypt/parse ho gaya aur schema usable hai':'FAIL — backup safely restorable nahi hai'}</b><div class="v15Tiny">${esc(JSON.stringify(r.stats||{}))}</div>${r.issues.map(x=>`<div>❌ ${esc(x)}</div>`).join('')}</div>`}catch(e){box.innerHTML=`<div class="v15Issue p0"><b>FAIL</b><div class="v15Tiny">${esc(e.message)}</div></div>`}};
+$('#v15RunBackupTest').onclick=async()=>{const f=$('#v15BackupTestFile').files[0],box=$('#v15BackupTestResult');if(!f){box.innerHTML='<div class="v15Issue p0">Backup JSON file chuno.</div>';return}try{assertImportFileSize(f,'Backup');const o=JSON.parse(await f.text());if(o?.ciphertext)throw new Error('Ye encrypted backup hai — Encrypted Session Backup 13 Dec 2026 ko hata diya gaya tha, isliye ye file ab restore nahi ho sakti. Plain secret-free session export use karo.');const r=v15BackupValidate(o);box.innerHTML=`<div class="v15Issue ${r.ok?'ok':'p0'}"><b>${r.ok?'PASS — backup decrypt/parse ho gaya aur schema usable hai':'FAIL — backup safely restorable nahi hai'}</b><div class="v15Tiny">${esc(JSON.stringify(r.stats||{}))}</div>${r.issues.map(x=>`<div>❌ ${esc(x)}</div>`).join('')}</div>`}catch(e){box.innerHTML=`<div class="v15Issue p0"><b>FAIL</b><div class="v15Tiny">${esc(e.message)}</div></div>`}};
 
-/* V19 encryption label while retaining backward restore compatibility. */
-const v15EncryptPayloadBase=encryptPayload;encryptPayload=async function(obj,pass){const x=await v15EncryptPayloadBase(obj,pass);x.format='OSCP-V19-AESGCM';x.app='OSCP-V19';return x};
-const v15DecryptPayloadBase=decryptPayload;decryptPayload=async function(container,pass){if(container?.format==='OSCP-V19-AESGCM'||container?.format==='OSCP-V16-AESGCM'||container?.format==='OSCP-V15-AESGCM'){container={...container,format:'OSCP-V10-AESGCM'}}return v15DecryptPayloadBase(container,pass)};
-$('#exportEncrypted').onclick=async()=>{const pass=$('#encPassphrase').value;if(pass.length<8){alert('Kam se kam 8 characters ka passphrase use karo.');return}try{const obj=await encryptPayload(sessionPayload($('#encIncludeSecrets').checked),pass);downloadText('oscp-encrypted-backup.json',JSON.stringify(obj,null,2),'application/json');markExternalBackup('encrypted session');toast('Encrypted backup export ho gaya')}catch(e){alert('Encryption fail ho gaya: '+e.message)}};
 
 const V16_RUNBOOKS={
  'VPN / routing':`1. Confirm karo ki tun0 hai aur uska expected address hai.\n2. ip route aur exam subnet route check karo.\n3. Ek known target IP se test karo.\n4. VPN failure ko DNS failure se alag karo.\n5. Agar connectivity/target infrastructure toota hai, to timestamp + symptoms record karo aur turant proctor/support se sampark karo.\n6. Jab tak network layer prove na ho, attack hypothesis mat badlo.`,
  'Kerberos / AD auth':`1. Domain/DC sahi resolve karo.\n2. Attacker time DC se compare karo; clock skew theek karo.\n3. FQDN / realm / SPN spelling confirm karo.\n4. Credential format aur account scope confirm karo.\n5. 88/389/445 reachability confirm karo.\n6. Tools badalne se pehle ek minimal authentication check phir chalao.`,
  'Target badal gaya / revert':`1. Revert Ledger aur current target epoch check karo.\n2. Shell, tunnel, uploads, service/task edits aur temporary sessions ko stale samjho.\n3. Apne recorded steps se original foothold phir establish karo.\n4. Exact privilege/configuration prerequisite phir validate karo.\n5. Live state revalidated tabhi mark karo jab prove kar lo.\n6. Banked historical screenshots/proof evidence rehte hain; live-state assumptions nahi.`,
  'Tool achanak toot gaya':`1. Exact error/output inspect karo.\n2. Smart quotes/dashes/hidden characters sanitize karo.\n3. Local -h/--help aur --version chalao.\n4. IP/hostname/user/domain/LHOST aur route verify karo.\n5. Hypothesis strong rahe to EK alternate implementation/manual validation try karo.\n6. Dono implementations wahi prerequisite par fail hon to hypothesis kill/park karo.`,
- 'Console / session failure':`1. Browser storage clear mat karo.\n2. Sabse naya encrypted/session backup bina restore kiye test karo.\n3. Autosnapshots aur Session Health inspect karo.\n4. Recovery se pehle jo readable current state hai use export karo.\n5. Restore tabhi karo jab backup integrity check confirm kare ki schema usable hai.\n6. Restore ke baad State Integrity Doctor aur Functional Self-Test chalao.`,
+ 'Console / session failure':`1. Browser storage clear mat karo.\n2. Sabse naya session backup bina restore kiye test karo.\n3. Autosnapshots aur Session Health inspect karo.\n4. Recovery se pehle jo readable current state hai use export karo.\n5. Restore tabhi karo jab backup integrity check confirm kare ki schema usable hai.\n6. Restore ke baad State Integrity Doctor aur Functional Self-Test chalao.`,
  'Evidence / report failure':`1. Jab passing points is evidence par depend hon to attack roko.\n2. Confirm karo ki proof interactive shell me original location se aaya.\n3. Confirm karo ki screenshot me target IP visible hai.\n4. Confirm karo ki proof value attack end se pehle submit hua tha.\n5. Asli evidence directory par evidence-file audit chalao.\n6. Reproduction gate aur Submission Gate chalao; archive contents verify karne ke liye 7z l use karo, upload-site MD5 ko local md5sum se compare karo, phir Submit File click karo.`
 };
 function renderV16Disaster(){const root=$('#v15DisasterButtons');root.innerHTML=Object.keys(V16_RUNBOOKS).map(k=>`<button class="btn v15RunbookBtn" data-runbook="${esc(k)}"><b>${esc(k)}</b><br><span class="tiny">Deterministic recovery kholo</span></button>`).join('');$$('.v15RunbookBtn').forEach(b=>b.onclick=()=>{$('#v15RunbookTitle').textContent=b.dataset.runbook;$('#v15Runbook').textContent=V16_RUNBOOKS[b.dataset.runbook]})}

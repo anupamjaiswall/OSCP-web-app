@@ -46,7 +46,6 @@ const suites=[
   'tests/import-safety.mjs',
   'tests/major-modules.mjs',
   'tests/build-payload.mjs',
-  'tests/exam-freeze.mjs',
 ];
 const failed=[];
 const skipped=[];

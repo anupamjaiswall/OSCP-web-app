@@ -76,7 +76,6 @@ const ALLOWED_REGEX_CHANGES={
   'features/recovery/recovery-status.js':[['/loading/','/(loading|load ho raha)/']],
   'app/core-app.js':[['/loading/','/(loading|load ho raha)/']],
   'features/access-truth/handoff-access-truth.js':[['/too large/','/bahut bada/']],
-  'features/import-safety/import-safety.js':[['/decrypt|operation|auth|wrong passphrase|corrupt/','/decrypt|operation|auth|wrong passphrase|corrupt|passphrase galat|kharab/']],
 };
 function checkJs(file,en,hi){
   for(const[label,src]of[['english',en],['hinglish',hi]]){

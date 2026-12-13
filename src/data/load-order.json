@@ -1,5 +1,5 @@
 {
-  "lateScriptCount": 6,
+  "lateScriptCount": 5,
   "scripts": [
     "app/build-meta.js",
     "app/core-utils.js",
@@ -38,7 +38,6 @@
     "features/passer-loop/passer-loop.js",
     "features/tooling/tooling-2026.js",
     "features/reliability-preflight/reliability-safety.js",
-    "features/import-safety/import-safety.js",
-    "app/exam-freeze.js"
+    "features/import-safety/import-safety.js"
   ]
 }

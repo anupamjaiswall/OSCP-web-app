@@ -39,22 +39,8 @@ async function main(){
     // version — and prove it migrates to schema 19 with its target intact.
     const v16=JSON.parse(await ev(`(async()=>{await window.OSCP_IMPORT_SAFETY.restoreObject(${JSON.stringify(v16Fixture)},'v16 fixture restore');const p=sessionPayload(false);return JSON.stringify({version:p.version,id:p.targets[0]?.id,active:p.activeTargetId,count:p.targets.length})})()`));
     if(v16.version!==19||v16.id!=='fixture-v16'||v16.active!=='fixture-v16'||v16.count<1) throw new Error('v16 fixture restore failed: '+JSON.stringify(v16));
-    // Round 1 #594: encrypted export/import and target-only import, in the browser.
-    // (a) Encrypted: export the live session, prove a wrong passphrase fails
-    // at the API, then decrypt with the right passphrase and restore it.
-    const enc=JSON.parse(await ev(`(async()=>{
-      const before=sessionPayload(false);
-      const container=await encryptPayload(before,'smoke-life-pass');
-      let wrongErr='';
-      try{await decryptPayload(container,'smoke-wrong-pass')}catch(e){wrongErr=e.message||String(e)}
-      const back=await decryptPayload(container,'smoke-life-pass');
-      await window.OSCP_IMPORT_SAFETY.restoreObject(back,'encrypted restore');
-      const after=sessionPayload(false);
-      return JSON.stringify({wrongErr,restoredId:after.targets[0]?.id||'',beforeId:before.targets[0]?.id||''});
-    })()`));
-    if(!/Wrong passphrase or corrupted backup file/.test(enc.wrongErr)) throw new Error('Encrypted lifecycle: wrong passphrase did not fail as expected: '+JSON.stringify(enc));
-    if(enc.restoredId!==enc.beforeId) throw new Error('Encrypted lifecycle: correct-passphrase restore lost the target: '+JSON.stringify(enc));
-    // (b) Target-only: import a fresh target through the #importTargets file
+    // Round 1 #594 target-only import (encrypted export/import removed 13 Dec 2026 at user request).
+    // Target-only: import a fresh target through the #importTargets file
     // input (the UI path, with its confirm dialog) and prove it lands.
     // The import replaces the target list, so the check asserts presence.
     await ev(`(async()=>{

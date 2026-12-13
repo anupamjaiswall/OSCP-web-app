@@ -69,8 +69,8 @@ let __oscpStorageWriteWarned=false;
 function safeStoreSet(key,value){
  try{localStorage.setItem(key,value);return true}catch(e){
   console.error('[OSCP] Browser storage write failed:',key,e);
-  if(!__oscpStorageWriteWarned){__oscpStorageWriteWarned=true;setTimeout(()=>{if(typeof toast==='function')toast('Browser storage me likhna fail ho gaya — abhi encrypted/session backup export karo; local state save nahi reh sakta.')},0)}
-  try{renderStorageBanners()}catch(_){}const sw=document.getElementById('v16StorageWarning');if(sw){sw.style.display='block';const heading=document.createElement('b');heading.textContent='⚠ Browser storage me likhna fail ho gaya.';const detail=document.createElement('div');detail.className='tiny';detail.textContent='Quota ya browser storage ki rok ki wajah se save nahi ho paya. Abhi encrypted/session backup export karo; is tab ka haal saved haal se naya ho sakta hai.';sw.replaceChildren(heading,detail)}
+  if(!__oscpStorageWriteWarned){__oscpStorageWriteWarned=true;setTimeout(()=>{if(typeof toast==='function')toast('Browser storage me likhna fail ho gaya — abhi session backup export karo; local state save nahi reh sakta.')},0)}
+  try{renderStorageBanners()}catch(_){}const sw=document.getElementById('v16StorageWarning');if(sw){sw.style.display='block';const heading=document.createElement('b');heading.textContent='⚠ Browser storage me likhna fail ho gaya.';const detail=document.createElement('div');detail.className='tiny';detail.textContent='Quota ya browser storage ki rok ki wajah se save nahi ho paya. Abhi session backup export karo; is tab ka haal saved haal se naya ho sakta hai.';sw.replaceChildren(heading,detail)}
   return false;
  }
 }

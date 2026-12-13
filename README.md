@@ -90,7 +90,7 @@ Recovery restores supported layout and shell state; it does **not** resume live 
 - **Best Tools:** Primary → Fallback → Specialist guidance plus Kali readiness checks.
 - **Reliability Preflight:** one-click local checks for storage, backup round-trip, search/reference, clock health and backup freshness.
 - **Online Resource Desk:** curated external references when Internet use is appropriate.
-- **Reports / Session Safety:** evidence tracking, recovery snapshots, secret-free/encrypted backups, and report workflow.
+- **Reports / Session Safety:** evidence tracking, recovery snapshots, secret-free session backups, and report workflow.
 
 ## Useful shortcuts
 
