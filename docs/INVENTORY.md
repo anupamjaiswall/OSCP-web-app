@@ -1,14 +1,14 @@
 # Generated inventory
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:3c61cc5acbc990669e9c3e4cc7140bea57b0c8d5fd761805c3bc10d7da510b04 by tools/build/generate-inventory.mjs -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:8e20fc3ab86b5285dede0abddc660a09329eca55228f925bdecfa7f6e1ded5df by tools/build/generate-inventory.mjs -->
 
 > Generated from the tree at build time by `tools/build/generate-inventory.mjs` (Round 2 #600 / #800). Do not hand-edit; every number below is measured from the source files, `build-report.json`, and `build-manifest.json` at generation time. Together with `src/data/build-report.json` this file is the single source of truth for doc numbers — hand-quoted numbers elsewhere rot.
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,473,159 bytes (SHA-256 `c65fd79dc1652e06b79935835484be7d55ed35143b76f0caacbc7e287d5ac1e6`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 226,841); hard limit 3,000,000 bytes (headroom 526,841). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,473,159 bytes.
+- Built artifact: 2,477,516 bytes (SHA-256 `fa5a7ffdf55271db6e6bff39bde823f3ae2e7b1fb9b862aa51afeb665f75ab9a`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 222,484); hard limit 3,000,000 bytes (headroom 522,484). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,477,516 bytes.
 
 ## Load order — single source (roast #573)
 
@@ -72,7 +72,7 @@
 - `src/features/reference-find/reference-comfort.css` — 11,803
 - `src/features/reference-find/reference-comfort-light.css` — 22,081
 - `src/features/readability/readability.css` — 5,634
-- `src/styles/themes/paper-dusk.css` — 18,455
+- `src/styles/themes/paper-dusk.css` — 21,938
 - `src/styles/themes/vintage-coverage.css` — 23,787
 
 ## Storage-key registry — canonical, generated from code (roast #480)
@@ -96,16 +96,16 @@
 
 ## CSS audit
 
-- Total CSS 166,856 bytes (cap 166,856, headroom 0); base.css 23,708 bytes + base-layers.css 29,906 bytes (caps 23,708 + 29,906, headroom 0); themes (comfort + paper-dusk + vintage) 76,126 bytes (cap 76,126, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 170,339 bytes (cap 170,339, headroom 0); base.css 23,708 bytes + base-layers.css 29,906 bytes (caps 23,708 + 29,906, headroom 0); themes (comfort + paper-dusk + vintage) 79,609 bytes (cap 79,609, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 29 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 5, `src/styles/base-layers.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/paper-dusk.css` 5, `src/styles/themes/vintage-coverage.css` 3.
-- Theme mechanisms (roast #648 — unified 2 Dec 2026, CDP-verified in all 3 themes screen+print): ONE mechanism, html[data-theme] (parchment/paper/dusk, set by reference-reader.js syncTheme); comfort.css uses `html[data-theme]` 349×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); paper-dusk.css uses `data-theme` 149×; vintage-coverage.css uses `data-theme` 125×. The JS switcher no longer toggles body.themeLight / #referenceRoot.darkRef either (removed R1 #648, 2 Dec 2026 — CDP-verified identical computed styles in all 3 themes screen+print, and the smoke now proves forcing those classes changes nothing); core-app.js no longer injects a .darkRef fallback style.
+- Theme mechanisms (roast #648 — unified 2 Dec 2026, CDP-verified in all 3 themes screen+print): ONE mechanism, html[data-theme] (parchment/paper/dusk, set by reference-reader.js syncTheme); comfort.css uses `html[data-theme]` 349×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); paper-dusk.css uses `data-theme` 166×; vintage-coverage.css uses `data-theme` 125×. The JS switcher no longer toggles body.themeLight / #referenceRoot.darkRef either (removed R1 #648, 2 Dec 2026 — CDP-verified identical computed styles in all 3 themes screen+print, and the smoke now proves forcing those classes changes nothing); core-app.js no longer injects a .darkRef fallback style.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.
 - 900px breakpoint (roast #660 / #704): 16 occurrences of `900px` across the CSS bundle (`src/styles/base.css` 5, `src/styles/base-layers.css` 4, `src/features/ad-tools/ad-username-generator.css` 1, `src/features/service-router/service-router.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-reader.css` 1, `src/features/reference-find/reference-comfort.css` 1, `src/features/readability/readability.css` 1), plus 3 occurrences in `src/app/template.html` (1 rule + 2 in comments). Canonical rule: since 2 Dec 2026 (roast #660) the ≤900px sidebar rule lives in base.css (end of file), single-sourced there with the nav-button rules, CDP-verified at 899/900/901px; the template no longer carries it (base.css #803 deleted the old horizontal-strip sidebar rules).
 - base.css + base-layers.css `@media` blocks (roast #711 — consolidation post-exam): 20 blocks across 14 distinct conditions: `@media(max-width:900px){` ×6, `@media print{` ×1, `@media(max-width:980px){` ×2, `@media(max-width:850px){` ×1, `@media block). */
 @media(max-width:900px){` ×1, `@media(min-width:901px){` ×1, `@media(max-width:520px){` ×1, `@media(max-width:950px){` ×1, `@media(max-width:560px){` ×1, `@media(prefers-reduced-motion:reduce){` ×1, `@media(max-width:1100px){` ×1, `@media(max-width:760px){` ×1, `@media(max-height:700px){` ×1, `@media(max-width:700px){` ×1.
 - base.css + base-layers.css top-level repeated selectors (roast #650): 0 — the premise (repeated .top/.main/.side blocks) is disproved by measurement; repeats live only inside different @media contexts, which is responsive design, not duplication.
 - Duplicate-check exemptions, scoped to named selectors (roast #641 / #642, 2 Dec 2026): `reference-comfort.css` is no longer exempt as a whole file from the same-file check — its 44 distinct repeated selectors (55 repeat occurrences across its 259 rules) are named one by one in `sameFileAllowlist` in `tools/check/source-hygiene.mjs`; the cross-file exemption is likewise named selectors in `allowCrossFile` there (24 comfort selectors / 8 readability selectors are also defined in another file, plus the reader/comfort component overlaps). Any other repeat fails the gate.
-- paper-dusk.css `.btn` rules (roast #745): 11 rules name `.btn` (generic, hover, primary/good/bad, reader-quick, and 3 paper rules); effective colours per theme are asserted by `tools/check/contrast-audit.mjs`. No consolidation — needs browser verification.
+- paper-dusk.css `.btn` rules (roast #745): 14 rules name `.btn` (generic, hover, primary/good/bad, reader-quick, and 3 paper rules); effective colours per theme are asserted by `tools/check/contrast-audit.mjs`. No consolidation — needs browser verification.
 - File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 11,803 bytes + reference-comfort-light.css 22,081 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 23,708 bytes + base-layers.css 29,906 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
 
 ## Boot stages (roast #667)
