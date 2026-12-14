@@ -264,7 +264,43 @@ html[data-theme="dusk"] :is(.examBankCommand,.skipLink,.examHelpKey kbd,.examHel
 html[data-theme="dusk"] #readabilityPanel{background:var(--panel);border-color:var(--line)}
 html[data-theme="dusk"] .topTargetContext{background:var(--panel);border-color:var(--line)}
 html[data-theme="dusk"] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:#16202c}
-html[data-theme="dusk"] #referenceView .refReaderLink.active{background:#16202c;color:#d7e0ea;border-left-color:var(--accent)}
+html[data-theme="dusk"] #referenceView .refReaderLink.active{background:linear-gradient(180deg,#1d1f23,#101113 52%,#16181b);color:#d7e0ea;border-left-color:var(--accent);box-shadow:inset 0 1px 0 rgba(214,219,226,.14),inset 0 -1px 0 rgba(0,0,0,.65)}
 html[data-theme="dusk"] #referenceView .refReaderLink:hover,html[data-theme="dusk"] #referenceView .refReaderLink:focus-visible{background:var(--panel2);color:var(--text)}
-html[data-theme="dusk"] #referenceView .refReaderTocWrap{background:#050506;border-color:var(--line)}
+html[data-theme="dusk"] #referenceView .refReaderTocWrap{background:linear-gradient(180deg,#111214,#050506);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(214,219,226,.14),inset 0 -1px 0 rgba(0,0,0,.65)}
 html[data-theme="dusk"] #referenceView:fullscreen{background:#000000}
+
+/* Metallic body style (14 Dec 2026, user: "add some metalic body style"):
+   brushed gunmetal on the settled OLED black base. Page background stays
+   exactly #000000; panels/buttons get a near-black steel gradient with a
+   1px machined top highlight, brand/hero headings a steel sheen, body
+   text unchanged #d6d8db. Static sheen only, no animation, no external
+   assets. Dusk only — parchment (brass/vellum) and paper (blue/white)
+   keep their own identities. */
+html[data-theme="dusk"]{
+ --metal-panel:linear-gradient(180deg,#17181b 0%,#0a0a0b 52%,#101113 100%);
+ --metal-raised:linear-gradient(180deg,#1d1f23 0%,#101113 52%,#16181b 100%);
+ --metal-btn:linear-gradient(180deg,#22242a 0%,#121316 48%,#1a1c20 100%);
+ --metal-btn-hover:linear-gradient(180deg,#2a2d34 0%,#17191d 48%,#20232a 100%);
+ --metal-edge:inset 0 1px 0 rgba(214,219,226,.14),inset 0 -1px 0 rgba(0,0,0,.65);
+ --metal-steel:linear-gradient(180deg,#f2f3f5 0%,#c9ccd2 38%,#8f959e 52%,#d7dade 68%,#a7adb6 100%);
+}
+html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec,.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,#readabilityPanel,.toast){
+ background:var(--metal-panel);box-shadow:var(--metal-edge)}
+html[data-theme="dusk"] .top{background:linear-gradient(180deg,#141518,#050506);box-shadow:inset 0 1px 0 rgba(214,219,226,.10)}
+html[data-theme="dusk"] .side{background:linear-gradient(90deg,#101113,#050506 70%);box-shadow:inset -1px 0 0 rgba(214,219,226,.06)}
+html[data-theme="dusk"] :is(.brand,.hero h1){
+ color:#d7dade;background:var(--metal-steel);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.chip,.signal,.opsTabs button,.kbd,.copybtn,.tagRefLink,.stateRouteGrid .stateRoute){
+ background:var(--metal-btn);box-shadow:var(--metal-edge)}
+html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.navbtn,.stateRouteGrid .stateRoute):hover{background:var(--metal-btn-hover)}
+html[data-theme="dusk"] .navbtn.active{background:var(--metal-raised);box-shadow:var(--metal-edge)}
+html[data-theme="dusk"] :is(.btn.primary,.btn.good,.btn.bad){background:var(--metal-raised)}
+html[data-theme="dusk"] :is(input,select,textarea,.searchbar input,#refReaderFilter,.paletteSearch){
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.8),inset 0 -1px 0 rgba(214,219,226,.07)}
+html[data-theme="dusk"] :is(pre,#referenceView .reference pre){box-shadow:inset 0 1px 0 rgba(214,219,226,.10)}
+html[data-theme="dusk"] #referenceView .reference details{background:var(--metal-panel);box-shadow:var(--metal-edge)}
+html[data-theme="dusk"] #referenceView .reference table thead th{background:var(--metal-raised);box-shadow:inset 0 1px 0 rgba(214,219,226,.12)}
+html[data-theme="dusk"] #referenceView .reference blockquote{background:var(--metal-panel)}
+html[data-theme="dusk"] #referenceView .refExamQuickstart{background:var(--metal-panel);box-shadow:var(--metal-edge)}
+html[data-theme="dusk"] ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3a3e46,#1c1e22);border:1px solid #000}
+@media print{html[data-theme="dusk"] :is(.brand,.hero h1){background:none;-webkit-text-fill-color:#000;color:#000}}

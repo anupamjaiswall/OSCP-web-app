@@ -213,6 +213,14 @@ html[data-app-theme] .objsec{border-top-color:var(--accent)!important}
 html[data-app-theme="dusk"] pre .c{color:#9aa0a8}
 html[data-app-theme] .wrap{box-sizing:border-box}
 @media(max-width:700px){html[data-app-theme] .wrap{padding:18px 12px 48px}}
+/* Metallic body style (14 Dec 2026): brushed gunmetal panels on OLED black. */
+html[data-app-theme="dusk"] :is(.tabbtn,.edge,.stepgroup,.callout,.cfg,.objsec,.whatsnext,.outcome,.pill,nav.toc,header.doc){
+ background-image:linear-gradient(180deg,#17181b,#0a0a0b 52%,#101113)!important;
+ box-shadow:inset 0 1px 0 rgba(214,219,226,.14),inset 0 -1px 0 rgba(0,0,0,.65)!important}
+html[data-app-theme="dusk"] th{background-image:linear-gradient(180deg,#1d1f23,#101113 52%,#16181b)!important}
+html[data-app-theme="dusk"] :is(.tabbtn.active,.gen .copy){background-image:linear-gradient(180deg,#22242a,#121316 48%,#1a1c20)!important}
+html[data-app-theme="dusk"] h1{color:#d7dade;background:linear-gradient(180deg,#f2f3f5,#c9ccd2 38%,#8f959e 52%,#d7dade 68%,#a7adb6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
 </style>
 </head>
 <body>
