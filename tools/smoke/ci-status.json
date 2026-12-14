@@ -1,14 +1,14 @@
 {
  "status": "pass",
- "checkedAt": "2026-12-13",
+ "checkedAt": "2026-12-14",
  "source": "ci-workflow",
  "workflow": ".github/workflows/ci.yml",
- "runId": "49141672700",
- "sha": "74b5e923b3050e7bbdf81512a8885a4ade50b357",
+ "runId": "49231680387",
+ "sha": "ae3bba97c7da8db89389900e9b716c0960dce370",
  "lastKnownRun": {
-  "runId": "49141672700",
-  "sha": "74b5e923b3050e7bbdf81512a8885a4ade50b357",
-  "date": "2026-12-13"
+  "runId": "49231680387",
+  "sha": "ae3bba97c7da8db89389900e9b716c0960dce370",
+  "date": "2026-12-14"
  },
  "reason": "Full gate suite (build, tests, checks, browser smokes, link check) passed on main; recorded by the workflow itself.",
  "note": "Last known main-branch CI result. A failed verify never reaches this job, so this record stays as the last known pass until the next green main run."
