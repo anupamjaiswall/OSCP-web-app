@@ -5,24 +5,24 @@
   "sourceDate": "2026-11-29",
   "builtAt": "2026-11-29T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2469847,
-  "sha256": "c6a40a137885fc30de2998bd504479025c42353b1ea07d139faa6e2d88079eb3",
-  "softHeadroom": 230153,
-  "hardHeadroom": 530153,
+  "bytes": 2473159,
+  "sha256": "c65fd79dc1652e06b79935835484be7d55ed35143b76f0caacbc7e287d5ac1e6",
+  "softHeadroom": 226841,
+  "hardHeadroom": 526841,
   "status": "ok",
   "shippable": true,
   "sections": {
     "jsBytes": 913146,
     "cssBytes": 166856,
     "templateBytes": 152407,
-    "payloadBytes": 676042,
+    "payloadBytes": 679358,
     "templateInlineCssBytes": 4371,
     "adPayloadBytes": 690424
   },
   "minified": {
     "jsBytes": 815712,
     "cssBytes": 148791,
-    "payloadBytes": 672855,
+    "payloadBytes": 676167,
     "adPayloadBytes": 684485
   },
   "jsByFile": {
