@@ -1,16 +1,19 @@
 /* V34.75 — Paper / Dusk design system. Final colour authority. Round 2 #745: .btn is
    restyled in 7 places here (generic dusk+paper block, hover, primary/good/bad, pre
    .copybtn, 3 paper blocks); effective colours per theme are asserted in contrast-audit.mjs. */
-/* Pure OLED black (13 Dec 2026): page exactly #000000, panels
-   near-black separated by border, accent muted blue-grey, semantic
-   colours keep meaning. Softened same day at user request:
-   text #d6d8db / muted #a8adb4 cut glare, borders #3d4046 separate
-   cards. reference-comfort.css body{} carries the same values. */
+/* Pure OLED black (13 Dec 2026): page exactly #000000. Softened same
+   day at user request: text #d6d8db / muted #a8adb4 cut glare.
+   Calm premium finish (16 Dec 2026, user: "the application is not
+   looking that good, make it look better"): panels lifted a shade
+   above black with soft shadow so separation no longer depends on
+   bright borders alone (--line #2e3138 hairline), one steel-blue
+   accent #8fb8e8, semantic colours keep meaning.
+   reference-comfort.css body{} carries the same values. */
 [data-theme="dusk"]{
- --bg:#000000;--panel:#0a0a0b;--panel2:#0d0d0f;--sunk:#000000;
- --line:#3d4046;--text:#d6d8db;--muted:#a8adb4;--accent:#93aec9;
- --good:#8fbf7f;--warn:#d6a85a;--bad:#d98a90;--chip:#0d0d0f;
- --shadow:none;--focus:#9fbcd8;--selection:#263242;
+ --bg:#000000;--panel:#0c0d10;--panel2:#14161b;--sunk:#060708;
+ --line:#2e3138;--text:#d6d8db;--muted:#a8adb4;--accent:#8fb8e8;
+ --good:#8fbf7f;--warn:#d6a85a;--bad:#d98a90;--chip:#14161b;
+ --shadow:0 12px 32px rgba(0,0,0,.45);--focus:#a8c8ee;--selection:#24344a;
  color-scheme:dark;
 }
 /* The theme lives on html; override legacy hardcoded styling without
@@ -247,11 +250,11 @@ html[data-theme] .topThemeControl select{font-size:14px;min-height:40px}
    so Chromium painted them buttonface grey behind muted text (3.07:1),
    and the work strip itself carried a navy surface. Dusk only; light
    themes keep their own overrides. */
-html[data-theme="dusk"] .navSectionLabel{color:#9aa0a8}
-html[data-theme="dusk"] .activeWorkStrip{background:rgba(0,0,0,.97);border-color:var(--line)}
-html[data-theme="dusk"] .workStripCell{background:transparent}
-html[data-theme="dusk"] .workStripCell:hover{background:var(--panel2)}
-html[data-theme="dusk"] #referenceView .reference .copybtn{background:#0d0d0f;color:#d6d8db;border-color:#484b52}
+html[data-theme="dusk"] .navSectionLabel{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a9099;padding:14px 12px 6px}
+html[data-theme="dusk"] .activeWorkStrip{background:#07080a;border:1px solid #26292f;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+html[data-theme="dusk"] .workStripCell{background:#0a0b0e;border:1px solid #26292f;border-radius:10px}
+html[data-theme="dusk"] .workStripCell:hover{background:#101216;border-color:#34373f}
+html[data-theme="dusk"] #referenceView .reference .copybtn{background:#14161b;color:#d6d8db;border-color:#2e3138}
 html[data-theme="dusk"] .reference .v16-ref-core{background:#0a120c;color:#8fbf7f;border-color:#3f6b4a}
 
 /* Pure OLED black follow-through (13 Dec 2026): feature CSS written for
@@ -263,44 +266,91 @@ html[data-theme="dusk"] :is(.serviceRoleHint,.usernamePattern,.examResetStep,.ex
 html[data-theme="dusk"] :is(.examBankCommand,.skipLink,.examHelpKey kbd,.examHelpRule,#quickNoteText,.workStateGrid textarea,.paletteSearch){background:var(--sunk)}
 html[data-theme="dusk"] #readabilityPanel{background:var(--panel);border-color:var(--line)}
 html[data-theme="dusk"] .topTargetContext{background:var(--panel);border-color:var(--line)}
-html[data-theme="dusk"] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:#16202c}
-html[data-theme="dusk"] #referenceView .refReaderLink.active{background:linear-gradient(180deg,#1d1f23,#101113 52%,#16181b);color:#d7e0ea;border-left-color:var(--accent);box-shadow:inset 0 1px 0 rgba(214,219,226,.14),inset 0 -1px 0 rgba(0,0,0,.65)}
+html[data-theme="dusk"] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:rgba(143,184,232,.16);color:#eef2f8;border-color:rgba(143,184,232,.45)}
+html[data-theme="dusk"] #referenceView .refReaderLink.active{background:rgba(143,184,232,.13);color:#eef2f8;border-left-color:var(--accent)}
 html[data-theme="dusk"] #referenceView .refReaderLink:hover,html[data-theme="dusk"] #referenceView .refReaderLink:focus-visible{background:var(--panel2);color:var(--text)}
-html[data-theme="dusk"] #referenceView .refReaderTocWrap{background:linear-gradient(180deg,#111214,#050506);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(214,219,226,.14),inset 0 -1px 0 rgba(0,0,0,.65)}
+html[data-theme="dusk"] #referenceView .refReaderTocWrap{background:#07080a;border-color:var(--line)}
 html[data-theme="dusk"] #referenceView:fullscreen{background:#000000}
 
-/* Metallic body style (14 Dec 2026, user: "add some metalic body style"):
-   brushed gunmetal on the settled OLED black base. Page background stays
-   exactly #000000; panels/buttons get a near-black steel gradient with a
-   1px machined top highlight, brand/hero headings a steel sheen, body
-   text unchanged #d6d8db. Static sheen only, no animation, no external
-   assets. Dusk only — parchment (brass/vellum) and paper (blue/white)
-   keep their own identities. */
-html[data-theme="dusk"]{
- --metal-panel:linear-gradient(180deg,#17181b 0%,#0a0a0b 52%,#101113 100%);
- --metal-raised:linear-gradient(180deg,#1d1f23 0%,#101113 52%,#16181b 100%);
- --metal-btn:linear-gradient(180deg,#22242a 0%,#121316 48%,#1a1c20 100%);
- --metal-btn-hover:linear-gradient(180deg,#2a2d34 0%,#17191d 48%,#20232a 100%);
- --metal-edge:inset 0 1px 0 rgba(214,219,226,.14),inset 0 -1px 0 rgba(0,0,0,.65);
- --metal-steel:linear-gradient(180deg,#f2f3f5 0%,#c9ccd2 38%,#8f959e 52%,#d7dade 68%,#a7adb6 100%);
-}
-html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec,.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,#readabilityPanel,.toast){
- background:var(--metal-panel);box-shadow:var(--metal-edge)}
-html[data-theme="dusk"] .top{background:linear-gradient(180deg,#141518,#050506);box-shadow:inset 0 1px 0 rgba(214,219,226,.10)}
-html[data-theme="dusk"] .side{background:linear-gradient(90deg,#101113,#050506 70%);box-shadow:inset -1px 0 0 rgba(214,219,226,.06)}
-html[data-theme="dusk"] :is(.brand,.hero h1){
- color:#d7dade;background:var(--metal-steel);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* Calm premium finish (16 Dec 2026, user: "the appllication is not
+   lookin that good, make it look better"). Replaces the 14 Dec brushed-
+   gunmetal metallic layer, which read as flat black boxes outlined in
+   bright grey: panels now sit a shade above the pure #000000 page with
+   a soft shadow and hairline border, headings are solid near-white (no
+   steel sheen), one steel-blue accent carries links/active/primary,
+   radius and spacing follow one rhythm. Dusk only — parchment and
+   paper keep their identities. No external assets, no layout change;
+   transitions are colour-only and respect prefers-reduced-motion. */
+html[data-theme="dusk"] body{line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html[data-theme="dusk"] .main{padding:26px 28px 40px}
+html[data-theme="dusk"] .grid{gap:16px}
+html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdList,.rec,.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,#readabilityPanel,.toast){
+ background:linear-gradient(180deg,#101216,#0b0c0f);border:1px solid #26292f;border-radius:14px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.45)}
+html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard){padding:20px}
+html[data-theme="dusk"] .top{background:rgba(0,0,0,.84);backdrop-filter:blur(14px) saturate(1.25);border-bottom:1px solid #1e2025;padding:8px 18px;row-gap:8px}
+html[data-theme="dusk"] .side{background:#050607;border-right:1px solid #1e2025;padding:16px 12px}
+html[data-theme="dusk"] :is(.brand,.hero h1){color:#f0f2f5;background:none;-webkit-text-fill-color:currentColor}
+html[data-theme="dusk"] .brand{font-size:16px;font-weight:750;letter-spacing:.01em}
+html[data-theme="dusk"] .hero h1{font-size:32px;line-height:1.15;font-weight:760;letter-spacing:-.02em}
+html[data-theme="dusk"] .hero{margin-bottom:22px}
+html[data-theme="dusk"] :is(.card h2,.card h3){color:#eceef1;letter-spacing:-.01em}
+html[data-theme="dusk"] .card h2{font-size:19px;font-weight:720}
+html[data-theme="dusk"] .card h3{font-size:16px;font-weight:700}
+html[data-theme="dusk"] .navbtn{border-radius:9px;padding:9px 12px;font-size:14.5px;border-left:2px solid transparent}
+html[data-theme="dusk"] .navbtn:hover{background:#101216;color:var(--text)}
+html[data-theme="dusk"] .navbtn.active{background:rgba(143,184,232,.13);color:#eef2f8;font-weight:650;border-left:2px solid var(--accent)}
 html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.chip,.signal,.opsTabs button,.kbd,.copybtn,.tagRefLink,.stateRouteGrid .stateRoute){
- background:var(--metal-btn);box-shadow:var(--metal-edge)}
-html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.navbtn,.stateRouteGrid .stateRoute):hover{background:var(--metal-btn-hover)}
-html[data-theme="dusk"] .navbtn.active{background:var(--metal-raised);box-shadow:var(--metal-edge)}
-html[data-theme="dusk"] :is(.btn.primary,.btn.good,.btn.bad){background:var(--metal-raised)}
+ background:#14161b;border:1px solid #2e3138;border-radius:9px;box-shadow:none}
+html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.signal,.stateRouteGrid .stateRoute):hover{background:#1a1d23;border-color:#454a54;color:var(--text)}
+html[data-theme="dusk"] .btn{font-weight:600;padding:9px 14px}
+html[data-theme="dusk"] .btn.primary{background:var(--accent);color:#0b1220;border-color:var(--accent)}
+html[data-theme="dusk"] .btn.primary:hover{background:#a5c6ee;border-color:#a5c6ee}
+html[data-theme="dusk"] .btn.good{background:#1d2b1a;color:var(--good);border-color:#3f6b4a}
+html[data-theme="dusk"] .btn.bad{background:#2e1a1d;color:var(--bad);border-color:#6e3a41}
+html[data-theme="dusk"] .chip{border-radius:999px;padding:4px 10px}
+html[data-theme="dusk"] .badge{background:rgba(143,191,127,.12);border-color:rgba(143,191,127,.4);color:var(--good);font-weight:650}
+html[data-theme="dusk"] .opsTab.active{background:rgba(143,184,232,.16);color:#eef2f8;border-color:rgba(143,184,232,.45)}
+html[data-theme="dusk"] .signal.on{background:rgba(143,184,232,.16);color:#eef2f8;border-color:rgba(143,184,232,.45)}
+html[data-theme="dusk"] .quick{padding:16px;border-radius:12px}
+html[data-theme="dusk"] .quick:hover{border-color:rgba(143,184,232,.5)}
 html[data-theme="dusk"] :is(input,select,textarea,.searchbar input,#refReaderFilter,.paletteSearch){
- box-shadow:inset 0 1px 3px rgba(0,0,0,.8),inset 0 -1px 0 rgba(214,219,226,.07)}
-html[data-theme="dusk"] :is(pre,#referenceView .reference pre){box-shadow:inset 0 1px 0 rgba(214,219,226,.10)}
-html[data-theme="dusk"] #referenceView .reference details{background:var(--metal-panel);box-shadow:var(--metal-edge)}
-html[data-theme="dusk"] #referenceView .reference table thead th{background:var(--metal-raised);box-shadow:inset 0 1px 0 rgba(214,219,226,.12)}
-html[data-theme="dusk"] #referenceView .reference blockquote{background:var(--metal-panel)}
-html[data-theme="dusk"] #referenceView .refExamQuickstart{background:var(--metal-panel);box-shadow:var(--metal-edge)}
-html[data-theme="dusk"] ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3a3e46,#1c1e22);border:1px solid #000}
+ background:#07080a;border:1px solid #2e3138;border-radius:9px;box-shadow:none}
+html[data-theme="dusk"] :is(input,select,textarea,.searchbar input):focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(143,184,232,.18)}
+html[data-theme="dusk"] :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme="dusk"] :is(pre,#referenceView .reference pre){
+ background:#060708;border:1px solid #23262c;border-radius:12px;padding:14px 16px;
+ font-size:13.5px;line-height:1.6;box-shadow:none}
+html[data-theme="dusk"] pre .copybtn{background:#14161b;color:var(--muted);border:1px solid #2e3138;border-radius:7px}
+html[data-theme="dusk"] pre .copybtn:hover{color:#eef2f8;border-color:rgba(143,184,232,.5)}
+html[data-theme="dusk"] :not(pre)>code{background:#14161b;border:1px solid #23262c;border-radius:6px;padding:.08em .32em}
+html[data-theme="dusk"] a{text-decoration-color:rgba(143,184,232,.45);text-underline-offset:3px}
+html[data-theme="dusk"] a:hover{color:#b9d2f2}
+html[data-theme="dusk"] .progress{background:#101216;border-color:#23262c}
+html[data-theme="dusk"] .bar{background:linear-gradient(90deg,#6f9fd6,var(--accent))}
+html[data-theme="dusk"] .timer{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+html[data-theme="dusk"] #referenceView .refReaderLink{border-radius:8px}
+html[data-theme="dusk"] #referenceView .refReaderLink:hover{background:#101216}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot details{background:linear-gradient(180deg,#0e0f13,#0a0b0e);border:1px solid #26292f;border-radius:12px;padding:2px 16px;margin:12px 0}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot summary{padding:11px 0;font-weight:650;color:#e6e8ec}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot details[open]>summary{color:var(--accent)}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot h1{color:#f0f2f5;letter-spacing:-.02em}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot h2{color:#eceef1;border-bottom:1px solid #26292f;padding-bottom:8px;letter-spacing:-.01em}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot table thead th{background:#14161b;color:var(--muted);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot :is(th,td){border-color:#23262c}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:nth-child(even){background:#08090b}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:hover{background:#101216}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot blockquote{background:#0c0d10;border-left:3px solid rgba(143,184,232,.55);border-radius:0 10px 10px 0;padding:10px 14px}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot .refExamQuickstart{background:#0c0d10;border:1px solid #26292f;border-left:3px solid rgba(143,184,232,.55);border-radius:12px}
+html[data-theme="dusk"] ::-webkit-scrollbar{width:10px;height:10px}
+html[data-theme="dusk"] ::-webkit-scrollbar-track{background:transparent}
+html[data-theme="dusk"] ::-webkit-scrollbar-thumb{background:#26292f;border-radius:999px;border:2px solid #000}
+html[data-theme="dusk"] ::-webkit-scrollbar-thumb:hover{background:#3a3e46}
+html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.chip,.signal,.navbtn,.refReaderLink,a,input,select,textarea,summary){
+ transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+@media (prefers-reduced-motion:reduce){html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.chip,.signal,.navbtn,.refReaderLink,a,input,select,textarea,summary){transition:none}}
+html[data-theme="dusk"] .card :is(.card,.target,.result,.decoder,.boardCard,.gateItem,.shortcut){background:#0a0b0e;box-shadow:none;border-radius:12px}
+html[data-theme="dusk"] :is(.flow .step,.evidenceGrid label,.portChip,.indexCard,.v34NextCard,.v33ServiceCard){background:#101216;border:1px solid #26292f;border-radius:10px}
+html[data-theme="dusk"] .cmdItem{background:#0a0b0e;border-bottom:1px solid #1e2025}
+html[data-theme="dusk"] .cmdItem:hover,html[data-theme="dusk"] .cmdItem.active{background:rgba(143,184,232,.10)}
 @media print{html[data-theme="dusk"] :is(.brand,.hero h1){background:none;-webkit-text-fill-color:#000;color:#000}}
