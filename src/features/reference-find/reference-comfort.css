@@ -34,10 +34,10 @@ html[data-theme="dusk"] #referenceView .reference#referenceRoot .quickLinks a{ba
 /* V34.67: accessible color hierarchy only; all V34.66 sizing, grid,
    word-breaking, mobile and print rules above remain unchanged. */
 body{
- --bg:#000000;--panel:#0a0a0b;--panel2:#0d0d0f;
- --text:#d6d8db;--muted:#a8adb4;--line:#3d4046;
- --accent:#93aec9;--chip:#0d0d0f;
- --shadow:0 7px 22px rgba(0,0,0,.35);
+ --bg:#000000;--panel:#0c0d10;--panel2:#14161b;
+ --text:#d6d8db;--muted:#a8adb4;--line:#2e3138;
+ --accent:#8fb8e8;--chip:#14161b;
+ --shadow:0 12px 32px rgba(0,0,0,.45);
  background:var(--bg);color:var(--text);
 }
 .top{background:rgba(0,0,0,.97)}
