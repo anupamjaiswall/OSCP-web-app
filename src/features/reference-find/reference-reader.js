@@ -13,6 +13,7 @@
  const topThemeControl=$('themeBtn');
  const themePicker=$('themePicker');
  const sideThemePicker=$('themePickerSidebar');
+ const topThemePicker=$('themePickerTop');
  let theme='parchment';
  let lastDayTheme='parchment'; /* Night toggle must return to the day theme the user had (parchment or paper). It used to hardcode 'paper', so a parchment user who toggled Dark on and off silently lost parchment — and the stored theme flipped to 'day'. Found by the browser smoke (Dec 2026): the print check saw paper-black after the audit's theme toggle. */
  function syncTheme(){
@@ -27,6 +28,7 @@
    document.documentElement.style.colorScheme=night?'dark':'light';
    if(themePicker)themePicker.value=theme;
    if(sideThemePicker)sideThemePicker.value=theme;
+   if(topThemePicker)topThemePicker.value=theme; /* visible top-bar control must never disagree with the active theme */
    if(themeControl){
      themeControl.textContent=night?'☀ Light theme':'☾ Dark theme';
      themeControl.setAttribute('aria-pressed',String(night));
