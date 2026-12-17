@@ -394,7 +394,7 @@ async function main(){
       const restored=getComputedStyle(root).backgroundColor;
       return JSON.stringify({paper,night,pressed,nightSaved,restored});
     })()`));
-    if(!(['rgb(255, 255, 255)','rgb(251, 244, 223)'].includes(themeColors.paper)&&themeColors.night!==themeColors.paper&&themeColors.pressed==='true'&&themeColors.nightSaved==='night'&&['rgb(255, 255, 255)','rgb(251, 244, 223)'].includes(themeColors.restored)))
+    if(!(['rgb(255, 255, 255)','rgb(251, 245, 226)'].includes(themeColors.paper)&&themeColors.night!==themeColors.paper&&themeColors.pressed==='true'&&themeColors.nightSaved==='night'&&['rgb(255, 255, 255)','rgb(251, 245, 226)'].includes(themeColors.restored)))
       throw new Error('reference color toggle/regression: '+JSON.stringify(themeColors));
 
     // Regression: Light must recolor the entire shell, left menu AND reference TOC.
@@ -440,9 +440,9 @@ async function main(){
     })()`));
     if(!(vintage.theme==='parchment'&&vintage.stored==='parchment'&&vintage.picker==='parchment'&&
          !vintage.duplicateVisible&&
-         vintage.side==='rgb(238, 227, 195)'&&vintage.card==='rgb(251, 244, 223)'&&
-         vintage.reader==='rgb(251, 244, 223)'&&
-         vintage.dialog==='rgb(251, 244, 223)'&&
+         vintage.side==='rgb(238, 225, 191)'&&vintage.card==='rgb(251, 245, 226)'&&
+         vintage.reader==='rgb(251, 245, 226)'&&
+         vintage.dialog==='rgb(255, 250, 240)'&&
          vintage.gradient==='none'))
       throw new Error('Vintage theme misses shell/tools/reader or duplicates switcher: '+JSON.stringify(vintage));
 

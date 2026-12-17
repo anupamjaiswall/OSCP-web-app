@@ -1,19 +1,18 @@
-/* Paper / Dusk design system. Final colour authority.
-   Dusk system (17 Dec 2026 designer-audit fix pass A; three prior looks
-   rejected — war-room glow/dot-grid identity removed, not tweaked):
-   - Canvas pure OLED black #000000 (user-settled). Four flat surfaces
-     only: sunk / panel (L1) / panel2 (L2) / overlay. No gradients, no
-     glow, no ambient washes, no dot grid. Elevation = surface step +
-     1px border; shadow only on true overlays (dialog/palette/toast).
-   - Mint #34d399 means exactly two things: primary action and current
-     location (active nav/tab). Links steel-blue. good/warn/bad are
-     reserved for real state. Phase colours are muted markers only
-     (dot/disc/number), never fills, glows or label text.
-   - Type: 8 size tokens, weights 400/600/700/800 only, 11.5px floor,
-     mono only for literal data (code, kbd, IPs, timers, eyebrows).
-   - Radius: 8 controls, 10 inputs/small cards, 12 cards, 16 hero/
-     dialog, 999 chips/badges only.
-   Paper (light) below: defect fixes only, no redesign. */
+/* One design system, three themes. Final colour authority.
+   17 Dec 2026 (user: "sari theme ko accha karo"): the designer-audit
+   system that shipped for dusk now drives paper and parchment too —
+   same components, hierarchy, spacing, type scale and semantics;
+   each theme is a palette, not a separate product. Dusk keeps the
+   user-settled pure OLED black #000000 canvas. Paper is a crisp
+   blue-grey light theme; parchment (vintage-coverage.css) commits to
+   warm vellum/brass. In every theme the accent means exactly two
+   things: primary action and current location. Links have their own
+   colour; good/warn/bad are reserved for real state; phase colours
+   are muted markers only (dot/disc), never fills or label text.
+   Type: 8 size tokens, weights 400/600/700/800, 11.5px floor, mono
+   only for literal data. Radius: 8/10/12/16, 999 chips only.
+   Elevation: surface step + 1px border (+ a soft card shadow in the
+   light themes, where borders alone read as no separation). */
 [data-theme="dusk"]{
  --bg:#000000;--sunk:#050607;--panel:#0a0b0e;--panel2:#12141a;--overlay:#171a21;
  --line:#22262f;--line-strong:#333945;
@@ -21,7 +20,14 @@
  --accent:#34d399;--accent-hover:#4ade9e;--link:#8fb8e8;--link-hover:#b3d2f2;
  --good:#7ee2a0;--warn:#fbbf24;--bad:#fb7185;--chip:#12141a;
  --code:#07080a;--focus:#34d399;--selection:#1d4d38;
- --shadow:0 24px 64px rgba(0,0,0,.8);
+ --shadow:0 24px 64px rgba(0,0,0,.8);--card-shadow:none;
+ --topbar-bg:#000000;--side-bg:#050607;--accent-ink:#04120b;
+ --accent-soft:rgba(52,211,153,.12);--accent-soft-border:rgba(52,211,153,.45);
+ --good-hover-bg:#14301f;--good-hover-text:#7ee2a0;--good-hover-border:#2f6b4a;
+ --bad-hover-bg:#2e1418;--bad-hover-text:#fecdd3;--bad-hover-border:rgba(251,113,133,.5);
+ --warn-soft-border:rgba(251,191,36,.55);--zebra:rgba(255,255,255,.02);
+ --backdrop:rgba(0,0,0,.78);--num-ink:#0a0b0e;--selection-ink:#ffffff;
+ --side-shadow:24px 0 60px rgba(0,0,0,.7);
  --ph:#8a9099;--ph0:#8f86c9;--ph1:#5ea8c9;--ph2:#c98f4e;--ph3:#b07cc6;
  --ph4:#d16a8a;--ph5:#4fae9f;--ph6:#6fbf8f;
  --fs-11:11.5px;--fs-12:12.5px;--fs-13:13.5px;--fs-15:15px;
@@ -31,185 +37,81 @@
  --topbar-h:56px;
  color-scheme:dark;
 }
-/* The theme lives on html; override legacy hardcoded styling without
-   altering element structure, layout or existing search interaction.
-   This generic block serves every theme; dusk/paper refine below. */
-html[data-theme] body{background:var(--bg);color:var(--text)}
-html[data-theme] :is(.top,.side,.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec,.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog){
- background:var(--panel);border-color:var(--line);color:var(--text);box-shadow:none}
-html[data-theme] #readabilityPanel{background:var(--panel);border-color:var(--line);color:var(--text);box-shadow:none}
-html[data-theme] .top{background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:none}
-html[data-theme] .side{background:var(--panel);border-right:1px solid var(--line)}
-html[data-theme] :is(.btn,.quick,.opsTab,.chip,.signal,.opsTabs button,.kbd,.copybtn,.tagRefLink){
- background:var(--panel2);color:var(--text);border-color:var(--line);box-shadow:none}
-html[data-theme] :is(.btn,.quick,.opsTab,.navbtn):hover{background:var(--sunk);color:var(--text);border-color:var(--accent)}
-html[data-theme] .navbtn{color:var(--muted)}
-html[data-theme] .navbtn.active{background:var(--panel2);color:var(--accent);box-shadow:none;border-left:2px solid var(--accent)}
+/* Legacy-surface overrides the shared system does not name. Everything
+   else (shell, cards, controls, code, tables, dialogs, reference) is
+   owned by the shared system section below, token-driven per theme. */
 html[data-theme] :is(.navsep,.divider){background:var(--line)}
 html[data-theme] :is(.muted,.tiny,.readerLabel,.resultText,.score){color:var(--muted)}
-html[data-theme] :is(a,.reference a){color:var(--accent)}
-html[data-theme] :is(input,select,textarea,.searchbar input,#refReaderFilter,.paletteSearch){
- background:var(--sunk);color:var(--text);border-color:var(--line)}
-html[data-theme] :is(input,select,textarea)::placeholder{color:var(--muted)}
-html[data-theme] :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-html[data-theme] :is(.btn,.quick,.card,.target,.result,.decoder,.chip,.reference details,.copybtn){border-radius:5px}
-html[data-theme] :is(.card,.target,.result,.decoder){border-left-color:var(--line)}
-html[data-theme] :is(.hero h1,.card h2,.card h3){color:var(--text)}
-html[data-theme] :is(.progress,.scoreBar,.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell,.v34NextCard,.v33ServiceCard,.indexCard){
- background:var(--panel2);border-color:var(--line);color:var(--text)}
+html[data-theme] :is(.scoreBar,.graphShell){background:var(--panel2);border-color:var(--line);color:var(--text)}
 html[data-theme] :is(.privacy,.rec.p1,.rec.p2,.rec.p3){background:var(--panel2);color:var(--text);border-color:var(--line)}
-html[data-theme] :is(.btn.primary,.btn.good,.btn.bad){background:var(--panel2);color:var(--accent);border-color:var(--line)}
-html[data-theme] :is(pre,#referenceView .reference pre){background:var(--sunk);color:var(--text);border:1px solid var(--line);box-shadow:none}
-html[data-theme] pre .copybtn{background:var(--panel2);color:var(--muted);border-color:var(--line);border-radius:4px}
-html[data-theme] pre .copybtn:hover{color:var(--accent);border-color:var(--accent)}
-html[data-theme] #referenceView .refReaderTocWrap{background:var(--panel);border-color:var(--line);box-shadow:none}
 html[data-theme] #referenceView .refReaderGroup{border-color:var(--line)}
-html[data-theme] #referenceView :is(.refReaderGroup>summary,.refReaderLink,.refReaderToolbar h1){color:var(--text)}
-html[data-theme] #referenceView .refReaderLink.active{background:var(--panel2);color:var(--accent);border-left-color:var(--accent)}
-html[data-theme] #referenceView .refReaderLink:hover{background:var(--panel2);color:var(--text)}
-html[data-theme] #referenceView .refReaderQuick .btn{background:var(--panel2);color:var(--text);border-color:var(--line)}
 html[data-theme] #referenceView .reference{background:var(--panel);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;font-size:16px;line-height:1.65;box-shadow:none}
-html[data-theme] #referenceView .reference :is(h1,h2,h3,h4){font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);line-height:1.35}
-/* A max-width measured in ch collapsed paragraphs to zero in some browser/font combinations.
-   Use a fixed maximum with the normal block auto width; never cap individual
-   letters or leave the reader dependent on glyph-size metrics. */
-html[data-theme] #referenceView .reference :is(p,li,dd,dt,blockquote){max-width:760px;line-height:1.65}
-html[data-theme] #referenceView .reference details{background:var(--panel);color:var(--text);border:1px solid var(--line)}
-html[data-theme] #referenceView .reference summary{color:var(--text)}
-html[data-theme] #referenceView .reference details[open]>summary{color:var(--accent);border-color:var(--line)}
-html[data-theme] #referenceView .reference :not(pre)>code{background:var(--sunk);color:var(--text)}
-html[data-theme] #referenceView .reference table thead th{background:var(--panel2);color:var(--text)}
-html[data-theme] #referenceView .reference :is(th,td){border-color:var(--line);color:var(--text)}
-html[data-theme] #referenceView .reference tbody tr:nth-child(even){background:var(--panel2)}
-html[data-theme] #referenceView .reference tbody tr:hover{background:var(--sunk)}
-html[data-theme] #referenceView .reference blockquote{background:var(--panel2);color:var(--muted);border-left:2px solid var(--line)}
-html[data-theme] #referenceView .refExamQuickstart{background:var(--panel2);color:var(--text);border-color:var(--line);border-left-width:1px}
-html[data-theme] #referenceView .refExamQuickstart h3{color:var(--text)}
-html[data-theme] #referenceView .refExamQuickstart .quickLinks a{background:var(--panel);color:var(--accent);border-color:var(--line)}
 html[data-theme] #refFindBar{background:var(--panel2);color:var(--text);border-color:var(--line)}
 html[data-theme] #refFindCount{color:var(--muted)}
-html[data-theme] .toast{background:var(--panel);color:var(--text);border-color:var(--line)}
-html[data-theme] .badge{border-radius:4px}
-html[data-theme] .timer{color:var(--text)}
 html[data-theme] #referenceView .reference mark.refFindMark{background:#eed98c;color:#29261f!important}
 html[data-theme] #referenceView .reference mark.refFindMark.refFindCurrent{background:#e5b96e;color:#29261f!important}
 @media print{html[data-theme="dusk"] body,html[data-theme="dusk"] #referenceView .reference,html[data-theme="paper"] body,html[data-theme="paper"] #referenceView .reference{background:white!important;color:black!important}}
 
 
-/* Paper (light): compact utility layout. Defect fixes only in this pass:
-   primary/good/bad buttons were one identical blue (indistinguishable),
-   links had no underline affordance. No redesign. */
+
+/* Paper (light): crisp blue-grey canvas, white cards, green primary.
+   Full token set — the shared system below reads only tokens, so this
+   block (plus the body re-assert, which beats the comfort-light body
+   tokens that load earlier) is the whole theme. */
 html[data-theme="paper"]{
- --bg:#edf2f7;--panel:#ffffff;--panel2:#f1f5f9;--sunk:#e8eef5;
- --line:#cbd7e3;--text:#233448;--muted:#596b7d;--accent:#205b91;
- --good:#346f51;--warn:#865a18;--bad:#a2454e;--chip:#e6eef7;
- --focus:#3075ae;--selection:#dceafa;
+ --bg:#e8edf3;--sunk:#eef2f7;--panel:#ffffff;--panel2:#f2f5f9;--overlay:#ffffff;
+ --line:#d3dce6;--line-strong:#aebfd2;
+ --text:#1f2c3d;--text-2:#33465c;--text-strong:#101c2a;--muted:#4d6076;--faint:#576b82;
+ --accent:#0b7a55;--accent-hover:#096a49;--link:#1d5fa8;--link-hover:#174a85;
+ --good:#1e7a46;--warn:#8f5f08;--bad:#b0333c;--chip:#f2f5f9;
+ --code:#f4f7fa;--focus:#0b7a55;--selection:#cfe4f7;--selection-ink:#101c2a;
+ --shadow:0 24px 64px rgba(16,28,42,.28);
+ --card-shadow:0 1px 2px rgba(16,28,42,.06),0 4px 14px rgba(16,28,42,.05);
+ --topbar-bg:#ffffff;--side-bg:#f4f7fa;--accent-ink:#ffffff;
+ --accent-soft:rgba(11,122,85,.10);--accent-soft-border:rgba(11,122,85,.45);
+ --good-hover-bg:#e2f2e8;--good-hover-text:#17603a;--good-hover-border:#9cc7ae;
+ --bad-hover-bg:#f9e6e8;--bad-hover-text:#8f2830;--bad-hover-border:#dfa3a9;
+ --warn-soft-border:rgba(143,95,8,.55);--zebra:rgba(16,28,42,.03);
+ --backdrop:rgba(16,28,42,.45);--num-ink:#ffffff;
+ --side-shadow:24px 0 60px rgba(16,28,42,.25);
+ --ph:#576b82;--ph0:#6d5fc0;--ph1:#1f7ea8;--ph2:#9c620e;--ph3:#9a4fae;
+ --ph4:#c2436b;--ph5:#17705f;--ph6:#257a42;
+ --fs-11:11.5px;--fs-12:12.5px;--fs-13:13.5px;--fs-15:15px;
+ --fs-17:17px;--fs-20:20px;--fs-32:32px;
+ --sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+ --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+ --topbar-h:56px;
  color-scheme:light;
 }
-html[data-theme="paper"] body{background:var(--bg)}
-html[data-theme="paper"] .top{
- background:#244e76;color:#f6fbff;border-color:#193e61;
- box-shadow:none;
+/* reference-comfort-light.css redefines tokens on body for both light
+   themes (teal palette); body tokens beat inherited html tokens, so
+   re-assert the paper tokens on body — this file loads later and wins. */
+html[data-theme="paper"] body{
+ --bg:#e8edf3;--sunk:#eef2f7;--panel:#ffffff;--panel2:#f2f5f9;--overlay:#ffffff;
+ --line:#d3dce6;--line-strong:#aebfd2;
+ --text:#1f2c3d;--text-2:#33465c;--text-strong:#101c2a;--muted:#4d6076;--faint:#576b82;
+ --accent:#0b7a55;--accent-hover:#096a49;--link:#1d5fa8;--link-hover:#174a85;
+ --good:#1e7a46;--warn:#8f5f08;--bad:#b0333c;--chip:#f2f5f9;
+ --code:#f4f7fa;--focus:#0b7a55;--selection:#cfe4f7;
+ background:var(--bg);color:var(--text);
 }
-html[data-theme="paper"] .top :is(.brand,.muted,.tiny){color:#f6fbff}
-html[data-theme="paper"] .top :is(.btn,.kbd){background:#315f88;color:#f8fbff;border-color:#6286a7}
-html[data-theme="paper"] .top .searchbar input{
- background:#fff;color:#233448;border-color:#d5e0e9;
-}
-html[data-theme="paper"] .side{background:#f7f9fc;border-color:#cbd7e3}
-html[data-theme="paper"] .navbtn{color:#32485d;border-radius:3px}
-html[data-theme="paper"] .navbtn:hover{background:#e3ebf4;color:#1f568b}
-html[data-theme="paper"] .navbtn.active{
- background:#e0ebf7;color:#164f87;border-left:3px solid #286da3;
-}
-html[data-theme="paper"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem){
- background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:none;
-}
-html[data-theme="paper"] :is(.hero h1,.card h2,.card h3){color:#244e76}
-html[data-theme="paper"] :is(.btn,.quick,.opsTab,.signal){
- background:#eef4fa;border:1px solid #c3d5e5;color:#244d72;border-radius:4px;
-}
-html[data-theme="paper"] :is(.btn,.quick,.opsTab,.signal):hover{
- background:#dfeaf6;border-color:#75a3c8;color:#164b7d;
-}
-/* Primary (blue) / good (green) / bad (red) must be tellable apart at a
-   glance; previously all three were the same blue fill. */
-html[data-theme="paper"] .btn.primary{background:#245d91;border-color:#1d527f;color:#ffffff}
-html[data-theme="paper"] .btn.good{background:#2f6b4a;border-color:#26573c;color:#ffffff}
-html[data-theme="paper"] .btn.bad{background:#a2454e;border-color:#873842;color:#ffffff}
-html[data-theme="paper"] a{text-decoration:underline;text-decoration-color:rgba(32,91,145,.45);text-underline-offset:3px}
-html[data-theme="paper"] a.btn{text-decoration:none}
-/* .topBarKey ("Alt+0"/"Alt+B") inherits --muted, ~1.2:1 on the paper
-   blue button surface — effectively invisible. Lightened (paper only). */
-html[data-theme="paper"] .topBarKey{color:#dcebf8}
-html[data-theme="paper"] :is(input,select,textarea,.searchbar input){
- background:#fff;border:1px solid #bfcedd;color:#233448;border-radius:4px;
-}
-html[data-theme="paper"] #referenceView .refReaderTocWrap{
- background:#f5f8fc;border:1px solid var(--line);box-shadow:none;
-}
-html[data-theme="paper"] #referenceView .refReaderLink.active{
- background:#dceaf7;border-left:3px solid #286da3;color:#164f87;
-}
-html[data-theme="paper"] #referenceView .reference{
- background:#fff;color:#27384a;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
- font-size:16px;line-height:1.65;
-}
-html[data-theme="paper"] #referenceView .reference :is(h1,h2,h3,h4){
- color:#245783;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-}
-html[data-theme="paper"] #referenceView .reference h2{
- border-bottom:1px solid #c8d8e5;padding-bottom:8px;
-}
-html[data-theme="paper"] #referenceView .reference details{
- background:#fff;border:1px solid #cbd7e3;border-radius:3px;
-}
-html[data-theme="paper"] #referenceView .reference details[open]{
- background:#fbfdff;border-color:#a6c2dc;
-}
-html[data-theme="paper"] #referenceView .reference summary{color:#245783}
-html[data-theme="paper"] #referenceView .reference pre{
- background:#f0f4f8;color:#263b50;border:1px solid #ccd9e4;
-}
-html[data-theme="paper"] #referenceView .reference :not(pre)>code{
- background:#e9f0f7;color:#244e76;
-}
-html[data-theme="paper"] #referenceView .reference table thead th{
- background:#e5eff8;color:#264b6b;
-}
-html[data-theme="paper"] #referenceView .reference tbody tr:nth-child(even){background:#f5f8fc}
-html[data-theme="paper"] #referenceView .reference tbody tr:hover{background:#e9f2fa}
-html[data-theme="paper"] #referenceView .reference blockquote{
- background:#edf4fb;color:#38566d;border-left:3px solid #8fb5d3;
-}
-html[data-theme="paper"] #referenceView .refExamQuickstart{
- background:#edf4fb;border:1px solid #c2d7e8;border-left:3px solid #518bb9;
-}
-html[data-theme="paper"] #referenceView .refExamQuickstart h3{color:#245783}
-html[data-theme="paper"] #referenceView .refExamQuickstart .quickLinks a{
- background:#fff;color:#205b91;border-color:#c7d9e7;
-}
-html[data-theme="paper"] #refFindBar{background:#e8f2f9;color:#24445f;border-color:#c4d6e6}
-html[data-theme="paper"] :is(.badge,.chip){border-radius:3px}
-
-/* Visibility fix: hardcoded light-on-dark colours unreadable on paper.
-   Parchment equivalents live in vintage-coverage.css. */
-html[data-theme="paper"] .readinessChip.good{color:#2c5f43;border-color:#2f7a55}
-html[data-theme="paper"] .readinessChip.warn{color:#6b4a08;border-color:#8a6d1a}
-html[data-theme="paper"] .v16Legacy{color:#5b3a8a;border-color:#8a6fc0}
-html[data-theme="paper"] :is(.unicodeDiff,.v15Runbook){background:#e8eef5;color:var(--text);border-color:#cbd7e3}
-html[data-theme="paper"] .serviceParseSummary:not(.good):not(.warn){background:var(--panel2);color:var(--text)}
-html[data-theme="paper"] .debtHigh{color:#2c5f43}
-html[data-theme="paper"] .debtWarn{color:#6b4a08}
-html[data-theme="paper"] #oscpCorruptPanel{background:#f6eed8;color:#5b4216;border-color:#c4ac6b}
-html[data-theme="paper"] .skipLink{background:#fff;color:#164b7d;border-color:#75a3c8}
-html[data-theme="paper"] .check{color:var(--text)}
-html[data-theme="paper"] .autoBadge{color:#1d4e89;border-color:#205b91}
-html[data-theme="paper"] .adEdgePlanBlock{background:#eef3f8;border-color:#cbd7e3}
-html[data-theme="paper"] .usernamePattern{background:#eef3f8;border-color:#cbd7e3}
-html[data-theme="paper"] .usernameGenNotice.warn{color:#6b4a08}
+/* Visibility fixes: hardcoded light-on-dark colours unreadable on the
+   light themes. Token-based so paper and parchment share them;
+   parchment equivalents that predate this live in vintage-coverage. */
+html:is([data-theme="paper"],[data-theme="parchment"]) .readinessChip.good{color:var(--good);border-color:var(--good)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .readinessChip.warn{color:var(--warn);border-color:var(--warn)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .v16Legacy{color:#5b3a8a;border-color:#8a6fc0}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(.unicodeDiff,.v15Runbook){background:var(--panel2);color:var(--text);border-color:var(--line)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .serviceParseSummary:not(.good):not(.warn){background:var(--panel2);color:var(--text)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .debtHigh{color:var(--good)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .debtWarn{color:var(--warn)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .usernameGenNotice.warn{color:var(--warn)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .check{color:var(--text)}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(.adEdgePlanBlock,.usernamePattern){background:var(--panel2);border-color:var(--line)}
+html[data-theme="paper"] #oscpCorruptPanel{background:#fdf3d7;color:#5b4216;border-color:#c4ac6b}
+html[data-theme="paper"] .skipLink{background:#fff;color:#174a85;border-color:#75a3c8}
+html[data-theme="paper"] .autoBadge{color:#1d5fa8;border-color:#1d5fa8}
 html[data-theme="dusk"] .workStripCell.empty .v{color:var(--faint);font-style:normal}
-
 
 /* Sidebar theme choice and legible exam state routes in all modes. */
 html[data-theme] .sideThemeControl{
@@ -222,58 +124,31 @@ html[data-theme] .sideThemeControl select{
  background:var(--panel);color:var(--text);border:1px solid var(--line);
  border-radius:4px;padding:7px 8px;font-size:13px;
 }
-html[data-theme] .stateRouteGrid .stateRoute{
- background:var(--panel2);border:1px solid var(--line);color:var(--text);
- box-shadow:none;border-radius:5px;
-}
-html[data-theme] .stateRouteGrid .stateRoute b{color:var(--text)}
-html[data-theme] .stateRouteGrid .stateRoute span{color:var(--muted)}
-html[data-theme] .stateRouteGrid .stateRoute:hover,
-html[data-theme] .stateRouteGrid .stateRoute:focus-visible{
- background:var(--sunk);border-color:var(--accent);
-}
-html[data-theme] .stateRouteGrid .stateRoute.goodRoute{
- background:var(--panel2);border-color:var(--good);color:var(--text);
-}
-html[data-theme] .stateRouteGrid .stateRoute.goodRoute b{color:var(--good)}
-html[data-theme] .stateRouteGrid .stateRoute.goodRoute span{color:var(--muted)}
-html[data-theme="paper"] .stateRouteGrid .stateRoute.goodRoute{
- background:#e4f0e9;border-color:#8fbaa0;
-}
-html[data-theme="paper"] .stateRouteGrid .stateRoute.goodRoute b{color:#255c41}
-
 html[data-theme] #themeBtn[hidden]{display:none!important}
-
-/* Uniform top-bar buttons, all themes: later files shrank them three
-   ways while .top was a fixed nowrap row. These selectors outrank those
-   ID rules and restore base .btn metrics (covers parchment too). Dusk
-   refines size/height in its shell section below. */
-html[data-theme] .top .btn,html[data-theme] .top #examStuckBtn,html[data-theme] .top #examBankBtn,html[data-theme] .top #readabilityBtn,html[data-theme] .top #examHelpBtn,html[data-theme] .top #v33TopCheck,html[data-theme] .top #stuckTopTimer,html[data-theme] .top #evidenceHeaderTimer,html[data-theme] #historyNavControls .btn{font-size:16px;padding:9px 12px;min-height:40px;white-space:nowrap;flex-shrink:0}
-html[data-theme] .topThemeControl select{font-size:14px;min-height:40px}
 
 /* Feature CSS written for old dark defaults, remapped to dusk tokens.
    Semantic state colours are meaning, not surface, and stay. */
-html[data-theme="dusk"] #referenceView .reference .copybtn{background:var(--panel2);color:var(--text);border-color:var(--line-strong)}
-html[data-theme="dusk"] .reference .v16-ref-core{background:var(--panel2);color:var(--text);border-color:var(--line-strong)}
-html[data-theme="dusk"] :is(.serviceRoleHint,.usernamePattern,.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.runtimeDiagError){background:var(--panel)}
-html[data-theme="dusk"] :is(.examBankCommand,.skipLink,.examHelpKey kbd,.examHelpRule,#quickNoteText,.workStateGrid textarea,.paletteSearch){background:var(--sunk)}
-html[data-theme="dusk"] #readabilityPanel{background:var(--overlay);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow)}
-html[data-theme="dusk"] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:rgba(52,211,153,.12);color:var(--text-strong);border-color:rgba(52,211,153,.45)}
-html[data-theme="dusk"] #referenceView .refReaderLink:hover,html[data-theme="dusk"] #referenceView .refReaderLink:focus-visible{background:var(--panel2);color:var(--text-strong)}
+html[data-theme] #referenceView .reference .copybtn{background:var(--panel2);color:var(--text);border-color:var(--line-strong)}
+html[data-theme] .reference .v16-ref-core{background:var(--panel2);color:var(--text);border-color:var(--line-strong)}
+html[data-theme] :is(.serviceRoleHint,.usernamePattern,.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.runtimeDiagError){background:var(--panel)}
+html[data-theme] :is(.examBankCommand,.skipLink,.examHelpKey kbd,.examHelpRule,#quickNoteText,.workStateGrid textarea,.paletteSearch){background:var(--sunk)}
+html[data-theme] #readabilityPanel{background:var(--overlay);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow)}
+html[data-theme] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:var(--accent-soft);color:var(--text-strong);border-color:var(--accent-soft-border)}
+html[data-theme] #referenceView .refReaderLink:hover,html[data-theme] #referenceView .refReaderLink:focus-visible{background:var(--panel2);color:var(--text-strong)}
 html[data-theme="dusk"] #referenceView:fullscreen{background:#000000}
 
-/* ================= Dusk system ================= */
-html[data-theme="dusk"] body{font-family:var(--sans);font-size:var(--fs-15);line-height:1.6;
+/* ================= Shared system (all themes) ================= */
+html[data-theme] body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-15);line-height:1.6;
  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html[data-theme="dusk"] ::selection{background:var(--selection);color:#ffffff}
-html[data-theme="dusk"] :is(h1,h2,h3,h4){line-height:1.2;text-wrap:balance}
-html[data-theme="dusk"] :is(p,li){text-wrap:pretty}
-html[data-theme="dusk"] strong{font-weight:600;color:var(--text-strong)}
-html[data-theme="dusk"] .main{padding:24px 28px 48px;max-width:1560px;margin:0 auto;width:100%}
-html[data-theme="dusk"] .grid{gap:16px}
-html[data-theme="dusk"] .layout{grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - var(--topbar-h))}
+html[data-theme] ::selection{background:var(--selection);color:var(--selection-ink)}
+html[data-theme] :is(h1,h2,h3,h4){line-height:1.2;text-wrap:balance}
+html[data-theme] :is(p,li){text-wrap:pretty}
+html[data-theme] strong{font-weight:600;color:var(--text-strong)}
+html[data-theme] .main{padding:24px 28px 48px;max-width:1560px;margin:0 auto;width:100%}
+html[data-theme] .grid{gap:16px}
+html[data-theme] .layout{grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - var(--topbar-h))}
 /* Eyebrow labels (template may add): mono, small, quiet. */
-html[data-theme="dusk"] :is(.eyebrow,.heroEyebrow,.phaseEyebrow){font-family:var(--mono);
+html[data-theme] :is(.eyebrow,.heroEyebrow,.phaseEyebrow){font-family:var(--mono);
  font-size:var(--fs-11);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- Top bar: one 56px row at >=1100px ----------
@@ -281,444 +156,480 @@ html[data-theme="dusk"] :is(.eyebrow,.heroEyebrow,.phaseEyebrow){font-family:var
    theme/read/help | STUCK+BANK adjacent at the end. Secondary controls
    are demoted/hidden by width tier below so the row never wraps and
    the emergency pair never splits. */
-html[data-theme="dusk"] .top{height:var(--topbar-h);min-height:var(--topbar-h);flex-wrap:nowrap;
- background:#000000;border-bottom:1px solid var(--line);backdrop-filter:none;
+html[data-theme] .top{height:var(--topbar-h);min-height:var(--topbar-h);flex-wrap:nowrap;
+ background:var(--topbar-bg);border-bottom:1px solid var(--line);backdrop-filter:none;
  padding:0 16px;gap:8px;row-gap:8px}
-html[data-theme="dusk"] :is(.topGroup,.shellGroup,.topCluster,.stuckBankGroup,.panicGroup){
+html[data-theme] :is(.topGroup,.shellGroup,.topCluster,.stuckBankGroup,.panicGroup){
  display:flex;align-items:center;gap:8px;flex:none}
-html[data-theme="dusk"] .top .btn{display:inline-flex;align-items:center;justify-content:center;
+html[data-theme] .top .btn{display:inline-flex;align-items:center;justify-content:center;
  font-size:var(--fs-13);height:40px;min-height:40px;padding:0 12px}
-html[data-theme="dusk"] .brand{order:1;display:inline-flex;align-items:center;gap:10px;flex:none;
+html[data-theme] .brand{order:1;display:inline-flex;align-items:center;gap:10px;flex:none;
  color:var(--text-strong);font-family:var(--sans);font-size:var(--fs-15);font-weight:800;letter-spacing:-.01em}
-html[data-theme="dusk"] .brandMark{display:inline-grid;place-items:center;width:32px;height:32px;
+html[data-theme] .brandMark{display:inline-grid;place-items:center;width:32px;height:32px;
  border-radius:8px;background:var(--panel2);border:1px solid var(--line-strong);color:var(--text-2)}
-html[data-theme="dusk"] .brandMark svg{display:block}
-html[data-theme="dusk"] .brandMark svg path{stroke:currentColor}
+html[data-theme] .brandMark svg{display:block}
+html[data-theme] .brandMark svg path{stroke:currentColor}
 /* Language switch is a quiet utility, not a filled button. */
-html[data-theme="dusk"] .top a.btn{order:2;background:transparent;border-color:transparent;
+html[data-theme] .top a.btn{order:2;background:transparent;border-color:transparent;
  color:var(--muted);text-decoration:none}
-html[data-theme="dusk"] .top a.btn:hover{background:var(--panel2);border-color:transparent;color:var(--text-strong)}
+html[data-theme] .top a.btn:hover{background:var(--panel2);border-color:transparent;color:var(--text-strong)}
 /* Version badge demoted to quiet meta text; hidden below 1500px. */
-html[data-theme="dusk"] .badge{order:3;display:inline-flex;align-items:center;flex:none;
+html[data-theme] .badge{order:3;display:inline-flex;align-items:center;flex:none;
  font-family:var(--mono);font-size:var(--fs-11);letter-spacing:.06em;color:var(--faint);
  background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
-html[data-theme="dusk"] .badge::before{content:none}
-html[data-theme="dusk"] .topTargetContext{order:4;flex:none;display:inline-flex;align-items:center;
+html[data-theme] .badge::before{content:none}
+html[data-theme] .topTargetContext{order:4;flex:none;display:inline-flex;align-items:center;
  justify-content:center;min-width:104px;max-width:180px;height:40px;padding:0 12px;
  background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text-2);
  font-family:var(--mono);font-size:var(--fs-12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-theme="dusk"] .topTargetContext:hover{border-color:var(--line-strong);color:var(--text-strong)}
-html[data-theme="dusk"] .searchbar{order:5;flex:1 1 240px;min-width:150px;max-width:560px;margin-left:8px}
-html[data-theme="dusk"] .searchbar input{height:40px;background:var(--sunk);
+html[data-theme] .topTargetContext:hover{border-color:var(--line-strong);color:var(--text-strong)}
+html[data-theme] .topGroupTargetSearch{flex:1 1 auto;min-width:0}
+html[data-theme] .searchbar{order:5;flex:1 1 240px;min-width:150px;max-width:560px;margin-left:8px}
+html[data-theme] .searchbar input{height:40px;background:var(--sunk);
  border:1px solid var(--line-strong);border-radius:10px;padding:0 76px 0 38px;
  font-size:var(--fs-13);color:var(--text);transition:border-color .15s ease}
-html[data-theme="dusk"] .searchbar input:focus{border-color:var(--accent);box-shadow:none}
-html[data-theme="dusk"] .searchbar input::placeholder{color:var(--faint)}
-html[data-theme="dusk"] .searchIcon{color:var(--faint);left:14px;top:50%;transform:translateY(-50%);font-size:16px}
-html[data-theme="dusk"] .searchbar .kbd{right:8px;top:50%;transform:translateY(-50%)}
-html[data-theme="dusk"] .kbd,html[data-theme="dusk"] kbd{font-family:var(--mono);font-size:var(--fs-11);
+html[data-theme] .searchbar input:focus{border-color:var(--accent);box-shadow:none}
+html[data-theme] .searchbar input::placeholder{color:var(--faint)}
+html[data-theme] .searchIcon{color:var(--faint);left:14px;top:50%;transform:translateY(-50%);font-size:16px}
+html[data-theme] .searchbar .kbd{right:8px;top:50%;transform:translateY(-50%)}
+html[data-theme] .kbd,html[data-theme] kbd{font-family:var(--mono);font-size:var(--fs-11);
  background:var(--panel2);border:1px solid var(--line-strong);border-bottom-width:2px;
  border-radius:6px;color:var(--muted);padding:2px 7px;line-height:1}
-html[data-theme="dusk"] #historyNavControls{order:6;flex:none}
-html[data-theme="dusk"] #historyNavControls .btn{color:var(--muted);padding:0 10px}
-html[data-theme="dusk"] .topThemeControl{order:7;flex:none;display:inline-flex;align-items:center;gap:7px;
+html[data-theme] #historyNavControls{order:6;flex:none}
+html[data-theme] #historyNavControls .btn{color:var(--muted);padding:0 10px}
+html[data-theme] .topThemeControl{order:7;flex:none;display:inline-flex;align-items:center;gap:7px;
  font-size:var(--fs-12);color:var(--faint)}
-html[data-theme="dusk"] .topThemeControl select{height:40px;min-height:40px;width:104px;
+html[data-theme] .topThemeControl select{height:40px;min-height:40px;width:104px;
  background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text-2);
  font-size:var(--fs-13);padding:0 8px}
-html[data-theme="dusk"] .top #readabilityBtn{order:8;font-size:var(--fs-13);color:var(--muted)}
-html[data-theme="dusk"] .top #examHelpBtn{order:9;font-size:var(--fs-15);font-weight:700;
+html[data-theme] .top #readabilityBtn{order:8;font-size:var(--fs-13);color:var(--muted)}
+html[data-theme] .top #examHelpBtn{order:9;font-size:var(--fs-15);font-weight:700;
  color:var(--muted);min-width:40px;padding:0}
-html[data-theme="dusk"] .top #stuckTopTimer{order:10;font-size:var(--fs-13);font-family:var(--mono)}
+html[data-theme] .top #stuckTopTimer{order:10;font-size:var(--fs-13);font-family:var(--mono)}
 /* STUCK + BANK: adjacent fixed pair, equal size, neutral at rest with
    semantic text only — red/green regain alarm value (audit 04.13/14). */
-html[data-theme="dusk"] .top #examStuckBtn{order:11;font-size:var(--fs-13);font-weight:700;
+html[data-theme] .top #examStuckBtn{order:11;font-size:var(--fs-13);font-weight:700;
  letter-spacing:.02em;min-width:108px;justify-content:center;margin-left:8px}
-html[data-theme="dusk"] .top #examBankBtn{order:12;font-size:var(--fs-13);font-weight:700;
+html[data-theme] .top #examBankBtn{order:12;font-size:var(--fs-13);font-weight:700;
  letter-spacing:.02em;min-width:108px;justify-content:center}
-html[data-theme="dusk"] .topBarKey{font-family:var(--mono);font-size:var(--fs-11);
+html[data-theme] .topBarKey{font-family:var(--mono);font-size:var(--fs-11);
  color:inherit;opacity:.7;margin-left:6px}
 /* Duplicate of the sidebar toggle; the sidebar one is the keeper. */
-html[data-theme="dusk"] #advancedToggleMenu{display:none}
-html[data-theme="dusk"] #goPendingIndicator{order:5;font-family:var(--mono);font-size:var(--fs-12);color:var(--warn)}
+html[data-theme] #advancedToggleMenu{display:none}
+html[data-theme] #goPendingIndicator{order:5;font-family:var(--mono);font-size:var(--fs-12);color:var(--warn)}
 
 /* ---------- Sidebar ---------- */
-html[data-theme="dusk"] .side{background:var(--sunk);border-right:1px solid var(--line);
+html[data-theme] .side{background:var(--side-bg);border-right:1px solid var(--line);
  padding:14px 12px 20px;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));
  scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-html[data-theme="dusk"] .navSectionLabel{display:flex;align-items:center;gap:8px;
+html[data-theme] .navSectionLabel{display:flex;align-items:center;gap:8px;
  font-family:var(--mono);font-size:var(--fs-11);font-weight:600;letter-spacing:.06em;
  text-transform:uppercase;color:var(--muted);line-height:1.35;
  padding:18px 10px 6px;white-space:normal;overflow:visible}
-html[data-theme="dusk"] .side>.navSectionLabel[data-phase="0"]{padding-top:4px}
-html[data-theme="dusk"] .navSectionLabel::before{content:"";width:8px;height:8px;border-radius:2px;
+html[data-theme] .side>.navSectionLabel[data-phase="0"]{padding-top:4px}
+html[data-theme] .navSectionLabel::before{content:"";width:8px;height:8px;border-radius:2px;
  background:var(--ph);flex:none}
-html[data-theme="dusk"] .navSectionLabel[data-phase="0"]{--ph:var(--ph0)}
-html[data-theme="dusk"] .navSectionLabel[data-phase="1"]{--ph:var(--ph1)}
-html[data-theme="dusk"] .navSectionLabel[data-phase="2"]{--ph:var(--ph2)}
-html[data-theme="dusk"] .navSectionLabel[data-phase="3"]{--ph:var(--ph3)}
-html[data-theme="dusk"] .navSectionLabel[data-phase="4"]{--ph:var(--ph4)}
-html[data-theme="dusk"] .navSectionLabel[data-phase="5"]{--ph:var(--ph5)}
-html[data-theme="dusk"] .navSectionLabel[data-phase="6"]{--ph:var(--ph6)}
-html[data-theme="dusk"] .navbtn{border-radius:8px;padding:8px 10px;font-size:var(--fs-13);
+html[data-theme] .navSectionLabel[data-phase="0"]{--ph:var(--ph0)}
+html[data-theme] .navSectionLabel[data-phase="1"]{--ph:var(--ph1)}
+html[data-theme] .navSectionLabel[data-phase="2"]{--ph:var(--ph2)}
+html[data-theme] .navSectionLabel[data-phase="3"]{--ph:var(--ph3)}
+html[data-theme] .navSectionLabel[data-phase="4"]{--ph:var(--ph4)}
+html[data-theme] .navSectionLabel[data-phase="5"]{--ph:var(--ph5)}
+html[data-theme] .navSectionLabel[data-phase="6"]{--ph:var(--ph6)}
+html[data-theme] .navbtn{border-radius:8px;padding:8px 10px;font-size:var(--fs-13);
  font-weight:600;line-height:1.35;margin:1px 0;color:var(--text-2);
  border:1px solid transparent;transition:background-color .15s ease,color .15s ease}
-html[data-theme="dusk"] .navbtn:hover{background:var(--panel2);color:var(--text-strong)}
-html[data-theme="dusk"] .navbtn.active{background:rgba(52,211,153,.12);color:var(--text-strong);
+html[data-theme] .navbtn:hover{background:var(--panel2);color:var(--text-strong)}
+html[data-theme] .navbtn.active{background:var(--accent-soft);color:var(--text-strong);
  border-color:transparent;box-shadow:inset 3px 0 0 var(--accent)}
-html[data-theme="dusk"] .navbtn:focus-visible{outline-offset:-2px}
-html[data-theme="dusk"] #advancedToggle{width:100%;margin:16px 0 4px;background:transparent;
+html[data-theme] .navbtn:focus-visible{outline-offset:-2px}
+html[data-theme] #advancedToggle{width:100%;margin:16px 0 4px;background:transparent;
  border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:var(--fs-13);min-height:38px}
-html[data-theme="dusk"] #advancedToggle:hover{background:var(--panel2);color:var(--text-strong);border-color:var(--line-strong)}
-html[data-theme="dusk"] #advancedToggle[aria-pressed="true"]{background:rgba(52,211,153,.12);
- color:var(--text-strong);border-color:rgba(52,211,153,.45)}
-html[data-theme="dusk"] .side .tiny{font-family:var(--sans);font-size:var(--fs-12);
+html[data-theme] #advancedToggle:hover{background:var(--panel2);color:var(--text-strong);border-color:var(--line-strong)}
+html[data-theme] #advancedToggle[aria-pressed="true"]{background:var(--accent-soft);
+ color:var(--text-strong);border-color:var(--accent-soft-border)}
+html[data-theme] .side .tiny{font-family:var(--sans);font-size:var(--fs-12);
  letter-spacing:0;line-height:1.55;color:var(--faint)}
-html[data-theme="dusk"] .sideThemeControl[hidden]{display:none}
+html[data-theme] .sideThemeControl[hidden]{display:none}
 
 /* ---------- Hero: flat L1, title left, quiet chips top-right ---------- */
-html[data-theme="dusk"] .hero{position:relative;background:var(--panel);
- border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px;min-height:0}
-html[data-theme="dusk"] .simpleHero{max-width:none}
-html[data-theme="dusk"] .hero>div:first-child{flex:1 1 480px;min-width:min(480px,100%)}
-html[data-theme="dusk"] .hero .chips{flex:none;justify-content:flex-end;max-width:300px;align-self:flex-start}
-html[data-theme="dusk"] .hero h1{font-size:var(--fs-32);line-height:1.15;font-weight:800;
+html[data-theme] .hero{position:relative;background:var(--panel);
+ border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px;min-height:0;box-shadow:var(--card-shadow)}
+html[data-theme] .simpleHero{max-width:none}
+html[data-theme] .hero>div:first-child{flex:1 1 480px;min-width:min(480px,100%)}
+html[data-theme] .hero .chips{flex:none;justify-content:flex-end;max-width:300px;align-self:flex-start}
+html[data-theme] .hero h1{font-size:var(--fs-32);line-height:1.15;font-weight:800;
  letter-spacing:-.02em;color:var(--text-strong);margin:0 0 8px}
-html[data-theme="dusk"] .hero .muted{font-size:var(--fs-15);line-height:1.6;
+html[data-theme] .hero .muted{font-size:var(--fs-15);line-height:1.6;
  max-width:600px;color:var(--muted)}
-html[data-theme="dusk"] .chips{gap:8px}
-html[data-theme="dusk"] .chip{font-family:var(--mono);font-size:var(--fs-11);font-weight:600;
+html[data-theme] .chips{gap:8px}
+html[data-theme] .chip{font-family:var(--mono);font-size:var(--fs-11);font-weight:600;
  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:transparent;
  border:1px solid var(--line);border-radius:999px;padding:4px 10px;line-height:1.4}
 
 /* ---------- Cards & surfaces ---------- */
-html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdList,.rec){
- background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:none}
-html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard){padding:20px}
+html[data-theme] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdList,.rec){
+ background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--card-shadow)}
+html[data-theme] :is(.card,.target,.result,.decoder,.boardCard){padding:20px}
 /* Nested surfaces go one step lighter, never a darker hole. */
-html[data-theme="dusk"] .card :is(.card,.target,.result,.decoder,.boardCard,.gateItem,.shortcut){
+html[data-theme] .card :is(.card,.target,.result,.decoder,.boardCard,.gateItem,.shortcut){
  background:var(--panel2);border-color:var(--line);box-shadow:none;border-radius:10px;padding:14px}
-html[data-theme="dusk"] :is(.card h2,.card h3){color:var(--text-strong);letter-spacing:-.01em;line-height:1.2}
-html[data-theme="dusk"] .card h2{display:flex;align-items:center;gap:10px;
+html[data-theme] :is(.card h2,.card h3){color:var(--text-strong);letter-spacing:-.01em;line-height:1.2}
+html[data-theme] .card h2{display:flex;align-items:center;gap:10px;
  font-size:var(--fs-20);font-weight:700;margin:0 0 10px}
-html[data-theme="dusk"] .card h2::before{content:"";width:3px;height:18px;border-radius:2px;
+html[data-theme] .card h2::before{content:"";width:3px;height:18px;border-radius:2px;
  flex:none;background:var(--faint)}
-html[data-theme="dusk"] .card h3{font-size:var(--fs-17);font-weight:700;margin:18px 0 6px}
-html[data-theme="dusk"] .card h3:first-child{margin-top:0}
-html[data-theme="dusk"] .card p{margin:0 0 10px;max-width:660px}
-html[data-theme="dusk"] :is(.stat,.opsMetric,.scoreNum,.intakeStat b,.journalStat b,.healthNum){
+html[data-theme] .card h3{font-size:var(--fs-17);font-weight:700;margin:18px 0 6px}
+html[data-theme] .card h3:first-child{margin-top:0}
+html[data-theme] .card p{margin:0 0 10px;max-width:660px}
+html[data-theme] :is(.stat,.opsMetric,.scoreNum,.intakeStat b,.journalStat b,.healthNum){
  font-family:var(--mono);font-size:var(--fs-20);font-weight:700;letter-spacing:0;
  font-variant-numeric:tabular-nums;color:var(--text-strong)}
-html[data-theme="dusk"] :is(.timer,.clockHuge){font-family:var(--mono);font-size:var(--fs-32);
+html[data-theme] :is(.timer,.clockHuge){font-family:var(--mono);font-size:var(--fs-32);
  font-weight:700;letter-spacing:0;line-height:1;font-variant-numeric:tabular-nums;color:var(--text-strong)}
 
 /* Phase journey steps. Phase colour lives only in the number disc.
    The 4-step loop (no 7th child) is not phases 0-6, so its discs stay
    neutral — same hue must not mean two things on one screen. */
-html[data-theme="dusk"] .simpleFlow{gap:12px}
-html[data-theme="dusk"] .simpleStep{position:relative;background:var(--panel2);
+html[data-theme] .simpleFlow{gap:12px}
+html[data-theme] .simpleStep{position:relative;background:var(--panel2);
  border:1px solid var(--line);border-radius:10px;padding:16px;font-size:var(--fs-13);
  line-height:1.55;color:var(--text-2);transition:border-color .15s ease}
-html[data-theme="dusk"] .simpleStep:hover{border-color:var(--line-strong)}
-html[data-theme="dusk"] .simpleStep b{display:flex;align-items:center;gap:10px;
+html[data-theme] .simpleStep:hover{border-color:var(--line-strong)}
+html[data-theme] .simpleStep b{display:flex;align-items:center;gap:10px;
  font-size:var(--fs-17);font-weight:700;color:var(--text-strong);margin-bottom:8px}
-html[data-theme="dusk"] .simpleStep .num{width:26px;height:26px;flex:none;margin:0;
+html[data-theme] .simpleStep .num{width:26px;height:26px;flex:none;margin:0;
  font-family:var(--mono);font-size:var(--fs-12);font-weight:700;
  background:var(--line-strong);color:var(--text-strong)}
-html[data-theme="dusk"] .simpleFlow:has(>.simpleStep:nth-child(7)) .simpleStep .num{background:var(--ph);color:#0a0b0e}
-html[data-theme="dusk"] .simpleStep:nth-child(1){--ph:var(--ph0)}
-html[data-theme="dusk"] .simpleStep:nth-child(2){--ph:var(--ph1)}
-html[data-theme="dusk"] .simpleStep:nth-child(3){--ph:var(--ph2)}
-html[data-theme="dusk"] .simpleStep:nth-child(4){--ph:var(--ph3)}
-html[data-theme="dusk"] .simpleStep:nth-child(5){--ph:var(--ph4)}
-html[data-theme="dusk"] .simpleStep:nth-child(6){--ph:var(--ph5)}
-html[data-theme="dusk"] .simpleStep:nth-child(7){--ph:var(--ph6)}
+html[data-theme] .simpleFlow:has(>.simpleStep:nth-child(7)) .simpleStep .num{background:var(--ph);color:var(--num-ink)}
+html[data-theme] .simpleStep:nth-child(1){--ph:var(--ph0)}
+html[data-theme] .simpleStep:nth-child(2){--ph:var(--ph1)}
+html[data-theme] .simpleStep:nth-child(3){--ph:var(--ph2)}
+html[data-theme] .simpleStep:nth-child(4){--ph:var(--ph3)}
+html[data-theme] .simpleStep:nth-child(5){--ph:var(--ph4)}
+html[data-theme] .simpleStep:nth-child(6){--ph:var(--ph5)}
+html[data-theme] .simpleStep:nth-child(7){--ph:var(--ph6)}
 /* Step-card buttons are navigation, not the primary action: demote the
    mint fills inside steps so one primary per view can exist. */
-html[data-theme="dusk"] .simpleStep .btn.primary{background:var(--panel);color:var(--text);
+html[data-theme] .simpleStep .btn.primary{background:var(--panel);color:var(--text);
  border-color:var(--line-strong);box-shadow:none}
-html[data-theme="dusk"] .simpleStep .btn{margin-top:10px}
+html[data-theme] .simpleStep .btn{margin-top:10px}
 
 /* Decision / state / method surfaces */
-html[data-theme="dusk"] :is(.decisionRow,.stateRouteGrid .stateRoute,.methodItem,.quick){
+html[data-theme] :is(.decisionRow,.stateRouteGrid .stateRoute,.methodItem,.quick){
  background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;
  transition:background-color .15s ease,border-color .15s ease}
-html[data-theme="dusk"] :is(.decisionRow,.stateRouteGrid .stateRoute,.quick):hover{
+html[data-theme] :is(.decisionRow,.stateRouteGrid .stateRoute,.quick):hover{
  background:var(--overlay);border-color:var(--line-strong)}
-html[data-theme="dusk"] .decisionRow h3{font-size:var(--fs-15);font-weight:700;color:var(--text-strong);margin:0 0 4px}
-html[data-theme="dusk"] .stateRouteGrid .stateRoute b{font-size:var(--fs-15);color:var(--text-strong)}
-html[data-theme="dusk"] .stateRouteGrid .stateRoute span{font-size:var(--fs-13);color:var(--muted)}
-html[data-theme="dusk"] .stateRouteGrid .stateRoute.goodRoute{border-color:var(--line);background:var(--panel2)}
-html[data-theme="dusk"] .stateRouteGrid .stateRoute.goodRoute b{color:var(--good)}
-html[data-theme="dusk"] .methodItem{border-left:2px solid var(--line-strong);border-radius:0 10px 10px 0}
-html[data-theme="dusk"] .methodItem h3{font-size:var(--fs-17);font-weight:700;color:var(--text-strong)}
-html[data-theme="dusk"] .methodItem h3::before{font-family:var(--mono);font-size:var(--fs-13);color:var(--faint)}
+html[data-theme] .decisionRow h3{font-size:var(--fs-15);font-weight:700;color:var(--text-strong);margin:0 0 4px}
+html[data-theme] .stateRouteGrid .stateRoute b{font-size:var(--fs-15);color:var(--text-strong)}
+html[data-theme] .stateRouteGrid .stateRoute span{font-size:var(--fs-13);color:var(--muted)}
+html[data-theme] .stateRouteGrid .stateRoute.goodRoute{border-color:var(--line);background:var(--panel2)}
+html[data-theme] .stateRouteGrid .stateRoute.goodRoute b{color:var(--good)}
+html[data-theme] .methodItem{border-left:2px solid var(--line-strong);border-radius:0 10px 10px 0}
+html[data-theme] .methodItem h3{font-size:var(--fs-17);font-weight:700;color:var(--text-strong)}
+html[data-theme] .methodItem h3::before{font-family:var(--mono);font-size:var(--fs-13);color:var(--faint)}
 /* Kill/park: neutral card, amber only on heading + 2px rule. */
-html[data-theme="dusk"] .killRule{background:var(--panel);border:1px solid var(--line);
+html[data-theme] .killRule{background:var(--panel);border:1px solid var(--line);
  border-left:2px solid var(--warn);border-radius:12px;padding:20px}
-html[data-theme="dusk"] .killRule h2{color:var(--warn)}
-html[data-theme="dusk"] .killRule h2::before{background:var(--warn)}
-html[data-theme="dusk"] :is(.flow .step,.evidenceGrid label,.portChip,.indexCard,.v34NextCard,.v33ServiceCard){
+html[data-theme] .killRule h2{color:var(--warn)}
+html[data-theme] .killRule h2::before{background:var(--warn)}
+html[data-theme] :is(.flow .step,.evidenceGrid label,.portChip,.indexCard,.v34NextCard,.v33ServiceCard){
  background:var(--panel2);border:1px solid var(--line);border-radius:10px}
-html[data-theme="dusk"] .portChip{font-family:var(--mono);font-size:var(--fs-12);border-radius:999px}
-html[data-theme="dusk"] .portChip.hot{border-color:rgba(251,191,36,.55);color:var(--warn)}
-html[data-theme="dusk"] .arrow{color:var(--faint);font-weight:700}
+html[data-theme] .portChip{font-family:var(--mono);font-size:var(--fs-12);border-radius:999px}
+html[data-theme] .portChip.hot{border-color:var(--warn-soft-border);color:var(--warn)}
+html[data-theme] .arrow{color:var(--faint);font-weight:700}
 
 /* ---------- Work strip: one chrome bar, divider cells ----------
    Sticky offset is exactly the top-bar height; no occlusion. Empty
    state collapses to a compact single bar. */
-html[data-theme="dusk"] .activeWorkStrip{top:var(--topbar-h);background:var(--panel);
+html[data-theme] .activeWorkStrip{top:var(--topbar-h);background:var(--panel);
  border:1px solid var(--line);border-radius:12px;box-shadow:none;backdrop-filter:none;
  gap:0;padding:6px 8px;margin:0 0 16px}
-html[data-theme="dusk"] .activeWorkStrip:has(>.workStripCell.empty){padding:4px 8px}
-html[data-theme="dusk"] .workStripTarget{padding:6px 14px 6px 8px;min-width:150px}
-html[data-theme="dusk"] .workStripTarget span{font-family:var(--mono);font-size:var(--fs-11);
+html[data-theme] .activeWorkStrip:has(>.workStripCell.empty){padding:4px 8px}
+html[data-theme] .workStripTarget{padding:6px 14px 6px 8px;min-width:150px}
+html[data-theme] .workStripTarget span{font-family:var(--mono);font-size:var(--fs-11);
  font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-html[data-theme="dusk"] .workStripTarget b{font-family:var(--mono);font-size:var(--fs-13);
+html[data-theme] .workStripTarget b{font-family:var(--mono);font-size:var(--fs-13);
  font-weight:700;color:var(--text-strong)}
-html[data-theme="dusk"] .workStripCell{background:transparent;border:0;
+html[data-theme] .workStripCell{background:transparent;border:0;
  border-left:1px solid var(--line);border-radius:0;padding:6px 12px;text-align:left}
-html[data-theme="dusk"] .workStripCell:hover{background:var(--panel2)}
-html[data-theme="dusk"] .workStripCell:focus-visible{outline-offset:-2px}
-html[data-theme="dusk"] .workStripCell .k{font-family:var(--mono);font-size:var(--fs-11);
+html[data-theme] .workStripCell:hover{background:var(--panel2)}
+html[data-theme] .workStripCell:focus-visible{outline-offset:-2px}
+html[data-theme] .workStripCell .k{font-family:var(--mono);font-size:var(--fs-11);
  font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-html[data-theme="dusk"] .workStripCell .v{font-size:var(--fs-13);line-height:1.45;color:var(--text);
+html[data-theme] .workStripCell .v{font-size:var(--fs-13);line-height:1.45;color:var(--text);
  white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-html[data-theme="dusk"] .workStripActions{padding-left:12px;gap:6px}
-html[data-theme="dusk"] .workStripActions .btn{display:inline-flex;align-items:center;
+html[data-theme] .workStripActions{padding-left:12px;gap:6px}
+html[data-theme] .workStripActions .btn{display:inline-flex;align-items:center;
  min-height:32px;height:32px;padding:0 10px;font-size:var(--fs-12)}
 
 /* ---------- Buttons & controls ----------
    One hover recipe: bg +1 step, border strong, no movement, no mint
    unless primary/current. */
-html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.signal,.opsTabs button,.tagRefLink){
+html[data-theme] :is(.btn,.quick,.opsTab,.signal,.opsTabs button,.tagRefLink){
  background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:none;
  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-html[data-theme="dusk"] .btn{font-size:var(--fs-13);font-weight:600;line-height:1.2;
+html[data-theme] .btn{font-size:var(--fs-13);font-weight:600;line-height:1.2;
  padding:9px 14px;min-height:40px;color:var(--text)}
-html[data-theme="dusk"] :is(.btn,.opsTab,.signal):hover{background:var(--overlay);
+html[data-theme] :is(.btn,.opsTab,.signal):hover{background:var(--overlay);
  border-color:var(--line-strong);color:var(--text-strong)}
-html[data-theme="dusk"] .btn:active{background:var(--panel2)}
-html[data-theme="dusk"] :is(.btn,.navbtn,.opsTab):disabled{opacity:.45;cursor:default}
+html[data-theme] .btn:active{background:var(--panel2)}
+html[data-theme] :is(.btn,.navbtn,.opsTab):disabled{opacity:.45;cursor:default}
 /* The one filled mint in the app: the primary action. */
-html[data-theme="dusk"] .btn.primary{background:var(--accent);color:#04120b;
+html[data-theme] .btn.primary{background:var(--accent);color:var(--accent-ink);
  border-color:var(--accent);font-weight:700;box-shadow:none}
-html[data-theme="dusk"] .btn.primary:hover{background:var(--accent-hover);color:#04120b;border-color:var(--accent-hover)}
+html[data-theme] .btn.primary:hover{background:var(--accent-hover);color:var(--accent-ink);border-color:var(--accent-hover)}
 /* good/bad at rest: neutral surface, semantic text. Tint on hover. */
-html[data-theme="dusk"] .btn.good{background:var(--panel2);color:var(--good);border-color:var(--line-strong)}
-html[data-theme="dusk"] .btn.good:hover{background:#14301f;color:#7ee2a0;border-color:#2f6b4a}
-html[data-theme="dusk"] .btn.bad{background:var(--panel2);color:var(--bad);border-color:var(--line-strong)}
-html[data-theme="dusk"] .btn.bad:hover{background:#2e1418;color:#fecdd3;border-color:rgba(251,113,133,.5)}
-html[data-theme="dusk"] .opsTab.active,html[data-theme="dusk"] .signal.on{
- background:rgba(52,211,153,.12);color:var(--text-strong);border-color:rgba(52,211,153,.45)}
-html[data-theme="dusk"] :is(input,select,textarea,#refReaderFilter){
+html[data-theme] .btn.good{background:var(--panel2);color:var(--good);border-color:var(--line-strong)}
+html[data-theme] .btn.good:hover{background:var(--good-hover-bg);color:var(--good-hover-text);border-color:var(--good-hover-border)}
+html[data-theme] .btn.bad{background:var(--panel2);color:var(--bad);border-color:var(--line-strong)}
+html[data-theme] .btn.bad:hover{background:var(--bad-hover-bg);color:var(--bad-hover-text);border-color:var(--bad-hover-border)}
+html[data-theme] .opsTab.active,html[data-theme] .signal.on{
+ background:var(--accent-soft);color:var(--text-strong);border-color:var(--accent-soft-border)}
+html[data-theme] :is(input,select,textarea,#refReaderFilter){
  background:var(--sunk);border:1px solid var(--line);border-radius:10px;box-shadow:none;
  font-size:var(--fs-13);color:var(--text);transition:border-color .15s ease}
-html[data-theme="dusk"] :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:none}
-html[data-theme="dusk"] :is(input,select,textarea)::placeholder{color:var(--faint)}
-html[data-theme="dusk"] .field label{font-size:var(--fs-12);font-weight:600;
+html[data-theme] :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:none}
+html[data-theme] :is(input,select,textarea)::placeholder{color:var(--faint)}
+html[data-theme] .field label{font-size:var(--fs-12);font-weight:600;
  letter-spacing:.04em;text-transform:uppercase;color:var(--text-2)}
 /* Single focus ring everywhere: 2px mint, offset 2. No double halo. */
-html[data-theme="dusk"] :is(button,a,input,textarea,select,summary):focus-visible{
+html[data-theme] :is(button,a,input,textarea,select,summary):focus-visible{
  outline:2px solid var(--accent);outline-offset:2px}
-html[data-theme="dusk"] a{color:var(--link);text-decoration:underline;
- text-decoration-color:rgba(143,184,232,.4);text-underline-offset:3px}
-html[data-theme="dusk"] a:hover{color:var(--link-hover);text-decoration-color:var(--link-hover)}
-html[data-theme="dusk"] a.btn{text-decoration:none}
-html[data-theme="dusk"] .progress{background:var(--panel2);border:1px solid var(--line);
+html[data-theme] a{color:var(--link);text-decoration:underline;
+ text-decoration-color:color-mix(in srgb,var(--link) 40%,transparent);text-underline-offset:3px}
+html[data-theme] a:hover{color:var(--link-hover);text-decoration-color:var(--link-hover)}
+html[data-theme] a.btn{text-decoration:none}
+html[data-theme] .progress{background:var(--panel2);border:1px solid var(--line);
  border-radius:999px;height:8px}
-html[data-theme="dusk"] .bar{background:var(--accent);box-shadow:none}
-html[data-theme="dusk"] .check input{accent-color:var(--good)}
-html[data-theme="dusk"] #readProgressBar{background:var(--accent)}
+html[data-theme] .bar{background:var(--accent);box-shadow:none}
+html[data-theme] .check input{accent-color:var(--good)}
+html[data-theme] #readProgressBar{background:var(--accent)}
 
 /* ---------- Code: flat block, flat header bar, no traffic lights ---------- */
-html[data-theme="dusk"] :is(pre,#referenceView .reference pre){
+html[data-theme] :is(pre,#referenceView .reference pre){
  background:var(--code);border:1px solid var(--line);border-radius:10px;
  padding:14px 16px;font-family:var(--mono);font-size:13px;line-height:1.55;
  color:var(--text);box-shadow:none}
-html[data-theme="dusk"] pre:has(>.copybtn){padding-top:46px}
-html[data-theme="dusk"] .codeHead{display:flex;align-items:center;gap:8px;
+html[data-theme] pre:has(>.copybtn){padding-top:46px}
+html[data-theme] .codeHead{display:flex;align-items:center;gap:8px;
  background:var(--panel2);border-bottom:1px solid var(--line);color:var(--muted);
  font-family:var(--mono);font-size:var(--fs-11);letter-spacing:.08em;
  text-transform:uppercase;padding:6px 12px}
-html[data-theme="dusk"] pre .codeHead{position:absolute;top:0;left:0;right:0;height:36px;
+html[data-theme] pre .codeHead{position:absolute;top:0;left:0;right:0;height:36px;
  border-radius:10px 10px 0 0;padding:0 12px}
-html[data-theme="dusk"] pre .copybtn{top:4px;right:6px;height:32px;min-height:32px;
+html[data-theme] pre .copybtn{top:4px;right:6px;height:32px;min-height:32px;
  display:inline-flex;align-items:center;background:var(--panel2);color:var(--text-2);
  border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;
  font-family:var(--sans);font-size:var(--fs-12);font-weight:600;letter-spacing:0;text-transform:none}
-html[data-theme="dusk"] pre .copybtn:hover{background:var(--overlay);color:var(--text-strong);border-color:var(--faint)}
-html[data-theme="dusk"] :not(pre)>code{font-family:var(--mono);font-size:.92em;
+html[data-theme] pre .copybtn:hover{background:var(--overlay);color:var(--text-strong);border-color:var(--faint)}
+html[data-theme] :not(pre)>code{font-family:var(--mono);font-size:.92em;
  background:var(--panel2);border:1px solid var(--line);border-radius:6px;
  padding:.05em .3em;color:var(--text)}
 
 /* ---------- Tables ---------- */
-html[data-theme="dusk"] table{font-variant-numeric:tabular-nums}
-html[data-theme="dusk"] table th{font-family:var(--mono);font-size:var(--fs-11);font-weight:600;
+html[data-theme] table{font-variant-numeric:tabular-nums}
+html[data-theme] table th{font-family:var(--mono);font-size:var(--fs-11);font-weight:600;
  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
  background:var(--overlay);padding:8px 10px;text-align:left}
-html[data-theme="dusk"] table td{font-size:var(--fs-13);line-height:1.45;
+html[data-theme] table td{font-size:var(--fs-13);line-height:1.45;
  padding:8px 10px;border-color:var(--line);color:var(--text)}
-html[data-theme="dusk"] :is(.credTable,.vaultTable,.journalTable,.serviceTable,.preflightTable) th{
+html[data-theme] :is(.credTable,.vaultTable,.journalTable,.serviceTable,.preflightTable) th{
  font-family:var(--mono);font-size:var(--fs-11);letter-spacing:.08em;
  text-transform:uppercase;color:var(--muted);background:var(--overlay);padding:8px 10px}
-html[data-theme="dusk"] :is(.credTable,.vaultTable,.journalTable,.serviceTable) tbody tr:nth-child(even){
- background:rgba(255,255,255,.02)}
-html[data-theme="dusk"] :is(.credTable,.vaultTable,.journalTable,.serviceTable) tr:hover{background:var(--panel2)}
-html[data-theme="dusk"] :is(.tableScroll,.vaultWrap,.journalWrap,.credWrap){
+html[data-theme] :is(.credTable,.vaultTable,.journalTable,.serviceTable) tbody tr:nth-child(even){
+ background:var(--zebra)}
+html[data-theme] :is(.credTable,.vaultTable,.journalTable,.serviceTable) tr:hover{background:var(--panel2)}
+html[data-theme] :is(.tableScroll,.vaultWrap,.journalWrap,.credWrap){
  background:var(--panel);border:1px solid var(--line);border-radius:12px}
 
 /* ---------- Dialogs, palette, toast: the only shadows ---------- */
-html[data-theme="dusk"] :is(.v26Backdrop,.v33Backdrop,.examResetBackdrop,.examBankBackdrop,#quickNoteBackdrop,#examHelpBackdrop){
- background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
-html[data-theme="dusk"] :is(.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,.quickNoteDialog,.commandPaletteDialog){
+html[data-theme] :is(.v26Backdrop,.v33Backdrop,.examResetBackdrop,.examBankBackdrop,#quickNoteBackdrop,#examHelpBackdrop){
+ background:var(--backdrop);backdrop-filter:blur(8px)}
+html[data-theme] :is(.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,.quickNoteDialog,.commandPaletteDialog){
  background:var(--overlay);border:1px solid var(--line-strong);border-radius:16px;
  box-shadow:var(--shadow);color:var(--text)}
-html[data-theme="dusk"] :is(.v26Dialog,.v33Dialog,.examBankDialog,.examHelpDialog) h2{
+html[data-theme] :is(.v26Dialog,.v33Dialog,.examBankDialog,.examHelpDialog) h2{
  font-size:var(--fs-20);font-weight:700;color:var(--text-strong)}
-html[data-theme="dusk"] .paletteSearch{background:var(--sunk);border:1px solid var(--line-strong);border-radius:10px}
-html[data-theme="dusk"] .cmdItem{background:transparent;border-bottom:1px solid var(--line)}
-html[data-theme="dusk"] .cmdItem:hover,html[data-theme="dusk"] .cmdItem.active{
+html[data-theme] .paletteSearch{background:var(--sunk);border:1px solid var(--line-strong);border-radius:10px}
+html[data-theme] .cmdItem{background:transparent;border-bottom:1px solid var(--line)}
+html[data-theme] .cmdItem:hover,html[data-theme] .cmdItem.active{
  background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
 /* Toast is a warning: amber stripe, capped width, overlay surface. */
-html[data-theme="dusk"] .toast{background:var(--overlay);color:var(--text);
+html[data-theme] .toast{background:var(--overlay);color:var(--text);
  border:1px solid var(--line-strong);border-left:3px solid var(--warn);border-radius:12px;
  box-shadow:var(--shadow);font-size:var(--fs-13);max-width:min(420px,calc(100vw - 32px))}
-html[data-theme="dusk"] #backTopBtn{border-radius:999px;background:var(--panel2);
+html[data-theme] #backTopBtn{border-radius:999px;background:var(--panel2);
  border:1px solid var(--line-strong);color:var(--text-2)}
 
 /* ---------- Full Reference ---------- */
-html[data-theme="dusk"] #referenceView .refReaderTocWrap{background:var(--panel);
+html[data-theme] #referenceView .refReaderTocWrap{background:var(--panel);
  border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:none}
-html[data-theme="dusk"] #referenceView .refReaderGroup>summary{font-family:var(--sans);
+html[data-theme] #referenceView .refReaderGroup>summary{font-family:var(--sans);
  font-size:var(--fs-11);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-html[data-theme="dusk"] #referenceView .refReaderLink{border-radius:8px;
+html[data-theme] #referenceView .refReaderLink{border-radius:8px;
  font-size:var(--fs-13);line-height:1.4;color:var(--text-2)}
-html[data-theme="dusk"] #referenceView .refReaderLink:hover{background:var(--panel2);color:var(--text-strong)}
-html[data-theme="dusk"] #referenceView .refReaderLink.active{background:rgba(52,211,153,.12);
+html[data-theme] #referenceView .refReaderLink:hover{background:var(--panel2);color:var(--text-strong)}
+html[data-theme] #referenceView .refReaderLink.active{background:var(--accent-soft);
  color:var(--text-strong);box-shadow:inset 3px 0 0 var(--accent)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot{background:var(--panel);
+html[data-theme] body #referenceView .reference#referenceRoot{background:var(--panel);
  color:var(--text);border:1px solid var(--line);border-radius:12px}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot h1{color:var(--text-strong);
+html[data-theme] body #referenceView .reference#referenceRoot h1{color:var(--text-strong);
  font-size:var(--fs-32);line-height:1.15;font-weight:800;letter-spacing:-.02em}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot h2{color:var(--text-strong);
+html[data-theme] body #referenceView .reference#referenceRoot h2{color:var(--text-strong);
  font-size:var(--fs-20);font-weight:700;border-bottom:1px solid var(--line);
  padding-bottom:9px;letter-spacing:-.01em}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot h3{color:var(--text-strong);
+html[data-theme] body #referenceView .reference#referenceRoot h3{color:var(--text-strong);
  font-size:var(--fs-17);font-weight:700}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot h4{color:var(--text-2);
+html[data-theme] body #referenceView .reference#referenceRoot h4{color:var(--text-2);
  font-size:var(--fs-15);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-html[data-theme="dusk"] #referenceView .reference :is(p,li,dd,dt,blockquote){max-width:680px}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot details{
+html[data-theme] #referenceView .reference :is(p,li,dd,dt,blockquote){max-width:680px;line-height:1.65}
+html[data-theme] body #referenceView .reference#referenceRoot details{
  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
  padding:2px 16px;margin:12px 0}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot details[open]{
+html[data-theme] body #referenceView .reference#referenceRoot details[open]{
  border-color:var(--line-strong)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot summary{padding:11px 0;
+html[data-theme] body #referenceView .reference#referenceRoot summary{padding:11px 0;
  font-size:var(--fs-15);font-weight:600;color:var(--text)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot details[open]>summary{color:var(--text-strong)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot table thead th{background:var(--overlay);
+html[data-theme] body #referenceView .reference#referenceRoot details[open]>summary{color:var(--text-strong)}
+html[data-theme] body #referenceView .reference#referenceRoot table thead th{background:var(--overlay);
  color:var(--muted);font-family:var(--mono);font-size:var(--fs-11);letter-spacing:.08em;
  text-transform:uppercase;padding:8px 10px}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot :is(th,td){border-color:var(--line);padding:8px 10px}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:hover{background:var(--panel2)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot blockquote{background:var(--panel2);
+html[data-theme] body #referenceView .reference#referenceRoot :is(th,td){border-color:var(--line);padding:8px 10px}
+html[data-theme] body #referenceView .reference#referenceRoot tbody tr:nth-child(even){background:var(--zebra)}
+html[data-theme] body #referenceView .reference#referenceRoot tbody tr:hover{background:var(--panel2)}
+html[data-theme] body #referenceView .reference#referenceRoot blockquote{background:var(--panel2);
  color:var(--text-2);border-left:2px solid var(--line-strong);
  border-radius:0 10px 10px 0;padding:11px 15px}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot .refExamQuickstart{
+html[data-theme] body #referenceView .reference#referenceRoot .refExamQuickstart{
  background:var(--panel2);border:1px solid var(--line);border-radius:10px}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot .refExamQuickstart .quickLinks a{
+html[data-theme] body #referenceView .reference#referenceRoot .refExamQuickstart .quickLinks a{
  background:var(--panel);color:var(--link);border-color:var(--line)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot a{color:var(--link)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot a:hover{color:var(--link-hover)}
-html[data-theme="dusk"] #referenceView .refReaderToolbar{background:var(--panel);
+html[data-theme] body #referenceView .reference#referenceRoot a{color:var(--link)}
+html[data-theme] body #referenceView .reference#referenceRoot a:hover{color:var(--link-hover)}
+html[data-theme] #referenceView .refReaderToolbar{background:var(--panel);
  border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:none}
-html[data-theme="dusk"] #referenceView .refReaderToolbar h1{font-size:var(--fs-32);
+html[data-theme] #referenceView .refReaderToolbar h1{font-size:var(--fs-32);
  line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--text-strong)}
-html[data-theme="dusk"] #referenceView .refReaderQuick .btn{width:100%;justify-content:center;
+html[data-theme] #referenceView .refReaderQuick .btn{width:100%;justify-content:center;
  font-family:var(--sans);font-size:var(--fs-13);letter-spacing:0;text-transform:none;padding:0 12px}
 
 /* Scrollbars: neutral chrome, never brand colour. */
-html[data-theme="dusk"] *{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-html[data-theme="dusk"] ::-webkit-scrollbar{width:10px;height:10px}
-html[data-theme="dusk"] ::-webkit-scrollbar-track{background:transparent}
-html[data-theme="dusk"] ::-webkit-scrollbar-thumb{background:var(--line-strong);
- border-radius:999px;border:2px solid #000000}
-html[data-theme="dusk"] ::-webkit-scrollbar-thumb:hover{background:var(--faint)}
-html[data-theme="dusk"] .side::-webkit-scrollbar{width:6px}
+html[data-theme] *{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+html[data-theme] ::-webkit-scrollbar{width:10px;height:10px}
+html[data-theme] ::-webkit-scrollbar-track{background:transparent}
+html[data-theme] ::-webkit-scrollbar-thumb{background:var(--line-strong);
+ border-radius:999px;border:2px solid var(--bg)}
+html[data-theme] ::-webkit-scrollbar-thumb:hover{background:var(--faint)}
+html[data-theme] .side::-webkit-scrollbar{width:6px}
 
 /* ---------- Responsive tiers ----------
    >=1500 full shell; 1100-1499 secondary controls demote/hide so the
    bar stays one row; <=1100 max two rows (search full-width second
    row); <=640 emergency pair + menu + search only. --topbar-h tracks
    the real bar height so sidebar/work-strip offsets never occlude. */
+@media(max-width:1599px){
+ /* With the history group visible the full control set needs ~1590px;
+    demote reading/help and history labels before the row can overflow. */
+ html[data-theme] .top #readabilityBtn,html[data-theme] .top #examHelpBtn{display:none}
+ html[data-theme] .topHistoryLabel{display:none}
+}
 @media(max-width:1499px){
- html[data-theme="dusk"] .badge{display:none}
+ html[data-theme] .badge{display:none}
 }
 @media(max-width:1399px){
- html[data-theme="dusk"] .top #readabilityBtn{display:none}
- html[data-theme="dusk"] .topThemeControl{font-size:0;gap:0}
+ html[data-theme] .top #readabilityBtn{display:none}
+ html[data-theme] .topThemeControl{font-size:0;gap:0}
 }
 @media(max-width:1279px){
- html[data-theme="dusk"] #historyNavControls{display:none}
- html[data-theme="dusk"] .top a.btn{padding:0 8px}
+ html[data-theme] #historyNavControls{display:none}
+ html[data-theme] .top a.btn{padding:0 8px}
 }
 @media(max-width:1100px){
- html[data-theme="dusk"]{--topbar-h:104px}
- html[data-theme="dusk"] .top{flex-wrap:wrap;height:auto;min-height:var(--topbar-h);
+ html[data-theme]{--topbar-h:104px}
+ html[data-theme] .top{flex-wrap:wrap;height:auto;min-height:var(--topbar-h);
   padding:8px 12px;align-content:center}
- html[data-theme="dusk"] .searchbar{order:20;flex:1 1 100%;max-width:none;margin-left:0}
- html[data-theme="dusk"] .topThemeControl{display:none}
- html[data-theme="dusk"] .layout{grid-template-columns:204px minmax(0,1fr)}
- html[data-theme="dusk"] .main{padding:20px 20px 44px}
- html[data-theme="dusk"] .hero{padding:20px}
- html[data-theme="dusk"] .simpleFlow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-theme] .searchbar{order:20;flex:1 1 100%;max-width:none;margin-left:0}
+ html[data-theme] .topThemeControl{display:none}
+ html[data-theme] .layout{grid-template-columns:204px minmax(0,1fr)}
+ html[data-theme] .main{padding:20px 20px 44px}
+ html[data-theme] .hero{padding:20px}
+ html[data-theme] .simpleFlow{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:900px){
- html[data-theme="dusk"] .layout{grid-template-columns:minmax(0,1fr)}
- html[data-theme="dusk"] .main{padding:16px 14px 40px}
- html[data-theme="dusk"] .hero{padding:20px;border-radius:16px}
- html[data-theme="dusk"] .hero .chips{justify-content:flex-start;max-width:none}
- html[data-theme="dusk"] body.navOpen .side{background:var(--sunk);
+ html[data-theme] .layout{grid-template-columns:minmax(0,1fr)}
+ html[data-theme] .main{padding:16px 14px 40px}
+ html[data-theme] .hero{padding:20px;border-radius:16px}
+ html[data-theme] .hero .chips{justify-content:flex-start;max-width:none}
+ html[data-theme] body.navOpen .side{background:var(--sunk);
   border-right:1px solid var(--line);top:var(--topbar-h);height:auto;
-  box-shadow:24px 0 60px rgba(0,0,0,.7)}
+  box-shadow:var(--side-shadow)}
 }
 @media(max-width:640px){
- html[data-theme="dusk"] .top{gap:6px;padding:8px 10px}
- html[data-theme="dusk"] .brand span:last-child{display:none}
- html[data-theme="dusk"] .brandMark{width:28px;height:28px}
- html[data-theme="dusk"] .top a.btn{display:none}
- html[data-theme="dusk"] .topTargetContext{display:none}
- html[data-theme="dusk"] .top #examHelpBtn{display:none}
- html[data-theme="dusk"] .top #examStuckBtn,html[data-theme="dusk"] .top #examBankBtn{
+ html[data-theme] .top{gap:6px;padding:8px 10px}
+ html[data-theme] .brand span:last-child{display:none}
+ html[data-theme] .brandMark{width:28px;height:28px}
+ html[data-theme] .top a.btn{display:none}
+ html[data-theme] .topTargetContext{display:none}
+ html[data-theme] .top #examHelpBtn{display:none}
+ html[data-theme] .top #examStuckBtn,html[data-theme] .top #examBankBtn{
   min-width:92px;margin-left:0;font-size:var(--fs-12)}
- html[data-theme="dusk"] .topBarKey{display:none}
- html[data-theme="dusk"] .searchbar input{padding-right:14px}
- html[data-theme="dusk"] .searchbar .kbd{display:none}
- html[data-theme="dusk"] .hero{padding:18px}
- html[data-theme="dusk"] .hero h1{font-size:26px}
- html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard){padding:16px}
- html[data-theme="dusk"] .simpleFlow{grid-template-columns:minmax(0,1fr)}
+ html[data-theme] .topBarKey{display:none}
+ html[data-theme] .searchbar input{padding-right:14px}
+ html[data-theme] .searchbar .kbd{display:none}
+ html[data-theme] .hero{padding:18px;flex-direction:column;gap:12px}
+ html[data-theme] .hero>div:first-child{min-width:0}
+ html[data-theme] .hero .chips{justify-content:flex-start;max-width:none}
+ html[data-theme] .hero h1{font-size:26px}
+ html[data-theme] :is(.card,.target,.result,.decoder,.boardCard){padding:16px}
+ html[data-theme] .simpleFlow{grid-template-columns:minmax(0,1fr)}
  /* Work strip stacks; cells stay readable, never crushed. */
- html[data-theme="dusk"] .activeWorkStrip{grid-template-columns:minmax(0,1fr);padding:6px 10px}
- html[data-theme="dusk"] .workStripTarget{min-width:0;padding:6px 2px}
- html[data-theme="dusk"] .workStripCell{display:block;border-left:0;
+ html[data-theme] .activeWorkStrip{grid-template-columns:minmax(0,1fr);padding:6px 10px}
+ html[data-theme] .workStripTarget{min-width:0;padding:6px 2px}
+ html[data-theme] .workStripCell{display:block;border-left:0;
   border-top:1px solid var(--line);padding:8px 2px}
- html[data-theme="dusk"] .workStripActions{padding:8px 0 4px;flex-wrap:wrap}
+ html[data-theme] .workStripActions{padding:8px 0 4px;flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){
- html[data-theme="dusk"]{scroll-behavior:auto}
- html[data-theme="dusk"] *,html[data-theme="dusk"] *::before,html[data-theme="dusk"] *::after{
+ html[data-theme]{scroll-behavior:auto}
+ html[data-theme] *,html[data-theme] *::before,html[data-theme] *::after{
   transition:none!important;animation:none!important}
- html[data-theme="dusk"] :is(.btn,.navbtn,.simpleStep,.decisionRow,.stateRouteGrid .stateRoute,.quick):hover{transform:none}
+ html[data-theme] :is(.btn,.navbtn,.simpleStep,.decisionRow,.stateRouteGrid .stateRoute,.quick):hover{transform:none}
 }
 @media print{
- html[data-theme="dusk"] :is(.brand,.hero h1){background:none;-webkit-text-fill-color:#000;color:#000}
- html[data-theme="dusk"] .hero{background:#fff;border:0;padding:0}
+ html[data-theme] :is(.brand,.hero h1){background:none;-webkit-text-fill-color:#000;color:#000}
+ html[data-theme] .hero{background:#fff;border:0;padding:0}
 }
-html[data-theme="dusk"] .searchViewInput{background:transparent;border:0;box-shadow:none}
-html[data-theme="dusk"] .searchExampleChip{text-transform:none;letter-spacing:0}
-html[data-theme="dusk"] .clockCountdownPrimary{font-size:clamp(40px,4.5vw,56px)}
-html[data-theme="dusk"] .clockCountdownSecondary{font-size:26px;color:var(--muted)}
-@media (max-width:760px){html[data-theme="dusk"] #v33TopCheck{display:none}}
+html[data-theme] .searchViewInput{background:transparent;border:0;box-shadow:none}
+html[data-theme] .searchExampleChip{text-transform:none;letter-spacing:0}
+html[data-theme] .clockCountdownPrimary{font-size:clamp(40px,4.5vw,56px)}
+html[data-theme] .clockCountdownSecondary{font-size:26px;color:var(--muted)}
+@media (max-width:760px){html[data-theme] #v33TopCheck{display:none}}
+
+/* Light-theme overrides for reference-comfort-light.css: its :is()
+   selectors outrank the shared system (e.g. .methodTreeTabs .btn
+   inside :is() lifts the whole list), so its teal/blue fills would
+   survive in paper and parchment. Mirror those selectors here —
+   this file loads after comfort — with token values. */
+html:is([data-theme="paper"],[data-theme="parchment"]) .main :is(.hero h1,.card h2,.card h3){color:var(--text-strong)}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(.btn,.quick,.opsTab,.signal,.chip,.opsTabs button,.methodTreeTabs .btn){
+ background:var(--panel2);color:var(--text);border-color:var(--line)}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(.btn,.quick,.opsTab,.signal):hover{
+ background:var(--overlay);border-color:var(--line-strong);color:var(--text-strong)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .btn.good{background:var(--panel2);color:var(--good);border-color:var(--line-strong)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .btn.bad{background:var(--panel2);color:var(--bad);border-color:var(--line-strong)}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(input,select,textarea,.searchbar input):focus{border-color:var(--accent)}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(button,a,input,select,textarea,summary):focus-visible{
+ outline:2px solid var(--accent);outline-offset:2px}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(.paletteItem:hover,.paletteItem.active,.indexCard:hover,.indexCard:focus-visible){
+ background:var(--panel2);border-color:var(--line-strong);color:var(--text-strong);box-shadow:inset 3px 0 0 var(--accent)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .paletteItem{color:var(--text)}
+html:is([data-theme="paper"],[data-theme="parchment"]) .v34NextRank{background:var(--panel2);color:var(--text-2)}
+html:is([data-theme="paper"],[data-theme="parchment"]) #referenceView .refReaderToolbar h1{color:var(--text-strong)}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div){
+ background:var(--panel2);border-color:var(--line);color:var(--text)}
+html:is([data-theme="paper"],[data-theme="parchment"]) :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog,#readabilityPanel){
+ background:var(--overlay);border-color:var(--line-strong);color:var(--text)}

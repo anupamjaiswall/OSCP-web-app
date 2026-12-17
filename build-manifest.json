@@ -33,7 +33,7 @@
     "src/features/diagnostics/exam-integration.js": "2da4c31d56c30e1712c1138589d20a2b9029365cda53ff7c5f5fdf45f520a647",
     "src/features/reference-find/reference-hydrator.js": "6e35d5e4d771c8368561a1f13429fc4f3227ae74cb46fcf67771325ac988510b",
     "src/features/recovery/recovery-status.js": "37cac11e9fbe0b2b44c1ad58946f9e498cd5091cd74dbad4af3a15a248e1a18f",
-    "src/features/reference-find/reference-reader.js": "511e04a37821b4b31bdd346cfa9ac15969d08eb28e663b8b72fc95d57cffd3c8",
+    "src/features/reference-find/reference-reader.js": "1a762febdda588892a9429f4fc3ac1cdefc419fdbc897fb2825024896214108f",
     "src/features/reference-find/reference-find.js": "4f1bfe397bd98bea0a836dd26a667fa6187bcff7231da55b455b180cbe00f17f",
     "src/features/tooling/tooling-2026.js": "5d9aa4c445a44d5a4da11067f37f2b99994c79f19526daca86f6a5ed347f8575",
     "src/features/reliability-preflight/reliability-safety.js": "3c4f8dc8bde9d7c23eccd0834127e4b4ab47bcfdd6f387d48ec40c07f59383b0",
@@ -55,8 +55,8 @@
     "src/features/reference-find/reference-comfort.css": "b6dc77c86e7415b97d385984f5b7df524b27e9284fedfebc3212fd9f32b79b4f",
     "src/features/reference-find/reference-comfort-light.css": "38ae27263798a85d3023517f232734aa3df58a93acd2c6654b39302f41b4f3e3",
     "src/features/readability/readability.css": "0140915328e72d3138f43555ae1781370e6e3142fca6e4172c563f477b84e3e8",
-    "src/styles/themes/paper-dusk.css": "1cf4ed20035a3bbe4de9729916673401faf2f519310e1649b82373a74226b7a1",
-    "src/styles/themes/vintage-coverage.css": "8005dda304b8d379b82c196603926b0deef21bbde3524baa127739b2b9c2d463",
+    "src/styles/themes/paper-dusk.css": "c95449cad002c385cca0361ecf748c5e9dd53dc995061203b76c90b6f01af136",
+    "src/styles/themes/vintage-coverage.css": "bd3557118e776607c8e42c4b35c7a46c4c0d878fafeccf34396a79780be1d984",
     "src/app/template.html": "9fc6939129836b7d37b0fd86535b62d6c5edb7de7ff1365006781ebdfdcd93f6",
     "src/content/00-start-here/00-preface.html": "0e63ec4c102cc406253140a044b7c3501c49d042bf8a3e0f5d045261dd8a646e",
     "src/content/00-start-here/01-cockpit.html": "d8b34ca700cdf15cf68f1c4070a7e3bfd1545468365711b8a705a2394e11b7c2",
@@ -71,7 +71,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "46ba3a30b233a5d7d66b49a38b3d498141ff578628edd35144ca7b63964e0270",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "d98d427e5c528b36a8b79b304b3bca0a4462398a0dc9196645a42818f1715290",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "66384d1e4b187afe21013e99a8767bf569dfabdd131b73e51ba650cb1e388f50",
+    "src/data/quality.json": "985c3caaf6acda27107fd61788b0316fbbfa0eb7497d0bc5e0c75d43095257be",
     "src/data/load-order.json": "10dc8c0a0ccf0ce8cc36743825b1b9eb4e7e74dbb35da483a40e1550d987a0d4",
     "src/data/style-order.json": "0e5932d9951536ecf269f7e58fcb3129b08aa2f1b125413be1bcf59c4aad3013"
   }
