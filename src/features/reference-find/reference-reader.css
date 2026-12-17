@@ -1,27 +1,28 @@
 /* V34.62 fullscreen reference. R2 #657: 9 !important removed 2 Dec 2026 (specificity instead); verified by file-mode smoke + probe. */
-#referenceView .refReaderToolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}
-#referenceView .refReaderToolbar h1{margin:0;font-size:24px}
+#referenceView .refReaderToolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+#referenceView .refReaderToolbar h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
 #referenceView .refReaderToolbar .row{display:flex;gap:7px;flex-wrap:wrap}
 #referenceView .refReaderCanvas{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:14px}
-#referenceView .refReaderTocWrap{position:sticky;top:68px;max-height:calc(100vh - 82px);overflow:auto;overscroll-behavior:contain;background:#111823;border:1px solid #354258;border-radius:10px;padding:10px;min-width:0}
-#referenceView .refReaderTocHeader{font-weight:750;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 2px 9px}
-#referenceView .refReaderTocHeader span{font-size:12px;color:var(--muted)}
-#referenceView #refReaderFilter{width:100%;min-width:0;padding:8px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:7px}
-#referenceView .refReaderQuick{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
-#referenceView .refReaderQuick .btn{white-space:normal;padding:7px 3px;font-size:11px}
+#referenceView .refReaderTocWrap{position:sticky;top:68px;max-height:calc(100vh - 82px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line-strong,var(--line)) transparent}
+#referenceView .refReaderTocHeader{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 2px 8px}
+#referenceView .refReaderTocHeader span{font-family:var(--mono);font-size:12.5px;font-weight:400;color:var(--muted)}
+#referenceView #refReaderFilter{width:100%;min-width:0;min-height:36px;padding:6px 10px;color:var(--text);background:var(--sunk);border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+#referenceView .refReaderQuick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#referenceView .refReaderQuick .btn{white-space:normal;min-height:36px;padding:6px 8px;font-size:12.5px;font-weight:600}
 #referenceView #refReaderToc{margin:5px 0 12px}
-#referenceView .refReaderGroup{margin:4px 0;border-top:1px solid #263244}
-#referenceView .refReaderGroup>summary{font-size:12px;line-height:1.35;cursor:pointer;color:#dcecff;font-weight:700;padding:9px 4px;overflow-wrap:anywhere}
-#referenceView .refReaderLink{display:block;width:100%;text-align:left;appearance:none;border:0;border-radius:6px;background:transparent;padding:7px 10px;font-size:12px;line-height:1.35;color:#c1cad7;cursor:pointer;overflow-wrap:anywhere}
-#referenceView .refReaderLink:hover,#referenceView .refReaderLink:focus-visible{color:white;background:#243a4a;outline:1px solid #486279}
-#referenceView .refReaderLink.active{background:#143c3b;color:#a5efdd;border-left:3px solid #59d5bd;padding-left:7px}
-#referenceView .refReaderHeadingLink{font-weight:750;margin-top:6px}
+#referenceView .refReaderGroup{margin:4px 0;border-top:1px solid var(--line)}
+#referenceView .refReaderGroup>summary{font-size:11.5px;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);font-weight:700;padding:8px 4px;overflow-wrap:anywhere;border-radius:8px}
+#referenceView .refReaderLink{display:block;width:100%;text-align:left;appearance:none;border:0;border-radius:8px;background:transparent;padding:7px 10px;font-size:13.5px;line-height:1.4;color:var(--muted);cursor:pointer;overflow-wrap:anywhere}
+#referenceView .refReaderLink:hover{color:var(--text);background:var(--panel2)}
+#referenceView .refReaderLink:focus-visible{color:var(--text);background:var(--panel2);outline:2px solid var(--focus,var(--accent));outline-offset:-2px}
+#referenceView .refReaderLink.active{background:#0f231f;color:#d6d8db;font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+#referenceView .refReaderHeadingLink{font-weight:700;margin-top:6px}
 #referenceView .refReaderLink[hidden],#referenceView .refReaderGroup[hidden]{display:none}
 #referenceView .refReaderArticleCol{min-width:0}
 #referenceView .refReaderArticleCol .reference{max-width:none;margin:0}
 #referenceView #refNavigator{max-width:none}
 #referenceView .refReaderTocToggle{display:none}
-#referenceView .refReaderReaderHint{font-size:12px;color:var(--muted);margin-top:4px}
+#referenceView .refReaderReaderHint{font-size:12.5px;color:var(--muted);margin-top:4px}
 body.referenceReaderMode .top,body.referenceReaderMode .side{display:none}
 body.referenceReaderMode .layout,body.referenceReaderMode.examFocus .layout{display:block;min-height:100vh}
 body.referenceReaderMode .main,body.referenceReaderMode.examFocus .main{width:100%;max-width:none;padding:12px;margin:0}
@@ -32,7 +33,7 @@ body.referenceReaderMode #referenceView #refNavigator{top:0}
 body.referenceReaderMode #referenceView .refReaderCanvas{grid-template-columns:275px minmax(0,1fr)}
 body.referenceReaderMode #referenceView .refReaderReaderHint{display:none}
 html body.referenceReaderMode #focusExitBtn{display:none}
-#referenceView:fullscreen{background:#0b0e14;padding:12px;overflow:auto}
+#referenceView:fullscreen{background:var(--bg);padding:12px;overflow:auto}
 @media(max-width:1050px){
  #referenceView .refReaderCanvas,body.referenceReaderMode #referenceView .refReaderCanvas{grid-template-columns:224px minmax(0,1fr)}
  #referenceView .refReaderTocWrap{padding:7px}
@@ -40,7 +41,7 @@ html body.referenceReaderMode #focusExitBtn{display:none}
 @media(max-width:900px){
  #referenceView .refReaderCanvas,body.referenceReaderMode #referenceView .refReaderCanvas{display:block}
  #referenceView .refReaderTocToggle{display:inline-flex}
- #referenceView .refReaderTocWrap{display:none;position:fixed;top:65px;bottom:10px;left:10px;width:min(320px,calc(100vw - 20px));height:auto;max-height:none;z-index:75;box-shadow:0 12px 36px #000b}
+ #referenceView .refReaderTocWrap{display:none;position:fixed;top:65px;bottom:10px;left:10px;width:min(320px,calc(100vw - 20px));height:auto;max-height:none;z-index:75;box-shadow:var(--shadow)}
  #referenceView.refTocOpen .refReaderTocWrap{display:block}
  body.referenceReaderMode #referenceView .refReaderTocWrap{top:64px;max-height:none}
  #referenceView .refReaderArticleCol .reference{padding:14px}
@@ -49,3 +50,11 @@ html body.referenceReaderMode #focusExitBtn{display:none}
  #referenceView.refTocOpen .refReaderTocWrap,#referenceView .refReaderTocWrap,#referenceView .refReaderToolbar{display:none}
  #referenceView .refReaderCanvas{display:block}
 }
+/* Collapse/expand + filter-clear: quiet secondary controls, one row,
+   never louder than the TOC entries they act on (audit 07.60). */
+#referenceView #collapseDetails,#referenceView #expandDetails{min-height:32px;padding:5px 8px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12.5px;font-weight:600}
+#referenceView #collapseDetails:hover,#referenceView #expandDetails:hover{color:var(--text);border-color:var(--line-strong,var(--line));background:var(--panel2)}
+#referenceView #refReaderClear{min-width:36px;min-height:36px;padding:5px 8px;font-size:13.5px}
+#referenceView #refReaderFilter:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);outline:none}
+#referenceView .refReaderGroup>summary:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:-2px}
+#referenceView .refReaderLink:active{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}

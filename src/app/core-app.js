@@ -71,7 +71,15 @@ window.OSCP_SLEEP_GAP_MS=60000;
 window.oscpSleepShift=function(nowMs,lastTick){return(lastTick&&nowMs-lastTick>window.OSCP_SLEEP_GAP_MS)?nowMs-lastTick:0};
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),Math.min(8000,Math.max(1500,String(s).length*60)))}
+let toastTimer=0;
+function hideToast(){const t=$('#toast');if(!t)return;clearTimeout(toastTimer);t.classList.remove('show','toastWarn');const a=$('#toastAction'),d=$('#toastDismiss');if(a)a.hidden=true;if(d)d.hidden=true}
+/* Design audit (shell #106-#109): the backup reminder is a warning, not a
+   success — it gets warn semantics (toastWarn class, role=alert, ⚠ icon),
+   an "Export now" action that opens the Session view, and a dismiss button,
+   instead of plain text the user can neither act on nor silence. Every other
+   toast keeps the old behaviour and timing; the warn toast stays 20s so the
+   action is actually reachable. */
+function toast(s){const t=$('#toast');if(!t)return;const msg=String(s),warn=/^Backup reminder:/.test(msg);const text=t.querySelector('.toastText');if(text)text.textContent=msg;else t.textContent=msg;const icon=t.querySelector('.toastIcon');if(icon)icon.textContent=warn?'⚠':'';t.classList.toggle('toastWarn',warn);t.setAttribute('role',warn?'alert':'status');t.setAttribute('aria-live',warn?'assertive':'polite');const a=$('#toastAction'),d=$('#toastDismiss');if(a)a.hidden=!warn;if(d)d.hidden=false;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,warn?20000:Math.min(8000,Math.max(1500,msg.length*60)))}
 if(window.__OSCP_CORRUPT_STORAGE__.length)setTimeout(()=>toast(`Recovered from ${window.__OSCP_CORRUPT_STORAGE__.length} malformed saved-state entr${window.__OSCP_CORRUPT_STORAGE__.length===1?'y':'ies'} — app started with safe defaults. See Session diagnostics for details.`),1500);
 async function copyText(s){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(s);return true}}catch(e){}try{const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
 /* R2 #885 (2 Dec 2026): a toast alone is not proof a copy worked — a missed
@@ -93,8 +101,8 @@ function setCopyStatus(anchor,ok,okText,failText){
  n.textContent=ok?('✓ '+(okText||'Copied')):('✗ '+(failText||'Copy blocked — select text manually'));
  return !!ok;
 }
-function switchView(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'auto'});if(id==='searchView') renderSearch($('#globalSearch').value);}
-$$('.navbtn').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+function switchView(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navs=$$('.navbtn').filter(b=>b.dataset.view===id);const canon=navs.find(b=>b===window.__lastNavBtn)||navs.find(b=>!b.dataset.openref)||navs[0];$$('.navbtn').forEach(b=>b.classList.toggle('active',b===canon));window.scrollTo({top:0,behavior:'auto'});if(id==='searchView') renderSearch($('#globalSearch').value);}
+$$('.navbtn').forEach(b=>b.onclick=()=>{window.__lastNavBtn=b;switchView(b.dataset.view)});
 
 /* #481: Ctrl/Cmd+K must not yank focus out of an open modal (Bank, Stuck,
    Palette, Index, Note) or out of another editable field. */
@@ -112,6 +120,23 @@ function scheduleSearchInput(value){
  },SEARCH_INPUT_DEBOUNCE_MS);
 }
 $('#globalSearch').addEventListener('input',e=>scheduleSearchInput(e.target.value));
+/* Design audit (views-b #96-#100): the Search view has its own visible input,
+   kept in sync with the top-bar #globalSearch both ways. Typing in either
+   filters through the same debounced renderSearch path; example chips fill
+   the query; clear buttons empty both fields. */
+function syncSearchInputs(q){const v=String(q||'');const view=$('#searchViewInput');if(view&&view.value!==v)view.value=v;const vc=$('#searchViewClear');if(vc)vc.hidden=!v;const gc=$('#globalSearchClear');if(gc)gc.hidden=!v}
+function setSearchQuery(v,focusEl){clearTimeout(searchInputTimer);$('#globalSearch').value=v;syncSearchInputs(v);if($('#searchView').classList.contains('active'))renderSearch(v);else if(String(v).trim())switchView('searchView');if(focusEl)focusEl.focus()}
+$('#globalSearch').addEventListener('input',e=>syncSearchInputs(e.target.value));
+const searchViewInputEl=$('#searchViewInput');
+if(searchViewInputEl){
+ searchViewInputEl.addEventListener('input',e=>{const v=e.target.value;$('#globalSearch').value=v;syncSearchInputs(v);scheduleSearchInput(v)});
+ searchViewInputEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const first=$('#searchResults [data-open]');if(first)first.click()}});
+}
+const searchViewClearEl=$('#searchViewClear');if(searchViewClearEl)searchViewClearEl.onclick=()=>setSearchQuery('',searchViewInputEl);
+const globalSearchClearEl=$('#globalSearchClear');if(globalSearchClearEl)globalSearchClearEl.onclick=()=>setSearchQuery('',$('#globalSearch'));
+$$('[data-search-example]').forEach(b=>b.onclick=()=>setSearchQuery(b.dataset.searchExample,searchViewInputEl));
+const toastActionEl=$('#toastAction');if(toastActionEl)toastActionEl.onclick=()=>{hideToast();switchView('sessionView')};
+const toastDismissEl=$('#toastDismiss');if(toastDismissEl)toastDismissEl.onclick=hideToast;
 
 function normCore(s){if(window.OSCP_SEARCH_CORE?.norm)return window.OSCP_SEARCH_CORE.norm(s);return (s||'').toLowerCase().replace(/[^a-z0-9:_\-\[\]\.\/ ]+/g,' ').replace(/\s+/g,' ').trim()}
 function fuzzyScore(item,q){if(window.OSCP_SEARCH_CORE?.fuzzyScore)return window.OSCP_SEARCH_CORE.fuzzyScore(item,q);q=normCore(q).trim();if(!q)return 0;const _t=q.split(/\s+/).filter(Boolean);if(_t.length>8)q=_t.slice(0,8).join(' ');const title=normCore(item.title),tags=normCore((item.tags||[]).join(' ')),body=normCore(item.text);let score=0;if(title===q)score+=100;if(tags.includes(q))score+=80;if(title.includes(q))score+=55;if(body.includes(q))score+=20;const toks=q.split(/\s+/).filter(Boolean);for(const t of toks){if(tags.includes(t))score+=25;if(title.includes(t))score+=18;if(body.includes(t))score+=5;}return score}
@@ -384,6 +409,7 @@ function toggleFavorite(anchor){favorites=favorites.includes(anchor)?favorites.f
    loading state ("Preparing…" — never a false "No match"); empty container
    on zero results; no ranking score; same role/tabindex as show-more rows. */
 function renderSearch(q){q=q||'';let clean=String(q).trim();
+ if(typeof syncSearchInputs==='function')syncSearchInputs(q);
  if(!clean||!normCore(clean)){$('#searchStats').textContent='Type a tag, port, error, privilege, tool, or clue.';$('#searchResults').replaceChildren();return}
  if(!window.OSCP_REFERENCE_READY){ensureSearchItems();$('#searchStats').textContent='Preparing embedded reference for search…';const loading=document.createElement('div');loading.className='card muted';loading.textContent='Loading the offline methodology index once. Your query will run automatically when it is ready.';$('#searchResults').replaceChildren(loading);return}
  const _lim=window.OSCP_SEARCH_CORE?.SEARCH_RESULT_LIMIT||60;
