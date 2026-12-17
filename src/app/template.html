@@ -173,7 +173,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
 <div class="top">
   <button class="btn" id="navMenuBtn" type="button" aria-expanded="false" aria-controls="nav" title="Menu — show navigation">☰ Menu</button>
   <button class="btn modeToggle" id="advancedToggleMenu" type="button" aria-pressed="false" title="Show all views — same toggle as in the sidebar menu">Show all views</button>
-  <div class="brand">🔐 OSCP Exam OS</div><a class="btn" href="hinglish.html" title="Poori app Hinglish me kholo (offline ke liye dono files ek hi folder me rakho)">🇮🇳 Hinglish version</a><div class="badge"><span class="badgeVer" title="Build V34 — app build version from src/data/build.json">__OSCP_VERSION_LABEL__</span><span class="badgeText"> · EXAM ONLY · OFFLINE · NO AI</span></div><span id="goPendingIndicator" class="goPending" hidden aria-live="polite">G → …</span><button class="topTargetContext" id="topTargetContext" type="button" title="Open current target">No target</button>
+  <div class="brand"><span class="brandMark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 64 64" fill="none"><path d="M32 6 53 14v16c0 13.5-8.5 22.5-21 28C19.5 52.5 11 43.5 11 30V14z" stroke="#34d399" stroke-width="5" stroke-linejoin="round"/><path d="m22 24 8 8-8 8M36 41h9" stroke="#ecfdf5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>OSCP Exam OS</span></div><a class="btn" href="hinglish.html" title="Poori app Hinglish me kholo (offline ke liye dono files ek hi folder me rakho)">🇮🇳 Hinglish version</a><div class="badge"><span class="badgeVer" title="Build V34 — app build version from src/data/build.json">__OSCP_VERSION_LABEL__</span><span class="badgeText"> · EXAM ONLY · OFFLINE · NO AI</span></div><span id="goPendingIndicator" class="goPending" hidden aria-live="polite">G → …</span><button class="topTargetContext" id="topTargetContext" type="button" title="Open current target">No target</button>
   <div class="searchbar"><span class="searchIcon">⌕</span><input id="globalSearch" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search OSCP methodology and reference — Enter opens the top-ranked result" placeholder="Search: seimp, 445, clock skew, [AD:ADCS]…"><span class="kbd">Ctrl K</span></div>
   <div class="row" id="historyNavControls" style="gap:5px;flex-wrap:nowrap">
     <button class="btn" id="navBackBtn" type="button" title="Back to previous app view (Alt+Left)" aria-label="Back">Back</button>
@@ -195,28 +195,28 @@ Return trigger:" aria-label="Quick exam note"></textarea>
 <nav class="side" id="nav">
   <!-- Retained hidden (#194): sidebar theme-sync target for the reference reader; never shown. Visible control is #themePickerTop. -->
   <div class="sideThemeControl" hidden><label for="themePickerSidebar">Appearance</label><select id="themePickerSidebar" aria-label="Choose website theme"><option value="parchment">Vintage parchment</option><option value="paper">Light</option><option value="dusk">Dark</option></select></div>
-  <div class="navSectionLabel">Phase 0 · Setup</div>
+  <div class="navSectionLabel" data-phase="0">Phase 0 · Setup</div>
   <button class="navbtn active" data-view="simpleExamView" type="button">🏠 Start</button>
   <button class="navbtn" data-view="methodologyView" type="button">➜ Methodology</button>
   <button class="navbtn" data-view="toolArsenalView" type="button">🧰 Best Tools</button>
-  <div class="navSectionLabel">Phase 1 · Enumerate</div>
+  <div class="navSectionLabel" data-phase="1">Phase 1 · Enumerate</div>
   <button class="navbtn" data-view="serviceRouterView" type="button">⚡ Service Router</button>
-  <div class="navSectionLabel">Phase 2 · Access</div>
+  <div class="navSectionLabel" data-phase="2">Phase 2 · Access</div>
   <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-post-shell-enumeration">Post-Shell Enumeration</button>
-  <div class="navSectionLabel">Phase 3 · AD — start at One Place</div>
+  <div class="navSectionLabel" data-phase="3">Phase 3 · AD — start at One Place</div>
   <button class="navbtn" data-view="adHubView" type="button">🕸 AD — One Place</button>
   <button class="navbtn" type="button" data-view="adStrategyView" title="Start at AD — One Place, then use these tools">🛠 AD tools</button>
   <button class="navbtn" data-view="bloodhoundAclView" type="button" title="Start at AD — One Place, then use this reference">BloodHound ACL</button>
   <button class="navbtn" data-view="adCommandsQuickRefView" type="button" title="Start at AD — One Place, then use this reference">AD Commands</button>
-  <div class="navSectionLabel">Phase 4 · Escalate</div>
+  <div class="navSectionLabel" data-phase="4">Phase 4 · Escalate</div>
   <button class="navbtn" data-view="privescUnifiedView" type="button">⬆ PrivEsc — One Place</button>
-  <div class="navSectionLabel">Phase 5 · Move</div>
+  <div class="navSectionLabel" data-phase="5">Phase 5 · Move</div>
   <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-14-2-modern-pivot-tool-selection">↗ Pivot &amp; transfer (Move)</button>
 
   <div class="navSectionLabel" data-oscp-regrouped="1">Workspace &amp; Reference</div>
   <button class="navbtn" data-view="workspaceView" type="button">🎯 Workspace (per-target)</button>
   <button class="navbtn" data-view="referenceView" type="button">📚 Full Reference</button>
-  <div class="navSectionLabel">Phase 6 · Finish</div>
+  <div class="navSectionLabel" data-phase="6">Phase 6 · Finish</div>
   <button class="navbtn" data-view="reportsView" type="button">📝 Evidence & Report</button>
   <button class="btn modeToggle" id="advancedToggle" type="button" aria-pressed="false">Show all views</button>
   <div class="navsep advancedNav"></div>

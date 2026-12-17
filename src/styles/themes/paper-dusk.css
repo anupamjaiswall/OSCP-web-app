@@ -8,12 +8,15 @@
    above black with soft shadow so separation no longer depends on
    bright borders alone (--line #2e3138 hairline), one steel-blue
    accent #8fb8e8, semantic colours keep meaning.
-   reference-comfort.css body{} carries the same values. */
+   reference-comfort.css body{} carries the same values.
+   War-room redesign (17 Dec 2026): calm premium finish rejected too;
+   signature mint-green accent #34d399 + phase colour markers on the
+   same pure black canvas. See the final block in this file. */
 [data-theme="dusk"]{
- --bg:#000000;--panel:#0c0d10;--panel2:#14161b;--sunk:#060708;
- --line:#2e3138;--text:#d6d8db;--muted:#a8adb4;--accent:#8fb8e8;
- --good:#8fbf7f;--warn:#d6a85a;--bad:#d98a90;--chip:#14161b;
- --shadow:0 12px 32px rgba(0,0,0,.45);--focus:#a8c8ee;--selection:#24344a;
+ --bg:#000000;--panel:#0a0c10;--panel2:#12151c;--sunk:#050607;
+ --line:#262b35;--text:#d6d8db;--muted:#a8adb4;--accent:#34d399;
+ --good:#4ade80;--warn:#fbbf24;--bad:#fb7185;--chip:#12151c;
+ --shadow:0 12px 32px rgba(0,0,0,.45);--focus:#6ee7b7;--selection:#14532d;
  color-scheme:dark;
 }
 /* The theme lives on html; override legacy hardcoded styling without
@@ -250,10 +253,6 @@ html[data-theme] .topThemeControl select{font-size:14px;min-height:40px}
    so Chromium painted them buttonface grey behind muted text (3.07:1),
    and the work strip itself carried a navy surface. Dusk only; light
    themes keep their own overrides. */
-html[data-theme="dusk"] .navSectionLabel{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a9099;padding:14px 12px 6px}
-html[data-theme="dusk"] .activeWorkStrip{background:#07080a;border:1px solid #26292f;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
-html[data-theme="dusk"] .workStripCell{background:#0a0b0e;border:1px solid #26292f;border-radius:10px}
-html[data-theme="dusk"] .workStripCell:hover{background:#101216;border-color:#34373f}
 html[data-theme="dusk"] #referenceView .reference .copybtn{background:#14161b;color:#d6d8db;border-color:#2e3138}
 html[data-theme="dusk"] .reference .v16-ref-core{background:#0a120c;color:#8fbf7f;border-color:#3f6b4a}
 
@@ -265,92 +264,327 @@ html[data-theme="dusk"] .reference .v16-ref-core{background:#0a120c;color:#8fbf7
 html[data-theme="dusk"] :is(.serviceRoleHint,.usernamePattern,.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.runtimeDiagError){background:var(--panel)}
 html[data-theme="dusk"] :is(.examBankCommand,.skipLink,.examHelpKey kbd,.examHelpRule,#quickNoteText,.workStateGrid textarea,.paletteSearch){background:var(--sunk)}
 html[data-theme="dusk"] #readabilityPanel{background:var(--panel);border-color:var(--line)}
-html[data-theme="dusk"] .topTargetContext{background:var(--panel);border-color:var(--line)}
-html[data-theme="dusk"] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:rgba(143,184,232,.16);color:#eef2f8;border-color:rgba(143,184,232,.45)}
-html[data-theme="dusk"] #referenceView .refReaderLink.active{background:rgba(143,184,232,.13);color:#eef2f8;border-left-color:var(--accent)}
+html[data-theme="dusk"] .topTargetContext{background:var(--panel);border-color:var(--line);border-radius:999px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+html[data-theme="dusk"] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:rgba(52,211,153,.16);color:#ecfdf5;border-color:rgba(52,211,153,.45)}
 html[data-theme="dusk"] #referenceView .refReaderLink:hover,html[data-theme="dusk"] #referenceView .refReaderLink:focus-visible{background:var(--panel2);color:var(--text)}
-html[data-theme="dusk"] #referenceView .refReaderTocWrap{background:#07080a;border-color:var(--line)}
 html[data-theme="dusk"] #referenceView:fullscreen{background:#000000}
 
-/* Calm premium finish (16 Dec 2026, user: "the appllication is not
-   lookin that good, make it look better"). Replaces the 14 Dec brushed-
-   gunmetal metallic layer, which read as flat black boxes outlined in
-   bright grey: panels now sit a shade above the pure #000000 page with
-   a soft shadow and hairline border, headings are solid near-white (no
-   steel sheen), one steel-blue accent carries links/active/primary,
-   radius and spacing follow one rhythm. Dusk only — parchment and
-   paper keep their identities. No external assets, no layout change;
-   transitions are colour-only and respect prefers-reduced-motion. */
+/* War-room redesign (17 Dec 2026, user: "abhi bhi nhi accha lag rha,
+   graphics designer ki tarah socho aur acce se web application ko
+   banao"). The 16 Dec calm premium finish was rejected too: uniform
+   grey boxes, no identity. This is a designed identity on the settled
+   pure OLED black #000000 canvas: signature mint-green accent (from
+   the app shield mark), phase colour-coding used only as markers
+   (Setup violet, Enumerate cyan, Access amber, AD purple, Escalate
+   rose, Move teal, Finish green), mono eyebrow labels, layered
+   surfaces with directional light, hero banner with dot grid and
+   glow, terminal code blocks. Dusk only; parchment/paper untouched.
+   No external assets/fonts; colour/transform transitions only,
+   respecting prefers-reduced-motion. */
+html[data-theme="dusk"]{
+ --ph:#34d399;--ph0:#a78bfa;--ph1:#38bdf8;--ph2:#fbbf24;--ph3:#c084fc;
+ --ph4:#fb7185;--ph5:#2dd4bf;--ph6:#34d399;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
 html[data-theme="dusk"] body{line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html[data-theme="dusk"] .main{padding:26px 28px 40px}
+/* Ambient light on the black canvas: two faint glows, page stays #000. */
+html[data-theme="dusk"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(720px 420px at 18% -6%,rgba(52,211,153,.075),transparent 62%),
+ radial-gradient(640px 420px at 92% -4%,rgba(167,139,250,.06),transparent 62%)}
+html[data-theme="dusk"] .main{padding:28px 30px 48px;max-width:1560px;margin:0 auto;width:100%}
 html[data-theme="dusk"] .grid{gap:16px}
-html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdList,.rec,.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,#readabilityPanel,.toast){
- background:linear-gradient(180deg,#101216,#0b0c0f);border:1px solid #26292f;border-radius:14px;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.45)}
-html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard){padding:20px}
-html[data-theme="dusk"] .top{background:rgba(0,0,0,.84);backdrop-filter:blur(14px) saturate(1.25);border-bottom:1px solid #1e2025;padding:8px 18px;row-gap:8px}
-html[data-theme="dusk"] .side{background:#050607;border-right:1px solid #1e2025;padding:16px 12px}
-html[data-theme="dusk"] :is(.brand,.hero h1){color:#f0f2f5;background:none;-webkit-text-fill-color:currentColor}
-html[data-theme="dusk"] .brand{font-size:16px;font-weight:750;letter-spacing:.01em}
-html[data-theme="dusk"] .hero h1{font-size:32px;line-height:1.15;font-weight:760;letter-spacing:-.02em}
-html[data-theme="dusk"] .hero{margin-bottom:22px}
-html[data-theme="dusk"] :is(.card h2,.card h3){color:#eceef1;letter-spacing:-.01em}
-html[data-theme="dusk"] .card h2{font-size:19px;font-weight:720}
+html[data-theme="dusk"] ::selection{background:#14532d;color:#ecfdf5}
+
+/* ---------- Top bar ---------- */
+html[data-theme="dusk"] .top{background:rgba(0,0,0,.88);backdrop-filter:blur(16px) saturate(1.3);
+ border-bottom:1px solid #1b1f27;padding:9px 18px;row-gap:8px;gap:10px}
+html[data-theme="dusk"] .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(52,211,153,.55) 22%,rgba(167,139,250,.4) 58%,transparent)}
+html[data-theme="dusk"] .brand{display:inline-flex;align-items:center;gap:10px;color:#f4f6f8;
+ font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+html[data-theme="dusk"] .brandMark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;
+ background:linear-gradient(145deg,#0d2b1e,#07130d);border:1px solid rgba(52,211,153,.45);
+ box-shadow:0 0 18px rgba(52,211,153,.22),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="dusk"] .brandMark svg{display:block}
+html[data-theme="dusk"] .badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);
+ font-size:10.5px;letter-spacing:.08em;color:#6ee7b7;background:rgba(52,211,153,.08);
+ border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:4px 10px}
+html[data-theme="dusk"] .badge::before{content:"";width:6px;height:6px;border-radius:50%;
+ background:#34d399;box-shadow:0 0 8px #34d399}
+html[data-theme="dusk"] .searchbar input{background:#07090c;border:1px solid #262b35;border-radius:999px;
+ padding:10px 84px 10px 40px;transition:border-color .15s ease,box-shadow .15s ease}
+html[data-theme="dusk"] .searchbar input:focus{border-color:rgba(52,211,153,.65);
+ box-shadow:0 0 0 3px rgba(52,211,153,.16),0 0 24px rgba(52,211,153,.10)}
+html[data-theme="dusk"] .searchIcon{color:#34d399;left:15px}
+html[data-theme="dusk"] .kbd,html[data-theme="dusk"] kbd{font-family:var(--mono);font-size:10.5px;
+ background:#12151c;border:1px solid #2c313c;border-bottom-width:2px;border-radius:6px;color:#a8adb4;padding:2px 7px}
+html[data-theme="dusk"] .topBarKey{font-family:var(--mono)}
+
+/* ---------- Sidebar ---------- */
+html[data-theme="dusk"] .side{background:linear-gradient(180deg,#050607,#000 240px);
+ border-right:1px solid #1b1f27;padding:18px 12px 22px}
+html[data-theme="dusk"] .navSectionLabel{display:flex;align-items:center;gap:8px;
+ font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+ color:#8a9099;padding:18px 10px 7px;white-space:nowrap;overflow:hidden}
+html[data-theme="dusk"] .navSectionLabel::before{content:"";width:7px;height:7px;border-radius:2px;
+ background:var(--ph);box-shadow:0 0 8px var(--ph);flex:none}
+html[data-theme="dusk"] .navSectionLabel::after{content:"";flex:1;height:1px;
+ background:linear-gradient(90deg,#23262e,transparent)}
+html[data-theme="dusk"] .navSectionLabel[data-phase="0"]{--ph:var(--ph0)}
+html[data-theme="dusk"] .navSectionLabel[data-phase="1"]{--ph:var(--ph1)}
+html[data-theme="dusk"] .navSectionLabel[data-phase="2"]{--ph:var(--ph2)}
+html[data-theme="dusk"] .navSectionLabel[data-phase="3"]{--ph:var(--ph3)}
+html[data-theme="dusk"] .navSectionLabel[data-phase="4"]{--ph:var(--ph4)}
+html[data-theme="dusk"] .navSectionLabel[data-phase="5"]{--ph:var(--ph5)}
+html[data-theme="dusk"] .navSectionLabel[data-phase="6"]{--ph:var(--ph6)}
+html[data-theme="dusk"] .navbtn{border-radius:10px;padding:9px 12px;font-size:14.5px;margin:1px 0;
+ border:1px solid transparent;transition:background-color .15s ease,color .15s ease,transform .15s ease}
+html[data-theme="dusk"] .navbtn:hover{background:#0e1015;color:#f0f2f5;transform:translateX(2px)}
+html[data-theme="dusk"] .navbtn.active{background:linear-gradient(90deg,rgba(52,211,153,.16),rgba(52,211,153,.05));
+ color:#ecfdf5;font-weight:650;border-color:rgba(52,211,153,.35);
+ box-shadow:inset 3px 0 0 #34d399,0 0 20px rgba(52,211,153,.10)}
+html[data-theme="dusk"] .side .tiny{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;line-height:1.7}
+
+/* ---------- Hero ---------- */
+html[data-theme="dusk"] .hero{position:relative;overflow:hidden;border:1px solid #232833;border-radius:20px;
+ padding:30px 32px;margin-bottom:20px;
+ background:
+  radial-gradient(560px 300px at 8% -30%,rgba(52,211,153,.16),transparent 60%),
+  radial-gradient(520px 300px at 96% -40%,rgba(167,139,250,.13),transparent 60%),
+  linear-gradient(180deg,#0c0e13,#07080b)}
+html[data-theme="dusk"] .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:radial-gradient(rgba(214,216,219,.13) 1px,transparent 1.4px);
+ background-size:22px 22px;
+ -webkit-mask-image:linear-gradient(105deg,transparent 42%,#000 96%);
+ mask-image:linear-gradient(105deg,transparent 42%,#000 96%)}
+html[data-theme="dusk"] .hero>*{position:relative}
+html[data-theme="dusk"] .hero>div:first-child{flex:1 1 auto;min-width:0}
+html[data-theme="dusk"] .hero .chips{flex:none;justify-content:flex-end;max-width:300px}
+html[data-theme="dusk"] .hero h1{font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-.025em;
+ color:#f7f8fa;margin:0 0 10px}
+html[data-theme="dusk"] .hero .muted{font-size:16.5px;line-height:1.6;max-width:760px;color:#b6bbc2}
+html[data-theme="dusk"] .chips{gap:8px}
+html[data-theme="dusk"] .chip{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.12em;
+ text-transform:uppercase;color:#c9ced6;background:rgba(18,21,28,.85);
+ border:1px solid #2c313c;border-radius:999px;padding:5px 11px}
+
+/* ---------- Cards & surfaces ---------- */
+html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdList,.rec,.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,#readabilityPanel,.toast,.quickNoteDialog){
+ background:linear-gradient(180deg,#0d0f14,#090a0e);border:1px solid #22262f;border-radius:16px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 40px rgba(0,0,0,.5)}
+html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard){padding:22px}
+html[data-theme="dusk"] .card :is(.card,.target,.result,.decoder,.boardCard,.gateItem,.shortcut){
+ background:#08090c;box-shadow:none;border-radius:13px}
+html[data-theme="dusk"] :is(.card h2,.card h3){color:#f0f2f5;letter-spacing:-.012em}
+html[data-theme="dusk"] .card h2{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:750;margin-bottom:10px}
+html[data-theme="dusk"] .card h2::before{content:"";width:4px;height:20px;border-radius:2px;flex:none;
+ background:linear-gradient(180deg,#34d399,#0e9f6e);box-shadow:0 0 10px rgba(52,211,153,.45)}
 html[data-theme="dusk"] .card h3{font-size:16px;font-weight:700}
-html[data-theme="dusk"] .navbtn{border-radius:9px;padding:9px 12px;font-size:14.5px;border-left:2px solid transparent}
-html[data-theme="dusk"] .navbtn:hover{background:#101216;color:var(--text)}
-html[data-theme="dusk"] .navbtn.active{background:rgba(143,184,232,.13);color:#eef2f8;font-weight:650;border-left:2px solid var(--accent)}
-html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.chip,.signal,.opsTabs button,.kbd,.copybtn,.tagRefLink,.stateRouteGrid .stateRoute){
- background:#14161b;border:1px solid #2e3138;border-radius:9px;box-shadow:none}
-html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.signal,.stateRouteGrid .stateRoute):hover{background:#1a1d23;border-color:#454a54;color:var(--text)}
-html[data-theme="dusk"] .btn{font-weight:600;padding:9px 14px}
-html[data-theme="dusk"] .btn.primary{background:var(--accent);color:#0b1220;border-color:var(--accent)}
-html[data-theme="dusk"] .btn.primary:hover{background:#a5c6ee;border-color:#a5c6ee}
-html[data-theme="dusk"] .btn.good{background:#1d2b1a;color:var(--good);border-color:#3f6b4a}
-html[data-theme="dusk"] .btn.bad{background:#2e1a1d;color:var(--bad);border-color:#6e3a41}
-html[data-theme="dusk"] .chip{border-radius:999px;padding:4px 10px}
-html[data-theme="dusk"] .badge{background:rgba(143,191,127,.12);border-color:rgba(143,191,127,.4);color:var(--good);font-weight:650}
-html[data-theme="dusk"] .opsTab.active{background:rgba(143,184,232,.16);color:#eef2f8;border-color:rgba(143,184,232,.45)}
-html[data-theme="dusk"] .signal.on{background:rgba(143,184,232,.16);color:#eef2f8;border-color:rgba(143,184,232,.45)}
-html[data-theme="dusk"] .quick{padding:16px;border-radius:12px}
-html[data-theme="dusk"] .quick:hover{border-color:rgba(143,184,232,.5)}
-html[data-theme="dusk"] :is(input,select,textarea,.searchbar input,#refReaderFilter,.paletteSearch){
- background:#07080a;border:1px solid #2e3138;border-radius:9px;box-shadow:none}
-html[data-theme="dusk"] :is(input,select,textarea,.searchbar input):focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(143,184,232,.18)}
-html[data-theme="dusk"] :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme="dusk"] .stat,html[data-theme="dusk"] .opsMetric,html[data-theme="dusk"] .scoreNum,
+html[data-theme="dusk"] .intakeStat b,html[data-theme="dusk"] .journalStat b,html[data-theme="dusk"] .healthNum{
+ font-family:var(--mono);letter-spacing:-.02em;color:#f4f6f8}
+html[data-theme="dusk"] .timer{font-family:var(--mono);font-variant-numeric:tabular-nums;color:#f4f6f8;
+ text-shadow:0 0 24px rgba(52,211,153,.25)}
+
+/* Phase journey steps */
+html[data-theme="dusk"] .simpleFlow{gap:12px}
+html[data-theme="dusk"] .simpleStep{position:relative;background:linear-gradient(180deg,#0e1016,#090a0e);
+ border:1px solid #232833;border-top:3px solid var(--ph);border-radius:14px;padding:16px;
+ transition:border-color .15s ease,transform .15s ease}
+html[data-theme="dusk"] .simpleStep:hover{transform:translateY(-2px);border-color:#333945}
+html[data-theme="dusk"] .simpleStep b{font-size:16px;color:#f0f2f5;margin-bottom:8px}
+html[data-theme="dusk"] .simpleStep .num{width:28px;height:28px;font-family:var(--mono);font-size:14px;
+ background:var(--ph);color:#05070a;box-shadow:0 0 14px color-mix(in srgb,var(--ph) 55%,transparent)}
+html[data-theme="dusk"] .simpleStep:nth-child(1){--ph:var(--ph0)}
+html[data-theme="dusk"] .simpleStep:nth-child(2){--ph:var(--ph1)}
+html[data-theme="dusk"] .simpleStep:nth-child(3){--ph:var(--ph2)}
+html[data-theme="dusk"] .simpleStep:nth-child(4){--ph:var(--ph3)}
+html[data-theme="dusk"] .simpleStep:nth-child(5){--ph:var(--ph4)}
+html[data-theme="dusk"] .simpleStep:nth-child(6){--ph:var(--ph5)}
+html[data-theme="dusk"] .simpleStep:nth-child(7){--ph:var(--ph6)}
+
+/* Decision / state / method surfaces */
+html[data-theme="dusk"] :is(.decisionRow,.stateRouteGrid .stateRoute,.methodItem,.quick){
+ background:linear-gradient(180deg,#0e1016,#090a0e);border:1px solid #232833;border-radius:14px;
+ transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+html[data-theme="dusk"] :is(.decisionRow,.stateRouteGrid .stateRoute,.quick):hover{
+ border-color:rgba(52,211,153,.5);transform:translateY(-2px);
+ box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(52,211,153,.12)}
+html[data-theme="dusk"] .decisionRow h3{font-size:15px;color:#f0f2f5}
+html[data-theme="dusk"] .stateRouteGrid .stateRoute b{color:#f0f2f5}
+html[data-theme="dusk"] .stateRouteGrid .stateRoute.goodRoute{border-color:rgba(52,211,153,.55);
+ background:linear-gradient(180deg,rgba(52,211,153,.10),#090a0e)}
+html[data-theme="dusk"] .methodItem{border-left:3px solid rgba(52,211,153,.6);border-radius:0 14px 14px 0;padding:14px 16px}
+html[data-theme="dusk"] .methodItem h3::before{font-family:var(--mono);color:#34d399}
+html[data-theme="dusk"] .killRule{border:1px solid rgba(251,191,36,.5);border-radius:16px;padding:20px;
+ background:linear-gradient(180deg,rgba(251,191,36,.09),rgba(251,191,36,.03))}
+html[data-theme="dusk"] .killRule h2{color:#fde68a}
+html[data-theme="dusk"] .killRule h2::before{background:linear-gradient(180deg,#fbbf24,#d97706);
+ box-shadow:0 0 10px rgba(251,191,36,.45)}
+html[data-theme="dusk"] :is(.flow .step,.evidenceGrid label,.portChip,.indexCard,.v34NextCard,.v33ServiceCard){
+ background:#0e1016;border:1px solid #262b35;border-radius:10px}
+html[data-theme="dusk"] .portChip{font-family:var(--mono)}
+html[data-theme="dusk"] .portChip.hot{border-color:rgba(52,211,153,.6);color:#6ee7b7;
+ box-shadow:0 0 12px rgba(52,211,153,.15)}
+html[data-theme="dusk"] .arrow{color:#34d399;font-weight:700}
+
+/* Work strip */
+html[data-theme="dusk"] .activeWorkStrip{background:linear-gradient(180deg,#0b0d12,#07080b);
+ border:1px solid #232833;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+html[data-theme="dusk"] .workStripCell{background:#08090c;border:1px solid #22262f;border-radius:12px}
+html[data-theme="dusk"] .workStripCell:hover{background:#0e1016;border-color:rgba(52,211,153,.45)}
+
+/* ---------- Buttons & controls ---------- */
+html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.signal,.opsTabs button,.tagRefLink){
+ background:#12151c;border:1px solid #2c313c;border-radius:10px;box-shadow:none;
+ transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease}
+html[data-theme="dusk"] .btn{font-weight:600;padding:9px 15px;color:#e6e8ec}
+html[data-theme="dusk"] :is(.btn,.opsTab,.signal):hover{background:#181c24;border-color:#454c5c;
+ color:#fff;transform:translateY(-1px)}
+html[data-theme="dusk"] .btn.primary{background:#2fce95;background-image:linear-gradient(180deg,#3fe0a4,#22b57f);color:#04120b;
+ border-color:#2fce95;font-weight:700;box-shadow:0 6px 20px rgba(52,211,153,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="dusk"] .btn.primary:hover{background:#3fe0a4;background-image:linear-gradient(180deg,#5ceab4,#2cc98d);
+ border-color:#5ceab4;color:#04120b;box-shadow:0 8px 26px rgba(52,211,153,.38)}
+html[data-theme="dusk"] .btn.good{background:#0d2b1e;color:#6ee7b7;border-color:rgba(52,211,153,.5)}
+html[data-theme="dusk"] .btn.good:hover{background:#123a28;color:#a7f3d0}
+html[data-theme="dusk"] .btn.bad{background:#2e1418;color:#fda4af;border-color:rgba(251,113,133,.45)}
+html[data-theme="dusk"] .btn.bad:hover{background:#3d1a20;color:#fecdd3}
+html[data-theme="dusk"] .opsTab.active,html[data-theme="dusk"] .signal.on,
+html[data-theme="dusk"] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){
+ background:rgba(52,211,153,.14);color:#ecfdf5;border-color:rgba(52,211,153,.55)}
+html[data-theme="dusk"] :is(input,select,textarea,#refReaderFilter,.paletteSearch){
+ background:#07090c;border:1px solid #262b35;border-radius:10px;box-shadow:none;
+ transition:border-color .15s ease,box-shadow .15s ease}
+html[data-theme="dusk"] :is(input,select,textarea):focus{border-color:rgba(52,211,153,.65);
+ box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+html[data-theme="dusk"] :is(button,a,input,textarea,select,summary):focus-visible{
+ outline:2px solid #34d399;outline-offset:2px}
+html[data-theme="dusk"] a{color:#4ade80;text-decoration-color:rgba(74,222,128,.4);text-underline-offset:3px}
+html[data-theme="dusk"] a:hover{color:#86efac}
+html[data-theme="dusk"] .progress{background:#0e1016;border:1px solid #232833;border-radius:999px}
+html[data-theme="dusk"] .bar{background:linear-gradient(90deg,#0e9f6e,#34d399);
+ box-shadow:0 0 12px rgba(52,211,153,.5)}
+html[data-theme="dusk"] .check input{accent-color:#34d399}
+
+/* ---------- Terminal code blocks ---------- */
 html[data-theme="dusk"] :is(pre,#referenceView .reference pre){
- background:#060708;border:1px solid #23262c;border-radius:12px;padding:14px 16px;
- font-size:13.5px;line-height:1.6;box-shadow:none}
-html[data-theme="dusk"] pre .copybtn{background:#14161b;color:var(--muted);border:1px solid #2e3138;border-radius:7px}
-html[data-theme="dusk"] pre .copybtn:hover{color:#eef2f8;border-color:rgba(143,184,232,.5)}
-html[data-theme="dusk"] :not(pre)>code{background:#14161b;border:1px solid #23262c;border-radius:6px;padding:.08em .32em}
-html[data-theme="dusk"] a{text-decoration-color:rgba(143,184,232,.45);text-underline-offset:3px}
-html[data-theme="dusk"] a:hover{color:#b9d2f2}
-html[data-theme="dusk"] .progress{background:#101216;border-color:#23262c}
-html[data-theme="dusk"] .bar{background:linear-gradient(90deg,#6f9fd6,var(--accent))}
-html[data-theme="dusk"] .timer{font-variant-numeric:tabular-nums;letter-spacing:.04em}
-html[data-theme="dusk"] #referenceView .refReaderLink{border-radius:8px}
-html[data-theme="dusk"] #referenceView .refReaderLink:hover{background:#101216}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot details{background:linear-gradient(180deg,#0e0f13,#0a0b0e);border:1px solid #26292f;border-radius:12px;padding:2px 16px;margin:12px 0}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot summary{padding:11px 0;font-weight:650;color:#e6e8ec}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot details[open]>summary{color:var(--accent)}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot h1{color:#f0f2f5;letter-spacing:-.02em}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot h2{color:#eceef1;border-bottom:1px solid #26292f;padding-bottom:8px;letter-spacing:-.01em}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot table thead th{background:#14161b;color:var(--muted);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot :is(th,td){border-color:#23262c}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:nth-child(even){background:#08090b}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:hover{background:#101216}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot blockquote{background:#0c0d10;border-left:3px solid rgba(143,184,232,.55);border-radius:0 10px 10px 0;padding:10px 14px}
-html[data-theme="dusk"] body #referenceView .reference#referenceRoot .refExamQuickstart{background:#0c0d10;border:1px solid #26292f;border-left:3px solid rgba(143,184,232,.55);border-radius:12px}
+ background:
+  radial-gradient(circle 4px at 16px 15px,#fb7185 98%,transparent),
+  radial-gradient(circle 4px at 34px 15px,#fbbf24 98%,transparent),
+  radial-gradient(circle 4px at 52px 15px,#34d399 98%,transparent),
+  linear-gradient(180deg,#0b0e12 0 30px,#05080a 30px);
+ border:1px solid #1e2a24;border-radius:13px;padding:42px 16px 15px;
+ font-family:var(--mono);font-size:13.5px;line-height:1.65;color:#d6d8db;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 10px 28px rgba(0,0,0,.45)}
+html[data-theme="dusk"] pre .copybtn{top:4px;right:6px;background:transparent;color:#8a9099;
+ border:1px solid transparent;border-radius:7px;font-family:var(--mono);font-size:11px;
+ letter-spacing:.06em;text-transform:uppercase}
+html[data-theme="dusk"] pre .copybtn:hover{color:#6ee7b7;border-color:rgba(52,211,153,.5);
+ background:rgba(52,211,153,.08)}
+html[data-theme="dusk"] :not(pre)>code{font-family:var(--mono);background:rgba(52,211,153,.09);
+ border:1px solid rgba(52,211,153,.22);border-radius:6px;padding:.08em .36em;color:#a7f3d0}
+
+/* ---------- Tables ---------- */
+html[data-theme="dusk"] :is(.credTable,.vaultTable,.journalTable,.serviceTable,.preflightTable) th{
+ font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a9099;
+ background:#0b0d12}
+html[data-theme="dusk"] :is(.credTable,.vaultTable,.journalTable,.serviceTable) tr:hover{background:#0c0e13}
+
+/* ---------- Dialogs, palette, toast ---------- */
+html[data-theme="dusk"] :is(.v26Backdrop,.v33Backdrop,.examResetBackdrop,.examBankBackdrop,#quickNoteBackdrop,#examHelpBackdrop){
+ background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+html[data-theme="dusk"] :is(.v26Dialog,.v33Dialog,.examBankDialog,.examHelpDialog,.quickNoteDialog){
+ border-radius:18px;border-color:#2a303c;
+ box-shadow:0 32px 90px rgba(0,0,0,.75),0 0 0 1px rgba(52,211,153,.06),0 0 60px rgba(52,211,153,.07)}
+html[data-theme="dusk"] .paletteSearch{border-radius:12px}
+html[data-theme="dusk"] .cmdItem{background:transparent;border-bottom:1px solid #1b1f27}
+html[data-theme="dusk"] .cmdItem:hover,html[data-theme="dusk"] .cmdItem.active{
+ background:rgba(52,211,153,.08);box-shadow:inset 3px 0 0 #34d399}
+html[data-theme="dusk"] .toast{border-left:3px solid #34d399;border-radius:12px;
+ box-shadow:0 18px 44px rgba(0,0,0,.65)}
+html[data-theme="dusk"] #backTopBtn{border-radius:999px}
+html[data-theme="dusk"] #readProgressBar{background:linear-gradient(90deg,#0e9f6e,#34d399,#a78bfa)}
+
+/* ---------- Full Reference ---------- */
+html[data-theme="dusk"] #referenceView .refReaderTocWrap{background:#050607;border:1px solid #1e222b;
+ border-radius:16px;padding:16px}
+html[data-theme="dusk"] #referenceView .refReaderGroup>summary{font-family:var(--mono);
+ font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#c9ced6}
+html[data-theme="dusk"] #referenceView .refReaderLink{border-radius:9px}
+html[data-theme="dusk"] #referenceView .refReaderLink:hover{background:#0e1016;color:#f0f2f5}
+html[data-theme="dusk"] #referenceView .refReaderLink.active{background:rgba(52,211,153,.12);
+ color:#ecfdf5;box-shadow:inset 3px 0 0 #34d399}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot h1{color:#f7f8fa;
+ font-size:34px;letter-spacing:-.022em}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot h2{color:#f0f2f5;
+ border-bottom:1px solid #232833;padding-bottom:9px;letter-spacing:-.012em}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot h3{color:#e6e8ec}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot details{
+ background:linear-gradient(180deg,#0c0e13,#08090c);border:1px solid #22262f;
+ border-radius:13px;padding:2px 16px;margin:12px 0}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot details[open]{
+ border-color:rgba(52,211,153,.35)}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot summary{padding:11px 0;
+ font-weight:650;color:#e6e8ec}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot details[open]>summary{color:#6ee7b7}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot table thead th{background:#0b0d12;
+ color:#8a9099;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot :is(th,td){border-color:#1e222b}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:nth-child(even){background:#07080b}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot tbody tr:hover{background:#0c0e13}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot blockquote{background:#080a0d;
+ border-left:3px solid rgba(52,211,153,.6);border-radius:0 11px 11px 0;padding:11px 15px}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot .refExamQuickstart{
+ background:linear-gradient(180deg,rgba(52,211,153,.07),#08090c);
+ border:1px solid rgba(52,211,153,.35);border-radius:14px}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot a{color:#4ade80}
+html[data-theme="dusk"] body #referenceView .reference#referenceRoot a:hover{color:#86efac}
+
+html[data-theme="dusk"] #referenceView .refReaderToolbar{position:relative;overflow:hidden;
+ border:1px solid #232833;border-radius:18px;padding:24px 28px;margin-bottom:18px;
+ background:radial-gradient(520px 280px at 6% -40%,rgba(52,211,153,.15),transparent 60%),
+ radial-gradient(480px 280px at 98% -50%,rgba(167,139,250,.12),transparent 60%),
+ linear-gradient(180deg,#0c0e13,#07080b)}
+html[data-theme="dusk"] #referenceView .refReaderToolbar h1{font-size:34px;font-weight:800;
+ letter-spacing:-.022em;color:#f7f8fa}
+html[data-theme="dusk"] #referenceView .refReaderQuick .btn{width:100%;justify-content:center;
+ font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:10px}
+
+/* Scrollbars */
 html[data-theme="dusk"] ::-webkit-scrollbar{width:10px;height:10px}
 html[data-theme="dusk"] ::-webkit-scrollbar-track{background:transparent}
-html[data-theme="dusk"] ::-webkit-scrollbar-thumb{background:#26292f;border-radius:999px;border:2px solid #000}
-html[data-theme="dusk"] ::-webkit-scrollbar-thumb:hover{background:#3a3e46}
-html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.chip,.signal,.navbtn,.refReaderLink,a,input,select,textarea,summary){
- transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-@media (prefers-reduced-motion:reduce){html[data-theme="dusk"] :is(.btn,.quick,.opsTab,.chip,.signal,.navbtn,.refReaderLink,a,input,select,textarea,summary){transition:none}}
-html[data-theme="dusk"] .card :is(.card,.target,.result,.decoder,.boardCard,.gateItem,.shortcut){background:#0a0b0e;box-shadow:none;border-radius:12px}
-html[data-theme="dusk"] :is(.flow .step,.evidenceGrid label,.portChip,.indexCard,.v34NextCard,.v33ServiceCard){background:#101216;border:1px solid #26292f;border-radius:10px}
-html[data-theme="dusk"] .cmdItem{background:#0a0b0e;border-bottom:1px solid #1e2025}
-html[data-theme="dusk"] .cmdItem:hover,html[data-theme="dusk"] .cmdItem.active{background:rgba(143,184,232,.10)}
-@media print{html[data-theme="dusk"] :is(.brand,.hero h1){background:none;-webkit-text-fill-color:#000;color:#000}}
+html[data-theme="dusk"] ::-webkit-scrollbar-thumb{background:#262b35;border-radius:999px;border:2px solid #000}
+html[data-theme="dusk"] ::-webkit-scrollbar-thumb:hover{background:rgba(52,211,153,.55)}
+
+html[data-theme="dusk"] .sideThemeControl[hidden]{display:none}
+html[data-theme="dusk"] .workStripCell .k{font-family:var(--mono);color:#34d399;letter-spacing:.14em}
+html[data-theme="dusk"] .workStripTarget .k{font-family:var(--mono);color:#8a9099;letter-spacing:.14em}
+@media(max-width:1600px){
+ html[data-theme="dusk"] .top{gap:8px;padding:8px 14px}
+ html[data-theme="dusk"] .top .btn{font-size:13.5px;padding:7px 10px;min-height:36px}
+ html[data-theme="dusk"] .brand{font-size:13px;letter-spacing:.11em}
+ html[data-theme="dusk"] .brandMark{width:30px;height:30px;border-radius:9px}
+ html[data-theme="dusk"] .badge .badgeText{display:none}
+ html[data-theme="dusk"] .searchbar{flex:1 1 200px;min-width:180px}
+ html[data-theme="dusk"] .topThemeControl select{min-height:36px;font-size:13.5px}
+}
+/* Narrow screens: compact shell, intentional overlay nav */
+@media(max-width:900px){
+ html[data-theme="dusk"] .main{padding:16px 14px 36px}
+ html[data-theme="dusk"] .top{padding:8px 10px;gap:7px}
+ html[data-theme="dusk"] .top .btn{font-size:13.5px;padding:7px 10px;min-height:36px}
+ html[data-theme="dusk"] .badge .badgeText{display:none}
+ html[data-theme="dusk"] .hero{padding:22px 20px;border-radius:16px}
+ html[data-theme="dusk"] .hero h1{font-size:29px}
+ html[data-theme="dusk"] .hero .muted{font-size:15px}
+ html[data-theme="dusk"] :is(.card,.target,.result,.decoder,.boardCard){padding:17px}
+ html[data-theme="dusk"] body.navOpen .side{background:#050607;border-right:1px solid #262b35;
+  box-shadow:24px 0 60px rgba(0,0,0,.7)}
+}
+@media (prefers-reduced-motion:reduce){
+ html[data-theme="dusk"] :is(.btn,.navbtn,.simpleStep,.decisionRow,.stateRouteGrid .stateRoute,.quick,.searchbar input){transition:none}
+ html[data-theme="dusk"] :is(.btn,.navbtn,.simpleStep,.decisionRow,.stateRouteGrid .stateRoute,.quick):hover{transform:none}
+}
+@media print{html[data-theme="dusk"] :is(.brand,.hero h1){background:none;-webkit-text-fill-color:#000;color:#000}
+ html[data-theme="dusk"] .hero{background:#fff;border:0;padding:0}
+ html[data-theme="dusk"] body::before{display:none}}
