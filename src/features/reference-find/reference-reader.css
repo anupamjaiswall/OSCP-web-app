@@ -109,7 +109,12 @@ html[data-ref-nav-minimised="1"] #refNavigator #refNavToggle{min-height:30px;pad
 .refFormatNotes{border:1px solid var(--line,#d8c690);background:var(--panel2,#f3ead0);padding:8px 12px;margin:6px 0 10px}
 .refFormatNotes p{margin:3px 0}
 mark.unfilledVar{background:#f3d86b;color:#16130a;border-radius:2px;padding:0 .12em;font-weight:700}
-.copybtn.rawCopy{right:74px}
+.copybtn.rawCopy{right:86px}
+/* Copy outcome inside a code block: pinned under the Copy/Raw buttons so
+   success/failure is visible where the user clicked, not buried after the
+   code text (19 Dec 2026 Raw-button bug: status existed but was invisible
+   in practice and Raw had no toast). */
+pre>.copyStatus{position:absolute;top:42px;right:6px;z-index:2;background:var(--panel2,#f3ead0);color:var(--text,#1a1a1a);border:1px solid var(--line-strong,#a99a5f);border-radius:6px;padding:2px 8px;font-family:var(--sans,system-ui,sans-serif);font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap}
 .resultPath{font-size:12px;color:var(--muted);margin:2px 0}
 .resultCmd{display:block;font:600 12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin:5px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recentSearches{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}

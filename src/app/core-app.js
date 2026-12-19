@@ -89,7 +89,7 @@ function hideToast(){const t=$('#toast');if(!t)return;clearTimeout(toastTimer);t
    action is actually reachable. */
 function toast(s){const t=$('#toast');if(!t)return;const msg=String(s),warn=/^Backup reminder:/.test(msg);const text=t.querySelector('.toastText');if(text)text.textContent=msg;else t.textContent=msg;const icon=t.querySelector('.toastIcon');if(icon)icon.textContent=warn?'!':'';t.classList.toggle('toastWarn',warn);t.setAttribute('role',warn?'alert':'status');t.setAttribute('aria-live',warn?'assertive':'polite');const a=$('#toastAction'),d=$('#toastDismiss');if(a)a.hidden=!warn;if(d)d.hidden=false;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,warn?20000:Math.min(8000,Math.max(1500,msg.length*60)))}
 if(window.__OSCP_CORRUPT_STORAGE__.length)setTimeout(()=>toast(`Recovered from ${window.__OSCP_CORRUPT_STORAGE__.length} malformed saved-state entr${window.__OSCP_CORRUPT_STORAGE__.length===1?'y':'ies'} — app started with safe defaults. See Session diagnostics for details.`),1500);
-async function copyText(s){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(s);return true}}catch(e){}try{const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
+async function copyText(s){s=String(s??'');if(!s)return false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(s);return true}}catch(e){}try{const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='0';ta.style.left='-9999px';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,s.length)}catch(e){}const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
 /* R2 #885 (2 Dec 2026): a toast alone is not proof a copy worked — a missed
    or overwritten toast looks like success (the Bank pattern, exam-bank.js
    copyCommand #727, writes the failure into a persistent node too).
@@ -104,8 +104,11 @@ async function copyText(s){try{if(navigator.clipboard&&navigator.clipboard.write
    guardedCopyText's opts.statusEl. */
 function setCopyStatus(anchor,ok,okText,failText){
  if(!anchor||!anchor.parentNode)return false;
- let n=anchor.__oscpCopyStatus;
- if(!n||!n.isConnected){n=document.createElement('span');n.className='copyStatus';n.setAttribute('role','status');anchor.__oscpCopyStatus=n;anchor.parentNode.insertBefore(n,anchor.nextSibling);}
+ /* Inside a code block Copy and Raw share one status node pinned under
+    the buttons — one node per button overlapped the other (19 Dec 2026). */
+ const host=anchor.closest?anchor.closest('pre'):null;
+ let n=host?host.__oscpCopyStatus:anchor.__oscpCopyStatus;
+ if(!n||!n.isConnected){n=document.createElement('span');n.className='copyStatus';n.setAttribute('role','status');if(host){host.__oscpCopyStatus=n;host.appendChild(n)}else{anchor.__oscpCopyStatus=n;anchor.parentNode.insertBefore(n,anchor.nextSibling)}}
  n.textContent=ok?('✓ '+(okText||'Copied')):('✗ '+(failText||'Copy blocked — select text manually'));
  return !!ok;
 }
@@ -234,7 +237,7 @@ function prepareCode(){
    const code=pre.querySelector('code');if(!code)continue;
    if(!code.dataset.raw)code.dataset.raw=code.textContent;
    renderRefCode(code);
-   if(!pre.querySelector('.copybtn')){const b=document.createElement('button');b.className='copybtn noPrint';b.textContent='Copy';b.onclick=async()=>{if(pre.dataset.copyPlain==='true'){const ok=await copyText(code.textContent);setCopyStatus(b,ok,'Configuration copied','Copy blocked by browser — select text manually');toast(ok?'Configuration copied':'Copy blocked by browser — select text manually');return}await guardedCopyText(sanitizeUnicode(code.textContent),'Reference snippet',null,{allowPlaceholders:true,statusEl:b})};pre.appendChild(b);const rb=document.createElement('button');rb.className='copybtn rawCopy noPrint';rb.textContent='Raw';rb.title='Copy the raw template, variables unfilled';rb.onclick=async()=>{const ok=await copyText(sanitizeUnicode(code.dataset.raw||''));setCopyStatus(rb,ok,'Raw template copied','Copy blocked by browser')};pre.appendChild(rb)}
+   if(!pre.querySelector('.copybtn')){const b=document.createElement('button');b.type='button';b.className='copybtn noPrint';b.textContent='Copy';b.onclick=async()=>{if(pre.dataset.copyPlain==='true'){const ok=await copyText(code.textContent);setCopyStatus(b,ok,'Configuration copied','Copy blocked by browser — select text manually');toast(ok?'Configuration copied':'Copy blocked by browser — select text manually');return}await guardedCopyText(sanitizeUnicode(code.textContent),'Reference snippet',null,{allowPlaceholders:true,statusEl:b})};pre.appendChild(b);const rb=document.createElement('button');rb.type='button';rb.className='copybtn rawCopy noPrint';rb.textContent='Raw';rb.title='Copy the raw template, variables unfilled';rb.onclick=async()=>{const ok=await copyText(sanitizeUnicode(code.dataset.raw||''));setCopyStatus(rb,ok,'Raw template copied','Copy blocked by browser — select text manually');toast(ok?'Raw template copied (variables unfilled)':'Copy blocked by browser — select text manually')};pre.appendChild(rb)}
   }
   window.OSCP_CODE_BLOCKS_DONE=i;
   if(i<blocks.length)setTimeout(pump,0);else{__prepareCodeQueued=false;window.OSCP_CODE_BLOCKS_READY=true;if(__prepareCodeDirty){__prepareCodeDirty=false;prepareCode()}}
