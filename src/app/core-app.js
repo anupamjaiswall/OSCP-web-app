@@ -72,6 +72,8 @@ window.oscpSleepShift=function(nowMs,lastTick){return(lastTick&&nowMs-lastTick>w
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let toastTimer=0;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const t=$('#toast');if(t&&t.classList.contains('show'))hideToast()}});/* toastEscDismiss */
+let __printOpened=[];window.addEventListener('beforeprint',()=>{__printOpened=[...document.querySelectorAll('details:not([open])')];__printOpened.forEach(d=>d.open=true)});window.addEventListener('afterprint',()=>{__printOpened.forEach(d=>d.open=false);__printOpened=[]});
 function hideToast(){const t=$('#toast');if(!t)return;clearTimeout(toastTimer);t.classList.remove('show','toastWarn');const a=$('#toastAction'),d=$('#toastDismiss');if(a)a.hidden=true;if(d)d.hidden=true}
 /* Design audit (shell #106-#109): the backup reminder is a warning, not a
    success — it gets warn semantics (toastWarn class, role=alert, ⚠ icon),
@@ -79,7 +81,7 @@ function hideToast(){const t=$('#toast');if(!t)return;clearTimeout(toastTimer);t
    instead of plain text the user can neither act on nor silence. Every other
    toast keeps the old behaviour and timing; the warn toast stays 20s so the
    action is actually reachable. */
-function toast(s){const t=$('#toast');if(!t)return;const msg=String(s),warn=/^Backup reminder:/.test(msg);const text=t.querySelector('.toastText');if(text)text.textContent=msg;else t.textContent=msg;const icon=t.querySelector('.toastIcon');if(icon)icon.textContent=warn?'⚠':'';t.classList.toggle('toastWarn',warn);t.setAttribute('role',warn?'alert':'status');t.setAttribute('aria-live',warn?'assertive':'polite');const a=$('#toastAction'),d=$('#toastDismiss');if(a)a.hidden=!warn;if(d)d.hidden=false;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,warn?20000:Math.min(8000,Math.max(1500,msg.length*60)))}
+function toast(s){const t=$('#toast');if(!t)return;const msg=String(s),warn=/^Backup reminder:/.test(msg);const text=t.querySelector('.toastText');if(text)text.textContent=msg;else t.textContent=msg;const icon=t.querySelector('.toastIcon');if(icon)icon.textContent=warn?'!':'';t.classList.toggle('toastWarn',warn);t.setAttribute('role',warn?'alert':'status');t.setAttribute('aria-live',warn?'assertive':'polite');const a=$('#toastAction'),d=$('#toastDismiss');if(a)a.hidden=!warn;if(d)d.hidden=false;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,warn?20000:Math.min(8000,Math.max(1500,msg.length*60)))}
 if(window.__OSCP_CORRUPT_STORAGE__.length)setTimeout(()=>toast(`Recovered from ${window.__OSCP_CORRUPT_STORAGE__.length} malformed saved-state entr${window.__OSCP_CORRUPT_STORAGE__.length===1?'y':'ies'} — app started with safe defaults. See Session diagnostics for details.`),1500);
 async function copyText(s){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(s);return true}}catch(e){}try{const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
 /* R2 #885 (2 Dec 2026): a toast alone is not proof a copy worked — a missed

@@ -19,10 +19,10 @@
     document.body.classList.toggle('examFocus',!!state.focus);
     document.body.classList.toggle('readGuideLines',!!state.guides);
     document.body.classList.toggle('examHighContrast',!!state.contrast);
-    document.querySelectorAll('[data-read-size]').forEach(b=>b.classList.toggle('active',b.dataset.readSize===String(state.size)));
-    document.querySelectorAll('[data-read-density]').forEach(b=>b.classList.toggle('active',b.dataset.readDensity===state.density));
-    $id('readerGuideToggle')?.classList.toggle('active',!!state.guides);
-    $id('focusModeBtn')?.classList.toggle('active',!!state.focus);
+    document.querySelectorAll('[data-read-size]').forEach(b=>{const on=b.dataset.readSize===String(state.size);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    document.querySelectorAll('[data-read-density]').forEach(b=>{const on=b.dataset.readDensity===state.density;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    const gt=$id('readerGuideToggle');if(gt){gt.classList.toggle('active',!!state.guides);gt.setAttribute('aria-pressed',String(!!state.guides))}
+    const fm=$id('focusModeBtn');if(fm){fm.classList.toggle('active',!!state.focus);fm.setAttribute('aria-pressed',String(!!state.focus))}
     const contrast=$id('readerContrastToggle');if(contrast){contrast.classList.toggle('active',!!state.contrast);contrast.setAttribute('aria-pressed',String(!!state.contrast));contrast.textContent=state.contrast?'High contrast · ON':'High contrast';}
     save();
   }
@@ -46,7 +46,7 @@
     const d=document.documentElement;
     const max=Math.max(1,d.scrollHeight-innerHeight);
     const pct=Math.max(0,Math.min(100,(scrollY/max)*100));
-    const bar=$id('readProgressBar');if(bar)bar.style.width=pct+'%';
+    const bar=$id('readProgressBar');if(bar)bar.style.transform='scaleX('+(pct/100)+')';
     $id('backTopBtn')?.classList.toggle('show',scrollY>700);
   }
 

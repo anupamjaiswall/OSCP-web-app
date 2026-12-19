@@ -17,7 +17,7 @@
  --bg:#000000;--sunk:#050607;--panel:#0a0b0e;--panel2:#12141a;--overlay:#171a21;
  --line:#22262f;--line-strong:#333945;
  --text:#d6d8db;--text-2:#c9ced6;--text-strong:#f2f3f5;--muted:#a8adb4;--faint:#8a9099;
- --accent:#34d399;--accent-hover:#4ade9e;--link:#8fb8e8;--link-hover:#b3d2f2;
+ --accent:#34d399;--accent-hover:#4ade9e;--accent-active:#22b07e;--text-disabled:#7d838c;--link:#8fb8e8;--link-hover:#b3d2f2;
  --good:#7ee2a0;--warn:#fbbf24;--bad:#fb7185;--chip:#12141a;
  --code:#07080a;--focus:#34d399;--selection:#1d4d38;
  --shadow:0 24px 64px rgba(0,0,0,.8);--card-shadow:none;
@@ -62,7 +62,7 @@ html[data-theme="paper"]{
  --bg:#e8edf3;--sunk:#eef2f7;--panel:#ffffff;--panel2:#f2f5f9;--overlay:#ffffff;
  --line:#d3dce6;--line-strong:#aebfd2;
  --text:#1f2c3d;--text-2:#33465c;--text-strong:#101c2a;--muted:#4d6076;--faint:#576b82;
- --accent:#0b7a55;--accent-hover:#096a49;--link:#1d5fa8;--link-hover:#174a85;
+ --accent:#0b7a55;--accent-hover:#096a49;--accent-active:#075c3e;--text-disabled:#64788f;--link:#1d5fa8;--link-hover:#174a85;
  --good:#1e7a46;--warn:#8f5f08;--bad:#b0333c;--chip:#f2f5f9;
  --code:#f4f7fa;--focus:#0b7a55;--selection:#cfe4f7;--selection-ink:#101c2a;
  --shadow:0 24px 64px rgba(16,28,42,.28);
@@ -72,7 +72,7 @@ html[data-theme="paper"]{
  --good-hover-bg:#e2f2e8;--good-hover-text:#17603a;--good-hover-border:#9cc7ae;
  --bad-hover-bg:#f9e6e8;--bad-hover-text:#8f2830;--bad-hover-border:#dfa3a9;
  --warn-soft-border:rgba(143,95,8,.55);--zebra:rgba(16,28,42,.03);
- --backdrop:rgba(16,28,42,.45);--num-ink:#ffffff;
+ --backdrop:rgba(16,28,42,.62);--num-ink:#ffffff;
  --side-shadow:24px 0 60px rgba(16,28,42,.25);
  --ph:#576b82;--ph0:#6d5fc0;--ph1:#1f7ea8;--ph2:#9c620e;--ph3:#9a4fae;
  --ph4:#c2436b;--ph5:#17705f;--ph6:#257a42;
@@ -90,7 +90,7 @@ html[data-theme="paper"] body{
  --bg:#e8edf3;--sunk:#eef2f7;--panel:#ffffff;--panel2:#f2f5f9;--overlay:#ffffff;
  --line:#d3dce6;--line-strong:#aebfd2;
  --text:#1f2c3d;--text-2:#33465c;--text-strong:#101c2a;--muted:#4d6076;--faint:#576b82;
- --accent:#0b7a55;--accent-hover:#096a49;--link:#1d5fa8;--link-hover:#174a85;
+ --accent:#0b7a55;--accent-hover:#096a49;--accent-active:#075c3e;--text-disabled:#64788f;--link:#1d5fa8;--link-hover:#174a85;
  --good:#1e7a46;--warn:#8f5f08;--bad:#b0333c;--chip:#f2f5f9;
  --code:#f4f7fa;--focus:#0b7a55;--selection:#cfe4f7;
  background:var(--bg);color:var(--text);
@@ -146,7 +146,7 @@ html[data-theme] :is(p,li){text-wrap:pretty}
 html[data-theme] strong{font-weight:600;color:var(--text-strong)}
 html[data-theme] .main{padding:24px 28px 48px;max-width:1560px;margin:0 auto;width:100%}
 html[data-theme] .grid{gap:16px}
-html[data-theme] .layout{grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - var(--topbar-h))}
+html[data-theme] .layout{grid-template-columns:232px minmax(0,1fr);min-height:calc(100dvh - var(--topbar-h))}
 /* Eyebrow labels (template may add): mono, small, quiet. */
 html[data-theme] :is(.eyebrow,.heroEyebrow,.phaseEyebrow){font-family:var(--mono);
  font-size:var(--fs-11);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -220,7 +220,7 @@ html[data-theme] #goPendingIndicator{order:5;font-family:var(--mono);font-size:v
 
 /* ---------- Sidebar ---------- */
 html[data-theme] .side{background:var(--side-bg);border-right:1px solid var(--line);
- padding:14px 12px 20px;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));
+ padding:14px 12px 20px;top:var(--topbar-h);height:calc(100dvh - var(--topbar-h));
  scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 html[data-theme] .navSectionLabel{display:flex;align-items:center;gap:8px;
  font-family:var(--mono);font-size:var(--fs-11);font-weight:600;letter-spacing:.06em;
@@ -380,15 +380,16 @@ html[data-theme] :is(.btn,.navbtn,.opsTab):disabled{opacity:.45;cursor:default}
 html[data-theme] .btn.primary{background:var(--accent);color:var(--accent-ink);
  border-color:var(--accent);font-weight:700;box-shadow:none}
 html[data-theme] .btn.primary:hover{background:var(--accent-hover);color:var(--accent-ink);border-color:var(--accent-hover)}
+html[data-theme] .btn.primary:active{background:var(--accent-active);border-color:var(--accent-active)}
 /* good/bad at rest: neutral surface, semantic text. Tint on hover. */
 html[data-theme] .btn.good{background:var(--panel2);color:var(--good);border-color:var(--line-strong)}
 html[data-theme] .btn.good:hover{background:var(--good-hover-bg);color:var(--good-hover-text);border-color:var(--good-hover-border)}
 html[data-theme] .btn.bad{background:var(--panel2);color:var(--bad);border-color:var(--line-strong)}
 html[data-theme] .btn.bad:hover{background:var(--bad-hover-bg);color:var(--bad-hover-text);border-color:var(--bad-hover-border)}
 html[data-theme] .opsTab.active,html[data-theme] .signal.on{
- background:var(--accent-soft);color:var(--text-strong);border-color:var(--accent-soft-border)}
+ background:var(--accent-soft);color:var(--text-strong);border-color:var(--accent-soft-border);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 html[data-theme] :is(input,select,textarea,#refReaderFilter){
- background:var(--sunk);border:1px solid var(--line);border-radius:10px;box-shadow:none;
+ background:var(--sunk);border:1px solid var(--line-strong);border-radius:10px;box-shadow:none;
  font-size:var(--fs-13);color:var(--text);transition:border-color .15s ease}
 html[data-theme] :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:none}
 html[data-theme] :is(input,select,textarea)::placeholder{color:var(--faint)}
