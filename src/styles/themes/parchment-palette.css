@@ -1,28 +1,33 @@
-/* Parchment palette — warm vellum / wheat / ink / antique brass.
-   19 Dec 2026: the app's only look (Paper/Dusk modes removed at the
-   user's request). This file is the palette (full token set: brass
-   accent = primary action + current location, rust links, muted phase
-   markers, good/warn/bad for real state), the vintage flourishes, and
-   Parchment visibility fixes. Component geometry, hierarchy and states
-   come from parchment-system.css. Original system fonts stay. */
+/* Parchment palette — aged-paper reference look (19 Dec 2026, user:
+   "aisi theme chahiyye mujhe aur vo paper style hi" pointing at
+   dCode.fr; feel recreated generically, no artwork/logo/content
+   copied). Pale cream page #f8efd3, lighter sheet, tan heading bars
+   #ece2c3, hairline tan borders, serif small-caps olive-brown
+   headings, bold red links, pale-cream olive primary buttons, white
+   inputs, flat square panels, no card shadows. Still the app's only
+   look (Paper/Dusk modes removed earlier the same day). Olive accent
+   is #6e6c02, darkened from the reference #7c7a02 so primary text
+   meets WCAG AA on cream (4.8:1, measured). Body stays system sans
+   at exam-readable sizes; serif is headings/labels only. */
 html[data-theme="parchment"] {
-  --bg:#f1e7cb;--sunk:#eee1bf;--panel:#fbf5e2;--panel2:#f4ead0;--overlay:#fffaf0;
-  --line:#d8c69c;--line-strong:#bfa873;
-  --text:#382d18;--text-2:#4c3e22;--text-strong:#2a2110;--muted:#63522e;--faint:#71603a;
-  --accent:#7c5510;--accent-hover:#6b490d;--accent-active:#5c3f0b;--text-disabled:#6e5f3d;--link:#8a3b12;--link-hover:#71300e;
-  --good:#4a6c2c;--warn:#855708;--bad:#9c3627;--chip:#f4ead0;
-  --code:#f6edd6;--focus:#7c5510;--selection:#ecd9a8;--selection-ink:#2a2110;
-  --shadow:0 24px 64px rgba(74,56,20,.30);
-  --card-shadow:0 1px 2px rgba(74,56,20,.08),0 4px 14px rgba(74,56,20,.06);
-  --topbar-bg:#f7eed3;--side-bg:#eee1bf;--accent-ink:#ffffff;
-  --accent-soft:rgba(124,85,16,.12);--accent-soft-border:rgba(124,85,16,.5);
+  --bg:#f8efd3;--sunk:#ffffff;--panel:#fcf8ea;--panel2:#f9efd2;--overlay:#fcf8ea;
+  --line:#e7ddbe;--line-strong:#c2b183;
+  --text:#211a0e;--text-2:#3a2f1a;--text-strong:#171208;--muted:#5a4a28;--faint:#63522e;
+  --accent:#6e6c02;--accent-hover:#5f5d02;--accent-active:#525002;--text-disabled:#6b5a35;--link:#c60000;--link-hover:#900c00;
+  --good:#3f621f;--warn:#7a4d00;--bad:#a11a12;--chip:#ece2c3;
+  --code:#fffdf4;--focus:#900c00;--selection:#ecddac;--selection-ink:#171208;
+  --shadow:0 2px 10px rgba(105,79,16,.25);
+  --card-shadow:none;
+  --topbar-bg:#ece2c3;--side-bg:#f3e8c8;--accent-ink:#ffffff;
+  --accent-soft:rgba(110,108,2,.14);--accent-soft-border:rgba(110,108,2,.55);
   --good-hover-bg:#e6ecd2;--good-hover-text:#3f5c26;--good-hover-border:#a9bc8a;
   --bad-hover-bg:#f4e0d4;--bad-hover-text:#7e2f20;--bad-hover-border:#d3a48c;
   --warn-soft-border:rgba(133,87,8,.55);--zebra:rgba(74,56,20,.04);
   --backdrop:rgba(58,44,18,.62);--num-ink:#ffffff;
-  --side-shadow:24px 0 60px rgba(74,56,20,.28);
+  --side-shadow:2px 0 8px rgba(105,79,16,.25);
   --ph:#71603a;--ph0:#6a5a9e;--ph1:#2e6e8a;--ph2:#8f5a0e;--ph3:#8a4f86;
   --ph4:#a8435a;--ph5:#2e7a6a;--ph6:#4a7a34;
+  --bar:#ece2c3;--bar-strong:#ecddac;--head:#694f10;--rule:#b49b5e;--serif:Georgia,"Times New Roman",Times,serif;
   --fs-11:11.5px;--fs-12:12.5px;--fs-13:13.5px;--fs-15:15px;
   --fs-17:17px;--fs-20:20px;--fs-32:32px;
   --sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
@@ -34,12 +39,12 @@ html[data-theme="parchment"] {
    and body tokens beat inherited html tokens — re-assert the Parchment
    tokens on body; this file loads last and wins. */
 html[data-theme="parchment"] body{
-  --bg:#f1e7cb;--sunk:#eee1bf;--panel:#fbf5e2;--panel2:#f4ead0;--overlay:#fffaf0;
-  --line:#d8c69c;--line-strong:#bfa873;
-  --text:#382d18;--text-2:#4c3e22;--text-strong:#2a2110;--muted:#63522e;--faint:#71603a;
-  --accent:#7c5510;--accent-hover:#6b490d;--accent-active:#5c3f0b;--text-disabled:#6e5f3d;--link:#8a3b12;--link-hover:#71300e;
-  --good:#4a6c2c;--warn:#855708;--bad:#9c3627;--chip:#f4ead0;
-  --code:#f6edd6;--focus:#7c5510;--selection:#ecd9a8;
+  --bg:#f8efd3;--sunk:#ffffff;--panel:#fcf8ea;--panel2:#f9efd2;--overlay:#fcf8ea;
+  --line:#e7ddbe;--line-strong:#c2b183;
+  --text:#211a0e;--text-2:#3a2f1a;--text-strong:#171208;--muted:#5a4a28;--faint:#63522e;
+  --accent:#6e6c02;--accent-hover:#5f5d02;--accent-active:#525002;--text-disabled:#6b5a35;--link:#c60000;--link-hover:#900c00;
+  --good:#3f621f;--warn:#7a4d00;--bad:#a11a12;--chip:#ece2c3;
+  --code:#fffdf4;--focus:#900c00;--selection:#ecddac;
   background:var(--bg);color:var(--text);
 }
 /* Vintage flourishes: double-rule hero frame, brass heading ticks,
@@ -54,11 +59,11 @@ html[data-theme="parchment"] body #referenceView .reference#referenceRoot h2{
   border-bottom:3px double var(--line-strong);
 }
 html[data-theme="parchment"] .top{border-bottom:2px solid var(--line-strong)}
-/* Button semantics stay distinct in parchment (audit #977): primary
-   brass fill, good/bad neutral with semantic text, like the system —
-   restated here because the contrast audit reads Parchment button
-   colours from this file. */
-html[data-theme="parchment"] .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+/* Button semantics stay distinct (audit #977): primary is the pale
+   cream button with uppercase olive text, good/bad neutral with
+   semantic text — restated here because the contrast audit reads
+   Parchment button colours from this file (last rule wins). */
+html[data-theme="parchment"] .btn.primary{background:#f8efd4;color:var(--accent);border-color:#a99a5f}
 html[data-theme="parchment"] .btn.good{background:var(--panel2);color:var(--good);border-color:var(--line-strong)}
 html[data-theme="parchment"] .btn.bad{background:var(--panel2);color:var(--bad);border-color:var(--line-strong)}
 /* Semantic status surfaces, era-appropriate tints. */
@@ -106,3 +111,132 @@ html[data-theme] :is(.hero h1,.card h2,.card h3,.indexSectionTitle,.readerQuickT
   html[data-theme="parchment"] body,
   html[data-theme="parchment"] #referenceView .reference {background:#fff!important;color:#111!important}
 }
+
+/* ===== Aged-paper reference layer (19 Dec 2026) =====
+   Flat square panels, tan heading bars, serif small-caps headings,
+   bold red links, cream/olive buttons, white inputs. Layout, sizes
+   and behaviour stay with the shared system; this layer only
+   restyles surfaces. Loads last, so it wins over comfort literals. */
+html[data-theme="parchment"] body{background:#f8efd3}
+/* Centre sheet: slightly lighter than the page, hairline edges. */
+html[data-theme="parchment"] body .main{background:#f9efd2;border-left:1px solid var(--line);border-right:1px solid var(--line);padding:16px 20px 40px}
+html[data-theme="parchment"] .grid{gap:10px}
+/* Top bar = tan heading bar with a thin brown rule. */
+html[data-theme="parchment"] .top{background:var(--bar);border-bottom:2px solid var(--rule)}
+html[data-theme="parchment"] body .brand{font-family:var(--serif);font-variant:small-caps;font-size:18px;font-weight:700;letter-spacing:.02em;color:var(--head)}
+html[data-theme="parchment"] .brandMark{background:#f8efd4;border:1px solid #a99a5f;border-radius:2px;color:var(--head)}
+html[data-theme="parchment"] body .badge{border-radius:2px;background:#f8efd4;border-color:#c2b183;color:var(--muted)}
+html[data-theme="parchment"] .topTargetContext{background:#fff;border:1px solid #c9c2ae;border-radius:3px}
+html[data-theme="parchment"] .searchbar input{background:#fff;border:1px solid #c9c2ae;border-radius:3px}
+html[data-theme="parchment"] :is(.kbd,kbd){background:#f8efd4;border:1px solid #c2b183;border-radius:2px;color:var(--muted)}
+/* Sidebar: aged sheet edge, serif section labels, tan current item. */
+html[data-theme="parchment"] body .side{background:#f3e8c8;border-right:1px solid var(--line)}
+html[data-theme="parchment"] body .side .navSectionLabel{font-family:var(--serif);font-variant:small-caps;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--head);padding:14px 10px 4px}
+html[data-theme="parchment"] body .navbtn{border-radius:2px;color:var(--text-2)}
+html[data-theme="parchment"] body .navbtn:hover{background:#f8efd4;color:var(--text-strong)}
+html[data-theme="parchment"] body .navbtn.active{background:var(--bar);color:var(--text-strong);box-shadow:inset 3px 0 0 #900c00;font-weight:700}
+html[data-theme="parchment"] #advancedToggle{border-radius:2px;background:#f8efd4;border-color:#c2b183}
+/* Headings: old-style serif, small caps, olive-brown, tight. */
+html[data-theme="parchment"] :is(.hero h1,.card h2,.card h3,.indexSectionTitle,.readerQuickTitle),
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot :is(h1,h2,h3,h4),
+html[data-theme="parchment"] #referenceView .refReaderToolbar h1,
+html[data-theme="parchment"] :is(.v26Dialog,.v33Dialog,.examBankDialog,.examHelpDialog) h2{
+ font-family:var(--serif);font-variant:small-caps;font-weight:700;color:var(--head);letter-spacing:.01em}
+html[data-theme="parchment"] .hero h1{font-size:24px;line-height:1.2;margin:0 0 6px}
+html[data-theme="parchment"] #referenceView .refReaderToolbar h1,
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot h1{font-size:24px;line-height:1.2}
+/* Flat square panels; card H2 becomes a full-width tan bar. */
+html[data-theme="parchment"] :is(.hero,.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdList,.rec,.activeWorkStrip,.killRule,.simpleStep,.decisionRow,.stateRouteGrid .stateRoute,.methodItem,.quick,.flow .step,.evidenceGrid label,.indexCard,.v34NextCard,.v33ServiceCard){
+ border-radius:2px;box-shadow:none;border:1px solid var(--line)}
+html[data-theme="parchment"] body .hero{background:#fcf8ea;padding:12px;margin-bottom:10px}
+html[data-theme="parchment"] :is(.card,.target,.result,.decoder,.boardCard){background:#fcf8ea;padding:12px}
+html[data-theme="parchment"] .card :is(.card,.target,.result,.decoder,.boardCard,.gateItem,.shortcut){background:#f9efd2;border-radius:2px;padding:10px}
+html[data-theme="parchment"] .card h2{font-size:16px;line-height:1.25;background:var(--bar);
+ margin:-12px -12px 10px;padding:6px 12px;border-bottom:1px solid var(--line)}
+html[data-theme="parchment"] body .card h2::before{content:none}
+html[data-theme="parchment"] .card h3{font-size:15px;margin:14px 0 5px}
+html[data-theme="parchment"] .simpleStep{background:#f9efd2;padding:10px}
+html[data-theme="parchment"] .simpleStep b{font-family:var(--serif);font-variant:small-caps;font-size:16px;color:var(--head)}
+html[data-theme="parchment"] .simpleStep .num{border-radius:2px;background:var(--bar-strong);color:var(--head);border:1px solid #c2b183}
+html[data-theme="parchment"] .simpleFlow{gap:8px}
+html[data-theme="parchment"] .activeWorkStrip{background:#fcf8ea;margin-bottom:10px}
+html[data-theme="parchment"] body .chip{border-radius:2px;background:var(--bar);border:1px solid #c2b183;color:var(--text-2)}
+html[data-theme="parchment"] .portChip{border-radius:2px}
+/* Buttons: pale cream, khaki border, 5px radius; primary uppercase olive. */
+html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal,.opsTabs button,.tagRefLink){
+ background:#f8efd4;border:1px solid #b8a86e;border-radius:5px;box-shadow:none;color:var(--text)}
+html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover{background:var(--bar);border-color:#a99a5f;color:var(--text-strong)}
+html[data-theme="parchment"] .btn.primary{background:#f8efd4;color:var(--accent);border-color:#a99a5f;
+ text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+html[data-theme="parchment"] body .btn.primary:hover{background:var(--bar);color:var(--accent-hover);border-color:#8f7f45}
+html[data-theme="parchment"] body .btn.primary:active{background:var(--bar-strong);color:var(--accent-active)}
+html[data-theme="parchment"] .simpleStep .btn.primary{background:#f8efd4;color:var(--accent);border-color:#a99a5f}
+html[data-theme="parchment"] body .btn.good{background:#f8efd4;color:var(--good);border-color:#b8a86e}
+html[data-theme="parchment"] body .btn.bad{background:#f8efd4;color:var(--bad);border-color:#b8a86e}
+html[data-theme="parchment"] :is(.opsTab.active,.signal.on){background:var(--bar);color:var(--text-strong);border-color:#a99a5f}
+html[data-theme="parchment"] .top a.btn{background:transparent;border-color:transparent;color:#900c00;font-weight:700}
+html[data-theme="parchment"] .top a.btn:hover{background:#f8efd4;color:#900c00;text-decoration:underline}
+/* Links: bold red, underline only on hover/focus. */
+html[data-theme="parchment"] a{color:#c60000;font-weight:700;text-decoration:none}
+html[data-theme="parchment"] a:hover{color:#900c00;text-decoration:underline;text-underline-offset:3px}
+html[data-theme="parchment"] a:focus-visible{text-decoration:underline;outline:2px solid #900c00;outline-offset:2px}
+html[data-theme="parchment"] a.btn{font-weight:600}
+html[data-theme="parchment"] body .tagRefLink{color:#c60000;border-radius:2px}
+/* Inputs: white fill, grey-tan border; labels small-caps dark red. */
+html[data-theme="parchment"] :is(input,select,textarea,#refReaderFilter){
+ background:#fff;border:1px solid #c9c2ae;border-radius:3px;color:var(--text)}
+html[data-theme="parchment"] :is(input,select,textarea):focus{border-color:#900c00}
+html[data-theme="parchment"] :is(.field label,.evidenceGrid label){font-family:var(--serif);
+ font-variant:small-caps;font-size:14px;font-weight:700;letter-spacing:.03em;color:#900c00;text-transform:none}
+html[data-theme="parchment"] .check input{accent-color:#6e6c02}
+/* Code: flat, near-white sheet, tan header bar. */
+html[data-theme="parchment"] :is(pre,#referenceView .reference pre){
+ background:#fffdf4;border:1px solid var(--line);border-radius:2px;box-shadow:none}
+html[data-theme="parchment"] .codeHead{background:var(--bar);border-bottom:1px solid var(--line);color:var(--head)}
+html[data-theme="parchment"] pre .codeHead{border-radius:0}
+html[data-theme="parchment"] pre .copybtn{background:#f8efd4;border:1px solid #a99a5f;border-radius:5px;color:var(--accent);text-transform:uppercase;font-weight:700}
+html[data-theme="parchment"] :not(pre)>code{background:#f3e8c8;border:1px solid var(--line);border-radius:2px;color:var(--text)}
+/* Tables: tan serif header bar, hairline rows. */
+html[data-theme="parchment"] table th,
+html[data-theme="parchment"] :is(.credTable,.vaultTable,.journalTable,.serviceTable,.preflightTable) th,
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot table thead th{
+ background:var(--bar);color:var(--head);font-family:var(--serif);font-variant:small-caps;
+ font-size:14px;font-weight:700;letter-spacing:.03em;text-transform:none;border-bottom:1px solid #c2b183}
+html[data-theme="parchment"] :is(.tableScroll,.vaultWrap,.journalWrap,.credWrap){background:#fcf8ea;border:1px solid var(--line);border-radius:2px}
+/* Dialogs, palette, toast, readability: flat cream sheets. */
+html[data-theme="parchment"] :is(.v26Dialog,.v33Dialog,.examResetDialog,.examBankDialog,.examHelpDialog,.quickNoteDialog,.commandPaletteDialog,#readabilityPanel){
+ background:#fcf8ea;border:1px solid #c2b183;border-radius:2px;box-shadow:0 2px 10px rgba(105,79,16,.25)}
+html[data-theme="parchment"] .paletteSearch{background:#fff;border:1px solid #c9c2ae;border-radius:3px}
+html[data-theme="parchment"] .cmdItem:hover,html[data-theme="parchment"] .cmdItem.active{background:var(--bar);box-shadow:inset 3px 0 0 #900c00}
+html[data-theme="parchment"] body .toast{background:var(--bar);border-bottom:1px solid #c2b183;border-left:3px solid #900c00}
+html[data-theme="parchment"] #backTopBtn{border-radius:2px;background:#f8efd4;border:1px solid #a99a5f;color:var(--head)}
+html[data-theme="parchment"] .progress{border-radius:2px;background:#f3e8c8;border-color:#c2b183}
+html[data-theme="parchment"] .bar{background:#6e6c02}
+/* Full Reference: sheet + tan H2 bars, serif headings. */
+html[data-theme="parchment"] body #referenceView .refReaderToolbar{background:#fcf8ea;border:1px solid var(--line);border-radius:2px;padding:12px;margin-bottom:10px}
+html[data-theme="parchment"] body #referenceView .refReaderTocWrap{background:#fcf8ea;border:1px solid var(--line);border-radius:2px;padding:12px}
+html[data-theme="parchment"] body #referenceView .refReaderGroup>summary{font-family:var(--serif);font-variant:small-caps;font-size:14px;color:var(--head)}
+html[data-theme="parchment"] body #referenceView .refReaderLink{border-radius:2px;color:#c60000;font-weight:700}
+html[data-theme="parchment"] #referenceView .refReaderLink:hover{background:var(--bar);color:#900c00;text-decoration:underline}
+html[data-theme="parchment"] body #referenceView .refReaderLink.active{background:var(--bar);color:var(--text-strong);box-shadow:inset 3px 0 0 #900c00}
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot{background:#fcf8ea;border:1px solid var(--line);border-radius:2px}
+html[data-theme="parchment"] body .main #referenceView .reference#referenceRoot h2{font-size:16px;background:var(--bar);
+ border-bottom:1px solid var(--line);padding:6px 10px;margin-left:-10px;margin-right:-10px}
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot h3{font-size:15px}
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot h4{font-size:14px;color:#900c00}
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot details{background:#f9efd2;border:1px solid var(--line);border-radius:2px}
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot blockquote{background:#f9efd2;border-left:3px solid #c2b183;border-radius:0}
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot a{color:#c60000;font-weight:700;text-decoration:none}
+html[data-theme="parchment"] body #referenceView .reference#referenceRoot a:hover{color:#900c00;text-decoration:underline}
+html[data-theme="parchment"] body #refFindBar{background:var(--bar);border:1px solid #c2b183;border-radius:2px}
+/* Square scrollbars, tan thumb. */
+html[data-theme="parchment"] ::-webkit-scrollbar-thumb{background:#c2b183;border-radius:0;border:2px solid #f8efd3}
+/* High contrast stays working on the new palette. */
+html[data-theme="parchment"] body.examHighContrast :is(.card,.hero,.btn,.chip,input,select,textarea){border-color:#6b5836}
+@media(max-width:900px){html[data-theme="parchment"] body .main{padding:12px 10px 36px}}
+@media print{html[data-theme="parchment"] body .main{background:#fff;border:0}
+ html[data-theme="parchment"] .card h2{background:#fff}}
+/* Specificity fixes vs comfort/system literals (same pass). */
+html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3){color:var(--head)}
+html[data-theme="parchment"] .top{box-shadow:none}
+html[data-theme="parchment"] .readinessChip{border-radius:2px}

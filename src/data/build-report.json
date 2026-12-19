@@ -5,25 +5,25 @@
   "sourceDate": "2026-11-29",
   "builtAt": "2026-11-29T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2529798,
-  "sha256": "9eead231b4a610b497fde5448269d5e74e59ec334f07f2c87e97584353a0c1c1",
-  "softHeadroom": 170202,
-  "hardHeadroom": 470202,
+  "bytes": 2544098,
+  "sha256": "6b0a2a79f45c014265efeca4e07513bf8df95e6b9d0880b00ec69f08f2609783",
+  "softHeadroom": 155902,
+  "hardHeadroom": 455902,
   "status": "ok",
   "shippable": true,
   "sections": {
     "jsBytes": 915125,
-    "cssBytes": 208300,
+    "cssBytes": 221224,
     "templateBytes": 167645,
     "payloadBytes": 679358,
     "templateInlineCssBytes": 4378,
-    "adPayloadBytes": 688659
+    "adPayloadBytes": 692105
   },
   "minified": {
     "jsBytes": 817966,
-    "cssBytes": 189742,
+    "cssBytes": 201030,
     "payloadBytes": 676167,
-    "adPayloadBytes": 682696
+    "adPayloadBytes": 685708
   },
   "jsByFile": {
     "app/build-meta.js": 874,

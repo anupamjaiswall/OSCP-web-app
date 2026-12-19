@@ -168,11 +168,11 @@
 <style id="oscpSharedAppearance">
 /* OSCP Exam OS shared appearance layer — original edge logic and controls remain intact. */
 html[data-app-theme="parchment"]{
- color-scheme:light;--bg:#f3ecd2;--panel:#fbf4df;--panel2:#eee3c2;--code-bg:#eee4cd;
- --text:#302916;--muted:#695e40;--border:#d5c6a2;--accent-line:#d5c6a2;
+ color-scheme:light;--bg:#f8efd3;--panel:#fcf8ea;--panel2:#ece2c3;--code-bg:#fffdf4;
+ --text:#211a0e;--muted:#5a4a28;--border:#e7ddbe;--accent-line:#c2b183;--accent:#6e6c02;
  --green:#47632c;--red:#a33222;--step:#2c5a64;--fallback:#7c4d08;--yellow:#7c4d08;--purple:#6b3f8f;
  --user:#315f91;--user-dim:#e4edf6;--group:#66528d;--group-dim:#eee8f5;
- --computer:#9a5435;--computer-dim:#f2e3d8;--domain:#77520e;--domain-dim:#eee3c2;
+ --computer:#9a5435;--computer-dim:#f2e3d8;--domain:#694f10;--domain-dim:#ece2c3;
  --ou:#47632c;--ou-dim:#ece7cc;--gpo:#7e4466;--gpo-dim:#f1e3ed;--direct:#1f646b;--direct-dim:#e1ece8;
 }
 html[data-app-theme] body{background:var(--bg)!important;color:var(--text)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
@@ -204,6 +204,22 @@ html[data-app-theme] pre .str{color:#2a5480!important}
 html[data-app-theme] .lbl.method .tag{background:rgba(107,63,143,.12)!important;border-color:rgba(107,63,143,.45)!important}
 html[data-app-theme] .lbl.step .tag{background:rgba(44,90,100,.12)!important;border-color:rgba(44,90,100,.45)!important}
 html[data-app-theme] .lbl.fallback .tag{background:rgba(124,77,8,.12)!important;border-color:rgba(124,77,8,.45)!important}
+/* 19 Dec 2026 aged-paper reference look (user pointed at dCode.fr;
+   feel recreated generically): serif small-caps olive-brown headings,
+   tan bars, flat square panels, bold red links, white inputs. */
+html[data-app-theme] body{background:#f8efd3!important}
+html[data-app-theme] :is(h1,h2,h3,h4){font-family:Georgia,"Times New Roman",Times,serif!important;font-variant:small-caps;color:#694f10!important}
+html[data-app-theme] h1{font-size:24px!important}
+html[data-app-theme] :is(.cfg h2,.objsec h2){background:#ece2c3;border-bottom:1px solid #e7ddbe;padding:6px 10px;font-size:16px!important}
+html[data-app-theme] :is(.tabbtn,.edge,.stepgroup,.callout,.cfg,.objsec,.whatsnext,.outcome,.pill,nav.toc,pre,.cfg .legend){border-radius:2px!important;box-shadow:none!important}
+html[data-app-theme] a{color:#c60000!important;font-weight:700;text-decoration:none}
+html[data-app-theme] a:hover{color:#900c00!important;text-decoration:underline}
+html[data-app-theme] :is(.cfg input,.cfg select,.cfg textarea,.ddsel){background:#fff!important;border:1px solid #c9c2ae!important;border-radius:3px!important;color:#211a0e!important}
+html[data-app-theme] .cfg label{font-family:Georgia,"Times New Roman",Times,serif;font-variant:small-caps;font-size:.86rem;color:#900c00}
+html[data-app-theme] :is(button,.gen .copy,.cfg .btnrow button){background:#f8efd4!important;border:1px solid #a99a5f!important;border-radius:5px!important;color:#6e6c02!important;text-transform:uppercase;font-weight:700}
+html[data-app-theme] .tabbtn.active{background:#ece2c3!important;color:#211a0e!important;box-shadow:inset 3px 0 0 #900c00}
+html[data-app-theme] th{background:#ece2c3!important;color:#694f10!important;font-family:Georgia,"Times New Roman",Times,serif;font-variant:small-caps}
+html[data-app-theme] .tabbtn .n{background:#ece2c3!important;color:#694f10!important;border:1px solid #c2b183;border-radius:2px}
 </style>
 </head>
 <body>
