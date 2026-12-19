@@ -1,12 +1,11 @@
-/* Design system (17 Dec 2026 designer-audit fix pass B): one token set for
-   colour, type, radius and control height. Unthemed :root defaults mirror
-   the dusk theme so var() always resolves; themes override the colour
-   tokens only. Accent (mint) means primary action or current selection —
-   nothing else. Links are steel blue (--link), success is --good. */
-:root{--bg:#000000;--panel:#0a0b0e;--panel2:#12141a;--sunk:#050607;--line:#22262f;--text:#d6d8db;--muted:#a8adb4;--text-disabled:#7d838c;--accent:#34d399;--link:#8fb8e8;--good:#7ee2a0;--warn:#fbbf24;--bad:#fb7185;--chip:#12141a;--focus:#34d399;--selection:#17452f;--primary:#34d399;--on-primary:#04120b;--shadow:0 24px 64px rgba(0,0,0,.55);--sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;--fs-label:11.5px;--fs-meta:12.5px;--fs-ui:13.5px;--fs-body:15px;--fs-read:16px;--fs-h3:17px;--fs-h2:20px;--fs-h1:32px;--lh-tight:1.2;--lh-ui:1.45;--lh-body:1.6;--r-control:8px;--r-input:10px;--r-card:12px;--r-hero:16px;--r-chip:999px;--control-h:40px;--control-h-sm:36px;color-scheme:dark}
-/* #658: --sunk/--selection/--focus live in base :root so every themed rule var() resolves; --focus equals --accent (same colour as before).
-   --primary stays mint in every theme: flat mint fill + dark ink reads
-   on dark and light surfaces alike. */
+/* Design system (17 Dec 2026 audit pass B; single warm Parchment look
+   since 19 Dec 2026): :root defaults mirror the Parchment palette so
+   var() always resolves and nothing flashes dark. Brass accent means
+   primary action or current selection only; links rust, success good. */
+:root{--bg:#f1e7cb;--sunk:#eee1bf;--panel:#fbf5e2;--panel2:#f4ead0;--overlay:#fffaf0; --line:#d8c69c;--line-strong:#bfa873; --text:#382d18;--text-2:#4c3e22;--text-strong:#2a2110;--muted:#63522e;--faint:#71603a; --accent:#7c5510;--accent-hover:#6b490d;--accent-active:#5c3f0b;--text-disabled:#7a6a45;--link:#8a3b12;--link-hover:#71300e; --good:#4a6c2c;--warn:#855708;--bad:#9c3627;--chip:#f4ead0; --code:#f6edd6;--focus:#7c5510;--selection:#ecd9a8;--selection-ink:#2a2110; --shadow:0 24px 64px rgba(74,56,20,.30); --card-shadow:0 1px 2px rgba(74,56,20,.08),0 4px 14px rgba(74,56,20,.06); --topbar-bg:#f7eed3;--side-bg:#eee1bf;--accent-ink:#ffffff; --accent-soft:rgba(124,85,16,.12);--accent-soft-border:rgba(124,85,16,.5); --good-hover-bg:#e6ecd2;--good-hover-text:#3f5c26;--good-hover-border:#a9bc8a; --bad-hover-bg:#f4e0d4;--bad-hover-text:#7e2f20;--bad-hover-border:#d3a48c; --warn-soft-border:rgba(133,87,8,.55);--zebra:rgba(74,56,20,.04); --backdrop:rgba(58,44,18,.62);--num-ink:#ffffff; --side-shadow:24px 0 60px rgba(74,56,20,.28); --ph:#71603a;--ph0:#6a5a9e;--ph1:#2e6e8a;--ph2:#8f5a0e;--ph3:#8a4f86; --ph4:#a8435a;--ph5:#2e7a6a;--ph6:#4a7a34; --fs-11:11.5px;--fs-12:12.5px;--fs-13:13.5px;--fs-15:15px; --fs-17:17px;--fs-20:20px;--fs-32:32px; --sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace; --topbar-h:56px; color-scheme:light;--primary:#7c5510;--on-primary:#ffffff;--fs-label:11.5px;--fs-meta:12.5px;--fs-ui:13.5px;--fs-body:15px;--fs-read:16px;--fs-h3:17px;--fs-h2:20px;--fs-h1:32px;--lh-tight:1.2;--lh-ui:1.45;--lh-body:1.6;--r-control:8px;--r-input:10px;--r-card:12px;--r-hero:16px;--r-chip:999px;--control-h:40px;--control-h-sm:36px;}
+/* #658: --sunk/--selection/--focus live in base :root so every rule
+   var() resolves; --focus equals --accent. --primary is the Parchment
+   brass with white ink. */
 ::selection{background:var(--selection);color:var(--text)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h,56px) + 16px)}
@@ -69,14 +68,14 @@ kbd{background:var(--sunk);border:1px solid var(--line);color:var(--muted);paddi
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:var(--r-control);padding:6px 16px;min-height:var(--control-h);max-width:100%;font-size:var(--fs-ui);font-weight:600;line-height:1.25;white-space:nowrap;flex-shrink:0;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .btn:hover{border-color:color-mix(in srgb,var(--line) 45%,var(--text));background:color-mix(in srgb,var(--panel2) 88%,var(--text))}
 .btn:active{filter:brightness(.97)}
-.btn.primary{border-color:#34d399;background:#34d399;color:#04120b}
+.btn.primary{border-color:var(--accent);background:var(--accent);color:#ffffff}
 .btn.primary:hover{border-color:color-mix(in srgb,var(--primary) 85%,#fff);background:color-mix(in srgb,var(--primary) 85%,#fff)}
 .btn.primary:active{background:color-mix(in srgb,var(--primary) 88%,#000)}
-.btn.good{border-color:#2f6b4a;background:#0e2018;color:#7ee2a0}
+.btn.good{border-color:var(--line-strong);background:var(--panel2);color:var(--good)}
 .btn.good:hover{border-color:color-mix(in srgb,var(--good) 65%,transparent);background:color-mix(in srgb,var(--good) 16%,var(--panel))}
-.btn.warn{border-color:#7a5c14;background:#241b07;color:#fbbf24}
+.btn.warn{border-color:var(--line-strong);background:var(--panel2);color:var(--warn)}
 .btn.warn:hover{border-color:color-mix(in srgb,var(--warn) 65%,transparent);background:color-mix(in srgb,var(--warn) 16%,var(--panel))}
-.btn.bad{border-color:#7a3542;background:#251014;color:#fb7185}
+.btn.bad{border-color:var(--line-strong);background:var(--panel2);color:var(--bad)}
 .btn.bad:hover{border-color:color-mix(in srgb,var(--bad) 65%,transparent);background:color-mix(in srgb,var(--bad) 16%,var(--panel))}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
 .btn.ghost:hover{border-color:transparent;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
@@ -89,7 +88,7 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{color:var(--tex
    Audit fix: primary is the only filled button (flat mint, no gradient);
    good/warn/bad are tinted outlines, ghost is tertiary, .small is 36px. */
 .v15RunbookBtn{white-space:normal}
-.top .brand,.top .badge,.topThemeControl,#historyNavControls{flex-shrink:0}
+.top .brand,.top .badge,#historyNavControls{flex-shrink:0}
 .top .badge{white-space:nowrap}
 .top .modeToggle{width:auto;margin:0}
 .top .topTargetContext{flex-shrink:0;min-height:var(--control-h);display:inline-flex;align-items:center}
@@ -457,10 +456,9 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
 .clockLabelPrimary{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .clockLabelSecondary{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:1100px){.topGroupHistory{display:none}.topMetaBadge{display:none}}
-@media (max-width:760px){.topGroupMeta .topMetaBtn,.topThemeLabel{display:none}.searchClearBtn{right:8px}}
+@media (max-width:760px){.topGroupMeta .topMetaBtn{display:none}.searchClearBtn{right:8px}}
 /* Designer-audit round 2 (screenshot critique): */
 body:has(#referenceView.active) #activeWorkStrip,body:has(#clockView.active) #activeWorkStrip,body:has(#settingsView.active) #activeWorkStrip,body:has(#searchView.active) #activeWorkStrip{display:none}
-.topThemeLabel{display:none}
 .topGroupMeta select{max-width:104px}
 #stuckTopTimer{font-family:var(--mono);font-size:12.5px;opacity:.9}
 .killRule h2,.killRule h3{font-size:17px}

@@ -138,19 +138,11 @@ async function main(){
     const hashBoot=await evalValue(`JSON.stringify({hash:location.hash,active:document.querySelector('.view.active')?.id||'',start:document.getElementById('simpleExamView')?.classList.contains('active')===true})`);
     const hashBootState=JSON.parse(hashBoot||'{}');
     if(hashBootState.hash!=='#view='+START_VIEW||!hashBootState.start)throw new Error('hash deep-link boot did not restore simpleExamView: '+hashBoot);
-    // Roast #682: after COLD boot (before any setTheme call), the three
-    // theme surfaces must agree — reference-reader.js defaults to
-    // 'parchment', syncTheme() writes dataset.theme, both pickers, and
-    // the stored value, so all three read 'parchment'. This is the
-    // hydrator/reader contract test: a disagreement here means the
-    // reader, the picker, or the stored theme drifted at boot. (The
-    // theme sweep below asserts the same three-way agreement after each
-    // explicit setTheme; the stored value is 'night'/'day' for
-    // dusk/paper, so only the cold-boot parchment case is a plain
-    // three-way equality.)
-    const coldTheme=await evalValue(`JSON.stringify({theme:document.documentElement.dataset.theme,picker:document.getElementById('themePickerSidebar')?.value||'',stored:localStorage.getItem('oscp:reference-theme:v1')})`);
+    // Single warm Parchment look (19 Dec 2026): cold boot pins parchment,
+    // no picker exists, and no stale theme value survives in storage.
+    const coldTheme=await evalValue(`JSON.stringify({theme:document.documentElement.dataset.theme,picker:!!document.getElementById('themePickerSidebar')||!!document.getElementById('themePickerTop'),stored:localStorage.getItem('oscp:reference-theme:v1'),api:typeof window.OSCP_THEME})`);
     const coldThemeState=JSON.parse(coldTheme||'{}');
-    if(coldThemeState.theme!=='parchment'||coldThemeState.picker!=='parchment'||coldThemeState.stored!=='parchment')throw new Error('cold-boot theme disagreement (roast #682): '+coldTheme);
+    if(coldThemeState.theme!=='parchment'||coldThemeState.picker||coldThemeState.stored!==null||coldThemeState.api!=='undefined')throw new Error('cold-boot single-Parchment disagreement: '+coldTheme);
 
     // Roast #571: switchView(x,{history:false}) must not push a history
     // entry. The wrapper chain honours it: the inner wrappers (core-app.js
@@ -379,124 +371,36 @@ async function main(){
     if(!(widths.article>320&&widths.paper>320&&widths.buttons.every(w=>w>140)&&widths.quote?.width>240&&widths.paragraph?.width>210))
       throw new Error('reference too narrow / per-character wrap: '+JSON.stringify(widths));
 
-    // Regression: verify paper/night colors, toggle state and restoration in a real browser.
-    // R1 #648: night is dataset.theme now, not a darkRef class on the root.
-    const themeColors=JSON.parse(await evalValue(`(()=>{
-      const root=document.getElementById('referenceRoot'),btn=document.getElementById('refReaderTheme');
-      if(!root||!btn)return JSON.stringify({error:'missing theme controls'});
-      if(document.documentElement.dataset.theme==='dusk')btn.click();
-      const paper=getComputedStyle(root).backgroundColor;
-      btn.click();
-      const night=getComputedStyle(root).backgroundColor;
-      const pressed=btn.getAttribute('aria-pressed');
-      const nightSaved=localStorage.getItem('oscp:reference-theme:v1');
-      btn.click();
-      const restored=getComputedStyle(root).backgroundColor;
-      return JSON.stringify({paper,night,pressed,nightSaved,restored});
-    })()`));
-    if(!(['rgb(255, 255, 255)','rgb(251, 245, 226)'].includes(themeColors.paper)&&themeColors.night!==themeColors.paper&&themeColors.pressed==='true'&&themeColors.nightSaved==='night'&&['rgb(255, 255, 255)','rgb(251, 245, 226)'].includes(themeColors.restored)))
-      throw new Error('reference color toggle/regression: '+JSON.stringify(themeColors));
-
-    // Regression: Light must recolor the entire shell, left menu AND reference TOC.
-    // R1 #648: "light" is dataset.theme (paper/parchment), not a body.themeLight class.
-    const fullTheme=JSON.parse(await evalValue(`(()=>{
-      const reader=document.getElementById('refReaderTheme'),top=document.getElementById('themeBtn');
-      const root=document.getElementById('referenceRoot'),side=document.querySelector('.side'),toc=document.getElementById('refReaderTocWrap');
-      if(document.documentElement.dataset.theme!=='dusk')reader.click();
-      const dark={body:getComputedStyle(document.body).backgroundColor,side:getComputedStyle(side).backgroundColor};
-      top.click();
-      const light={body:getComputedStyle(document.body).backgroundColor,side:getComputedStyle(side).backgroundColor,toc:getComputedStyle(toc).backgroundColor,mode:document.documentElement.dataset.theme,stored:localStorage.getItem('oscp:reference-theme:v1')};
-      const nav=document.querySelector('.side .navbtn');
-      light.navText=nav?getComputedStyle(nav).color:null;
-      reader.click(); // return to dark, preserving test isolation
-      const restored=document.documentElement.dataset.theme==='dusk';
-      return JSON.stringify({dark,light,restored});
-    })()`));
-    if(!(fullTheme.light.mode&&['paper','parchment'].includes(fullTheme.light.mode)&&['day','parchment'].includes(fullTheme.light.stored)&& /* Light is whichever day theme the user had: the night toggle restores parchment, not always paper (lastDayTheme). */
-       fullTheme.light.body!==fullTheme.dark.body&&fullTheme.light.side!==fullTheme.dark.side&&
-       !!fullTheme.light.toc&&!!fullTheme.light.navText&&
-       fullTheme.restored))
-      throw new Error('full light theme missed shell or navigation: '+JSON.stringify(fullTheme));
-
-    // Vintage coverage: use the ONE visible Appearance picker, then inspect the
-    // real computed surfaces instead of relying on source-text or screenshots.
-    const vintage=JSON.parse(await evalValue(`(()=>{
-      const picker=document.getElementById('themePickerSidebar');
+    // Single warm Parchment look (19 Dec 2026): no picker, toggle or
+    // switcher API anywhere; shell/sidebar/card/reader/dialog all render
+    // the Parchment surfaces; forcing a stale data-theme value or the old
+    // vestigial classes changes no computed style.
+    const parchmentOnly=JSON.parse(await evalValue(`(()=>{
       const read=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).backgroundColor:null};
-      if(!picker)return JSON.stringify({error:'missing visible Appearance control'});
-      picker.value='parchment';picker.dispatchEvent(new Event('change',{bubbles:true}));
-      const results={
+      const before={body:read('body'),side:read('.side'),card:read('.card'),reader:read('#referenceRoot'),dialog:read('.examResetDialog')};
+      document.documentElement.dataset.theme='dusk';
+      document.body.classList.add('themeLight');
+      document.getElementById('referenceRoot').classList.add('darkRef');
+      const forced={body:read('body'),side:read('.side'),card:read('.card'),reader:read('#referenceRoot')};
+      document.documentElement.dataset.theme='parchment';
+      document.body.classList.remove('themeLight');
+      document.getElementById('referenceRoot').classList.remove('darkRef');
+      return JSON.stringify({
         theme:document.documentElement.dataset.theme,
         stored:localStorage.getItem('oscp:reference-theme:v1'),
-        picker:picker.value,
-        duplicateVisible:!!document.querySelector('#themeBtn:not([hidden]),#themePicker'),
-        body:read('body'),side:read('.side'),card:read('.card'),
-        route:read('.stateRoute.goodRoute'),reader:read('#referenceRoot'),
-        dialog:read('.examResetDialog'),
+        controls:!!document.querySelector('#themePickerTop,#themePickerSidebar,#themePicker,#themeBtn,#refReaderTheme'),
+        api:typeof window.OSCP_THEME,
+        before,forced,
         gradient:(()=>{const x=document.querySelector('.v25StateRouter');return x?getComputedStyle(x).backgroundImage:null})()
-      };
-      picker.value='dusk';picker.dispatchEvent(new Event('change',{bubbles:true}));
-      return JSON.stringify(results);
+      });
     })()`));
-    if(!(vintage.theme==='parchment'&&vintage.stored==='parchment'&&vintage.picker==='parchment'&&
-         !vintage.duplicateVisible&&
-         vintage.side==='rgb(238, 225, 191)'&&vintage.card==='rgb(251, 245, 226)'&&
-         vintage.reader==='rgb(251, 245, 226)'&&
-         vintage.dialog==='rgb(255, 250, 240)'&&
-         vintage.gradient==='none'))
-      throw new Error('Vintage theme misses shell/tools/reader or duplicates switcher: '+JSON.stringify(vintage));
-
-    // Roast #153/#682: every theme must apply through the reference reader's
-    // setTheme (paper, parchment, dusk) — dataset.theme, stored value,
-    // the sidebar picker's VALUE (the picker must agree with the applied
-    // theme, not just the stored key), and a real shell background change
-    // for each — not just through the picker. R1 #648: the vestigial
-    // body.themeLight / #referenceRoot.darkRef classes must be absent in
-    // every theme — html[data-theme] is the only mechanism now. Restores
-    // parchment (the default) at the end.
-    const themeSweep=JSON.parse(await evalValue(`(()=>{
-      const out={};
-      for(const name of ['paper','parchment','dusk']){
-        window.OSCP_THEME.setTheme(name);
-        out[name]={theme:document.documentElement.dataset.theme,
-          body:getComputedStyle(document.body).backgroundColor,
-          stored:localStorage.getItem('oscp:reference-theme:v1'),
-          picker:document.getElementById('themePickerSidebar')?.value||'',
-          themeLight:document.body.classList.contains('themeLight'),
-          darkRef:document.getElementById('referenceRoot').classList.contains('darkRef')};
-      }
-      window.OSCP_THEME.setTheme('parchment');
-      return JSON.stringify(out);
-    })()`));
-    if(!(themeSweep.paper.theme==='paper'&&themeSweep.paper.stored==='day'&&themeSweep.paper.picker==='paper'&&!themeSweep.paper.themeLight&&!themeSweep.paper.darkRef&&
-         themeSweep.parchment.theme==='parchment'&&themeSweep.parchment.stored==='parchment'&&themeSweep.parchment.picker==='parchment'&&!themeSweep.parchment.themeLight&&!themeSweep.parchment.darkRef&&
-         themeSweep.dusk.theme==='dusk'&&themeSweep.dusk.stored==='night'&&themeSweep.dusk.picker==='dusk'&&!themeSweep.dusk.themeLight&&!themeSweep.dusk.darkRef&&
-         themeSweep.paper.body!==themeSweep.dusk.body&&themeSweep.parchment.body!==themeSweep.dusk.body))
-      throw new Error('theme sweep failed (paper/parchment/dusk via OSCP_THEME.setTheme): '+JSON.stringify(themeSweep));
-
-    // R1 #648: the two old mechanisms are gone — html[data-theme] is the
-    // only theme mechanism. Forcing the vestigial classes (body.themeLight,
-    // #referenceRoot.darkRef) must change NO computed style in any theme:
-    // that is the live-browser proof they were redundant. (The old #707
-    // coupling test asserted syncTheme restored both mechanisms; there is
-    // nothing left to couple.)
-    const themeVestigial=JSON.parse(await evalValue(`(()=>{
-      const root=document.getElementById('referenceRoot');
-      const snap=()=>JSON.stringify({body:getComputedStyle(document.body).backgroundColor,root:getComputedStyle(root).backgroundColor,details:(()=>{const d=root.querySelector('details');return d?getComputedStyle(d).backgroundColor:null})(),link:(()=>{const a=root.querySelector('a');return a?getComputedStyle(a).color:null})(),quote:(()=>{const b=root.querySelector('blockquote');return b?getComputedStyle(b).color:null})(),th:(()=>{const t=root.querySelector('th');return t?getComputedStyle(t).borderColor:null})()});
-      const out={};
-      for(const name of ['parchment','paper','dusk']){
-        window.OSCP_THEME.setTheme(name);
-        const before=snap();
-        document.body.classList.add('themeLight');root.classList.add('darkRef');
-        const forced=snap();
-        document.body.classList.remove('themeLight');root.classList.remove('darkRef');
-        out[name]={same:before===forced,light:document.body.classList.contains('themeLight'),darkRef:root.classList.contains('darkRef')};
-      }
-      window.OSCP_THEME.setTheme('parchment');
-      return JSON.stringify(out);
-    })()`));
-    if(!(themeVestigial.parchment.same&&themeVestigial.paper.same&&themeVestigial.dusk.same&&!themeVestigial.parchment.light&&!themeVestigial.paper.light&&!themeVestigial.dusk.light&&!themeVestigial.parchment.darkRef&&!themeVestigial.paper.darkRef&&!themeVestigial.dusk.darkRef))
-      throw new Error('vestigial theme classes still affect computed styles (roast #648): '+JSON.stringify(themeVestigial));
+    if(!(parchmentOnly.theme==='parchment'&&parchmentOnly.stored===null&&!parchmentOnly.controls&&parchmentOnly.api==='undefined'&&
+         parchmentOnly.before.side==='rgb(238, 225, 191)'&&parchmentOnly.before.card==='rgb(251, 245, 226)'&&
+         parchmentOnly.before.reader==='rgb(251, 245, 226)'&&parchmentOnly.before.dialog==='rgb(255, 250, 240)'&&
+         parchmentOnly.gradient==='none'&&
+         parchmentOnly.forced.body===parchmentOnly.before.body&&parchmentOnly.forced.side===parchmentOnly.before.side&&
+         parchmentOnly.forced.card===parchmentOnly.before.card&&parchmentOnly.forced.reader===parchmentOnly.before.reader))
+      throw new Error('single Parchment look regression: '+JSON.stringify(parchmentOnly));
 
     // Roast #153: the two inlined AD reference pages must actually fire
     // their iframe load events and render non-empty documents — the
@@ -580,14 +484,10 @@ async function main(){
       const record=(name,pass,detail='')=>{(pass?ok:fail).push({name,detail})};
       const click=id=>{const el=document.getElementById(id);if(!el)return false;el.click();return true};
 
-      // Theme toggle must actually change the reference theme and be reversible.
-      // R1 #648: the toggle flips dataset.theme now, not a darkRef class.
+      // Single Parchment look: no theme toggle exists and the look is pinned.
       window.switchView('referenceView',{history:false});
       await window.OSCP_REFERENCE?.start?.();
-      const themeBefore=document.documentElement.dataset.theme;
-      click('themeBtn');const themeAfter=document.documentElement.dataset.theme;
-      click('themeBtn');const themeRestored=document.documentElement.dataset.theme===themeBefore;
-      record('theme toggle',themeAfter!==themeBefore&&themeRestored,JSON.stringify({themeBefore,themeAfter,themeRestored}));
+      record('single parchment look',document.documentElement.dataset.theme==='parchment'&&!document.getElementById('themeBtn')&&typeof window.OSCP_THEME==='undefined',document.documentElement.dataset.theme);
 
       // Evidence rotation timer removed 13 Dec 2026 dead-weight batch.
 
@@ -884,13 +784,9 @@ async function main(){
       throw new Error('print media did not hide chrome / keep reference visible: '+JSON.stringify(printState));
     if(!(printState.preDisplay!=='none'&&printState.preWidth>0))
       throw new Error('print media hid the reference <pre> (code must print): '+JSON.stringify(printState));
-    // Print colour is theme-dependent by design: the vintage rule prints parchment as
-    // #111 and the paper-dusk rule prints paper/dusk as black; the generic comfort
-    // #172127 rule only wins when no theme-scoped print rule matches. Expect the
-    // active theme's value, not a single hard-coded colour.
-    const printExpected={parchment:'rgb(17, 17, 17)',paper:'rgb(0, 0, 0)',dusk:'rgb(0, 0, 0)'}[printState.theme]||'rgb(23, 33, 39)';
-    if(printState.refColor!==printExpected)
-      throw new Error('print reference colour is '+printState.refColor+', expected '+printExpected+' for theme '+printState.theme);
+    // Print colour: the Parchment print rule prints #111.
+    if(printState.theme!=='parchment'||printState.refColor!=='rgb(17, 17, 17)')
+      throw new Error('print reference colour is '+printState.refColor+' for theme '+printState.theme+', expected rgb(17, 17, 17) parchment');
     await evalValue("(()=>{window.switchView('simpleExamView',{history:false});return true})()");
 
     // Roast #898: printing from inside an open dialog must print the

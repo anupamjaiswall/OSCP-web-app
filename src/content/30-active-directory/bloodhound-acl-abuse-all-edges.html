@@ -175,22 +175,6 @@ html[data-app-theme="parchment"]{
  --computer:#9a5435;--computer-dim:#f2e3d8;--domain:#77520e;--domain-dim:#eee3c2;
  --ou:#526831;--ou-dim:#ece7cc;--gpo:#925276;--gpo-dim:#f1e3ed;--direct:#287c83;--direct-dim:#e1ece8;
 }
-html[data-app-theme="paper"]{
- color-scheme:light;--bg:#edf2f7;--panel:#fff;--panel2:#f1f5f9;--code-bg:#f0f4f8;
- --text:#233448;--muted:#596b7d;--border:#cbd7e3;--accent-line:#cbd7e3;
- --green:#346f51;--red:#a2454e;--step:#287c91;--fallback:#865a18;--yellow:#865a18;
- --user:#205b91;--user-dim:#e6eef7;--group:#7052a0;--group-dim:#f0ebf7;
- --computer:#9a563a;--computer-dim:#f6ece6;--domain:#8a5a14;--domain-dim:#f5efdf;
- --ou:#346f51;--ou-dim:#e4f0e9;--gpo:#96527b;--gpo-dim:#f5eaf1;--direct:#287c83;--direct-dim:#e5f1f5;
-}
-html[data-app-theme="dusk"]{
- color-scheme:dark;--bg:#000000;--panel:#0c0d10;--panel2:#14161b;--code-bg:#060708;
- --text:#d6d8db;--muted:#a8adb4;--border:#2e3138;--accent-line:#2e3138;
- --green:#8fbf7f;--red:#d98a90;--step:#9fd8e2;--fallback:#d6a85a;--yellow:#d6c36a;
- --user:#91b6e8;--user-dim:#0d141d;--group:#bca6e5;--group-dim:#120f18;
- --computer:#e3a184;--computer-dim:#17100c;--domain:#d6bd78;--domain-dim:#141109;
- --ou:#8fbf7f;--ou-dim:#0d140e;--gpo:#d99ac0;--gpo-dim:#150e13;--direct:#79bdc6;--direct-dim:#0a1114;
-}
 html[data-app-theme] body{background:var(--bg)!important;color:var(--text)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
 html[data-app-theme] body{display:block!important;width:100%!important;min-width:0!important}
 html[data-app-theme] .wrap{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:24px clamp(16px,2.2vw,34px) 64px!important}
@@ -210,17 +194,8 @@ html[data-app-theme] .gen .copy{background:var(--panel2)!important;color:var(--t
 html[data-app-theme] .callout.tip,html[data-app-theme] .whatsnext{background:var(--panel2)!important;border-color:var(--border)!important}
 html[data-app-theme] .callout.warn{background:var(--panel2)!important;border-color:var(--border)!important}
 html[data-app-theme] .objsec{border-top-color:var(--accent)!important}
-html[data-app-theme="dusk"] pre .c{color:#9aa0a8}
 html[data-app-theme] .wrap{box-sizing:border-box}
 @media(max-width:700px){html[data-app-theme] .wrap{padding:18px 12px 48px}}
-/* Calm premium finish (16 Dec 2026): panels a shade above OLED black,
-   hairline borders, solid headings — matches the app dusk theme. */
-html[data-app-theme="dusk"] :is(.tabbtn,.edge,.stepgroup,.callout,.cfg,.objsec,.whatsnext,.outcome,.pill,nav.toc,header.doc){
- background-image:linear-gradient(180deg,#101216,#0b0c0f)!important;border-radius:12px;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.45)!important}
-html[data-app-theme="dusk"] th{background-image:none!important;background-color:#14161b!important}
-html[data-app-theme="dusk"] :is(.tabbtn.active,.gen .copy){background-image:none!important;background-color:rgba(143,184,232,.16)!important;border-radius:9px}
-html[data-app-theme="dusk"] h1{color:#f0f2f5;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -1825,23 +1800,8 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 <!-- sinogear -->
 
 <script>
-/* Sync this locally embedded reference with the parent OSCP appearance selector. */
-(function(){
-  function syncTheme(){
-    try {
-      var theme = parent.document.documentElement.getAttribute('data-theme') || 'parchment';
-      document.documentElement.setAttribute('data-app-theme', theme);
-    } catch(e) {
-      document.documentElement.setAttribute('data-app-theme', 'parchment');
-    }
-  }
-  syncTheme();
-  try {
-    new MutationObserver(syncTheme).observe(parent.document.documentElement, {
-      attributes:true, attributeFilter:['data-theme']
-    });
-  } catch(e) {}
-})();
+/* Single warm Parchment look (19 Dec 2026): pin this embedded reference. */
+(function(){document.documentElement.setAttribute('data-app-theme','parchment');})();
 </script>
 </body>
 </html>

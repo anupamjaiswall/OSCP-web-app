@@ -48,7 +48,7 @@ const current={
   maxTotalCssBytes:cssFiles.reduce((n,f)=>n+Buffer.byteLength(read(f)),0),
   maxTemplateBytes:Buffer.byteLength(template),
   maxReferencePayloadBytes:manifest.files.reduce((n,f)=>n+Buffer.byteLength(read('src/content/'+f)),0),
-  maxThemeBytes:['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0), // R2 #716 (2 Dec 2026): comfort split counts both files
+  maxThemeBytes:['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/parchment-system.css','src/styles/themes/parchment-palette.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0), // R2 #716 (2 Dec 2026): comfort split counts both files
   maxBaseCssBytes:Buffer.byteLength(read('src/styles/base.css')),
   maxBaseLayersCssBytes:Buffer.byteLength(read('src/styles/base-layers.css')), // R2 #717 (2 Dec 2026): base split, per-file ratchet for the layers file
   maxViewCount:(template.match(/class="view(?:\s|")/g)||[]).length, // 50 views: simpleExamView is class="view active"

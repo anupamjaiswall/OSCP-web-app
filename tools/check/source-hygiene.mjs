@@ -192,7 +192,27 @@ const allowCrossFile=new Set([
 // like any other. Add a selector here with a reason if a genuine
 // theme-layer repeat is ever needed; do not restore the blanket rule.
 const themeOverrideAllowlist=new Set([
-  // (empty — see the comment above)
+  // 19 Dec 2026 single Parchment look: these selectors used to be spelled
+  // html:is([data-theme="parchment"],[data-theme="paper"]) in the comfort /
+  // system layers, distinct from the palette's html[data-theme="parchment"].
+  // With Paper gone both spellings collapsed to one selector; each pair is
+  // an intentional layered override (later file wins per property).
+  'html[data-theme="parchment"] #referenceView .refReaderToolbar h1',
+  'html[data-theme="parchment"] .brand',
+  'html[data-theme="parchment"] .btn.bad',
+  'html[data-theme="parchment"] .btn.good',
+  'html[data-theme="parchment"] .btn.primary',
+  'html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3)',
+  'html[data-theme="parchment"] .paletteItem',
+  'html[data-theme="parchment"] .top',
+  'html[data-theme="parchment"] .v34NextRank',
+  'html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover',
+  'html[data-theme="parchment"] :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog,#readabilityPanel)',
+  'html[data-theme="parchment"] :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div)',
+  'html[data-theme="parchment"] :is(.paletteItem:hover,.paletteItem.active,.indexCard:hover,.indexCard:focus-visible)',
+  'html[data-theme="parchment"] :is(button,a,input,select,textarea,summary):focus-visible',
+  'html[data-theme="parchment"] :is(input,select,textarea,.searchbar input):focus',
+  'html[data-theme="parchment"] body',
 ]);
 for(const f of cssFiles){
   const rules=cssRules(f);
@@ -257,7 +277,7 @@ for(const f of ['import-safety-smoke','reference-find-smoke','reliability-smoke'
   if(longest>1400)throw new Error('Smoke file '+f+'.mjs has a line of '+longest+' chars (>1400); reflow it to one statement per line (roast #587)');
 }
 // Roast #649: !important is a downward-only ratchet. Counted 2 Dec 2026:
-// 37 across the bundle (comfort 12, base 6, paper-dusk 5, readability 5,
+// 37 across the bundle (comfort 12, base 6, parchment-system 5, readability 5,
 // vintage 3, command-layer 2, exam-integration 1, runtime-diagnostics 1,
 // exam-navigator 1, scratch 1, reference-reader 0) — down from 49 at the
 // 29 Nov 2026 roast count and 46 on 1 Dec 2026: the 9 reference-reader
@@ -275,11 +295,11 @@ const importantByFile=cssFiles.map(f=>[f,(read(f).replace(/\/\*[\s\S]*?\*\//g,''
 const importantCount=importantByFile.reduce((n,[,c])=>n+c,0);
 if(importantCount>37)throw new Error('!important count grew above the ratchet ceiling: '+importantCount+' > 37 (per file: '+importantByFile.filter(([,c])=>c).map(([f,c])=>f+'='+c).join(', ')+'); remove an !important or record an owner decision');
 // Roast #656: :root ownership. Colour variables live ONLY in base.css
-// (dark defaults) and the theme files (paper-dusk, vintage-coverage;
+// (Parchment defaults) and the theme files (parchment-system, parchment-palette;
 // comfort.css carries no variable block). Reading variables (--exam*)
 // live ONLY in readability.css. A :root block anywhere else is a second
 // source of truth for the theme.
-const colourVarOwners=new Set(['src/styles/base.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css']);
+const colourVarOwners=new Set(['src/styles/base.css','src/styles/themes/parchment-system.css','src/styles/themes/parchment-palette.css']);
 for(const f of cssFiles){
   const src=read(f).replace(/\/\*[\s\S]*?\*\//g,'');
   if(!/:root\s*\{/.test(src))continue;
@@ -312,8 +332,8 @@ for(const v of definedVars)if(!referencedVars.has(v)&&!varSpares.has(v))throw ne
 //   - the 55 reference-comfort.css selectors below (roast #641): the
 //     intentional whole-shell override layer — later rules refine earlier
 //     ones by design, now named one by one instead of exempting the file.
-//   - the five vintage-coverage.css parchment pairs below: the moved
-//     paper-dusk rules (roast #647) that still contribute properties the
+//   - the five parchment-palette.css parchment pairs below: the moved
+//     parchment-system rules (roast #647) that still contribute properties the
 //     later vintage rule does not set (e.g. .top color/border-bottom).
 //     The seven fully-shadowed pairs were deleted, not allowlisted.
 const sameFileAllowlist=new Set([
@@ -341,49 +361,37 @@ const sameFileAllowlist=new Set([
   '#referenceView .reference h2',
   '#referenceView .refReaderLink.active',
   '#referenceView .refReaderLink:hover,#referenceView .refReaderLink:focus-visible',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot details',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot summary',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot details[open]>summary',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot a',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot blockquote',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot table thead th',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot tbody tr:nth-child(even)',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot tbody tr:hover',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot h2',
   '#referenceView .refExamQuickstart',
   '#referenceView .refExamQuickstart h3',
   '#referenceView .refExamQuickstart .quickLinks a',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot .refExamQuickstart',
-  'html[data-theme="dusk"] #referenceView .reference#referenceRoot .refExamQuickstart h3',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) body',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .top',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .side',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn:hover',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn.active',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .main',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) :is(.card,.result,.target,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec)',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .main :is(.hero h1,.card h2,.card h3)',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) :is(.btn,.quick,.opsTab,.signal):hover',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .btn.primary',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,select,textarea,.searchbar input,#refReaderFilter)',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) :is(input,select,textarea,.searchbar input):focus',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .progress,html:is([data-theme="parchment"],[data-theme="paper"]) .scoreBar',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) :is(.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell)',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) pre',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) .copybtn',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocWrap',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink.active',
+  'html[data-theme="parchment"] body',
+  'html[data-theme="parchment"] .top',
+  'html[data-theme="parchment"] .side',
+  'html[data-theme="parchment"] .navbtn:hover',
+  'html[data-theme="parchment"] .navbtn.active',
+  'html[data-theme="parchment"] .main',
+  'html[data-theme="parchment"] :is(.card,.result,.target,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec)',
+  'html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3)',
+  'html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover',
+  'html[data-theme="parchment"] .btn.primary',
+  'html[data-theme="parchment"] :is(input,select,textarea,.searchbar input,#refReaderFilter)',
+  'html[data-theme="parchment"] :is(input,select,textarea,.searchbar input):focus',
+  'html[data-theme="parchment"] .progress,html[data-theme="parchment"] .scoreBar',
+  'html[data-theme="parchment"] :is(.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell)',
+  'html[data-theme="parchment"] pre',
+  'html[data-theme="parchment"] .copybtn',
+  'html[data-theme="parchment"] #referenceView .refReaderTocWrap',
+  'html[data-theme="parchment"] #referenceView .refReaderLink.active',
   // R2 #648 (2 Dec 2026): intentional layered repeat — the V34.68 rule (bg #d9ebe0) and the V34.73 override (bg #cee0e1) share this selector; the old file escaped the gate only because the two spellings differed by comma spacing (`,body` vs `,\nbody`).
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink:hover,html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink:focus-visible',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderQuick .btn',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #refFindBar',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference pre',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference details',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference table thead th',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference tbody tr:nth-child(even)',
-  'html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference tbody tr:hover',
+  'html[data-theme="parchment"] #referenceView .refReaderLink:hover,html[data-theme="parchment"] #referenceView .refReaderLink:focus-visible',
+  'html[data-theme="parchment"] #referenceView .refReaderQuick .btn',
+  'html[data-theme="parchment"] #refFindBar',
+  'html[data-theme="parchment"] #referenceView .reference pre',
+  'html[data-theme="parchment"] #referenceView .reference',
+  'html[data-theme="parchment"] #referenceView .reference details',
+  'html[data-theme="parchment"] #referenceView .reference table thead th',
+  'html[data-theme="parchment"] #referenceView .reference tbody tr:nth-child(even)',
+  'html[data-theme="parchment"] #referenceView .reference tbody tr:hover',
 ]);
 function cssContexts(file){
   const src=read(file).replace(/\/\*[\s\S]*?\*\//g,'');

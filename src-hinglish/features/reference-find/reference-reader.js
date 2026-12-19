@@ -8,57 +8,14 @@
  const mode=$('refReaderFullscreen'),close=$('refReaderExit'),toggle=$('refReaderTocToggle'),filter=$('refReaderFilter');
  let built=false,native=false,entries=[],active='',allGroups=[];
  const store='oscp:reference-reader:v1';
- const themeStorage='oscp:reference-theme:v1';
- const themeControl=$('refReaderTheme');
- const topThemeControl=$('themeBtn');
- const themePicker=$('themePicker');
- const sideThemePicker=$('themePickerSidebar');
- const topThemePicker=$('themePickerTop');
- let theme='parchment';
- let lastDayTheme='parchment'; /* Night toggle must return to the day theme the user had (parchment or paper). It used to hardcode 'paper', so a parchment user who toggled Dark on and off silently lost parchment — and the stored theme flipped to 'day'. Found by the browser smoke (Dec 2026): the print check saw paper-black after the audit's theme toggle. */
- function syncTheme(){
-   const night=theme==='dusk';
-   // R1 #648 (2 Dec 2026): ONE theme mechanism — html[data-theme]
-   // (parchment/paper/dusk). The old body.themeLight / #referenceRoot.darkRef
-   // toggling is gone: no CSS keys off either class any more (Worker 1
-   // unified comfort.css to html[data-theme], CDP-verified in all 3 themes
-   // screen+print), so toggling them was vestigial. `theme` is the source
-   // of truth; night is derived from it, never from a class.
-   document.documentElement.dataset.theme=theme;
-   document.documentElement.style.colorScheme=night?'dark':'light';
-   if(themePicker)themePicker.value=theme;
-   if(sideThemePicker)sideThemePicker.value=theme;
-   if(topThemePicker)topThemePicker.value=theme; /* visible top-bar control must never disagree with the active theme */
-   if(themeControl){
-     themeControl.textContent=night?'☀ Halki (light) theme':'☾ Gehri (dark) theme';
-     themeControl.setAttribute('aria-pressed',String(night));
-     themeControl.title=night?'Poori app ko halki theme par karo':'Poori app ko gehri theme par karo';
-   }
-   if(topThemeControl){
-     topThemeControl.textContent=night?'☀ Halki':'☾ Gehri';
-     topThemeControl.setAttribute('aria-pressed',String(night));
-     topThemeControl.setAttribute('aria-label',night?'Poori app ko halki theme par karo':'Poori app ko gehri theme par karo');
-     topThemeControl.title=night?'Poori app ko halki theme par karo':'Poori app ko gehri theme par karo';
-   }
-   try{localStorage.setItem(themeStorage,theme==='dusk'?'night':theme==='paper'?'day':'parchment')}catch(_){}
- }
- function setTheme(next){
-   theme=next==='parchment'?'parchment':next==='dusk'?'dusk':'paper';
-   if(theme!=='dusk')lastDayTheme=theme;
-   syncTheme();
- }
- function setNight(night){setTheme(night?'dusk':lastDayTheme)}
- try{
-   const saved=localStorage.getItem(themeStorage);
-   theme=saved==='parchment'?'parchment':saved==='day'?'paper':saved==='night'?'dusk':('parchment');
- }catch(_){theme=window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dusk':'paper'}
- lastDayTheme=theme==='dusk'?'parchment':theme; /* A stored night theme has no remembered day theme; default to parchment. */
- themeControl?.addEventListener('click',()=>setNight(theme!=='dusk'));
- if(topThemeControl)topThemeControl.onclick=()=>setNight(theme!=='dusk');
- themePicker?.addEventListener('change',()=>setTheme(themePicker.value));
- sideThemePicker?.addEventListener('change',()=>setTheme(sideThemePicker.value));
- window.OSCP_THEME={setNight,setTheme,toggle:()=>setNight(theme!=='dusk')};
- syncTheme();
+ /* 19 Dec 2026 (user: only the warm Parchment paper look, no 3 modes):
+    single theme. Pin parchment, drop any stale saved Paper/Dusk value
+    (including one restored from an old session backup) and expose no
+    switcher API. The pre-paint script in template.html does the same
+    before first paint, so there is no flash of another theme. */
+ document.documentElement.dataset.theme='parchment';
+ document.documentElement.style.colorScheme='light';
+ try{localStorage.removeItem('oscp:reference-theme:v1')}catch(_){}
  function isActive(){return view.classList.contains('active')}
  function setToc(open){
    view.classList.toggle('refTocOpen',!!open);

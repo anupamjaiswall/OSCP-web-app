@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'self'; form-action 'none'; base-uri 'none'">
-<script>try{var __t=localStorage.getItem("oscp:reference-theme:v1");document.documentElement.dataset.theme=__t==="night"?"dusk":__t==="day"?"paper":"parchment";document.documentElement.style.colorScheme=__t==="night"?"dark":"light"}catch(e){document.documentElement.dataset.theme="parchment"}</script>
+<script>document.documentElement.dataset.theme="parchment";document.documentElement.style.colorScheme="light";try{localStorage.removeItem("oscp:reference-theme:v1")}catch(e){}</script>
 <title>OSCP Exam-Only Operating System</title>
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#f1e7cb">
 <meta name="application-name" content="OSCP Exam OS">
 <meta name="description" content="Offline-first OSCP exam methodology, faisla lene me madad, evidence tracking aur service routing.">
 <meta name="oscp-build-version" content="__OSCP_VERSION__">
@@ -34,8 +34,8 @@
 <style id="referenceReaderStyles">/* @inject:style:features/reference-find/reference-reader.css */</style>
 <style id="comfortableThemeStyles">/* @inject:style:features/reference-find/reference-comfort.css *//* @inject:style:features/reference-find/reference-comfort-light.css */</style>
 <style id="v23ReadabilityStyles">/* @inject:style:features/readability/readability.css */</style>
-<style id="paperDuskDesignSystem">/* @inject:style:styles/themes/paper-dusk.css */</style>
-<style id="vintageCoverageStyles">/* @inject:style:styles/themes/vintage-coverage.css */</style>
+<style id="parchmentDesignSystem">/* @inject:style:styles/themes/parchment-system.css */</style>
+<style id="parchmentPaletteStyles">/* @inject:style:styles/themes/parchment-palette.css */</style>
 <style id="oscpUxFixes">
 /* Roast UX fixes (#20/#22/#53/#84/#184/#185/#193): banners, mirrors, chips, narrow screens.
    Round 2 #666 (1 Dec 2026): the 900px sidebar rule used to live here — base.css #803 deleted the old
@@ -194,20 +194,16 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <button class="btn modeToggle topMetaBtn" id="advancedToggleMenu" type="button" aria-pressed="false" title="Saare views dikhao — sidebar menu wala hi toggle hai">Saare views dikhao</button>
   <a class="btn topMetaBtn topLangToggle" href="index.html" title="English version kholo (offline ke liye dono files ek hi folder me rakho)" aria-label="English version kholo"><span aria-hidden="true">EN</span> English</a>
   <div class="badge topMetaBadge"><span class="badgeVer" title="Build V34 — app build version, src/data/build.json se">__OSCP_VERSION_LABEL__</span><span class="badgeText"> · EXAM ONLY · OFFLINE · NO AI</span></div>
-  <label class="topThemeControl topMetaControl" title="Theme — ek control, ek saved value, poori app"><span class="topThemeLabel" aria-hidden="true">Theme</span> <select id="themePickerTop" aria-label="Website theme chuno"><option value="parchment">Parchment</option><option value="paper">Light</option><option value="dusk">Dark</option></select></label>
   <button class="btn topMetaBtn" id="readabilityBtn" type="button" title="Reading controls (Alt+Z se Focus on/off)" aria-label="Reading controls" aria-haspopup="dialog" aria-expanded="false">Aa Padho</button>
   <button class="btn topMetaBtn topIconBtn" id="examHelpBtn" type="button" title="Exam navigation help (?)" aria-label="Exam navigation help" aria-haspopup="dialog">?</button>
  </div>
 </div>
-<button id="themeBtn" type="button" hidden aria-hidden="true" tabindex="-1">Theme compatibility</button>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toastIcon" aria-hidden="true"></span><span class="toastText"></span><button class="btn toastAction" id="toastAction" type="button" hidden>Abhi export karo</button><button class="btn toastDismiss" id="toastDismiss" type="button" hidden aria-label="Notification hatao" title="Hatao">×</button></div>
 <div id="oscpStorageBanner" role="alert" hidden><span data-oscp-storage-text></span><button class="btn" type="button" data-switchview="sessionView">Session backup kholo →</button><button class="btn" type="button" data-oscp-storage-dismiss>Hatao</button></div>
 <div id="oscpCorruptPanel" hidden></div>
 <div id="stuckExpiredBanner" role="alert" hidden><span id="stuckExpiredBannerText"></span><button class="btn" type="button" id="stuckExpiredAcknowledge">Samajh gaya</button><button class="btn" type="button" data-click="examStuckBtn">Stuck reset kholo →</button></div>
 <div class="layout">
 <nav class="side" id="nav">
-  <!-- Retained hidden (#194): sidebar theme-sync target for the reference reader; never shown. Visible control is #themePickerTop. -->
-  <div class="sideThemeControl" hidden><label for="themePickerSidebar">Dikhawat (Appearance)</label><select id="themePickerSidebar" aria-label="Website theme chuno"><option value="parchment">Parchment</option><option value="paper">Light</option><option value="dusk">Dark</option></select></div>
   <div class="navSectionLabel" data-phase="0">Phase 0 · Setup</div>
   <button class="navbtn active" data-view="simpleExamView" type="button" title="Start"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/></svg></span><span class="navLabel">Start</span></button>
   <button class="navbtn" data-view="methodologyView" type="button" title="Methodology"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span class="navLabel">Methodology</span></button>
@@ -854,7 +850,6 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
  <div class="row">
   <button class="btn refReaderTocToggle" id="refReaderTocToggle" type="button" aria-expanded="false" aria-controls="refReaderTocWrap">☰ Sections</button>
   <button class="btn primary" id="refReaderFullscreen" type="button" aria-pressed="false">⛶ Full screen</button>
-  <button class="btn" id="refReaderTheme" type="button" hidden aria-hidden="true" tabindex="-1" aria-pressed="false" title="Daytime/nighttime reference colours switch karo">☾ Night notes</button>
   <button class="btn" id="refReaderExit" type="button">App par wapas jao</button>
  </div>
 </div>
@@ -916,13 +911,13 @@ Metasploit restricted functionality: one selected target; no Metasploit pivoting
 Re-check official OffSec rules immediately before exam day.</pre></div></section>
 
 <section id="bloodhoundAclView" class="view">
- <div class="hero"><div><h1>BloodHound ACL Abuse — Har Edge</h1><div class="muted">Integrated reference styling OSCP appearance selector follow karti hai; commands aur controls preserve hain. Upar se khulta hai — section par jump karne ke liye page ke apne contents use karo.</div></div></div>
+ <div class="hero"><div><h1>BloodHound ACL Abuse — Har Edge</h1><div class="muted">Integrated reference styling app ke warm Parchment look se match karti hai; commands aur controls preserve hain. Upar se khulta hai — section par jump karne ke liye page ke apne contents use karo.</div></div></div>
  <div id="adRefMissingBloodhound" class="legacyBanner" hidden><b>Reference load nahi hua.</b> BloodHound ACL reference is file me inlined hai — agar blank hai, to file reload karo.</div>
  <div class="row" style="margin-bottom:8px"><button class="btn" id="bloodhoundFullscreen" type="button">⛶ Full screen kholo</button></div>
  <iframe title="BloodHound ACL Abuse reference" srcdoc='<!-- @inject:ad-srcdoc-bloodhound -->' loading="lazy" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" style="display:block;width:100%;height:min(78vh,calc(100vh - 220px));min-height:420px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
 </section>
 <section id="adCommandsQuickRefView" class="view">
- <div class="hero"><div><h1>Active Directory Commands — Quick Reference</h1><div class="muted">Integrated reference styling OSCP appearance selector follow karti hai; commands aur controls preserve hain. Upar se khulta hai — section par jump karne ke liye page ke apne contents use karo.</div></div></div>
+ <div class="hero"><div><h1>Active Directory Commands — Quick Reference</h1><div class="muted">Integrated reference styling app ke warm Parchment look se match karti hai; commands aur controls preserve hain. Upar se khulta hai — section par jump karne ke liye page ke apne contents use karo.</div></div></div>
  <div id="adRefMissingAdCommands" class="legacyBanner" hidden><b>Reference load nahi hua.</b> AD Commands reference is file me inlined hai — agar blank hai, to file reload karo.</div>
  <div class="row" style="margin-bottom:8px"><button class="btn" id="adCommandsFullscreen" type="button">⛶ Full screen kholo</button></div>
  <iframe title="Active Directory commands quick reference" srcdoc='<!-- @inject:ad-srcdoc-adcommands -->' loading="lazy" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" style="display:block;width:100%;height:min(78vh,calc(100vh - 220px));min-height:420px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
