@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'self'; form-action 'none'; base-uri 'none'">
-<script>document.documentElement.dataset.theme="parchment";document.documentElement.style.colorScheme="light";try{localStorage.removeItem("oscp:reference-theme:v1");if(localStorage.getItem("oscp:nav-minimised:v1")==="1")document.documentElement.dataset.navMinimised="1";if(localStorage.getItem("oscp:ref-toolbar-minimised:v1")==="1")document.documentElement.dataset.refToolbarMinimised="1"}catch(e){}</script>
+<script>document.documentElement.dataset.theme="parchment";document.documentElement.style.colorScheme="light";try{localStorage.removeItem("oscp:reference-theme:v1");if(localStorage.getItem("oscp:nav-minimised:v1")==="1")document.documentElement.dataset.navMinimised="1";if(localStorage.getItem("oscp:ref-toolbar-minimised:v1")==="1")document.documentElement.dataset.refToolbarMinimised="1";if(localStorage.getItem("oscp:ref-index-minimised:v1")==="1")document.documentElement.dataset.refIndexMinimised="1";if(localStorage.getItem("oscp:ref-find-minimised:v1")==="1")document.documentElement.dataset.refFindMinimised="1"}catch(e){}</script>
 <title>OSCP Exam-Only Operating System</title>
 <meta name="theme-color" content="#f8efd3">
 <meta name="application-name" content="OSCP Exam OS">
@@ -856,7 +856,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 </div>
 <div class="refReaderCanvas">
  <aside class="refReaderTocWrap" id="refReaderTocWrap" aria-label="Full reference left navigation">
-  <div class="refReaderTocHeader">Reference index <span id="refReaderCount">Load ho raha hai…</span></div>
+  <div class="refReaderTocHeader"><span class="refReaderTocTitle">Reference index</span><button class="btn" id="refReaderIndexToggle" type="button" aria-expanded="true" aria-controls="refReaderTocWrap" aria-label="Reference index chhota karo" title="Left reference index chhota karo">− Chhota karo</button><span id="refReaderCount">Load ho raha hai…</span></div>
   <div class="row"><input id="refReaderFilter" type="search" autocomplete="off" aria-label="Reference sections filter karo" placeholder="Sections filter karo: tmux, AD, nmap…" style="flex:1"><button class="btn" id="refReaderClear" type="button" aria-label="Index filter saaf karo">×</button></div>
   <div class="row" style="margin:6px 0"><button class="btn" id="collapseDetails" type="button" style="flex:1">Sab collapse karo</button><button class="btn" id="expandDetails" type="button" style="flex:1">Sab expand karo</button></div>
   <div class="refReaderQuick"><button class="btn" id="refReaderStart" type="button">Yahan se shuru karo</button><button class="btn" id="refReaderPre" type="button">Setup</button><button class="btn" id="refReaderDuring" type="button">Exam ke dauraan</button></div>

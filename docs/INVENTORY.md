@@ -6,15 +6,15 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,546,853 bytes (SHA-256 `39652a70248e252ad4bd312b117ac5fbd5550fd6f29583b49b3fa42e8f4ab1d9`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 153,147); hard limit 3,000,000 bytes (headroom 453,147). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,546,853 bytes.
+- Built artifact: 2,551,721 bytes (SHA-256 `1ceb9c044fb23a8a73f9264d7cb9f9ce942932d787fedb8a89e2c90bcdbdd224`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 148,279); hard limit 3,000,000 bytes (headroom 448,279). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,551,721 bytes.
 
 ## Load order — single source (roast #573)
 
 - 34 scripts in `src/data/load-order.json` (late tail: last 4, derived from the template markers — see roast #743); 19 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 917,585 bytes (cap 917,585); core-app.js 304,428 bytes (cap 304,428); template 168,041 bytes (cap 168,041); reference payload 679,358 bytes (cap 679,358).
+- Total load-order JS: 920,302 bytes (cap 920,302); core-app.js 304,428 bytes (cap 304,428); template 168,524 bytes (cap 168,524); reference payload 679,358 bytes (cap 679,358).
 
 ### Scripts (load order, bytes)
 
@@ -47,8 +47,8 @@
 - `features/diagnostics/exam-integration.js` — 27,132
 - `features/reference-find/reference-hydrator.js` — 4,135
 - `features/recovery/recovery-status.js` — 21,961
-- `features/reference-find/reference-reader.js` — 8,206
-- `features/reference-find/reference-find.js` — 11,403
+- `features/reference-find/reference-reader.js` — 9,346
+- `features/reference-find/reference-find.js` — 12,980
 - `features/tooling/tooling-2026.js` — 21,552
 - `features/reliability-preflight/reliability-safety.js` — 19,682
 - `features/import-safety/import-safety.js` — 33,491
@@ -63,12 +63,12 @@
 - `src/features/service-router/service-router.css` — 2,411
 - `src/features/command-layer/method-tree.css` — 1,027
 - `src/features/bracket-links/bracket-links.css` — 689
-- `src/features/exam-navigator/exam-navigator.css` — 5,934
+- `src/features/exam-navigator/exam-navigator.css` — 6,542
 - `src/features/command-layer/command-layer.css` — 3,552
 - `src/features/scratch/scratch-architecture.css` — 6,231
 - `src/features/diagnostics/runtime-diagnostics.css` — 1,811
 - `src/features/diagnostics/exam-integration.css` — 5,704
-- `src/features/reference-find/reference-reader.css` — 6,620
+- `src/features/reference-find/reference-reader.css` — 9,006
 - `src/features/reference-find/reference-comfort.css` — 9,461
 - `src/features/reference-find/reference-comfort-light.css` — 18,006
 - `src/features/readability/readability.css` — 6,652
@@ -96,11 +96,11 @@
 
 ## CSS audit
 
-- Total CSS 222,352 bytes (cap 222,352, headroom 0); base.css 44,961 bytes + base-layers.css 42,688 bytes (caps 44,961 + 42,688, headroom 0); themes (comfort + paper-dusk + vintage) 86,952 bytes (cap 86,952, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 225,346 bytes (cap 225,346, headroom 0); base.css 44,961 bytes + base-layers.css 42,688 bytes (caps 44,961 + 42,688, headroom 0); themes (comfort + paper-dusk + vintage) 86,952 bytes (cap 86,952, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 31 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 7, `src/styles/base-layers.css` 3, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/parchment-system.css` 4, `src/styles/themes/parchment-palette.css` 2.
 - Theme mechanism (single warm Parchment look since 19 Dec 2026; Paper/Dusk modes and picker removed): html[data-theme="parchment"] pinned pre-paint and by reference-reader.js, stale saved values dropped; comfort.css uses `html[data-theme]` 161×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); parchment-system.css uses `data-theme` 310×; parchment-palette.css uses `data-theme` 126×.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.
-- 900px breakpoint (roast #660 / #704): 21 occurrences of `900px` across the CSS bundle (`src/styles/base.css` 8, `src/styles/base-layers.css` 4, `src/features/ad-tools/ad-username-generator.css` 1, `src/features/service-router/service-router.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-reader.css` 1, `src/features/reference-find/reference-comfort.css` 1, `src/features/readability/readability.css` 1, `src/styles/themes/parchment-system.css` 1, `src/styles/themes/parchment-palette.css` 1), plus 3 occurrences in `src/app/template.html` (1 rule + 2 in comments). Canonical rule: since 2 Dec 2026 (roast #660) the ≤900px sidebar rule lives in base.css (end of file), single-sourced there with the nav-button rules, CDP-verified at 899/900/901px; the template no longer carries it (base.css #803 deleted the old horizontal-strip sidebar rules).
+- 900px breakpoint (roast #660 / #704): 22 occurrences of `900px` across the CSS bundle (`src/styles/base.css` 8, `src/styles/base-layers.css` 4, `src/features/ad-tools/ad-username-generator.css` 1, `src/features/service-router/service-router.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-reader.css` 2, `src/features/reference-find/reference-comfort.css` 1, `src/features/readability/readability.css` 1, `src/styles/themes/parchment-system.css` 1, `src/styles/themes/parchment-palette.css` 1), plus 3 occurrences in `src/app/template.html` (1 rule + 2 in comments). Canonical rule: since 2 Dec 2026 (roast #660) the ≤900px sidebar rule lives in base.css (end of file), single-sourced there with the nav-button rules, CDP-verified at 899/900/901px; the template no longer carries it (base.css #803 deleted the old horizontal-strip sidebar rules).
 - base.css + base-layers.css `@media` blocks (roast #711 — consolidation post-exam): 30 blocks across 19 distinct conditions: `@media(max-width:900px){` ×8, `@media print{` ×1, `@media(max-width:980px){` ×2, `@media(max-width:850px){` ×1, `@media block). */
 #navMenuBtn{` ×1, `@media(min-width:901px){` ×1, `@media(prefers-reduced-motion:reduce){` ×2, `@media (max-width:1100px){` ×1, `@media (max-width:760px){` ×2, `@media (max-width:1500px){` ×1, `@media (max-width:900px){` ×1, `@media (max-width:640px){` ×1, `@media(max-height:700px){` ×2, `@media(max-width:520px){` ×1, `@media(max-width:950px){` ×1, `@media(max-width:560px){` ×1, `@media(max-width:1100px){` ×1, `@media(max-width:760px){` ×1, `@media(max-width:700px){` ×1.
 - base.css + base-layers.css top-level repeated selectors (roast #650): 0 — the premise (repeated .top/.main/.side blocks) is disproved by measurement; repeats live only inside different @media contexts, which is responsive design, not duplication.
