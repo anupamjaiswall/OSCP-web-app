@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'self'; form-action 'none'; base-uri 'none'">
-<script>document.documentElement.dataset.theme="parchment";document.documentElement.style.colorScheme="light";try{localStorage.removeItem("oscp:reference-theme:v1")}catch(e){}</script>
+<script>document.documentElement.dataset.theme="parchment";document.documentElement.style.colorScheme="light";try{localStorage.removeItem("oscp:reference-theme:v1");if(localStorage.getItem("oscp:nav-minimised:v1")==="1")document.documentElement.dataset.navMinimised="1";if(localStorage.getItem("oscp:ref-toolbar-minimised:v1")==="1")document.documentElement.dataset.refToolbarMinimised="1"}catch(e){}</script>
 <title>OSCP Exam-Only Operating System</title>
 <meta name="theme-color" content="#f8efd3">
 <meta name="application-name" content="OSCP Exam OS">
@@ -174,7 +174,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
 <div class="top">
  <div class="topGroup topGroupIdentity" role="group" aria-label="App">
   <button class="brand" type="button" data-switchview="simpleExamView" aria-label="OSCP Exam OS — go to Start" title="Start (Alt+1)"><span class="brandMark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><path d="M32 6 53 14v16c0 13.5-8.5 22.5-21 28C19.5 52.5 11 43.5 11 30V14z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="m22 24 8 8-8 8M36 41h9" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brandName">OSCP Exam OS</span></button>
-  <button class="btn topMenuBtn" id="navMenuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu — show navigation" title="Menu — show navigation"><span aria-hidden="true">☰</span> Menu</button>
+  <button class="btn topMenuBtn" id="navMenuBtn" type="button" aria-expanded="true" aria-controls="nav" aria-label="Menu — minimise sidebar" title="Menu — minimise sidebar"><span aria-hidden="true">☰</span> Menu</button>
  </div>
  <div class="topGroup topGroupTargetSearch" role="group" aria-label="Target and search">
   <button class="topTargetContext" id="topTargetContext" type="button" title="Open current target" aria-label="No active target — open Current target">No target</button>
@@ -845,9 +845,10 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 
 
 <section id="referenceView" class="view">
-<div class="refReaderToolbar noPrint">
+<div class="refReaderToolbar noPrint" id="refReaderToolbar">
  <div><h1>Full Reference</h1><div class="refReaderReaderHint">Offline notes · searchable left index · exam-first reading</div></div>
  <div class="row">
+  <button class="btn" id="refReaderToolbarToggle" type="button" aria-expanded="true" aria-controls="refReaderToolbar">− Minimise toolbar</button>
   <button class="btn refReaderTocToggle" id="refReaderTocToggle" type="button" aria-expanded="false" aria-controls="refReaderTocWrap">☰ Sections</button>
   <button class="btn primary" id="refReaderFullscreen" type="button" aria-pressed="false">⛶ Full screen</button>
   <button class="btn" id="refReaderExit" type="button">Exit to app</button>

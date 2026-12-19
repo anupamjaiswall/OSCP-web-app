@@ -407,12 +407,19 @@ button.auditIssue{display:block;width:100%;text-align:left;cursor:pointer;font:i
 /* R1 #660 (2 Dec 2026): sidebar collapse, single-sourced here — moved verbatim
    from template.html #oscpUxFixes (only .top{gap:6px} folded into the 900px
    block 0 .top rule above, same context, to keep one .top per @media block). */
+#navMenuBtn{display:inline-flex}
 @media(max-width:900px){
  .side{display:none}
  body.navOpen .side{display:block;position:fixed;left:0;top:105px;bottom:0;z-index:900;overflow:auto;width:min(320px,85vw);padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
- #navMenuBtn{display:inline-flex}
 }
-@media(min-width:901px){#navMenuBtn{display:none}}
+/* 19 Dec 2026 (user: hamburger to minimise side menus): at desktop widths
+   the same Menu button minimises the sidebar away and content expands;
+   preference persisted (html[data-nav-minimised], set pre-paint). The
+   <=900px overlay above is untouched. */
+@media(min-width:901px){
+ html[data-theme="parchment"][data-nav-minimised="1"] .layout{grid-template-columns:minmax(0,1fr)}
+ html[data-theme="parchment"][data-nav-minimised="1"] .side{display:none}
+}
 /* Reduced motion: base-layers.css already kills all transitions/animations
    and smooth scrolling universally; this block adds the transform kill for
    the press/overlay states defined in this file. */
