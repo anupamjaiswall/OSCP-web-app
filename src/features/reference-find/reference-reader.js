@@ -58,6 +58,32 @@
    if(/^ref-1[4-6]-/.test(anchor))return 5;
    return 6;
  }
+
+ /* 19 Dec 2026 reference phase: one visible format for every technique
+    section. The strip only labels what the section already contains;
+    a part the section does not have is flagged, never invented.
+    Labels live in data-label/CSS so search/find text stays clean. */
+ const FORMAT_PARTS=[['When to use',/when to use|use (this|when)|kab use/i],['Needs',/prerequisite|requires|you need|needs:|pehle kya chahiye|chahiye/i],['Command',null],['Expected output',/expected|output|you should see|look for|dikhega|dikhna/i],['If it fails',/if it fails|if .* fails|fallback|doesn.t work|na chale|kaam na kare/i]];
+ function annotateFormats(){
+   let done=0;
+   for(const d of root.querySelectorAll('details[id]')){
+     if(d.querySelector(':scope > .refFormatStrip'))continue;
+     if(!d.querySelector('pre'))continue;
+     const text=(d.textContent||'').toLowerCase();
+     const strip=document.createElement('div');strip.className='refFormatStrip';strip.setAttribute('role','list');strip.setAttribute('aria-label','Section format');
+     for(const [label,rx] of FORMAT_PARTS){
+       const present=rx?rx.test(text):true;
+       const chip=document.createElement('span');chip.className='refFormatChip'+(present?'':' missing');chip.setAttribute('role','listitem');
+       chip.dataset.label=present?label:label+' · missing';chip.title=chip.dataset.label;
+       strip.append(chip);
+     }
+     const sum=d.querySelector(':scope > summary');
+     if(sum)sum.after(strip);else d.prepend(strip);
+     done++;
+   }
+   window.OSCP_REF_FORMAT_SECTIONS=(window.OSCP_REF_FORMAT_SECTIONS||0)+done;
+   return done;
+ }
  function build(){
    if(!window.OSCP_REFERENCE_READY||!root.querySelector('h2[id]'))return false;
    toc.replaceChildren();entries=[];allGroups=[];
@@ -74,6 +100,7 @@
      group.append(btn);
      entries.push({anchor:node.id,group,button:btn,top:isHeading,text:(PHASES[phaseOf(node.id)]+' '+title).toLowerCase()});
    }
+   annotateFormats();
    built=!!entries.length;
    $('refReaderCount').textContent=entries.length+' sections';
    applyFilter();return built;

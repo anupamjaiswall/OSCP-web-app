@@ -14,11 +14,17 @@ function buildSearchItems(){
    while(cur&&!/^H[2-4]$/.test(cur.tagName||'')&&!cur.matches?.('details[id]')){context.push(cur);cur=cur.nextElementSibling}
   }
   const text=context.map(x=>x.textContent||'').join('\n').trim();
+  /* 19 Dec 2026 reference phase: result path (ancestor sections) + first
+     command preview, read from the same live DOM nodes. */
+  const pathParts=[];for(let p=node.parentElement;p&&p.id!=='referenceRoot';p=p.parentElement){if(p.tagName==='DETAILS'&&p.id){const s=p.querySelector(':scope > summary')?.textContent?.replace(/\s+/g,' ').trim();if(s)pathParts.unshift(s)}}
+  let firstCmd='';for(const c of context){const pre=c.matches?.('pre')?c:c.querySelector?.('pre');if(pre){firstCmd=(pre.textContent||'').split('\n').map(x=>x.trim()).find(x=>x&&!x.startsWith('#'))||'';if(firstCmd)break}}
   items.push({
    title:(summary?.textContent||node.textContent||node.id).trim(),
    anchor:node.id,
    tags:[...new Set([...text.matchAll(/\[[A-Z0-9:_.-]+\]/g)].map(x=>x[0]))],
    text,
+   path:pathParts.join(' › '),
+   cmd:firstCmd.slice(0,160),
    kind:'detail'
   });
  }
@@ -200,7 +206,7 @@ function substitute(raw){
  // or conceptual labels such as TARGET/DOMAIN in decision trees.
  /* R2-513: <IP> is prose, not a placeholder — the old list rewrote it inside
     explanatory text. $TARGET / TARGET_IP / <TARGET> still substitute. */
- const explicit=[[/\$TARGET\b|\bTARGET_IP\b|<TARGET>/g,m.TARGET],[/\$IP\b/g,m.TARGET],[/\$LHOST\b|<LHOST>/g,m.LHOST],[/\$LPORT\b|<LPORT>/g,m.LPORT],[/\$DOMAIN\b|<DOMAIN>/g,m.DOMAIN],[/\$DC_IP\b|<DC_IP>/g,m.DC_IP],[/\$DC\b|<DC>/g,m.DC],[/\$USERNAME\b|<USERNAME>/g,m.USERNAME]];
+ const explicit=[[/\$TARGET\b|\bTARGET_IP\b|<TARGET>/g,m.TARGET],[/\$IP\b/g,m.TARGET],[/\$LHOST\b|<LHOST>/g,m.LHOST],[/\$LPORT\b|<LPORT>/g,m.LPORT],[/\$DOMAIN\b|<DOMAIN>/g,m.DOMAIN],[/\$DC_IP\b|<DC_IP>/g,m.DC_IP],[/\$DC\b|<DC>/g,m.DC],[/\$USERNAME\b|<USERNAME>/g,m.USERNAME],[/\$USER\b/g,m.USERNAME],[/\$RHOST\b/g,m.TARGET]];
  for(const [re,v] of explicit)if(v)s=s.replace(re,v);
  // A few legacy snippets use bare placeholders as URL/UNC or payload values.
  // Replace only the value position so the surrounding command grammar stays intact.
@@ -227,15 +233,22 @@ function prepareCode(){
    const pre=blocks[i];if(!pre.isConnected)continue; /* detached by a re-render — skip */
    const code=pre.querySelector('code');if(!code)continue;
    if(!code.dataset.raw)code.dataset.raw=code.textContent;
-   code.textContent=substitute(code.dataset.raw);
-   if(!pre.querySelector('.copybtn')){const b=document.createElement('button');b.className='copybtn noPrint';b.textContent='Copy';b.onclick=async()=>{if(pre.dataset.copyPlain==='true'){const ok=await copyText(code.textContent);setCopyStatus(b,ok,'Configuration copied','Copy blocked by browser — select text manually');toast(ok?'Configuration copied':'Copy blocked by browser — select text manually');return}await guardedCopyText(sanitizeUnicode(code.textContent),'Reference snippet',null,{allowPlaceholders:true,statusEl:b})};pre.appendChild(b)}
+   renderRefCode(code);
+   if(!pre.querySelector('.copybtn')){const b=document.createElement('button');b.className='copybtn noPrint';b.textContent='Copy';b.onclick=async()=>{if(pre.dataset.copyPlain==='true'){const ok=await copyText(code.textContent);setCopyStatus(b,ok,'Configuration copied','Copy blocked by browser — select text manually');toast(ok?'Configuration copied':'Copy blocked by browser — select text manually');return}await guardedCopyText(sanitizeUnicode(code.textContent),'Reference snippet',null,{allowPlaceholders:true,statusEl:b})};pre.appendChild(b);const rb=document.createElement('button');rb.className='copybtn rawCopy noPrint';rb.textContent='Raw';rb.title='Copy the raw template, variables unfilled';rb.onclick=async()=>{const ok=await copyText(sanitizeUnicode(code.dataset.raw||''));setCopyStatus(rb,ok,'Raw template copied','Copy blocked by browser')};pre.appendChild(rb)}
   }
   window.OSCP_CODE_BLOCKS_DONE=i;
   if(i<blocks.length)setTimeout(pump,0);else{__prepareCodeQueued=false;window.OSCP_CODE_BLOCKS_READY=true;if(__prepareCodeDirty){__prepareCodeDirty=false;prepareCode()}}
  };
  setTimeout(pump,0);
 }
-function applyPlaceholders(){ $$('#referenceRoot pre code').forEach(code=>{if(code.dataset.raw)code.textContent=substitute(code.dataset.raw)});}
+/* 19 Dec 2026 reference phase: filled values shown in place; any
+   variable still unfilled is highlighted so a half-filled command is
+   never copied silently. Copy uses textContent (filled); Raw button
+   copies dataset.raw. $PASS/$PASSWORD are never filled (self-test:
+   reference substitution must not inject a password) — they stay
+   highlighted for manual entry. */
+function renderRefCode(code){const filled=substitute(code.dataset.raw||'');const parts=filled.split(/(\$(?:IP|TARGET|RHOST|LHOST|LPORT|DOMAIN|DC_IP|DC|USERNAME|USER|PASS|PASSWORD)\b)/g);code.replaceChildren(...parts.map(part=>{if(/^\$/.test(part)){const m=document.createElement('mark');m.className='unfilledVar';m.textContent=part;return m}return document.createTextNode(part)}))}
+function applyPlaceholders(){ $$('#referenceRoot pre code').forEach(code=>{if(code.dataset.raw)renderRefCode(code)});}
 
 function applySecretPersistence(want){persistSecrets=!!want;safeStoreSet(STORE+'persistSecrets',persistSecrets?'1':'0');saveTargets();if(typeof saveOps==='function')saveOps();return persistSecrets}
 $('#saveSettings').onclick=saveSettings;$('#persistSecrets').onchange=e=>{const want=!!e.target.checked;if(want&&!confirm('Persist secrets in this browser?\n\nThis stores target/credential secret fields as plaintext in localStorage on this profile. Prefer session-only secrets unless you explicitly accept that risk.')){e.target.checked=false;return}applySecretPersistence(want);toast(want?'Secret persistence enabled — plaintext localStorage risk accepted':'Secret persistence disabled — saved target and credential secret fields scrubbed')};
@@ -406,7 +419,7 @@ function toggleFavorite(anchor){favorites=favorites.includes(anchor)?favorites.f
    on zero results; no ranking score; same role/tabindex as show-more rows. */
 function renderSearch(q){q=q||'';let clean=String(q).trim();
  if(typeof syncSearchInputs==='function')syncSearchInputs(q);
- if(!clean||!normCore(clean)){$('#searchStats').textContent='Type a tag, port, error, privilege, tool, or clue.';$('#searchResults').replaceChildren();return}
+ if(!clean||!normCore(clean)){$('#searchStats').textContent='Type a tag, port, error, privilege, tool, or clue.';const rec=safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string').slice(0,8);$('#searchResults').replaceChildren();if(rec.length){const wrap=document.createElement('div');wrap.className='recentSearches';const lab=document.createElement('span');lab.className='tiny';lab.textContent='Recent searches:';wrap.append(lab);for(const r of rec){const b=document.createElement('button');b.className='chip click';b.type='button';b.dataset.recent=r;b.textContent=r;wrap.append(b)}$('#searchResults').append(wrap)}$$('[data-recent]').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.recent;renderSearch(b.dataset.recent)});return}
  if(!window.OSCP_REFERENCE_READY){ensureSearchItems();$('#searchStats').textContent='Preparing embedded reference for search…';const loading=document.createElement('div');loading.className='card muted';loading.textContent='Loading the offline methodology index once. Your query will run automatically when it is ready.';$('#searchResults').replaceChildren(loading);return}
  const _lim=window.OSCP_SEARCH_CORE?.SEARCH_RESULT_LIMIT||60;
  const _all=ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
@@ -415,13 +428,14 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
  const _long=clean.split(/\\s+/).filter(Boolean).length>8;
  /* #857: a tag that names exactly one section opens it directly. */
  const bindTags=()=>$$('[data-tag]').forEach(c=>c.onclick=()=>{const tag=c.dataset.tag;const hits=ensureSearchItems().filter(x=>(x.tags||[]).includes(tag));if(hits.length===1){openRef(hits[0].anchor);return}$('#globalSearch').value=tag;renderSearch(tag)});
+ if(_total&&clean.length>=2){try{const rec=[clean,...safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string'&&x!==clean)].slice(0,8);safeStoreSet('oscp:recent-searches:v1',JSON.stringify(rec))}catch(_){}}
  $('#searchStats').textContent=(_total?_total>_lim?`Showing ${_lim} of ${_total} matches for "${clean}" — narrow the query`:`${_total} best matches for "${clean}"`:`No matches for "${clean}"`)+(_long?' — first 8 terms scored; paste a full error in the Output Analyzer':'');
  if(!_total){ /* #868: zero results get help, not an empty list. */
    const firstTok=clean.split(/\s+/)[0].toLowerCase();
    const tags=[...new Set(ensureSearchItems().flatMap(x=>x.tags||[]))].filter(t=>t.toLowerCase().includes(firstTok)).slice(0,6);
    $('#searchResults').innerHTML=`<div class="card"><b>No results for "${esc(clean)}".</b><div class="muted" style="margin:6px 0">${tags.length?'Closest tags: '+tags.map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join(' '):'Try a shorter term, a port number, or a [TAG:NAME] tag.'}</div><div class="row"><button class="btn zeroGoto" data-goto="serviceRouterView" type="button">Service Router →</button><button class="btn zeroGoto" data-goto="methodTreesView" type="button">Method Trees →</button></div></div>`;
    $$('.zeroGoto').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));bindTags();return}
- $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><div class="resultTitle">${esc(x.title)}</div><div><button class="btn pinRef" data-pin="${esc(x.anchor)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div></div><div class="chips">${(x.tags||[]).slice(0,8).map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="resultText">${html}</div><button class="btn" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''}>${x.view?'Open view →':'Open in full reference →'}</button></div>`}).join('');
+ $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><div class="resultTitle">${esc(x.title)}</div><div><button class="btn pinRef" data-pin="${esc(x.anchor)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div></div>${x.path?`<div class="resultPath">${esc(x.path)}</div>`:''}${x.cmd?`<code class="resultCmd">${esc(x.cmd)}</code>`:''}<div class="chips">${(x.tags||[]).slice(0,8).map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="resultText">${html}</div><button class="btn" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''}>${x.view?'Open view →':'Open in full reference →'}</button></div>`}).join('');
  $$('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.view){switchView(b.dataset.view);const el=document.getElementById(b.dataset.open);if(el&&b.dataset.open!==b.dataset.view)el.scrollIntoView({block:'start'});return}openRef(b.dataset.open)});
  bindTags();$$('[data-pin]').forEach(b=>b.onclick=()=>toggleFavorite(b.dataset.pin))}
 
