@@ -4,7 +4,7 @@
  const WORK_STORE='oscp:work-state:v26';
  const STATIC_ACTIONS=[
   {id:'start',icon:'🏠',title:'Start / exam flow',desc:'Saade exam operating loop par wapas jao',kind:'screen',keys:'start home exam flow shuruaat ghar',run:()=>switchView('simpleExamView')},
-  {id:'target',icon:'🎯',title:'Abhi ke target ka workspace',desc:'Active target ke signals, findings, agale actions aur saboot',kind:'screen',keys:'target workspace current host abhi ka target',run:()=>switchView('workspaceView')},
+  {id:'target',icon:'🎯',title:'Abhi ke target ka workspace',desc:'Active target ke signals, findings, agle actions aur evidence',kind:'screen',keys:'target workspace current host abhi ka target',run:()=>switchView('workspaceView')},
   {id:'ports',icon:'⚡',title:'Service Router',desc:'Ports ya Nmap output ko pehle-wali enumeration queue me badlo',kind:'workflow',keys:'ports scan nmap service enumeration port dekho',run:()=>{switchView('serviceRouterView');setTimeout(()=>document.getElementById('serviceRouterInput')?.focus(),30)}},
   {id:'linux',icon:'🐧',title:'Linux methodology tree',desc:'Linux shell → root saboot tree',kind:'workflow',keys:'linux shell root sudo suid capabilities cron systemd',run:()=>{switchView('methodologyView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('linux'),30)}},
   {id:'windows',icon:'▣',title:'Windows methodology tree',desc:'Windows shell → admin/SYSTEM saboot tree',kind:'workflow',keys:'windows shell admin system seimpersonate services tasks',run:()=>{switchView('methodologyView');setTimeout(()=>window.OSCP_TREE_READER?.show?.('windows'),30)}},
@@ -16,7 +16,7 @@
   {id:'web',icon:'🌐',title:'Web enumeration ka raasta',desc:'Gehra web enumeration workflow kholo',kind:'reference',keys:'web http https vhost upload auth enum',run:()=>window.OSCP_TAG_LINKS?.goToTag?.('[WEB:ENUM]')},
   {id:'pivot',icon:'🛣️',title:'Pivot / andar ka subnet',desc:'Routing aur pivot faisle ka flow kholo',kind:'reference',keys:'pivot internal subnet ligolo sshuttle route tunnel',run:()=>window.OSCP_TAG_LINKS?.goToTag?.('[PIVOT:FLOW]')},
   {id:'proof',icon:'✓',title:'Proof bank karo / points bachao',desc:'Aage badhne se pehle proof lo, submit karo aur bacha kar rakho',kind:'safety',keys:'proof local flag bank screenshot points evidence saboot',run:()=>document.getElementById('examBankBtn')?.click()},
-  {id:'stuck',icon:'↺',title:'Stuck reset (atke ho to reset)',desc:'Tool badalna band karo aur saboot phir se pakka karo',kind:'safety',keys:'stuck reset rotate rabbit hole atka phas gaya',run:()=>document.getElementById('examStuckBtn')?.click()},
+  {id:'stuck',icon:'↺',title:'Stuck reset (atke ho to reset)',desc:'Tool badalna band karo aur evidence phir se pakka karo',kind:'safety',keys:'stuck reset rotate rabbit hole atka phas gaya',run:()=>document.getElementById('examStuckBtn')?.click()},
   {id:'report',icon:'📝',title:'Saboot (evidence) & report',desc:'Kaam karte hue proof aur dobara banane wale steps likho',kind:'screen',keys:'report evidence screenshot proof reproduction',run:()=>switchView('reportsView')},
   {id:'reference',icon:'📚',title:'Poora reference',desc:'Gehre offline notes kholo',kind:'screen',keys:'reference notes full docs poora sandarbh',run:()=>switchView('referenceView')},
   {id:'search',icon:'⌕',title:'Global search (har jagah dhoondho)',desc:'Titles, tags, ports, errors, privileges aur tools dhoondho',kind:'action',keys:'search find lookup tag dhoondho',run:()=>window.OSCP_READER?.focusSearch?.()},
@@ -53,10 +53,10 @@
  function renderStrip(){
    const root=$id('activeWorkStrip');if(!root)return;
    const w=getWork(),has=!!target();
-   const cell=(key,label,value)=>'<button class="workStripCell '+(!value?'empty':'')+'" data-work-cell="'+key+'" type="button"><span class="k">'+label+'</span><span class="v">'+escHtml(trim(value)||'likhne ke liye click karo')+'</span></button>';
+   const cell=(key,label,value)=>'<button class="workStripCell '+(!value?'empty':'')+'" data-work-cell="'+key+'" type="button"><span class="k">'+label+'</span><span class="v">'+escHtml(trim(value)||'likhne ke liye dabao')+'</span></button>';
    root.innerHTML='<div class="workStripTarget"><span>Active kaam</span><b>'+escHtml(targetLabel())+'</b><span>'+escHtml(targetStage())+'</span></div>'+
      cell('evidence','Saboot (evidence)',w.evidence)+cell('hypothesis','Hypothesis (andaza)',w.hypothesis)+cell('missing','Gayab cheez',w.missing)+
-     '<div class="workStripActions"><button class="btn" id="workStripNext" type="button" title="'+escAttr(w.nextTest||'Agla pakka test likho')+'">Agla'+(w.nextTest?' ✓':'')+'</button><button class="btn" id="workStripEdit" type="button">Badlo</button><button class="btn" id="v34StripNext" type="button" title="Active target ki haalat se agale actions rank karo">Agale actions</button><button class="btn" id="v33StripDossier" type="button" title="Active target ki service dossier">Services</button></div>';
+     '<div class="workStripActions"><button class="btn" id="workStripNext" type="button" title="'+escAttr(w.nextTest||'Agla pakka test likho')+'">Agla'+(w.nextTest?' ✓':'')+'</button><button class="btn" id="workStripEdit" type="button">Badlo</button><button class="btn" id="v34StripNext" type="button" title="Active target ki state se agle actions rank karo">Agle actions</button><button class="btn" id="v33StripDossier" type="button" title="Active target ki service dossier">Services</button></div>';
    root.querySelectorAll('[data-work-cell]').forEach(b=>b.addEventListener('click',()=>openWork(b.dataset.workCell)));
    $id('workStripNext')?.addEventListener('click',()=>openWork('nextTest'));
    $id('workStripEdit')?.addEventListener('click',()=>openWork());
@@ -73,7 +73,7 @@
  function fillWork(){
    const w=getWork(),t=target();
    for(const [k,id] of Object.entries(fieldMap)){const el=$id(id);if(el){el.value=w[k]||'';el.defaultValue=el.value}}
-   const c=$id('workStateContext');if(c)c.textContent=t?[(t.ip||t.host||'bina naam ka target'),t.role||'unknown',t.stage||'enumeration'].join(' · '):'Koi active target nahi — global work state ke roop me save hua.';
+   const c=$id('workStateContext');if(c)c.textContent=t?[(t.ip||t.host||'bina naam ka target'),t.role||'unknown',t.stage||'enumeration'].join(' · '):'Koi active target nahi — global work state ki tarah save hua.';
    const m=$id('workStateSaved');if(m)m.textContent=w.updated?'Aakhri save '+new Date(w.updated).toLocaleString()+' · sirf local browser me':'Har target ke liye local save hua.';
  }
  function collectWork(){const w=blankWork();for(const [k,id] of Object.entries(fieldMap))w[k]=$id(id)?.value||'';return w}
@@ -94,12 +94,12 @@
    ].join('\n');
  }
  function setupWork(){
-   for(const id of Object.values(fieldMap))$id(id)?.addEventListener('input',()=>{const m=$id('workStateSaved');if(m)m.textContent='Save na hue badlaav · pakka karne ke liye save/band karo'});
+   for(const id of Object.values(fieldMap))$id(id)?.addEventListener('input',()=>{const m=$id('workStateSaved');if(m)m.textContent='Save nahi hue changes · pakka karne ke liye save karke band karo'});
    $id('workStateClose')?.addEventListener('click',()=>closeWork(true));
    $id('workSaveClose')?.addEventListener('click',()=>closeWork(true));
    $id('workStateBackdrop')?.addEventListener('click',e=>{if(e.target===$id('workStateBackdrop'))closeWork(true)});
    $id('workCopyPacket')?.addEventListener('click',async()=>{persistFields();const ok=typeof copyText==='function'?await copyText(packet()):false;if(typeof setCopyStatus==='function')setCopyStatus($id('workCopyPacket'),ok,'Rotation packet copy ho gaya','Copy ruk gaya');if(typeof toast==='function')toast(ok?'Rotation packet copy ho gaya':'Copy ruk gaya')});
-   $id('workClearState')?.addEventListener('click',()=>{if(!confirm('Is target ka active work state saaf kar dein?'))return;workAll[scratchTargetKey()]=blankWork();saveWork();fillWork();renderStrip()});
+   $id('workClearState')?.addEventListener('click',()=>{if(!confirm('Is target ka active work state saaf karun?'))return;workAll[scratchTargetKey()]=blankWork();saveWork();fillWork();renderStrip()});
  }
 
  function normalize(s){return String(s||'').toLowerCase().replace(/[^a-z0-9:_\-.\[\] ]+/g,' ').trim()}

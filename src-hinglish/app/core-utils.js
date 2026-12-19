@@ -30,7 +30,7 @@
   }
   function requiredEvidence(target){
     const c=evidenceClaims(target);
-    const req=[['enumRecorded','Enumeration record ho gaya'],['commandsRecorded','Exact commands record ho gaye']];
+    const req=[['enumRecorded','Enumeration record ho gayi'],['commandsRecorded','Exact commands record ho gaye']];
     if(c.local) req.push(
       ['footholdRecorded','Foothold/vector record ho gaya'],
       ['localRead','local.txt original jagah se padha'],
@@ -42,7 +42,7 @@
       ['proofRead','proof.txt read at original location'],
       ['proofSubmitted','proof flag submit ho gaya'],
       ['proofScreenshot','Proof screenshot has proof + IP'],
-      ['reproducible','Steps bina yaad ke dobara ho sakte hain']
+      ['reproducible','Steps bina dekhe dobara ho sakte hain']
     );
     return req;
   }
@@ -50,7 +50,7 @@
     const t=target||{},missing=[];
     if(!t.ip) missing.push('Target ka IP');
     const c=evidenceClaims(t);
-    if(!c.local&&!c.proof) missing.push('Points wala koi objective mila hua mark nahi hai');
+    if(!c.local&&!c.proof) missing.push('Points wala koi objective achieved mark nahi hai');
     requiredEvidence(t).forEach(([key,label])=>{if(!t.evidence?.[key])missing.push(label)});
     if(!t.report?.title) missing.push('Report title/finding likho');
     if(!t.report?.commands) missing.push('Exact commands / dobara karne ke notes likho');

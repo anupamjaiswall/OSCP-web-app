@@ -578,7 +578,7 @@
              not as unsaved text. File inputs stay in the scan — a chosen
              file is unsaved state. */
           const dirty=[...document.querySelectorAll('input,textarea')].some(el=>el.id!=='globalSearch'&&el.type!=='checkbox'&&el.type!=='radio'&&String(el.value||'').trim()!==String(el.defaultValue||'').trim());
-          if(dirty&&!confirm('Ye view chhodun? Form field me bina save kiya text kho sakta hai.')){e.preventDefault();e.stopImmediatePropagation();return;}
+          if(dirty&&!confirm('Ye view chhodun? Form field me jo text save nahi kiya, wo kho sakta hai.')){e.preventDefault();e.stopImmediatePropagation();return;}
           e.preventDefault();e.stopImmediatePropagation();k==='arrowleft'?history.back():history.forward();return;
         }
         return;
@@ -663,7 +663,7 @@
   function generateHelpEntries(){
     const grid=document.querySelector('#examHelpBackdrop .examHelpGrid');
     if(!grid||grid.querySelector('[data-oscp-help-generated]'))return;
-    const labels={'e':['PrivEsc — One Place','Linux + Windows escalation, wahi 12 steps.'],'d':['Service dossier','Active target ke ports, service methodology aur truth checks ke saath.'],'m':['Methodology','Poora exam loop.'],'s':['Service Router','Ports → pehle-wali enumeration queue.'],'1':['Start','Simple exam loop par wapas jao.'],'w':['Workspace','Rank ki hui hypotheses, kill conditions ke saath.'],'j':['Next actions','Target ke hisaab se chhoti queue rank karo.'],'f':['App preflight','Exam clock shuru hone se pehle is local copy ko check karo.'],'v':['High-Signal Engine','Agla action jo evidence dega.']};
+    const labels={'e':['PrivEsc — One Place','Linux + Windows escalation, wahi 12 steps.'],'d':['Service dossier','Active target ke ports, service methodology aur truth checks ke saath.'],'m':['Methodology','Poora exam loop.'],'s':['Service Router','Ports → priority-wali enumeration queue.'],'1':['Start','Simple exam loop par wapas jao.'],'w':['Workspace','Rank ki hui hypotheses, kill conditions ke saath.'],'j':['Next actions','Target ke hisaab se chhoti queue rank karo.'],'f':['App preflight','Exam clock shuru hone se pehle is local copy ko check karo.'],'v':['High-Signal Engine','Agla action jo evidence dega.']};
     /* #831/#832: dedup by G→ key, not by title — title-dedup silently dropped
        G→E and G→D, whose titles already appear under G→L/G→A. */
     const staticGoKeys=new Set([...grid.querySelectorAll('.examHelpKey')].map(cell=>{const k=[...cell.querySelectorAll('kbd')];return k.length>=2&&k[0].textContent.trim()==='G'?k[1].textContent.trim().toLowerCase():null}).filter(Boolean));
@@ -692,11 +692,11 @@
        R1 #840: Alt+J/D/F/R are owned by the central router now (they used
        to live in exam-integration / passer-loop); the keys are unchanged. */
     const altLabels={
-      'c':['Exam Clock','Har imported service, journal + manual checks ke saamne.'],
+      'c':['Exam Clock','Har imported service, journal + manual checks ke saath.'],
       'e':['Evidence Vault','Screenshots/logs + hashes register karo.'],
-      'g':['Scope & Rule Guard','Command chalane se pehle use lint karo.'],
+      'g':['Scope & Rule Guard','Command chalane se pehle use check karo.'],
       'k':['Exam Clock','Countdown + deadlines.'],
-      'o':['Output Analyzer','Output paste karo, findings pao.'],
+      'o':['Output Analyzer','Output paste karo, findings dekho.'],
       's':['Service Router','Targets ke beech ki ulti-seedhi baatein.'],
       't':['Methodology','Purane faisle naye evidence se dobara check karo.'],
       'u':['Submission Gate','Aakhri submission checklist.'],
@@ -708,7 +708,7 @@
       '2':['Workspace','Har target ka workspace.'],
       '3':['Credential Matrix','Credential × service matrix.'],
       '4':['Evidence & Report','Report validate + export karo.'],
-      '5':['Full Reference','Khoj sakne wala offline reference.'],
+      '5':['Full Reference','Search ho sakne wala offline reference.'],
       '6':['Best Tools','Pehle 28 recommended tools.'],
       '7':['Scan Intake','Nmap output import karo.'],
       '8':['Workspace','Har target ke points.'],
@@ -904,7 +904,7 @@
         if(s)s.textContent='Search index 5 second me load nahi hua.';
         r.replaceChildren();
         const err=document.createElement('div');err.className='card';
-        err.textContent='Offline reference index abhi load ho raha hai ya shuru hi nahi ho paya. Tumhari khoj rakhi hai — index dobara try karo, ya Reliability Preflight check karo.';
+        err.textContent='Offline reference index abhi load ho raha hai ya shuru hi nahi ho paya. Tumhari search save hai — index dobara try karo, ya Reliability Preflight check karo.';
         const retry=document.createElement('button');retry.type='button';retry.className='btn primary';retry.style.marginTop='8px';
         retry.textContent='Index dobara try karo';
         retry.addEventListener('click',()=>{try{window.OSCP_REFERENCE?.start?.()}catch(e){}try{window.renderSearch(q)}catch(e){}});
@@ -938,7 +938,7 @@
     const wrappedRender=function(q){
       try{baseRender(q)}catch(err){
         const r=document.getElementById('searchResults'),s=document.getElementById('searchStats');
-        if(s)s.textContent='Search dikhana fail ho gaya.';
+        if(s)s.textContent='Search results nahi dikh paye.';
         if(r)r.replaceChildren(Object.assign(document.createElement('div'),{className:'card',textContent:'Search error: '+(err?.message||err)}));
         return;
       }
@@ -1068,7 +1068,7 @@
     const line=document.getElementById('msfTargetRecorded');
     if(!line)return;
     let v='';try{v=localStorage.getItem('oscp_v16_ruleLockMsfTarget')||''}catch(e){}
-    line.textContent=v?('Record kiya restricted Metasploit target: '+v+' — Metasploit ka restricted use sirf isi target tak hai; Metasploit pivoting nahi.'):'Koi restricted Metasploit target record nahi hai — rule-lock Metasploit box tab tak band rahega jab tak Start par ek na likha jaye.';
+    line.textContent=v?('Record kiya restricted Metasploit target: '+v+' — Metasploit ka restricted use sirf isi target tak hai; Metasploit pivoting nahi.'):'Koi restricted Metasploit target record nahi hai — rule-lock Metasploit box tab tak band rahega jab tak Start par ek target na likho.';
   }
   document.getElementById('ruleLockMsfTarget')?.addEventListener('input',e=>{
     try{localStorage.setItem('oscp_v16_ruleLockMsfTarget',e.target.value.trim())}catch(_){}
@@ -1079,7 +1079,7 @@
     const input=document.getElementById('ruleLockMsfTarget');
     if(e.target.checked&&input&&!input.value.trim()){
       e.preventDefault();
-      alert('Pehle restricted Metasploit target (name/IP) likho — bina record kiye target ke wo box tick nahi ho sakta.');
+      alert('Pehle restricted Metasploit target (name/IP) likho — bina target record kiye wo box tick nahi ho sakta.');
       input.focus();
     }
   });
@@ -1219,7 +1219,7 @@
         ['Browser history navigation layer',()=>[!!window.OSCP_NAV&&typeof history.pushState==='function','history+OSCP_NAV']],
         ['Navigation deep-link parser',()=>[OSCP_NAV.isView('privescUnifiedView')&&OSCP_NAV.isView('adHubView')&&OSCP_NAV.isView('referenceView'),'views mil jate hain']],
         ['Reference jumps band ancestors ko khol dete hain',()=>{const outer=document.createElement('details'),inner=document.createElement('details'),leaf=document.createElement('div');inner.appendChild(leaf);outer.appendChild(inner);document.body.appendChild(outer);OSCP_NAV.expandReferencePath(leaf);const ok=outer.open&&inner.open;outer.remove();return[ok,'nested details khul gaye']}],
-        ['Shortcut takraav hat gaye',()=>[!('h' in OSCP_NAV.shortcuts)&&!('i' in OSCP_NAV.shortcuts)&&!('j' in OSCP_NAV.shortcuts)&&!('d' in OSCP_NAV.shortcuts)&&!('f' in OSCP_NAV.shortcuts)&&!('r' in OSCP_NAV.shortcuts)&&OSCP_NAV.goKeys.a==='adHubView'&&OSCP_NAV.goKeys.l==='privescUnifiedView'&&OSCP_NAV.shortcuts.k==='clockView'&&OSCP_NAV.shortcuts.a===OSCP_NAV.goKeys.a&&OSCP_NAV.shortcuts.c===OSCP_NAV.goKeys.c&&OSCP_NAV.shortcuts.e===OSCP_NAV.goKeys.e&&OSCP_NAV.shortcuts.s===OSCP_NAV.goKeys.s&&OSCP_NAV.shortcuts.t===OSCP_NAV.goKeys.t&&OSCP_NAV.shortcuts.w===OSCP_NAV.goKeys.w,'H/I/J/D/F/R reserved hain; Alt aur G-to A/C/E/S/T/W par ek jaise hain']],
+        ['Shortcut conflicts khatm ho gaye',()=>[!('h' in OSCP_NAV.shortcuts)&&!('i' in OSCP_NAV.shortcuts)&&!('j' in OSCP_NAV.shortcuts)&&!('d' in OSCP_NAV.shortcuts)&&!('f' in OSCP_NAV.shortcuts)&&!('r' in OSCP_NAV.shortcuts)&&OSCP_NAV.goKeys.a==='adHubView'&&OSCP_NAV.goKeys.l==='privescUnifiedView'&&OSCP_NAV.shortcuts.k==='clockView'&&OSCP_NAV.shortcuts.a===OSCP_NAV.goKeys.a&&OSCP_NAV.shortcuts.c===OSCP_NAV.goKeys.c&&OSCP_NAV.shortcuts.e===OSCP_NAV.goKeys.e&&OSCP_NAV.shortcuts.s===OSCP_NAV.goKeys.s&&OSCP_NAV.shortcuts.t===OSCP_NAV.goKeys.t&&OSCP_NAV.shortcuts.w===OSCP_NAV.goKeys.w,'H/I/J/D/F/R reserved hain; Alt aur G-to A/C/E/S/T/W par ek jaise hain']],
         ['Simple exam mode hai',()=>[OSCP_NAV.isView('simpleExamView')&&OSCP_NAV.isView('methodologyView')&&typeof OSCP_NAV.setAdvancedMode==='function','simple+method+toggle']],
         ['Simple mode exam ke zaroori views dikhata rehta hai',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','submissionView','clockView','vaultView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons simple mode me dikhte hain']}]
       );

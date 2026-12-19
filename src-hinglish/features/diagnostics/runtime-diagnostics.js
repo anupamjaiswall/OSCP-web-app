@@ -42,7 +42,7 @@
    if(t&&t!==window&&t.tagName){const src=t.src||t.href||'';record('resource',t.tagName.toLowerCase()+' failed to load'+(src?': '+String(src).split('/').pop().slice(0,80):''));return}
    record('error',e.message,e.filename,e.lineno,e.colno);
  },true);
- window.addEventListener('unhandledrejection',e=>{const r=e.reason;record('rejection',r instanceof Error?r.message:(typeof r==='string'?r:JSON.stringify(r??'Bina handle ki rejection')))});
+ window.addEventListener('unhandledrejection',e=>{const r=e.reason;record('rejection',r instanceof Error?r.message:(typeof r==='string'?r:JSON.stringify(r??'Handle nahi hui rejection')))});
  function diagnosticPayload(){return{build:window.OSCP_BUILD||null,bootHealth:window.OSCP_BOOT_HEALTH||null,freezeMissing:!!(typeof window!=='undefined'&&window.__OSCP_FREEZE_MISSING__),capturedAt:new Date().toISOString(),examStart:(()=>{try{return typeof examClock!=='undefined'&&examClock?.start?examClock.start:JSON.parse(localStorage.getItem('oscp_v16_examClock')||'{}').start||''}catch(_){return''}})(),activeTargetId:(()=>{try{return typeof activeTargetId!=='undefined'?activeTargetId||'':JSON.parse(localStorage.getItem('oscp_v16_activeTarget')||'null')||''}catch(_){return''}})(),activeView:(()=>{try{return document.querySelector('section.view.active')?.id||location.hash||''}catch(_){return''}})(),runtimeErrors:[...errors],multiTabConflict:conflict,storageRecoveryCount:Array.isArray(window.__OSCP_CORRUPT_STORAGE__)?window.__OSCP_CORRUPT_STORAGE__.length:0}}
  function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
  function renderErrors(){
@@ -54,8 +54,8 @@
    const build=$id('runtimeDiagBuild'),err=$id('runtimeDiagErrorCount'),tab=$id('runtimeDiagTabStatus'),warn=$id('multiTabWarning'),warnText=$id('multiTabWarningText');
    if(build)build.textContent='Build '+(window.OSCP_BUILD?.label||'build?')+' · '+(window.OSCP_BUILD?.version||'unknown'); /* #846: label the build version as a build, not a date */
    if(err)err.textContent=errors.length?errors.length+' rakhe hue runtime error'+(errors.length===1?'':'s')+' (is session me '+sessionErrorCount()+')':'Koi rakha hua runtime error nahi';
-   if(tab)tab.textContent=conflict?('Doosra tab/window active tha, samay '+new Date(conflict.at).toLocaleTimeString()):'Is session me koi doosra tab/window nahi dikha';
-   if(warn){warn.hidden=!conflict;if(warnText&&conflict)warnText.textContent='Doosra OSCP Exam OS tab/window '+new Date(conflict.at).toLocaleTimeString()+' par active ho gaya. Exam state do tabs me badalne se bacho.'}
+   if(tab)tab.textContent=conflict?('Dusra tab/window active tha, time '+new Date(conflict.at).toLocaleTimeString()):'Is session me koi dusra tab/window nahi dikha';
+   if(warn){warn.hidden=!conflict;if(warnText&&conflict)warnText.textContent='Dusra OSCP Exam OS tab/window '+new Date(conflict.at).toLocaleTimeString()+' par active ho gaya. Exam state do tabs me mat badlo.'}
    renderErrors();updateErrorChip();
  }
  function claim(reason,force){const now=Date.now();if(!force&&now-lastClaim<900)return;lastClaim=now;safeSet(TAB_KEY,JSON.stringify({id:TAB_ID,at:now,reason:clean(reason,30),build:window.OSCP_BUILD?.version||''}))}
@@ -64,7 +64,7 @@
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')claim('visible')});
  function start(){
    $id('runtimeDiagRefresh')?.addEventListener('click',()=>{claim('manual-refresh',true);render()});
-   $id('runtimeDiagClear')?.addEventListener('click',()=>{if(!confirm('Rakha hua runtime error log saaf kar dein?'))return;errors=[];sessionKeys.clear();persistErrors();render()});
+   $id('runtimeDiagClear')?.addEventListener('click',()=>{if(!confirm('Rakha hua runtime error log saaf karun?'))return;errors=[];sessionKeys.clear();persistErrors();render()});
    $id('runtimeDiagCopy')?.addEventListener('click',async()=>{const text=JSON.stringify(diagnosticPayload(),null,2);const ok=typeof copyText==='function'?await copyText(text):false;if(typeof setCopyStatus==='function')setCopyStatus($id('runtimeDiagCopy'),ok,'Diagnostics copy ho gaye','Copy ruk gaya');if(typeof toast==='function')toast(ok?'Diagnostics copy ho gaye':'Copy ruk gaya')});
    /* #871: dismiss sticks for this session — the dismissed tab id is
       remembered, so its next claim does not re-raise the warning. */

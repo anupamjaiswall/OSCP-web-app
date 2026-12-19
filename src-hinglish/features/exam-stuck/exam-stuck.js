@@ -14,7 +14,7 @@
   const STUCK_RULE=Object.freeze({
     PARK_MIN:20, HARD_PIVOT_MIN:90,
     PARK_MS:20*60*1000, HARD_MS:90*60*1000,
-    label:'20 min koi naya saboot nahi → park karo · 90 min par pakka pivot'
+    label:'20 min se koi naya evidence nahi → park karo · 90 min par hard pivot'
   });
   window.OSCP_STUCK_RULE=STUCK_RULE;
   const STORE_KEY='oscp_v16_stuckTimer';
@@ -85,14 +85,14 @@
     let list=$('stuckLogList');
     if(!list){
       list=document.createElement('div');list.id='stuckLogList';list.className='stuckLog';
-      const h=document.createElement('h3');h.textContent='Stuck log — aakhri 20 baar samay khatm';
+      const h=document.createElement('h3');h.textContent='Stuck log — aakhri 20 baar time khatm hua';
       const ul=document.createElement('ul');ul.id='stuckLogItems';
       list.append(h,ul);modal.appendChild(list);
     }
     /* R2-554: the list now lives in the template as #stuckLogList; only create it
        if the template predates it. The Clear button is wired once here. */
     const clr=$('stuckLogClear');
-    if(clr&&!clr.dataset.bound){clr.dataset.bound='1';clr.onclick=()=>{if(confirm('Stuck expiry log saaf kar dein?')){storeSet(LOG_KEY,[]);renderStuckLog()}};}
+    if(clr&&!clr.dataset.bound){clr.dataset.bound='1';clr.onclick=()=>{if(confirm('Stuck expiry log saaf karun?')){storeSet(LOG_KEY,[]);renderStuckLog()}};}
     const ul=$('stuckLogItems');if(!ul)return;
     const log=storeGet(LOG_KEY,[]);
     const entries=Array.isArray(log)?log.slice(-20).reverse():[];
@@ -108,7 +108,7 @@
     if(!b)return;
     b.hidden=false;
     const t=$('stuckExpiredBannerText');
-    if(t)t.textContent='Stuck ki had aa gayi — '+STUCK_RULE.label+'. Target: '+(state.targetLabel||'—')+'. Is raaste ko park karo, gayab shart likho, aur rotate karo. Ye tab tak dikhega jab tak tum manzoor nahi karte.';
+    if(t)t.textContent='Stuck ki had aa gayi — '+STUCK_RULE.label+'. Target: '+(state.targetLabel||'—')+'. Is path ko park karo, jo prerequisite missing hai wo likho, aur rotate karo. Ye tab tak dikhega jab tak tum OK nahi karte.';
   }
   function hideBanner(){const b=$('stuckExpiredBanner');if(b)b.hidden=true}
   function onExpire(){
@@ -178,7 +178,7 @@
     try{const log=storeGet(LOG_KEY,[]);const next=Array.isArray(log)?[...log.slice(-19),{at:Date.now(),targetKey:state.targetKey,targetLabel:state.targetLabel,startedAt:state.startedAt,rule:STUCK_RULE.label,ack:true,ledger:'acknowledged'}]:[];storeSet(LOG_KEY,next)}catch(e){}
     if(state.expired){state.expired=false;state.deadline=Date.now()+STUCK_RULE.PARK_MS;state.startedAt=Date.now();state.pausedRemainingMs=0;}
     persist();paint();renderStuckLog();
-    try{if(typeof toast==='function')toast('Stuck expiry manzoor — naya 20-min timer shuru ho gaya. Expiry stuck log me rahegi (oscp_v16_stuckLog).')}catch(e){}
+    try{if(typeof toast==='function')toast('OK kar diya — naya 20-min timer shuru ho gaya. Ye stuck log me rahega (oscp_v16_stuckLog).')}catch(e){}
   });
   $('stuckTopTimer')?.addEventListener('click',open);
   /* #711: this listener is the modal's single Esc owner — the shared

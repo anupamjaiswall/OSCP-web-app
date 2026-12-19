@@ -1,10 +1,10 @@
-<h2 id="ref-variables-used-in-this-cockpit">Is cockpit me use hue variables</h2>
+<h2 id="ref-variables-used-in-this-cockpit">Is cockpit me use hone wale variables</h2>
 <p>Koi bhi command chalane se pehle in placeholders ko badlo:</p>
 <ul>
-<li><code>$IP</code> — target machine ka IP address (woh host jis par tum hamla kar rahe ho).</li>
+<li><code>$IP</code> — target machine ka IP address (jis machine par tum attack kar rahe ho).</li>
 <li><code>$DC</code> — domain controller ka IP address ya hostname.</li>
 <li><code>$AUTH_PASS</code> — jis account ko test kar rahe ho uska password (quotes me).</li>
-<li><code>user</code> — account username; asal username se badlo (maslan <code>Administrator</code>, <code>svc-backup</code>).</li>
+<li><code>user</code> — account ka username; asal username se badlo (maslan <code>Administrator</code>, <code>svc-backup</code>).</li>
 <li><code>NTLM_HASH</code> — account ki NTLM hash value (literal string nahi).</li>
 </ul>
 <h2 id="ref-c0-the-20-second-operating-loop">C0. OPERATING LOOP (~20 second me faisla karo; ≤5 minute me validate karo)</h2>
@@ -22,7 +22,7 @@ Naya access / credential / route / privilege mila?
     ├─ HAAN → SAARI RELEVANT CHEEZEIN PHIR ENUMERATE KARO
     └─ NAHI → rotate karo
 </code></pre>
-<h3 id="ref-signal-priority">Signal ki prathmikta</h3>
+<h3 id="ref-signal-priority">Signal ki priority</h3>
 <pre class="ref-code"><code class="language-text">HIGH — zyada signal
   kaam karta credential
   likhne yogya privileged object
@@ -48,7 +48,7 @@ LOW — kam signal
       → park karo
 </code></pre>
 <hr/>
-<h2 id="ref-c0-5-v5-reliability-filter">C0.5 RELIABILITY FILTER (BHAROSE KI CHHALNI)</h2>
+<h2 id="ref-c0-5-v5-reliability-filter">C0.5 RELIABILITY FILTER — PEHLE BHAROSA CHECK KARO</h2>
 <pre class="ref-code"><code class="language-text">TECHNIQUE CHALANE SE PEHLE:
   1. prerequisite prove hua?
   2. exact build/config pata hai?
@@ -67,7 +67,7 @@ HAAN → chalao
 ⚠️ = OffSec ki pabandi lagti hai
 ❌ = exam mein use mat karo
 </code></pre>
-<p>Kamzor hypothesis par &gt;10 minute lagane se pehle <code>[FALSE-POSITIVE]</code> search karo.</p>
+<p>Kamzor hypothesis par 10 minute se zyada lagane se pehle <code>[FALSE-POSITIVE]</code> search karo.</p>
 <hr/>
 <h2 id="ref-c1-port-first-action-index">C1. PORT → PEHLA ACTION INDEX</h2>
 <table class="ref-table">
@@ -82,17 +82,17 @@ HAAN → chalao
 <tr>
 <td>21 FTP</td>
 <td><code>[PORT:21]</code></td>
-<td>anonymous → recursive LIST → sirf exact justified file nikalo → writable dir → exact version</td>
+<td>anonymous → recursive LIST → sirf wahi file nikalo jiski sach me zaroorat ho → writable dir → exact version</td>
 </tr>
 <tr>
 <td>22 SSH</td>
 <td><code>[PORT:22]</code></td>
-<td>banner → jaane hue creds/key → username reuse → key/config/history</td>
+<td>banner → pata chale hue creds/key → username reuse → key/config/history</td>
 </tr>
 <tr>
 <td>25/465/587 SMTP</td>
 <td><code>[PORT:25]</code></td>
-<td>banner → user enum → relay → mail/app ke ishare</td>
+<td>banner → user enum → relay → mail/app se mile clues</td>
 </tr>
 <tr>
 <td>53 DNS</td>
@@ -142,7 +142,7 @@ HAAN → chalao
 <tr>
 <td>3306 MySQL</td>
 <td><code>[PORT:3306]</code></td>
-<td>creds → databases → secrets → local privilege ke asar</td>
+<td>creds → databases → secrets → local privilege par asar</td>
 </tr>
 <tr>
 <td>3389 RDP</td>
@@ -187,7 +187,7 @@ HAAN → chalao
 <tr>
 <td>23/110/143/631/873/6667/9042/9200/6443/11211</td>
 <td><code>[SERVICE:4.19]</code></td>
-<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — yahan indexed nahi hain, 02 §4.19 dekho</td>
+<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — yahan list nahi hain — 02 §4.19 dekho</td>
 </tr>
 <tr>
 <td>Anjaan service</td>
@@ -196,7 +196,7 @@ HAAN → chalao
 </tr>
 </tbody>
 </table>
-<h3 id="ref-if-windows-like-ports-appear-together">Agar Windows-jaise ports saath dikhein</h3>
+<h3 id="ref-if-windows-like-ports-appear-together">Agar Windows wale ports ek saath dikhein</h3>
 <pre class="ref-code"><code class="language-text">88 + 389 + 445 + 53
        ↓
 Shayad AD hai / ho sakta hai DC ho
@@ -206,7 +206,7 @@ Har service ko alag-thalag samajhna BAND karo
 [AD:FLOW]
 </code></pre>
 <hr/>
-<h2 id="ref-c2-web-5-minute-triage">C2. WEB — 5-MINUTE TRIAGE (CHHAANT-BEEN)</h2>
+<h2 id="ref-c2-web-5-minute-triage">C2. WEB — 5-MINUTE TRIAGE (JALDI CHECK)</h2>
 <p>Search karo: <code>[WEB:ENUM]</code></p>
 <pre class="ref-code"><code class="language-text">1. Correct hostname? — curl -s -o /dev/null -w "%{http_code}" http://$IP/ -H "Host: $DOMAIN" vs without the Host header; if they differ, you have a vhost
 2. Source dekho.
@@ -219,7 +219,7 @@ Har service ko alag-thalag samajhna BAND karo
 9. Upload functionality dekho.
 10. Backup/config/source files dhoondho.
 </code></pre>
-<h3 id="ref-symptom-branch">Lakshan → branch</h3>
+<h3 id="ref-symptom-branch">Jo dikha → branch</h3>
 <table class="ref-table">
 <thead>
 <tr>
@@ -229,7 +229,7 @@ Har service ko alag-thalag samajhna BAND karo
 </thead>
 <tbody>
 <tr>
-<td>parameter DB-jaisa behavior badalta hai</td>
+<td>parameter badalne se DB-jaisa behavior dikhta hai</td>
 <td><code>[WEB:SQLI]</code></td>
 </tr>
 <tr>
@@ -257,7 +257,7 @@ Har service ko alag-thalag samajhna BAND karo
 <td><code>[WEB:AUTH]</code></td>
 </tr>
 <tr>
-<td>WordPress/Joomla/Drupal/aadi</td>
+<td>WordPress/Joomla/Drupal waghera</td>
 <td><code>[WEB:CMS]</code></td>
 </tr>
 <tr>
@@ -290,7 +290,7 @@ parent/child route khula hai?
  ↓
 reverse proxy/backend mein farq hai?
 </code></pre>
-<p>Bina naye signal ke andhe tareeke se headers badalne me 30 minute mat lagao.</p>
+<p>Naya signal mile bina headers andha-dhundh badalne me 30 minute mat lagao.</p>
 <hr/>
 <h2 id="ref-c3-i-have-a-credential-what-now">C3. MERE PAAS CREDENTIAL HAI — AB KYA?</h2>
 <p>Search karo: <code>[CREDS:FANOUT]</code></p>
@@ -345,16 +345,16 @@ ACCESS MILA:
 </code></pre>
 <hr/>
 <h2 id="ref-c4-post-shell-single-source">C4. MERE PAAS SHELL HAI — AB KYA?</h2>
-<p>Unified <a href="#ref-post-shell-enumeration">Post-Shell Enumeration — Linux &amp; Windows</a> guide use karo. Isme dono operating systems ke liye detailed commands, checks aur branch order hai.</p>
+<p>Unified <a href="#ref-post-shell-enumeration">Post-Shell Enumeration — Linux &amp; Windows</a> guide use karo. Isme dono operating systems ke detailed commands, checks aur branch order diye hain.</p>
 <ul>
 <li><a href="#ref-12-11-linux-privesc-situational-awareness-always-start-here">Linux: unified desk step 1 — situational awareness / baseline → enumerate → validate → privilege escalation</a></li>
 <li><a href="#ref-13-0-v16-windows-post-shell-workflow">Windows: unified desk step 1 — post-shell workflow → baseline → enumerate → validate → privilege escalation</a></li>
 </ul>
-<p>Target-specific step tracking ke liye unified <strong>PrivEsc — One Place</strong> desk kholo (06-privilege-escalation.html, §12 — 12-step index; Linux steps 12.x, Windows steps 13.x). Purane alag Linux / Windows desks 6 Dec 2026 ko hataye gaye; unified desk hi ekmatra privesc desk hai. Naya user, token ya privilege level milne ke baad sambandhit post-shell checks dohrao.</p>
+<p>Target-specific step tracking ke liye unified <strong>PrivEsc — One Place</strong> desk kholo (06-privilege-escalation.html, §12 — 12-step index; Linux steps 12.x, Windows steps 13.x). Purane alag Linux/Windows desks 6 Dec 2026 ko hata diye gaye; ab unified desk hi ek hi privesc desk hai. Naya user, token ya privilege level mile to usse jude post-shell checks dobara karo.</p>
 <hr/>
 <h2 id="ref-c5-i-have-a-windows-shell-what-now">C5. MERE PAAS WINDOWS SHELL HAI — AB KYA?</h2>
 <p>Search karo: <code>[WIN:SHELL]</code></p>
-<p>Windows shell privilege escalation nahi hai — ye Windows post-shell workflow ki shuruaat hai. Unified PrivEsc desk (06-privilege-escalation.html, §13.1) me <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.1 — Windows post-shell workflow</a> ka paalan karo:</p>
+<p>Windows shell privilege escalation nahi hai — ye Windows post-shell workflow ki shuruaat hai. Unified PrivEsc desk (06-privilege-escalation.html, §13.1) me <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.1 — Windows post-shell workflow</a> follow karo:</p>
 <pre class="ref-code"><code class="language-text">WINDOWS SHELL
   ↓
 1. Stable karo — whoami / privileges confirm karo, stable session lo (raw reverse shell se behtar Evil-WinRM)
@@ -367,7 +367,7 @@ ACCESS MILA:
   ↓
 5. Escalate karo — sirf validated raaste se, phir naye privilege level par phir enumerate karo
 </code></pre>
-<p>Agar shell low-privilege CMD session hai, to exploits chalana shuru mat karo. Pehle Windows 13.1 baseline chalao — zyadatar Windows privesc raaste enumeration me milte hain, exploit chunne me nahi.</p>
+<p>Agar shell low-privilege CMD session hai, to exploits chalana shuru mat karo. Pehle Windows 13.1 baseline chalao — zyadatar Windows privesc raaste enumeration me milte hain, exploit try karne me nahi.</p>
 <hr/>
 <h2 id="ref-c6-i-have-domain-credentials-what-now">C6. MERE PAAS DOMAIN CREDENTIALS HAIN — AB KYA?</h2>
 <p>Search karo: <code>[AD:FLOW]</code></p>
@@ -443,10 +443,10 @@ SYSTEM?
 <pre class="ref-code"><code class="language-bash">whoami /priv | findstr SeImpersonate   # privilege maujood hai?
 systeminfo | findstr /B /C:"OS Version"   # exact build dekho
 sc query RpcSs   # zaroori RPC/service primitive uplabdh hai?</code></pre>
-<p>Ise kabhi itna chhota mat samjho:</p>
+<p>Ise halke me mat lo:</p>
 <pre class="ref-code"><code class="language-text">SeImpersonate = koi bhi Potato chala do
 </code></pre>
-<p>Exact OS/context/prerequisites ab bhi mayne rakhte hain.</p>
+<p>Exact OS, context aur prerequisites ab bhi matter karte hain.</p>
 <hr/>
 <h2 id="ref-c8-pivot-fast-choice">C8. PIVOT — TEZ CHUNAV</h2>
 <p>Search karo: <code>[PIVOT:FLOW]</code></p>
@@ -472,9 +472,9 @@ ek tez chhota TCP relay
 6. Tool expected proxy/interface/path hi use kar raha hai?
 </code></pre>
 <hr/>
-<h2 id="ref-c9-shell-stabilization">C9. SHELL STABILIZATION (SHELL STHIR KARNA)</h2>
+<h2 id="ref-c9-shell-stabilization">C9. SHELL STABILIZATION (SHELL STABLE KARNA)</h2>
 <p>Search karo: <code>[SHELL:STABLE]</code></p>
-<p>Raw listener kaam karta hai lekin session asthir hai? <button class="btn" type="button" onclick="openRef('ref-c9-shell-stabilization')">Penelope (OSCP-safe) →</button></p>
+<p>Raw listener kaam kar raha hai lekin session stable nahi hai? <button class="btn" type="button" onclick="openRef('ref-c9-shell-stabilization')">Penelope (OSCP-safe) →</button></p>
 <h3 id="ref-linux">Linux</h3>
 <pre class="ref-code"><code class="language-bash">python3 -c 'import pty; pty.spawn("/bin/bash")'
 </code></pre>
@@ -486,12 +486,12 @@ Enter
 export TERM=xterm
 stty rows &lt;rows-from-stty-size&gt; cols &lt;cols-from-stty-size&gt;   # TARGET PAR, fg KE BAAD — target par tput target ka terminal padhta hai, Kali ka nahi
 </code></pre>
-<p>Fallbacks (vikalp):</p>
+<p>Fallbacks (dusre tareeke):</p>
 <pre class="ref-code"><code class="language-bash">python -c 'import pty; pty.spawn("/bin/bash")'
 script -qc /bin/bash /dev/null
 /bin/bash -i
 </code></pre>
-<p>Recovery (sudhaar):</p>
+<p>Recovery (session wapas lao):</p>
 <pre class="ref-code"><code class="language-bash">reset
 stty sane
 </code></pre>
@@ -529,7 +529,7 @@ nc -vz $DC 88
 date -u
 net time -S "$DC"   # Samba, Kali par; Windows shell par: net time \\$DC
 </code></pre>
-<p>Agar dono clocks me ~5 minute se zyada ka antar hai, to Kerberos dobara try karne se pehle DC output se apni clock theek karo (maslan <code>sudo date -s "YYYY-MM-DD HH:MM:SS"</code>, <code>net time -S "$DC"</code> (Kali) / <code>net time \\$DC</code> (Windows shell) me dikhe samay se), ya jahan lab ijazat de wahan <code>sudo ntpdate $DC</code> se sync karo.</p>
+<p>Dono clocks me 5 minute se zyada ka farq hai to Kerberos dobara try karne se pehle apni clock DC ke time se mila lo (maslan <code>sudo date -s "YYYY-MM-DD HH:MM:SS"</code>, <code>net time -S "$DC"</code> (Kali) / <code>net time \\$DC</code> (Windows shell) me dikhe time se), ya lab allow kare to wahan <code>sudo ntpdate $DC</code> se sync karo.</p>
 <h3 id="ref-smb">SMB</h3>
 <p>Search karo: <code>[ERROR:SMB]</code></p>
 <pre class="ref-code"><code class="language-text">STATUS_LOGON_FAILURE
@@ -558,7 +558,7 @@ ajeeb terminal
   → exploit badalne se pehle stabilize karo
 </code></pre>
 <hr/>
-<h2 id="ref-c11-exploit-go-no-go">C11. EXPLOIT GO / NO-GO (CHALAYEIN YA NAHI)</h2>
+<h2 id="ref-c11-exploit-go-no-go">C11. EXPLOIT GO / NO-GO (CHALAO YA NAHI)</h2>
 <p>Search karo: <code>[EXPLOIT:GATE]</code></p>
 <pre class="ref-code"><code class="language-text">exact product/version pata hai?
       ↓
@@ -647,11 +647,11 @@ MAIN KYA CHHOOK GAYA?
 
 SIRF AGLE 3 ACTIONS LIKHO.
 </code></pre>
-<p>Agar agle teen actions me se koi bhi <strong>naya evidence</strong> nahi de sakta, to targets/surfaces rotate karo.</p>
+<p>Agle teen actions me se koi bhi <strong>naya evidence</strong> nahi de sakta, to target ya surface badal lo.</p>
 <hr/>
 <h2 id="ref-c13-5-output-triage-before-switching-tools">C13.5 OUTPUT TRIAGE — TOOL BADALNE SE PEHLE</h2>
 <p>Search karo: <code>[OUTPUT:TRIAGE]</code></p>
-<p><strong>2026 passer pattern:</strong> tool output me chhooti jaankari, dusre tool ki kami se zyada samay kha sakti hai. Syntax, frameworks ya attack paths badalne se pehle failure ko classify karo.</p>
+<p><strong>2026 passer pattern:</strong> tool output me chhooti hui jaankari dusre tool ki kami se zyada time kha sakti hai. Syntax, framework ya attack path badalne se pehle samjho ki fail kyun hua.</p>
 <pre class="ref-code"><code class="language-text">TIMEOUT / KOI ROUTE NAHI
   → reachability, VPN, pivot, route ya firewall ka raasta
   → credential sahi hai ya nahi, is par kuch nahi kehta
@@ -712,27 +712,27 @@ BINA ADMIN SIGNAL KE AUTH SAFAL
 </tr>
 <tr>
 <td>anjaan SUID</td>
-<td>custom privileged app ko dependency tracing chahiye</td>
+<td>custom privileged app ki dependencies trace karni padengi</td>
 <td><code>[LINUX:SUID]</code></td>
 </tr>
 <tr>
 <td><code>cap_setuid</code>, <code>cap_dac_*</code>, ajeeb cap</td>
-<td>capability raasta ho sakta hai</td>
+<td>capability se raasta ban sakta hai</td>
 <td><code>[LINUX:CAPABILITIES]</code></td>
 </tr>
 <tr>
-<td>writable file ko bulata root timer/cron</td>
+<td>root timer/cron jo writable file chalata hai</td>
 <td>privileged scheduled execution</td>
 <td><code>[LINUX:CRON]</code> / <code>[LINUX:SYSTEMD]</code></td>
 </tr>
 <tr>
 <td>Docker/LXD group</td>
-<td>host resource control ka matlab privesc ho sakta hai</td>
+<td>host resources par control matlab privesc ho sakta hai</td>
 <td><code>[LINUX:CONTAINER]</code></td>
 </tr>
 <tr>
 <td><code>SeImpersonatePrivilege Enabled</code></td>
-<td>token impersonation raasta candidate</td>
+<td>token impersonation ka raasta ho sakta hai</td>
 <td><code>[WIN:SEIMPERSONATE]</code></td>
 </tr>
 <tr>
@@ -772,12 +772,12 @@ BINA ADMIN SIGNAL KE AUTH SAFAL
 </tr>
 <tr>
 <td>BloodHound <code>GenericAll</code></td>
-<td>control kiya ja sakne wala AD object</td>
+<td>AD object jise control kiya ja sakta hai</td>
 <td><code>[AD:ACL]</code></td>
 </tr>
 <tr>
 <td>AD CS template dikkat</td>
-<td>certificate privilege raasta</td>
+<td>certificate se privilege ka raasta</td>
 <td><code>[AD:ADCS]</code></td>
 </tr>
 <tr>
@@ -873,7 +873,7 @@ BINA ADMIN SIGNAL KE AUTH SAFAL
 [AD:ACL]
 [AD:LATERAL]
 </code></pre>
-<h3 id="ref-workflow-troubleshooting">Workflow / troubleshooting (dikkat suljhana)</h3>
+<h3 id="ref-workflow-troubleshooting">Workflow / troubleshooting (dikkat theek karna)</h3>
 <pre class="ref-code"><code class="language-text">[CREDS:FANOUT]
 [SHELL:STABLE]
 [PIVOT:FLOW]
@@ -899,7 +899,7 @@ BINA ADMIN SIGNAL KE AUTH SAFAL
 <hr/>
 <h2 id="ref-c16-reference-driven-next-action-loop">C16. REFERENCE-DRIVEN NEXT-ACTION LOOP (REFERENCE SE AGLA ACTION)</h2>
 <p><code>[WORKFLOW:LOOP] [OUTPUT:TRIAGE] [AD:FLOW] [EXAM:FOCUS]</code></p>
-<p>External cheatsheets aur mindmaps ko <strong>branch finders</strong> ki tarah use karo, andhe tareeke se chalane wali scripts ki tarah nahi. Maksad hai har observation ko ek testable hypothesis me badalna, evidence bachaana, aur un branches par exam ka samay na lagana jinki prerequisites gayab hain.</p>
+<p>External cheatsheets aur mindmaps ko <strong>branch finders</strong> ki tarah use karo, aankh band karke chalane wali script ki tarah nahi. Har observation ko ek testable hypothesis me badlo, evidence bachao, aur jin branches ki prerequisites hi nahi hain, unpar exam ka time mat lagao.</p>
 <pre class="ref-code"><code class="language-text">DEKHNA → HYPOTHESIS → PREREQUISITES → SABSE CHHOTA VALIDATION
       ↓                                          ↓
  saboot record karo                      safalta / nakami
@@ -909,18 +909,18 @@ naya access, credential ya privilege mila? ← relevant surfaces phir enumerate 
 kaaran ke saath park karo → agla sabse zyada signal wala check chuno</code></pre>
 <ul>
 <li><strong>Scan/enum result:</strong> har open service ko uske apne chhote track se jodo; har technique har port par mat chalao.</li>
-<li><strong>Tool output:</strong> pakki finding ko ishare se alag samjho; high-signal results manually validate karo.</li>
-<li><strong>Active Directory:</strong> mindmap ko sambhav relationships ki list samjho. Kisi edge ka peecha karne se pehle principals, rights, target object aur prerequisites pakke karo.</li>
+<li><strong>Tool output:</strong> pakki finding aur sirf ishare me farq rakho; high-signal results manually validate karo.</li>
+<li><strong>Active Directory:</strong> mindmap ko mumkin relationships ki list samjho. Kisi edge ke peeche jaane se pehle principals, rights, target object aur prerequisites pakke kar lo.</li>
 <li><strong>Samay control:</strong> rotation rule ke liye C13 dekho.</li>
-<li><strong>Evidence:</strong> chalte-chalte exact command, matlab-bhara output aur report ke liye chahiye proof bacha kar rakho.</li>
+<li><strong>Evidence:</strong> saath-saath exact command, kaam ka output aur report ke liye zaroori proof bacha kar rakho.</li>
 </ul>
 <p>Linked external toolkits ke liye Online Resource Desk me <a href="#ref-22-10-workflow-toolkits-ad-mindmap">22.10 Workflow Toolkits &amp; Active Directory Mindmap</a> dekho.</p>
 
 <hr/>
 <h1>📚 LAYER 2 — FULL REFERENCE NEECHE SHURU HOTA HAI</h1>
 <blockquote>
-<p><strong>Rule:</strong> exam ke dauraan Layer 2 ko kram se mat padho.<br/>
-Tag ya exact observation search karo, sambandhit deep section use karo, phir Cockpit par wapas aao.</p>
+<p><strong>Rule:</strong> exam ke dauraan Layer 2 ko upar se neeche mat padho.<br/>
+Tag ya exact observation search karo, usse juda deep section use karo, phir Cockpit par wapas aao.</p>
 </blockquote>
 
 <hr/>

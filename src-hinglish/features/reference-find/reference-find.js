@@ -129,7 +129,7 @@ mark.refFindMark.refFindCurrent{background:#ff9f43;color:#111!important;outline:
   if(!nextQuery){updateControls();return state()}
   if(nextQuery.length<2){updateControls('2+ akshar likho');return state()}
   if(window.OSCP_REFERENCE_READY!==true){pending={value:rawValue,anchor,scroll};window.OSCP_REFERENCE?.start?.();updateControls('Loading…');return {...state(),pending:true}}
-  const root=$('referenceRoot');if(!root){updateControls('Reference uplabdh nahi');return state()}
+  const root=$('referenceRoot');if(!root){updateControls('Reference nahi mil raha');return state()}
   const nodes=collectTextNodes(root,nextQuery);
   for(const node of nodes){if(marks.length>=MAX_MARKS)break;markNode(node,nextQuery)}
   if(!marks.length){updateControls();return state()}

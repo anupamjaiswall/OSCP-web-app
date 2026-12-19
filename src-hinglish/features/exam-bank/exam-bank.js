@@ -11,8 +11,8 @@
  const ITEMS=Object.freeze([
   'Interactive target shell abhi bhi khula hai.',
   'Proof cat/type se uski original location se padha gaya.',
-  'Screenshot mein target IP aur poora proof contents hai.',
-  'Exact proof value Exam Control Panel mein submit kiya gaya.',
+  'Screenshot me target IP aur poora proof hai.',
+  'Exact proof value Exam Control Panel me submit ki gayi.',
   'Proof path, commands, screenshot filename aur shell path record kiye gaye.'
  ]);
  const COMMANDS=Object.freeze({
@@ -169,12 +169,12 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   const path=fields?.proofPath?.value||PLACEHOLDER_PATH;
   const command=commandFor(kind,path,activeTargetInfo().ip);
   const ok=typeof copyText==='function'?await copyText(command):false;
-  toastSafe(ok?(kind==='linux'?'Linux proof command copy ho gaya':'Windows proof command copy ho gaya'):'Copy blocked hai — command neeche visible hai');
+  toastSafe(ok?(kind==='linux'?'Linux proof command copy ho gaya':'Windows proof command copy ho gaya'):'Copy blocked hai — command neeche dikh raha hai');
   if(!ok){
     /* #727: a toast alone is not proof a copy worked — a missed toast looks
        like success. Write the failure into the persistent status node too. */
     const warn=document.getElementById('examBankPathWarn');
-    if(warn)warn.textContent='Copy fail ho gaya — '+(kind==='linux'?'Linux':'Windows')+' proof command copy NAHI hua. Ye neeche visible hai; manually copy karo.';
+    if(warn)warn.textContent='Copy fail ho gaya — '+(kind==='linux'?'Linux':'Windows')+' proof command copy NAHI hua. Ye neeche dikh raha hai; manually copy karo.';
   }
   return ok;
  }
@@ -194,7 +194,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   const pathOk=!!path&&path!==PLACEHOLDER_PATH;
   /* #954: the screenshot must exist in the Evidence Vault to close. */
   const shot=fields?.screenshot?.value?.trim()||'';
-  const blocked=!pathOk?'proof path placeholder hai — exact original path paste karo':!shot?'screenshot filename khaali hai':!screenshotTaken(shot)?'screenshot “'+shot+'” Evidence Vault mein nahi hai':mismatch?'submitted value shell output se match nahi karta':'';
+  const blocked=!pathOk?'proof path placeholder hai — exact original path paste karo':!shot?'screenshot filename khaali hai':!screenshotTaken(shot)?'screenshot “'+shot+'” Evidence Vault me nahi hai':mismatch?'submitted value shell output se match nahi karti':'';
   const complete=state.complete&&!blocked;
   statusNode.className='examBankClosureStatus '+(complete?'complete':'pending');
   statusNode.textContent=complete
@@ -212,12 +212,12 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   /* R2-485: banked but the vault file is gone — say so, don't hide it. */
   try{
    const t=activeTargetInfo(),rec=loadBankRecord(t.id,fields?.proofPath?.value?.trim()||'');
-   if(rec&&rec.complete&&rec.vaultMissing)statusNode.textContent+=' · banked hai — screenshot abhi vault mein nahi hai';
+   if(rec&&rec.complete&&rec.vaultMissing)statusNode.textContent+=' · banked hai — screenshot abhi vault me nahi hai';
   }catch(e){}
   /* #953: vault flags flip only on a verified MATCH diff — never on an
      unrun diff, and never on a mismatch. */
   if(fields?.diffResult?.dataset?.match==='match')applyVaultFlags();
-  else if(!mismatch){const note=document.getElementById('examBankVaultNote');if(note)note.textContent='Diff nahi chala — jab tak submitted value shell output ke against verify na ho, vault flags unchanged rahenge.'}
+  else if(!mismatch){const note=document.getElementById('examBankVaultNote');if(note)note.textContent='Diff nahi chala — jab tak submitted value shell output se verify na ho, vault flags waise ke waise rahenge.'}
  }
  function persistBank(){
   if(!fields)return;
@@ -275,7 +275,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
     const note=document.getElementById('examBankVaultNote');
     if(!entry){
       if(note)note.textContent=name
-       ? '“'+name+'” naam ki koi Evidence Vault file nahi hai — screenshot Evidence Vault mein add karo, checklist items 2 aur 3 tick hone par flags flip ho jayenge.'
+       ? '“'+name+'” naam ki koi Evidence Vault file nahi hai — screenshot Evidence Vault me add karo, checklist items 2 aur 3 tick hone par flags flip ho jayenge.'
        : 'Screenshot filename nahi dala — jab tak na dalo, vault flags flip nahi ho sakte.';
       return;
     }
@@ -289,12 +289,12 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
       if(entry.ipVisible)have.push('IP visible hai');
       if(entry.proofVisible)have.push('proof visible hai');
       if(note)note.textContent=have.length
-       ? 'Vault file “'+entry.name+'” mein pehle se hai: '+have.join(', ')+'. Jo flag abhi missing hai use flip karne ke liye checklist items 2 aur 3 tick karo.'
+       ? 'Vault file “'+entry.name+'” me pehle se hai: '+have.join(', ')+'. Jo flag abhi missing hai use flip karne ke liye checklist items 2 aur 3 tick karo.'
        : 'Vault file “'+entry.name+'” mil gayi — uske flags flip karne ke liye checklist item 2 (original location) aur item 3 (IP + proof visible) tick karo.';
       return;
     }
     storeSet('oscp_v16_evidenceVault',vault);
-    if(note)note.textContent='“'+entry.name+'” ke liye Evidence Vault update ho gaya: '+newly.join(', ')+' true mark hue. Checklist item baad mein untick ho jaye tab bhi flags set rehte hain — screenshot badle to vault mein dobara check karo.';
+    if(note)note.textContent='“'+entry.name+'” ke liye Evidence Vault update ho gaya: '+newly.join(', ')+' true mark hue. Checklist item baad me untick ho jaye tab bhi flags set rehte hain — screenshot badle to vault me dobara check karo.';
     try{if(typeof renderVault==='function')renderVault()}catch(e){}
   }catch(e){}
  }
@@ -303,11 +303,11 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   const target=activeTargetInfo();let banked=[];
   try{banked=[...new Set(Object.values(loadBankMap()).filter(r=>r.targetId===target.id&&r.submittedMatch!=='mismatch').map(r=>r.flagType))]}catch(_){}
   const cur=fields?.flagType?.value;
-  w.textContent=banked.length?(''+target.label+' ke liye pehle se banked hai: '+banked.map(f=>FLAG_TYPES[f]?.label||f).join(', ')+(banked.includes(cur)?' — ye flag type pehle se banked hai; doosra bank karne ke liye alag screenshot aur proof path chahiye.':'')):'Abhi tak '+target.label+' ke liye koi flag banked nahi hai.';
+  w.textContent=banked.length?(''+target.label+' ke liye pehle se banked hai: '+banked.map(f=>FLAG_TYPES[f]?.label||f).join(', ')+(banked.includes(cur)?' — ye flag type pehle se banked hai; dusra bank karne ke liye alag screenshot aur proof path chahiye.':'')):'Abhi tak '+target.label+' ke liye koi flag banked nahi hai.';
   /* R2-484: ad-dc banked without the local/proof steps is an incomplete AD set. */
   try{
    const done=new Set(Object.values(loadBankMap()).filter(r=>r.targetId===target.id&&r.complete).map(r=>r.flagType));
-   if(done.has('ad-dc')&&!(done.has('ad-local')&&done.has('ad-proof')))w.textContent+=' AD set incomplete hai: local/proof abhi banked nahi hue.';
+   if(done.has('ad-dc')&&!(done.has('ad-local')&&done.has('ad-proof')))w.textContent+=' AD set adhoora hai: local/proof abhi bank nahi hue.';
   }catch(e){}
  }
  function refreshCommands(){
@@ -327,7 +327,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
     hardcoded fallback date, no 14-day threshold — unknown date says so. */
  function refreshRuleNote(){
   if(!ruleNoteEl)return;
-  const base='proof interactive shell mein cat/type se original location se padhna zaroori hai; screenshot mein target IP + proof contents hona chahiye; exam khatam hone se pehle Control Panel submission zaroori hai. Live OffSec guide aur tumhara Exam Control Panel hamesha is offline snapshot se upar hain.';
+  const base='proof ko interactive shell me cat/type se original location se padhna zaroori hai; screenshot me target IP + poora proof hona chahiye; exam khatam hone se pehle Control Panel submission zaroori hai. Live OffSec guide aur tumhara Exam Control Panel hi final hain, ye offline snapshot nahi.';
   let date='';
   try{
     const rec=storeGet('oscp_v16_freshness',null);
@@ -349,9 +349,9 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
 
   const head=el('div','examBankClosureHead');
   const titleWrap=el('div');
-  const title=el('h3','', 'Proof closure checklist (proof band karne ki list)');
+  const title=el('h3','', 'Proof closure checklist (proof closure ki list)');
   title.id='examBankClosureTitle';
-  const subtitle=el('div','muted','Ise sirf temporary closure guard ki tarah use karo. App kabhi certify nahi karta aur points nahi deta.');
+  const subtitle=el('div','muted','Ise sirf temporary closure guard ki tarah use karo. App kabhi certify nahi karti aur points nahi deti.');
   titleWrap.append(title,subtitle);
   statusNode=el('span','examBankClosureStatus pending','0/'+ITEMS.length+' check hue · BAND NAHI HUA');
   statusNode.setAttribute('role','status');
@@ -391,13 +391,13 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   const shotInput=document.createElement('input');shotInput.id='examBankScreenshot';shotInput.autocomplete='off';shotInput.spellcheck=false;shotInput.placeholder='TARGET_local_YYYYMMDD-HHMMZ.png (UTC)';
   mkField('Ye kaunsa flag hai?',flagSel,'Point unit banked proof ke saath record hota hai.');
   mkField('Exact proof path (original location)',proofInput,'Pata ho to pehle se bhara hota hai. Placeholder ka matlab hai: YE PATH BADLO.');
-  mkField('Target IP (screenshot mein dikhne wala)',ipInput,'Screenshot mein visible IP se match karna chahiye.');
-  mkField('Screenshot filename',shotInput,'Suggested TARGET_local_YYYYMMDD-HHMMZ.png / TARGET_proof_…Z.png (UTC) — unique hona chahiye.');
+  mkField('Target IP (screenshot me dikhne wala)',ipInput,'Screenshot me dikhne wale IP se match karna chahiye.');
+  mkField('Screenshot filename',shotInput,'Suggestion: TARGET_local_YYYYMMDD-HHMMZ.png / TARGET_proof_…Z.png (UTC) — unique hona chahiye.');
   const pointsLine=el('div','examBankPoints');pointsLine.id='examBankPoints';
   const pathWarn=el('div','examBankPathWarn');pathWarn.id='examBankPathWarn';pathWarn.setAttribute('role','status');
   const shotWarn=el('div','examBankPathWarn');shotWarn.id='examBankScreenshotWarn';shotWarn.setAttribute('role','status');
   /* #954: one-click route to register the screenshot in the Evidence Vault. */
-  const shotReg=el('button','btn','Ye screenshot vault mein register karo →');shotReg.id='examBankShotRegister';shotReg.type='button';shotReg.hidden=true;
+  const shotReg=el('button','btn','Ye screenshot vault me register karo →');shotReg.id='examBankShotRegister';shotReg.type='button';shotReg.hidden=true;
   shotReg.addEventListener('click',()=>{if(!close())return;try{switchView('vaultView');setTimeout(()=>document.getElementById('vaultFiles')?.focus(),60)}catch(e){}});
   const vaultNote=el('div','tiny');vaultNote.id='examBankVaultNote';
   /* #907: already-banked flag types for this target, with a duplicate warning. */
@@ -408,11 +408,11 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
      stored. Compare character-for-character, ignoring surrounding space. */
   const diffBox=el('div','examBankCaptureBox');
   diffBox.append(el('b','','Submitted-value check (optional hai, kuch store nahi hota)'));
-  const diffHint=el('div','tiny','Value bilkul waise paste karo jaise shell mein cat/type ne dikhaya, aur wo value jo tumne Control Panel mein submit ki. Mismatch is modal ko band karne se pehle flag ho jata hai. Yahan paste ki gayi koi cheez store nahi hoti. Values sirf is session ke liye memory mein rehti hain, storage mein kabhi nahi.');
+  const diffHint=el('div','tiny','Pehli value bilkul waise paste karo jaise shell me cat/type ne dikhayi, dusri wo jo tumne Control Panel me submit ki. Mismatch hoga to is modal ko band karne se pehle dikh jayega. Yahan paste ki gayi koi cheez store nahi hoti. Values sirf is session ke liye memory me rehti hain, storage me kabhi nahi.');
   diffHint.id='examBankDiffHint';
   diffBox.append(diffHint);
   const shellInput=document.createElement('input');shellInput.id='examBankShellValue';shellInput.autocomplete='off';shellInput.spellcheck=false;shellInput.placeholder='cat/type output wali value';
-  const subInput=document.createElement('input');subInput.id='examBankSubmittedValue';subInput.autocomplete='off';subInput.spellcheck=false;subInput.placeholder='Control Panel mein submit ki gayi value';
+  const subInput=document.createElement('input');subInput.id='examBankSubmittedValue';subInput.autocomplete='off';subInput.spellcheck=false;subInput.placeholder='Control Panel me submit ki gayi value';
   const diffGrid=el('div','examBankFieldGrid');
   const mkDiff=(labelText,inputEl)=>{const w=el('label','examBankField');w.append(el('span','',labelText),inputEl);diffGrid.append(w)};
   mkDiff('Proof value (shell output se)',shellInput);
@@ -440,7 +440,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
     shotWarn.textContent=screenshotTaken(nm)
      ? '⚠ Ek vault/bank entry pehle se ye screenshot name use kar rahi hai — unique name chuno.'
      : (screenshotSameStamp(nm,activeTargetInfo().id)
-       ? '⚠ Is target ka doosra screenshot pehle se wahi timestamp use kar raha hai — alag name ya time chuno.'
+       ? '⚠ Is target ka dusra screenshot pehle se wahi timestamp use kar raha hai — alag name ya time chuno.'
        : '');
     persistBank();
   });
@@ -448,7 +448,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
     const a=shellInput.value.trim(),c=subInput.value.trim();
     if(!a||!c){diffResult.textContent='Compare karne ke liye dono values paste karo.';diffResult.dataset.match='';return}
     const match=a===c;
-    diffResult.textContent=match?'✓ MATCH — values bilkul ek jaise hain.':'✗ MISMATCH — banked samajh kar band mat karo. Control Panel value character-for-character dobara check karo.';
+    diffResult.textContent=match?'✓ MATCH — values bilkul ek jaisi hain.':'✗ MISMATCH — banked samajh kar band mat karo. Control Panel value ek-ek character mila kar dobara check karo.';
     diffResult.dataset.match=match?'match':'mismatch';
     diffResult.dataset.at=String(Date.now());
     try{diffMemory[bankKey(activeTargetInfo().id,fields.proofPath.value.trim())]={shell:a,submitted:c}}catch(e){}
@@ -464,12 +464,12 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   const windowsBtn=el('button','btn','Windows copy karo');windowsBtn.type='button';windowsBtn.id='examBankCopyWindows';
   const resetBtn=el('button','btn','Checklist reset karo');resetBtn.type='button';resetBtn.id='examBankResetChecklist';
   const newProofBtn=el('button','btn','Naya proof');newProofBtn.type='button';newProofBtn.id='examBankNewProof';
-  newProofBtn.title='Naye proof ke liye explicit reset: is target ki checklist + fields clear kar deta hai.';
+  newProofBtn.title='Naye proof ke liye saaf reset: ye is target ki checklist + fields clear kar deta hai.';
   linuxBtn.addEventListener('click',()=>{void copyCommand('linux')});
   windowsBtn.addEventListener('click',()=>{void copyCommand('windows')});
   resetBtn.addEventListener('click',resetChecklist);
   newProofBtn.addEventListener('click',()=>{
-    if(!confirm('Is target ke liye naya proof shuru karein? Current proof path ki saved checklist clear ho jayegi.'))return;
+    if(!confirm('Is target ke liye naya proof shuru karun? Current proof path ki saved checklist clear ho jayegi.'))return;
     const target=activeTargetInfo();
     const map=loadBankMap();delete map[bankKey(target.id,fields.proofPath.value.trim())];storeSet(BANK_STORE,map);
     try{delete diffMemory[bankKey(target.id,fields.proofPath.value.trim())]}catch(e){}
@@ -572,7 +572,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
      The diff is a gate now, not advice — closing needs an explicit override,
      and the navigating buttons below respect the refusal. */
   if(fields?.diffResult?.dataset?.match==='mismatch'){
-    if(!confirm('Submitted value shell output se match nahi karta (✗ MISMATCH).\n\nPhir bhi band karein? Proof banked NAHI maana jayega — ho sake to pehle Control Panel value theek karo.'))return false;
+    if(!confirm('Submitted value shell output se match nahi karta (✗ MISMATCH).\n\nPhir bhi band karun? Proof bank NAHI maana jayega — ho sake to pehle Control Panel value theek karo.'))return false;
   }
   m.classList.remove('open');
   m.setAttribute('aria-hidden','true');
@@ -602,7 +602,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   /* R2-865: mark the handoff so the workspace resume card offers a
      "Return to Bank" button while this Bank session is pending. */
   try{window.__oscpBankReturn=true}catch(_){}
-  try{switchView('workspaceView');toastSafe('Proof path work-state Evidence + report capture field mein rakha gaya — workspace resume card se Bank par wapas aao.')}catch(e){}
+  try{switchView('workspaceView');toastSafe('Proof path work-state Evidence + report capture field me rakha gaya — workspace resume card se Bank par wapas aao.')}catch(e){}
  });
  document.getElementById('examBankEvidence')?.addEventListener('click',()=>{
   if(!close())return;
@@ -613,7 +613,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   try{
     if(window.OSCP_TAG_LINKS?.goToTag){window.OSCP_TAG_LINKS.goToTag('[EVIDENCE:PACKET]');return}
   }catch(e){}
-  try{switchView('reportsView');toastSafe('Tag links available nahi hain — uske badle active target ka Evidence & Report khol diya.')}catch(err){
+  try{switchView('reportsView');toastSafe('Tag links nahi mil rahe — uske badle active target ka Evidence & Report khol diya hai.')}catch(err){
     const q=document.getElementById('globalSearch');
     if(!q)return;
     q.value='[EVIDENCE:PACKET]';

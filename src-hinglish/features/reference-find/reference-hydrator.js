@@ -44,7 +44,7 @@
  async function hydrateReferenceOnce(){
    if(ready)return true;
    if(!root||!payload)return fail(new Error('Reference container ya payload gayab hai.'));
-   if(status)status.textContent='Gehra reference load ho raha hai…';
+   if(status)status.textContent='Poora reference load ho raha hai…';
    try{
      const html=decodePayload();
      await nextTask();

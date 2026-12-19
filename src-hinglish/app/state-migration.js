@@ -27,7 +27,7 @@ function oscpMigrationRecordValid(keySuffix,raw){
   if(/^(settings|boardConfig|examClock|guardConfig|expertPrefs|preflight|revertState|submissionState|adWinningSteps)$/.test(keySuffix)){
     if(!value||typeof value!=='object'||Array.isArray(value))return{ok:false,reason:'object hona chahiye tha'};
     if(keySuffix==='guardConfig'&&value.entries!==undefined&&!Array.isArray(value.entries))return{ok:false,reason:'guardConfig.entries array hona chahiye'};
-    if(keySuffix==='expertPrefs'&&((value.rotation!==undefined&&!Number.isFinite(+value.rotation))||(value.break!==undefined&&!Number.isFinite(+value.break))))return{ok:false,reason:'expertPrefs me rotation/break number nahi hai'};
+    if(keySuffix==='expertPrefs'&&((value.rotation!==undefined&&!Number.isFinite(+value.rotation))||(value.break!==undefined&&!Number.isFinite(+value.break))))return{ok:false,reason:'expertPrefs me rotation/break numbers nahi hain'};
     return{ok:true};
   }
   return{ok:true};
@@ -48,7 +48,7 @@ try{
    const nk='oscp_v16_'+k.slice(source.length);
    if(localStorage.getItem(nk)!==null)continue;
    const suffix=k.slice(source.length);
-   if(!OSCP_MIGRATION_ALLOWLIST.has(suffix)){log.skipped.push({key:k,reason:'anjaan suffix — migrate nahi hua (allowlist)'});continue}
+   if(!OSCP_MIGRATION_ALLOWLIST.has(suffix)){log.skipped.push({key:k,reason:'unknown suffix — migrate nahi hua (allowlist)'});continue}
    const raw=localStorage.getItem(k);
    const check=oscpMigrationRecordValid(suffix,raw);
    if(!check.ok){log.skipped.push({key:k,reason:check.reason});continue}

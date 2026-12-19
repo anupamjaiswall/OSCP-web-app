@@ -10,7 +10,7 @@
  if(window.__OSCP_AD_WIN_STEPS__)return;
  window.__OSCP_AD_WIN_STEPS__=true;
  const STEPS=[
-  {id:'context',title:'1. DC / DNS / time / scope ka baseline',why:'Jab tak controller, route, FQDN aur time context sahi na ho, Kerberos aur LDAP errors ka koi matlab nahi. Agar credentials nahi hain to sirf wahi anonymous enumerate karo jahan allowed ho.',cmd:[
+  {id:'context',title:'1. DC / DNS / time / scope ka baseline',why:'Jab tak controller, route, FQDN aur time context sahi na hon, Kerberos aur LDAP errors ka koi matlab nahi. Agar credentials nahi hain to sirf wahan anonymous enumeration karo jahan allowed ho.',cmd:[
    'export DOMAIN="domain.local"',
    'export DC="dc01.domain.local"',
    'export DC_IP="10.10.10.10"',
@@ -39,13 +39,13 @@
    'impacket-GetNPUsers "$DOMAIN/" -dc-ip "$DC_IP" -no-pass -usersfile loot/valid-users.txt -request -outputfile asrep.txt',
    '# Material save karo; offline cracking sirf tab jab asal suitable hash ho.'
   ].join('\n'),anchor:'ref-9-4-kerberos-attacks'},
-  {id:'graph',title:'5. BloodHound: collect karo → controlled edges dekho',why:'Graph apni current real identity se collect karo; apne controlled principal se shuru karo, phir har promising outgoing edge ko manually validate karo.',cmd:[
+  {id:'graph',title:'5. BloodHound: collect karo → controlled edges dekho',why:'Graph apni current asli identity se collect karo; apne controlled principal se shuru karo, phir har promising outgoing edge ko manually validate karo.',cmd:[
    'bloodhound-ce-python -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN" -dc "$DC" -ns "$DC_IP" -c All --zip',
    '# DNS/DC discovery bharosemand nahi hai? -dc "$DC" ke badle -dc "$DC_IP" use karo.',
    '# ZIP ko apne local BloodHound CE instance me import karo.',
    '# Current principal → group/computer/object control dekho, generic shortest paths nahi.'
   ].join('\n'),anchor:'ref-9-6-ad-attack-path-methodology-build-the-graph-don-t-just-run-tools'},
-  {id:'certs',title:'6. AD CS sirf tab jab CA/template ho',why:'ESC label ek hypothesis hai. CA ki maujoodgi, enabled template, effective enrollment permissions, target identity aur authentication prerequisites check karo.',cmd:[
+  {id:'certs',title:'6. AD CS sirf tab jab CA/template ho',why:'ESC label ek hypothesis hai. CA hai ya nahi, enabled template, effective enrollment permissions, target identity aur authentication prerequisites check karo.',cmd:[
    'certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -vulnerable -stdout | tee loot/ad/certipy-find.txt',
    '# CA nahi, actionable enrollment/control nahi, ya prerequisite missing hai? Is branch ko park karo.',
    '# Agar installed syntax alag ho to local certipy --help dobara check karo.'
@@ -57,20 +57,20 @@
    'impacket-dacledit -action read -principal "$SOURCE_PRINCIPAL" -target "$EDGE_TARGET" -dc-ip "$DC_IP" "$DOMAIN/$AUTH_USER"',
    '# Write se pehle current group members/owner/DACL save karo.'
   ].join('\n'),anchor:'ref-9-10-acl-dacl-abuse'},
-  {id:'material',title:'8. Credential material → ek justified protocol',why:'Password, NTLM hash, ccache, certificate aur SSH key ek-doosre ki jagah nahi chalte. Authentication ko admin rights aur interactive access se alag prove karo.',cmd:[
+  {id:'material',title:'8. Credential material → ek justified protocol',why:'Password, NTLM hash, ccache, certificate aur SSH key ek-dusre ki jagah nahi chalte. Authentication ko admin rights aur interactive access se alag prove karo.',cmd:[
    'nxc smb "$TARGET_HOST" -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN"',
    '[ -n "$NT_HASH" ] && nxc smb "$TARGET_HOST" -u "$AUTH_USER" -H "$NT_HASH" -d "$DOMAIN"  # sirf jab hash haath me ho',
    '[ -n "$KRB5CCNAME" ] && nxc smb "$TARGET_HOST" -u "$AUTH_USER" -k -d "$DOMAIN"  # sirf jab ticket haath me ho (pehle klist check karo)',
    '# WinRM/RDP/SMB exec sirf tab check karo jab service AUR logon rights dono prove ho chuke hon.'
   ].join('\n'),anchor:'ref-9-6c-v19-credential-material-router'},
-  {id:'edge',title:'9. EK validated edge execute karo; result aur rollback prove karo',why:'Pre-state save karke minimum change karo. Graph label ya tool success hi resulting privilege nahi hai: object dobara padho, session refresh karo aur verify karo.',cmd:[
+  {id:'edge',title:'9. EK validated edge execute karo; result aur rollback prove karo',why:'Pre-state save karke sabse kam change karo. Sirf graph label ya tool success se privilege sabit nahi hota: object dobara padho, session refresh karo aur verify karo.',cmd:[
    '# BloodHound execution desk me exact supported edge select karo.',
    '# PEHLE: source principal, exact object, current state, required right, backup.',
    '# ACTION: minimum justified mutation (agar koi ho), blind password resets nahi.',
    '# BAAD ME: resulting rights/access verify karo aur koi temporary change restore karo.',
    '# Generic write command guess karne ke badle detailed edge planner kholo.'
   ].join('\n'),anchor:'ref-9-6b-v19-bloodhound-edge-execution-desk'},
-  {id:'member',title:'10. Ek member-host shell ya admin access prove karo',why:'Successful SMB bind shell nahi hai. Proven logon/exec rights wala in-scope member host prefer karo, phir asal token ka baseline lo.',cmd:[
+  {id:'member',title:'10. Ek member-host shell ya admin access prove karo',why:'Successful SMB bind shell nahi hai. Proven logon/exec rights wala in-scope member host chuno, phir asal token ka baseline lo.',cmd:[
    'nxc smb "$MEMBER_IP" -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN"',
    'nxc winrm "$MEMBER_IP" -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN"',
    '# Jab WinRM rights prove ho jayen:',

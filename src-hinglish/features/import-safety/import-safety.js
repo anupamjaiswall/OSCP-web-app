@@ -47,16 +47,16 @@
    addedLabels:Object.freeze(addedLabels),removedLabels:Object.freeze(removedLabels),cleared:Object.freeze(cleared)});
  }
  function previewConfirmText(preview,label,repairs){
-  return 'Current session replace karein — '+label+'?\n\n'
+  return 'Current session replace karun — '+label+'?\n\n'
    +'Backup: '+preview.app+' · schema '+preview.version+' · export hua '+preview.exported+'\n'
    +'Aane wala: '+preview.incoming.targets+' targets · '+preview.incoming.credentials+' credentials · '+preview.incoming.evidence+' evidence entries\n'
    +'Current:  '+preview.current.targets+' targets · '+preview.current.credentials+' credentials · '+preview.current.evidence+' evidence entries\n'
    +((preview.addedLabels||preview.added||[]).length?'Targets judenge: '+(preview.addedLabels||preview.added).join(', ')+'\n':'')
    +((preview.removedLabels||preview.removed||[]).length?'Is restore se Targets HAT jayenge: '+(preview.removedLabels||preview.removed).join(', ')+'\n':'')
-   +(preview.cleared&&Object.values(preview.cleared).some(n=>n>0)?'Ye bhi clear hoga (is backup mein nahi hai): '+Object.entries(preview.cleared).filter(([,n])=>n>0).map(([k,n])=>k+' '+n).join(' · ')+'\n':'')
-   +(repairs&&repairs.length?'Is backup par repairs laagu hue: '+repairs.join('; ')+'\n':'')
-   +'\nYe live session ko REPLACE kar dega (payload mein na hone wale work-state, notes, timers aur strategy progress samet — wo clear ho jayenge, merge nahi honge). Pre-restore recovery snapshot rakha jata hai, lekin pehle upar ke counts check karo.'
-   +'\nEvidence Vault manifest-only hai: registered files is browser mein rehti hain; restore file bytes nahi le jata.';
+   +(preview.cleared&&Object.values(preview.cleared).some(n=>n>0)?'Ye bhi clear hoga (is backup me nahi hai): '+Object.entries(preview.cleared).filter(([,n])=>n>0).map(([k,n])=>k+' '+n).join(' · ')+'\n':'')
+   +(repairs&&repairs.length?'Is backup me ye repairs hue: '+repairs.join('; ')+'\n':'')
+   +'\nYe live session ko REPLACE kar dega (payload me na hone wale work-state, notes, timers aur strategy progress samet — wo clear ho jayenge, merge nahi honge). Pre-restore recovery snapshot rakha jata hai, lekin pehle upar ke counts check karo.'
+   +'\nEvidence Vault manifest-only hai: registered files is browser me rehti hain; restore file ke bytes nahi le jata.';
  }
  function canonical(value){if(Array.isArray(value))return value.map(canonical);if(isRecord(value))return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value}
  function sameValue(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b))}
@@ -64,16 +64,16 @@
   const issues=[],warnings=[];
   if(!isRecord(obj))return Object.freeze({ok:false,issues:Object.freeze(['backup ek JSON object hona chahiye']),warnings:Object.freeze([]),stats:Object.freeze({app:'unknown',version:'unknown',targets:0,credentials:0,evidence:0})});
   const version=obj.version===undefined?null:Number(obj.version);
-  if(version!==null&&(!Number.isFinite(version)||version<1))issues.push('backup version invalid hai');
+  if(version!==null&&(!Number.isFinite(version)||version<1))issues.push('backup version galat hai');
   if(Number.isFinite(version)&&version>SESSION_SCHEMA_VERSION)issues.push(`backup schema ${version} supported schema ${SESSION_SCHEMA_VERSION} se naya hai`);
-  if(version===null)warnings.push('backup mein explicit schema version nahi hai; legacy compatibility rules use honge');
+  if(version===null)warnings.push('backup me explicit schema version nahi hai; legacy compatibility rules use honge');
   if(!Array.isArray(obj.targets))issues.push('targets array missing hai');
   if(Array.isArray(obj.targets)){
    const ids=obj.targets.map(x=>String(x?.id||''));
    if(obj.targets.some(x=>!isRecord(x)))issues.push('target entry ek object honi chahiye');
    if(ids.some(x=>!x.trim()))issues.push('bina ID wala target hai');
    if(new Set(ids).size!==ids.length)issues.push('duplicate target IDs hain');
-   if(obj.activeTargetId&&!obj.targets.some(t=>t?.id===obj.activeTargetId))warnings.push('activeTargetId orphaned hai aur pehle target par repair ho jayega');
+   if(obj.activeTargetId&&!obj.targets.some(t=>t?.id===obj.activeTargetId))warnings.push('activeTargetId ka target nahi hai, use pehle target par set kar diya jayega');
   }
   if(obj.credentials!==undefined&&!Array.isArray(obj.credentials))issues.push('credentials ek array hona chahiye');
   if(obj.evidenceVault!==undefined&&!Array.isArray(obj.evidenceVault))issues.push('evidenceVault ek array hona chahiye');
@@ -153,7 +153,7 @@
   return true}
  function verifyRestoredSession(){if(typeof sessionPayload!=='function'||typeof v15BackupValidate!=='function')return verifyPersistence();const r=v15BackupValidate(sessionPayload(false));if(!r?.ok)throw new Error('post-restore state validation fail ho gaya: '+(r?.issues||[]).join('; '));verifyPersistence();return true}
  function appStorageBytes(){const prefix=typeof STORE!=='undefined'?STORE:'oscp_v16_';let n=0;for(const [k,v] of localEntries())if(k.startsWith(prefix)||k.startsWith('oscp:'))n+=byteLength(k)+byteLength(v);return n}
- function assertCandidateHeadroom(obj,{targetsOnly=false}={}){const candidate=targetsOnly?JSON.stringify(obj?.targets||[]):JSON.stringify(obj||{}),current=targetsOnly?JSON.stringify(typeof targets!=='undefined'?targets:[]):JSON.stringify(sessionPayload(false)),r=headroomDecision(byteLength(candidate),appStorageBytes(),byteLength(current));if(!r.ok)throw new Error(`Import ko lagbhag ${Math.ceil(r.needed/1024)} KB app storage (UTF-8) chahiye lekin replacement ke baad sirf lagbhag ${Math.ceil(r.available/1024)} KB available hai; pehle export karke space clear karo.`);return r}
+ function assertCandidateHeadroom(obj,{targetsOnly=false}={}){const candidate=targetsOnly?JSON.stringify(obj?.targets||[]):JSON.stringify(obj||{}),current=targetsOnly?JSON.stringify(typeof targets!=='undefined'?targets:[]):JSON.stringify(sessionPayload(false)),r=headroomDecision(byteLength(candidate),appStorageBytes(),byteLength(current));if(!r.ok)throw new Error(`Import ke liye lagbhag ${Math.ceil(r.needed/1024)} KB app storage (UTF-8) chahiye, lekin replacement ke baad sirf lagbhag ${Math.ceil(r.available/1024)} KB bachega; pehle export karke space khaali karo.`);return r}
  /* Rollback order matters: the namespace snapshot must go FIRST, then the
     session re-apply. restoreNamespace deletes every namespaced key absent
     from the snapshot, so applying the session first and the namespace second
@@ -163,15 +163,15 @@
     session last leaves storage consistent with the live session, which is
     what verifyRestoredSession checks (import-safety browser smoke). */
  async function rollbackState(before){if(!before?.session)throw new Error('rollback state missing hai');restoreNamespace(before.storage);restoreV9Payload(before.session);verifyRestoredSession();return true}
- async function restoreSessionObject(obj,label='session restore'){const repaired=repairRecoverableBackup(obj);assertCandidateHeadroom(repaired);const tx=await transactionalApply(repaired,{capture:captureTransactionState,snapshot:()=>requireSnapshot('before '+label),apply:o=>restoreV9Payload(o),verify:verifyRestoredSession,rollback:rollbackState});if(!tx.ok)throw new Error(('Restore fail ho gaya; previous session aur persisted app state automatically restore ho gaye. '+(tx.error?.message||tx.error||'')).trim());return tx}
+ async function restoreSessionObject(obj,label='session restore'){const repaired=repairRecoverableBackup(obj);assertCandidateHeadroom(repaired);const tx=await transactionalApply(repaired,{capture:captureTransactionState,snapshot:()=>requireSnapshot('before '+label),apply:o=>restoreV9Payload(o),verify:verifyRestoredSession,rollback:rollbackState});if(!tx.ok)throw new Error(('Restore fail ho gaya; pichhla session aur save ki hui app state apne aap restore ho gaye. '+(tx.error?.message||tx.error||'')).trim());return tx}
  /* #21: headroom is checked BEFORE parsing, against the dynamic effective
     limit (budget minus current usage), not after the 8 MB gate. */
  function assertImportFileSize(file,label){
   const limit=effectiveImportLimit();
-  if(+file.size>limit)throw new Error(label+' backup '+Math.round(+file.size/1024)+' KB hai lekin abhi import limit '+Math.round(limit/1024)+' KB hai (5 MB storage budget minus current usage, zyada se zyada 8 MB). Pehle export karke space clear karo.');
+  if(+file.size>limit)throw new Error(label+' backup '+Math.round(+file.size/1024)+' KB hai lekin abhi import limit '+Math.round(limit/1024)+' KB hai (5 MB storage budget minus current usage, zyada se zyada 8 MB). Pehle export karke space khaali karo.');
   return limit;
  }
- async function handleSessionImport(e){const input=e.currentTarget||e.target,file=input?.files?.[0];if(!file)return;try{const limit=assertImportFileSize(file,'Session');const parsed=parseBackupText(await file.text(),limit);let obj=parsed.object,repairs=[];if(!parsed.ok){const fixed=repairThenInspect(parsed);if(!fixed||!fixed.inspection.ok)throw new Error(parsed.issues.join('; ')+(fixed&&fixed.repairs.length?' (repairs try kiye gaye: '+fixed.repairs.join('; ')+')':''));obj=fixed.object;repairs=fixed.repairs}const integrity=typeof verifyBackupIntegrity==='function'?await verifyBackupIntegrity(obj):{present:false},repaired=repairRecoverableBackup(obj),restorable=typeof assertRestorableBackup==='function'?assertRestorableBackup(repaired):repaired;const preview=restorePreview(restorable);if(!confirm(previewConfirmText(preview,'session import',repairs)))return;await restoreSessionObject(restorable,'session import');if(typeof toast==='function')toast(integrity?.present?'Session transactionally restore ho gaya · SHA-256 verified hai':'Session transactionally restore ho gaya · legacy/checksum nahi hai')}catch(err){alert('Invalid OSCP session JSON hai: '+(err?.message||err))}finally{if(input)input.value=''}}
+ async function handleSessionImport(e){const input=e.currentTarget||e.target,file=input?.files?.[0];if(!file)return;try{const limit=assertImportFileSize(file,'Session');const parsed=parseBackupText(await file.text(),limit);let obj=parsed.object,repairs=[];if(!parsed.ok){const fixed=repairThenInspect(parsed);if(!fixed||!fixed.inspection.ok)throw new Error(parsed.issues.join('; ')+(fixed&&fixed.repairs.length?' (repairs try kiye gaye: '+fixed.repairs.join('; ')+')':''));obj=fixed.object;repairs=fixed.repairs}const integrity=typeof verifyBackupIntegrity==='function'?await verifyBackupIntegrity(obj):{present:false},repaired=repairRecoverableBackup(obj),restorable=typeof assertRestorableBackup==='function'?assertRestorableBackup(repaired):repaired;const preview=restorePreview(restorable);if(!confirm(previewConfirmText(preview,'session import',repairs)))return;await restoreSessionObject(restorable,'session import');if(typeof toast==='function')toast(integrity?.present?'Session transactionally restore ho gaya · SHA-256 verified hai':'Session poora restore ho gaya · legacy/checksum nahi hai')}catch(err){alert('OSCP session JSON galat hai: '+(err?.message||err))}finally{if(input)input.value=''}}
  async function handleTargetImport(e){const input=e.currentTarget||e.target,file=input?.files?.[0];if(!file)return;try{const limit=assertImportFileSize(file,'Target');const parsed=parseBackupText(await file.text(),limit);let obj=parsed.object,repairs=[];if(!parsed.ok){const fixed=repairThenInspect(parsed);if(!fixed||!fixed.inspection.ok)throw new Error(parsed.issues.join('; ')+(fixed&&fixed.repairs.length?' (repairs try kiye gaye: '+fixed.repairs.join('; ')+')':''));obj=fixed.object;repairs=fixed.repairs}const inspected=inspectBackupObject(obj);if(!inspected.ok)throw new Error(inspected.issues.join('; '));const restorable=typeof assertRestorableBackup==='function'?assertRestorableBackup(obj):obj;assertCandidateHeadroom(restorable,{targetsOnly:true});const incoming=typeof validateTargetImportObject==='function'?validateTargetImportObject(restorable):restorable.targets;const preview=restorePreview(restorable);if(!confirm(previewConfirmText(preview,'target-only import',repairs)))return;const tx=await transactionalApply(incoming,{capture:captureTransactionState,snapshot:()=>requireSnapshot('before target-only import'),apply:list=>{const prepared=prepareTargetImport(list);sessionSecrets=prepared.secrets;targets=prepared.targets;activeTargetId=targets[0]?.id||'';saveTargets();renderAllV7()},verify:verifyRestoredSession,rollback:rollbackState});if(!tx.ok)throw new Error('Target import fail ho gaya; previous session aur persisted app state automatically restore ho gaye. '+(tx.error?.message||tx.error||''));if(typeof toast==='function')toast('Targets transactionally import ho gaye')}catch(err){alert('Invalid target JSON hai: '+(err?.message||err))}finally{if(input)input.value=''}}
  /* #75-#79: credential-ledger safety, layered on core's matrix renderer.
     Core owns V7_MATRIX_STATES (untested/valid/admin/failed/blocked) and the
@@ -208,7 +208,7 @@
       btn.onclick=e=>{
        const cur=tested[btn.dataset.cid+'|'+btn.dataset.svc];
        if(cur&&(cur.status==='locked'||(cur.status==='fails'&&(cur.attempts||0)>=3))){
-        if(!confirm('Ye credential/service '+(cur.status==='locked'?'LOCKED (band)':'failed '+(cur.attempts||0)+' baar')+' mark hai. Dobara test karne se account lock ho sakta hai. Phir bhi jaari rakhein?'))return;
+        if(!confirm('Ye credential/service '+(cur.status==='locked'?'LOCKED (band)':'failed '+(cur.attempts||0)+' baar')+' mark hai. Dobara test karne se account lock ho sakta hai. Phir bhi aage badhun?'))return;
        }
        orig.call(btn,e);
        try{
@@ -228,12 +228,12 @@
     if(banner){
      let persist=false;try{persist=localStorage.getItem('oscp_v16_persistSecrets')==='1'}catch(e){}
      banner.hidden=persist;
-     if(!persist)banner.textContent='Secrets sirf memory mein hain — reload par kho jayenge. Plain session export me bhi ye nahi jaate — reload ke baad phir daalo, ya Settings me plaintext-persistence ka risk accept karo.';
+     if(!persist)banner.textContent='Secrets sirf memory me hain — reload par kho jayenge. Plain session export me bhi ye nahi jaate — reload ke baad phir daalo, ya Settings me plaintext-persistence ka risk accept karo.';
     }
     const hint=$('credMatrixHint');
     if(hint&&!hint.__oscpCredNote){
      hint.__oscpCredNote=true;
-     hint.textContent+=' Status text + colour mein dikhta hai: untested (test nahi hua) / works (kaam karta hai) / fails (fail hota hai) / locked (band hai). '+Object.keys(tested).length+' credential×service test last-tested time ke saath record hain.';
+     hint.textContent+=' Status text + colour me dikhta hai: untested (test nahi hua) / works (kaam karta hai) / fails (fail hota hai) / locked (band hai). '+Object.keys(tested).length+' credential×service tests last-tested time ke saath record hain.';
     }
    }catch(e){}
    return out;
@@ -257,10 +257,10 @@
     });
     if(same.length){
      const testedAgainst=[...new Set(same.flatMap(c=>Object.keys(c.checks||{}).map(k=>k.split('|')[1]).filter(Boolean)))];
-     if(!confirm('Ye credential pehle se maujood hai ('+same.map(c=>c.user).join(', ')+') usi scope/source ke liye'+(testedAgainst.length?'. Inke against pehle test ho chuka hai: '+testedAgainst.join(', '):'')+'. Phir bhi dobara add karein?'))return;
+     if(!confirm('Ye credential pehle se hai ('+same.map(c=>c.user).join(', ')+') usi scope/source ke liye'+(testedAgainst.length?'. In par pehle test ho chuka hai: '+testedAgainst.join(', '):'')+'. Phir bhi dobara add karun?'))return;
     }else{
      const near=list.filter(c=>normalizeCredentialUser(c.user||'').user===norm.user&&normalizeCredentialUser(c.user||'').domain!==norm.domain);
-     if(near.length&&!confirm('Near-duplicate hai: '+near.map(c=>c.user).join(', ')+' pehle se alag domain format mein maujood hai (CORP\\user vs user@corp). Phir bhi "'+user+'" add karein?'))return;
+     if(near.length&&!confirm('Near-duplicate hai: '+near.map(c=>c.user).join(', ')+' pehle se alag domain format me hai (CORP\\user vs user@corp). Phir bhi "'+user+'" add karein?'))return;
     }
    }catch(_){}
    return orig.call(btn,e);
@@ -287,7 +287,7 @@
    const text=lines.join('\n');
    if(typeof downloadText==='function')downloadText('oscp-credential-summary.md',text,'text/markdown');
    else if(typeof copyText==='function')copyText(text).then(ok=>{if(typeof setCopyStatus==='function')setCopyStatus(document.getElementById('credExportSummary'),ok,'Credential summary copy ho gayi (secret-free)','Copy blocked hai');if(typeof toast==='function')toast(ok?'Credential summary copy ho gayi (secret-free)':'Copy blocked hai')});
-   else if(typeof toast==='function')toast('Is browser mein credential summary export available nahi hai');
+   else if(typeof toast==='function')toast('Is browser me credential summary export available nahi hai');
   }catch(err){alert('Credential summary export fail ho gaya: '+(err?.message||err))}
  }
  function installStatus(){if($('importSafetyStatus'))return false;const d=document.createElement('div');d.id='importSafetyStatus';d.className='tiny';d.style.marginTop='8px';d.textContent='Import guard: validate + headroom → snapshot zaroori hai → apply → persisted state wapas padho → verify → automatic rollback.';const sv=$('sessionView');if(sv){sv.prepend(d);return true}const card=$('reliabilitySafetyCard');if(!card)return false;card.appendChild(d);return true}
@@ -296,7 +296,7 @@
   /* #87: Copy recovery JSON is emergency-only, never a backup. */
   const cp=$('copySessionJson');
   if(cp&&typeof cp.onclick==='function'&&!cp.__oscpCopyWrapped){const origCp=cp.onclick;cp.__oscpCopyWrapped=true;cp.onclick=async ev=>{
-    if(!confirm('Recovery JSON copy karein? Sirf emergency ke liye hai — ye backup NAHI hai. Ye clipboard copy hai; durable backup ke liye Export secret-free session use karo.'))return;
+    if(!confirm('Recovery JSON copy karun? Sirf emergency ke liye hai — ye backup NAHI hai. Ye clipboard copy hai; pakke backup ke liye Export secret-free session use karo.'))return;
     return origCp.call(cp,ev);
   }}
   $('credExportSummary')?.addEventListener('click',exportCredentialSummary);

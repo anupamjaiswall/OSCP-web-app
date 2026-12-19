@@ -36,7 +36,7 @@
     the mapped winning step's anchor (#848); otherwise the Ref button
     derives it from OSCP_AD_WINNING_STEPS at render time. */
  const HUB=[
-  {id:'context',title:'1. Context / baseline',why:'Jab tak controller, route, FQDN aur time context sahi na ho, Kerberos aur LDAP errors ka koi matlab nahi.',
+  {id:'context',title:'1. Context / baseline',why:'Jab tak controller, route, FQDN aur time context sahi na hon, Kerberos aur LDAP errors ka koi matlab nahi.',
    win:['context'],cmdFrom:'win',
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'auth',title:'2. Authenticate karo / credential validate karo',why:'Issued password, hash, ticket ya anonymous access alag-alag starting points hain. Authentication ek baar prove karo, spray mat karo.',
@@ -48,23 +48,23 @@
   {id:'kerberos',title:'4. Kerberoast / AS-REP',why:'Tickets sirf discovered SPN/user candidates ke liye request karo. PREAUTH_REQUIRED roastable hash nahi hai; no-preauth hi prerequisite hai.',
    win:['kerberos'],cmdFrom:'win',
    open:'adStrategyView',openLabel:'AD tools →'},
-  {id:'graph',title:'5. Graph / BloodHound attack path',why:'Graph apni real identity se collect karo, apne controlled principal se shuru karo, phir har promising outgoing edge manually validate karo.',
+  {id:'graph',title:'5. Graph / BloodHound attack path',why:'Graph apni asli identity se collect karo, apne controlled principal se shuru karo, phir har promising outgoing edge manually validate karo.',
    win:['graph'],cmdFrom:'win',
    open:'bloodhoundAclView',openLabel:'BloodHound ACL reference kholo →'},
-  {id:'certs',title:'6. AD CS (ESC) — sirf tab jab CA/template ho',why:'ESC label ek hypothesis hai. Koi bhi request se pehle CA ki maujoodgi, enabled template, effective enrollment permissions, target identity aur authentication prerequisites check karo.',
+  {id:'certs',title:'6. AD CS (ESC) — sirf tab jab CA/template ho',why:'ESC label ek hypothesis hai. Koi bhi request se pehle CA hai ya nahi, enabled template, effective enrollment permissions, target identity aur authentication prerequisites check karo.',
    win:['certs'],cmdFrom:'win',
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'edgeControl',title:'7. Edge plans — pehle control prove karo',why:'Edge turant shell nahi deta. Source principal, target object, exact right, effective context aur reversible plan pehchano.',
    win:['control'],cmdFrom:'win',anchor:'ref-9-6b-ad-acl-chaining-and-nested-group-review',
    open:'adStrategyView',openLabel:'BloodHound edge planner kholo →'},
-  {id:'material',title:'8. Credential reuse / pass-the-hash / ticket',why:'Password, NTLM hash, ccache, certificate aur key ek-doosre ki jagah nahi chalte. Authentication ko admin rights se alag prove karo.',
+  {id:'material',title:'8. Credential reuse / pass-the-hash / ticket',why:'Password, NTLM hash, ccache, certificate aur key ek-dusre ki jagah nahi chalte. Authentication ko admin rights se alag prove karo.',
    win:['material'],cmdFrom:'win',
    open:'adStrategyView',openLabel:'Credential material router kholo →'},
-  {id:'edge',title:'9. Edge plans — ek validated edge execute karo',why:'Edge ek menu hai, command nahi. Exact edge chuno, pre-state aur rollback save karo, phir minimum change karo.',
+  {id:'edge',title:'9. Edge plans — ek validated edge execute karo',why:'Edge ek menu hai, command nahi. Exact edge chuno, pre-state aur rollback save karo, phir sabse kam change karo.',
    win:['edge'],cmdFrom:'win',
-   risk:'ForceChangePassword me KOI SAFE GENERIC ROLLBACK NAHI hai jab purana password pata na ho. RBCD: flush kabhi use mat karo. Har plan apna rollback batata hai — kisi bhi write se pehle planner kholo.',
+   risk:'ForceChangePassword me KOI SAFE GENERIC ROLLBACK NAHI hai jab tak purana password pata na ho. RBCD: flush kabhi use mat karo. Har plan apna rollback batata hai — koi bhi write karne se pehle planner kholo.',
    open:'adStrategyView',openLabel:'BloodHound edge planner kholo →'},
-  {id:'rubeus',title:'10. Jo material hai usse Rubeus route chuno (READ-ONLY)',why:'Sirf Windows foothold par — Kali se Impacket use karo (9.4). Route asal me haath me maujood material se chuno — session, usernames, SPN, NTLM, AES key, ticket, password ya delegation — yaad se nahi. Read-only: is entry ko check karne se KOI winning step done mark nahi hota.',
+  {id:'rubeus',title:'10. Jo material hai usse Rubeus route chuno (READ-ONLY)',why:'Sirf Windows foothold par — Kali se Impacket use karo (9.4). Route haath me jo material hai, usi se chuno — session, usernames, SPN, NTLM, AES key, ticket, password ya delegation — yaad se nahi. Read-only: is entry ko check karne se KOI winning step done mark nahi hota.',
    win:[],noCheck:true,cmdFrom:'rubeus-session',anchor:'ref-9-4a-rubeus-material-router',
    open:'adStrategyView',openLabel:'Rubeus router kholo →'},
   {id:'proveMember',title:'11. Prove karo — member-host shell / admin access',why:'Successful SMB bind shell nahi hai aur graph path domain compromise nahi hai. Ek member-host shell ya admin access prove karo.',
@@ -79,7 +79,7 @@
   {id:'close',title:'14. Rollback / close (READ-ONLY CHECKLIST)',why:'Har temporary change restore karo, object dobara padho, nayi identity se dobara collect karo, aur aage badhne se pehle reproduction record karo. Read-only: ye entry KOI winning step done mark nahi karti.',
    win:[],noCheck:true,cmdFrom:'note',cmd:'# Rollback / close checklist — koi command blindly copy karne ke liye nahi hai.\n# 1. Changed object dobara list karo aur saved pre-state se compare karo.\n# 2. Us edge ke liye recorded exact DACL/backup file restore karo.\n# 3. Nayi identity ke under BloodHound dobara collect karo aur reproduction record karo.',
    anchor:'ref-9-6b-v19-bloodhound-edge-execution-desk',
-   risk:'Changed object dobara list karo aur saved pre-state se compare karo. Saari Shadow Credentials keys kabhi clear mat karo aur galat file se DACL restore mat karo.',
+   risk:'Badla hua object dobara list karo aur save ki hui pre-state se compare karo. Saari Shadow Credentials keys kabhi clear mat karo aur galat file se DACL restore mat karo.',
    open:'adStrategyView',openLabel:'AD tools →'}
  ];
 
@@ -160,7 +160,7 @@
  $('#adHubTarget')?.addEventListener('change',renderAdHub);
  $('#adHubReset')?.addEventListener('click',()=>{
   const k=adHubTargetKey();
-  if(confirm('Is target ke liye AD hub checklist reset karen? Isse mapped AD winning steps bhi reset ho jayenge.')){
+  if(confirm('Is target ke liye AD hub checklist reset karun? Isse mapped AD winning steps bhi reset ho jayenge.')){
    HUB.forEach(h=>h.win.forEach(id=>window.OSCP_AD_WINNING_STEPS?.setStep?.(k,id,false)));
    renderAdHub();
   }

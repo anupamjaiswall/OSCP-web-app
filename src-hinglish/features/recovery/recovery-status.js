@@ -41,8 +41,8 @@ function render(){
   renderUndo();
   const el=$id('recoveryFreshness');if(!el)return;
   const s=snapshot(),snap=s.lastSnapshot?new Date(s.lastSnapshot).toLocaleString():'abhi koi nahi';
-  if(s.storageFailed){el.dataset.state='bad';el.textContent='Recovery ka khatra: browser storage me likhna fail hua. Abhi full session backup export karo.';return}
-  if(s.dirty&&!s.backupFresh){el.dataset.state='warn';el.textContent='Recovery ka khatra: aakhri restore point ke baad core state badla hai aur external backup purana hai ya hai hi nahi. Aakhri restore point: '+snap+'.';return}
+  if(s.storageFailed){el.dataset.state='bad';el.textContent='Recovery risk: browser storage me likhna fail hua. Abhi full session backup export karo.';return}
+  if(s.dirty&&!s.backupFresh){el.dataset.state='warn';el.textContent='Recovery risk: aakhri restore point ke baad core state badla hai aur external backup purana hai ya hai hi nahi. Aakhri restore point: '+snap+'.';return}
   if(s.dirty){el.dataset.state='warn';el.textContent='Aakhri restore point ke baad core state badla hai. External '+s.backupKind+' backup fresh hai. Aakhri restore point: '+snap+'.';return}
   el.dataset.state=s.backupFresh?'good':'warn';
   el.textContent='Core target/operations state aakhri restore point se milta hai ('+snap+'). '+(s.backupFresh?'External '+s.backupKind+' backup fresh hai.':'External backup purana hai ya hai hi nahi.');
@@ -73,7 +73,7 @@ function renderClockHelpers(){
   const d=clockStored(),now=new Date();
   const utc=$id('clockUtcLine'),warn=$id('clockTimeWarn'),label=$id('clockDeadlineLabel'),warns=$id('clockWarnings'),expired=$id('clockExpiredLine');
   if(utc){
-    if(!d){utc.textContent='Exam start set nahi hai. Neeche ke samay tumhare browser ke local time me hain ('+((Intl.DateTimeFormat().resolvedOptions().timeZone)||'local')+').';}
+    if(!d){utc.textContent='Exam start set nahi hai. Neeche ke time tumhare browser ke local time me hain ('+((Intl.DateTimeFormat().resolvedOptions().timeZone)||'local')+').';}
     else{
       /* #56: local + UTC/GMT, timezone labelled. */
       utc.textContent='Start (local, '+((Intl.DateTimeFormat().resolvedOptions().timeZone)||'local time')+'): '+fmtClock(d.start)+' · Start (UTC/GMT): '+fmtClockUTC(d.start);
@@ -81,8 +81,8 @@ function renderClockHelpers(){
   }
   if(warn){
     if(!d)warn.textContent='';
-    else if(now>new Date(+d.start+5*60000)&&now<d.attackEnd)warn.textContent='Note: start time beet chuka hai — countdown pehle se chal raha hai. Proctor/control-panel ke samay se mila lo.';
-    else if(+d.start-now>24*60*60000)warn.textContent='Warning: start time 24 ghante se zyada aage hai — date aur proctor/control-panel ka samay check karo.';
+    else if(now>new Date(+d.start+5*60000)&&now<d.attackEnd)warn.textContent='Note: start time beet chuka hai — countdown pehle se chal raha hai. Proctor/control-panel ke time se mila lo.';
+    else if(+d.start-now>24*60*60000)warn.textContent='Warning: start time 24 ghante se zyada aage hai — date aur proctor/control-panel ka time check karo.';
     else warn.textContent='';
   }
   if(label){
@@ -101,8 +101,8 @@ function renderClockHelpers(){
       if(attackMin>0&&attackMin<=10)msgs.push('⚠ Attack window me '+attackMin+' min bache — proof values ABHI submit karo. (10-minute warning)');
       else if(attackMin>0&&attackMin<=30)msgs.push('⚠ 30-minute warning: attack '+attackMin+' min me khatm hoga.');
       else if(attackMin>0&&attackMin<=60)msgs.push('⚠ Attack window me '+attackMin+' min bache — proof values ABHI submit karo.');
-      else if(attackMin>60&&attackMin<=90)msgs.push('Attack window ~'+attackMin+' min me khatm hoga — proofs band karna shuru karo.');
-      if(attackMin<=0&&reportMin>0)msgs.push('Attack window khatm ho gaya. Report deadline '+Math.floor(reportMin/60)+'h '+(reportMin%60)+'m me hai — attack khatm hone ke 24h ke andar upload karo.');
+      else if(attackMin>60&&attackMin<=90)msgs.push('Attack window ~'+attackMin+' min me khatm hoga — proof bank karna shuru karo.');
+      if(attackMin<=0&&reportMin>0)msgs.push('Attack window khatm ho gayi. Report deadline '+Math.floor(reportMin/60)+'h '+(reportMin%60)+'m me hai — attack khatm hone ke 24h ke andar upload karo.');
       if(attackMin>0&&reportMin>0&&reportMin<=10)msgs.push('⚠ Report deadline '+reportMin+' min me hai — abhi upload karo.');
       else if(attackMin>0&&reportMin>0&&reportMin<=60)msgs.push('⚠ Report deadline '+reportMin+' min me hai.');
       warns.textContent=msgs.join(' ');
@@ -112,7 +112,7 @@ function renderClockHelpers(){
     /* #186: EXPIRED is distinct from 00:00:00, on an aria-live line. */
     if(!d)expired.textContent='';
     else if(now>=d.reportEnd)expired.textContent='EXPIRED — report ki deadline nikal gayi.';
-    else if(now>=d.attackEnd)expired.textContent='EXPIRED — attack window khatm; reporting window khula hai.';
+    else if(now>=d.attackEnd)expired.textContent='EXPIRED — attack window khatm; reporting window khuli hai.';
     else expired.textContent='';
   }
 }
@@ -211,7 +211,7 @@ function renderBackupBadges(){
   if(start){
     start.textContent=!f.at?'Aakhri backup: koi record nahi — abhi ek export karo':('Aakhri backup '+f.label+(f.expired?' — OVERDUE hai, abhi export karo':''));
     start.dataset.state=state;
-    start.title='External backup freshness window: '+f.mins+' min (ek hi shared source: backupFreshness()). Session backup kholne ke liye click karo.';
+    start.title='External backup freshness window: '+f.mins+' min (ek hi jagah se hisaab hota hai). Session backup kholne ke liye dabao.';
   }
   const sess=$id('backupFreshness');
   if(sess){sess.textContent=!f.at?'External backup: is browser profile me abhi koi record nahi hai.':('External '+f.kind+' backup: '+f.label+(f.expired?' (purana)':f.dueSoon?' (jald chahiye)':' (fresh)')+' · window '+f.mins+'m');sess.dataset.state=state}
@@ -256,7 +256,7 @@ function renderReadiness(){
   const head=document.createElement('b');head.textContent='Exam-day taiyaari: ';
   headRow.append(head);
   /* #915: the strip is a point-in-time verdict, so it carries its time. */
-  const ts=document.createElement('span');ts.className='tiny';ts.textContent='samay: '+new Date().toLocaleTimeString();headRow.append(ts);
+  const ts=document.createElement('span');ts.className='tiny';ts.textContent='time: '+new Date().toLocaleTimeString();headRow.append(ts);
   const open=document.createElement('button');open.type='button';open.className='btn';
   open.textContent='Session backup kholo →';
   open.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
@@ -284,7 +284,7 @@ function renderReadiness(){
     try{
       strip.replaceChildren();
       const b=document.createElement('b');b.textContent='Exam-day taiyaari: ';
-      const t=document.createElement('span');t.textContent='Taiyaari check nahi mil raha — check chala hi nahi. Haath se chalane ke liye Session backup kholo.';
+      const t=document.createElement('span');t.textContent='Readiness check nahi mil raha — check chala hi nahi. Khud chalane ke liye Session backup kholo.';
       const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Session backup kholo →';
       btn.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
       strip.append(b,t,btn);
@@ -304,7 +304,7 @@ function install(){
     if(strip&&/(loading|load ho raha)/i.test(strip.textContent||'')){
       strip.replaceChildren();
       const b=document.createElement('b');b.textContent='Exam-day taiyaari: ';
-      const t=document.createElement('span');t.textContent='Taiyaari check nahi mil raha — check kabhi chala hi nahi. Haath se chalane ke liye Session backup kholo.';
+      const t=document.createElement('span');t.textContent='Readiness check nahi mil raha — check kabhi chala hi nahi. Khud chalane ke liye Session backup kholo.';
       const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Session backup kholo →';
       btn.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
       strip.append(b,t,btn);

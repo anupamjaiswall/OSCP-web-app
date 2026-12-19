@@ -69,7 +69,7 @@ let __oscpStorageWriteWarned=false;
 function safeStoreSet(key,value){
  try{localStorage.setItem(key,value);return true}catch(e){
   console.error('[OSCP] Browser storage write failed:',key,e);
-  if(!__oscpStorageWriteWarned){__oscpStorageWriteWarned=true;setTimeout(()=>{if(typeof toast==='function')toast('Browser storage me likhna fail ho gaya — abhi session backup export karo; local state save nahi reh sakta.')},0)}
+  if(!__oscpStorageWriteWarned){__oscpStorageWriteWarned=true;setTimeout(()=>{if(typeof toast==='function')toast('Browser storage me likhna fail ho gaya — abhi session backup export karo; local state save nahi ho payega.')},0)}
   try{renderStorageBanners()}catch(_){}const sw=document.getElementById('v16StorageWarning');if(sw){sw.style.display='block';const heading=document.createElement('b');heading.textContent='⚠ Browser storage me likhna fail ho gaya.';const detail=document.createElement('div');detail.className='tiny';detail.textContent='Quota ya browser storage ki rok ki wajah se save nahi ho paya. Abhi session backup export karo; is tab ka haal saved haal se naya ho sakta hai.';sw.replaceChildren(heading,detail)}
   return false;
  }
@@ -100,7 +100,7 @@ function renderStorageBanners(){
     if(unavailable){
       banner.hidden=false;
       const text=banner.querySelector('[data-oscp-storage-text]');
-      if(text)text.textContent='Browser storage nahi mil raha — state sirf memory me hai aur tab band hote hi chala jayega. Abhi backup export karo.';
+      if(text)text.textContent='Browser storage nahi mil raha — state sirf memory me hai aur tab band hote hi chali jayegi. Abhi backup export karo.';
     }else{
       /* Do not hide a one-time migration notice that state-migration.js
          is showing in the same banner. */
@@ -151,6 +151,6 @@ window.addEventListener('storage',e=>{
  const atRisk=['oscp_v16_targets','oscp_v16_evidenceTimer','oscp_v16_stuckTimer','oscp_v16_examClock'];
  if(!atRisk.includes(e.key))return;
  window.__OSCP_TAB_CONFLICT__={key:e.key,at:Date.now()};
- try{console.warn('[OSCP] Another tab changed '+e.key+' — reload to use its state, or keep working here and export a backup before saving.')}catch(_){}
- try{if(typeof toast==='function')toast('Doosre tab ne '+e.key.replace('oscp_v16_','')+' badal diya — reload karo, ya apna wala rakho aur pehle backup export karo.')}catch(_){}
+ try{console.warn('[OSCP] Dusre tab ne badlaav kiya '+e.key+' — reload to use its state, or keep working here and export a backup before saving.')}catch(_){}
+ try{if(typeof toast==='function')toast('Dusre tab ne '+e.key.replace('oscp_v16_','')+' badal diya hai — reload karo, ya apna version rakho, lekin pehle backup export karo.')}catch(_){}
 });
