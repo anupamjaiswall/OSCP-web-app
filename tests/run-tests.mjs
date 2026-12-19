@@ -1086,7 +1086,7 @@ test('smoke last-run record carries a date and a status (roast #556)',()=>{
   ok(/^\d{4}-\d{2}-\d{2}$/.test(lastRun.lastRun),'lastRun must be a YYYY-MM-DD date, got '+lastRun.lastRun);
   ok(!isNaN(Date.parse(lastRun.lastRun)),'lastRun must parse as a real date');
   ok(typeof lastRun.status==='string'&&lastRun.status.length>0,'lastRun must carry a status string (a CI-status check cannot be queried from this VM)');
-  ok(Array.isArray(lastRun.smokeFiles)&&lastRun.smokeFiles.length===7,'lastRun must list the 7 smoke suites (passer-loop smoke removed 13 Dec 2026)');
+  ok(Array.isArray(lastRun.smokeFiles)&&lastRun.smokeFiles.length===6,'lastRun must list the 6 smoke suites (passer-loop smoke removed 13 Dec 2026; hinglish-smoke removed 19 Dec 2026 with the Hinglish version)');
 });
 test('generated inventory agrees with fresh measurements (roast #600/#800)',()=>{
   const inv=read('docs/INVENTORY.md');
