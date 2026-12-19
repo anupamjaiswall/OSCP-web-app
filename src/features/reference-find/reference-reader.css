@@ -4,7 +4,7 @@
 #referenceView .refReaderToolbar .row{display:flex;gap:7px;flex-wrap:wrap}
 #referenceView .refReaderCanvas{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:14px}
 #referenceView .refReaderTocWrap{position:sticky;top:calc(var(--topbar-h,56px) + 12px);max-height:calc(100dvh - var(--topbar-h,56px) - 26px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line-strong,var(--line)) transparent}
-#referenceView .refReaderTocHeader{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 2px 8px}
+#referenceView .refReaderTocHeader{font-size:15px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;padding:2px 2px 8px}
 #referenceView .refReaderTocHeader span{font-family:var(--mono);font-size:12.5px;font-weight:400;color:var(--muted)}
 #referenceView #refReaderFilter{width:100%;min-width:0;min-height:36px;padding:6px 10px;color:var(--text);background:var(--sunk);border:1px solid var(--line);border-radius:10px;font-size:13.5px}
 #referenceView .refReaderQuick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -67,3 +67,31 @@ html[data-theme="parchment"][data-ref-toolbar-minimised="1"] body #referenceView
 html[data-ref-toolbar-minimised="1"] #referenceView .refReaderToolbar>div:first-child{display:none}
 html[data-ref-toolbar-minimised="1"] #referenceView .refReaderToolbar .row>*:not(#refReaderToolbarToggle){display:none}
 #referenceView #refReaderToolbarToggle{white-space:nowrap}
+
+/* 19 Dec 2026 (user: "left menu and upper pop up ko bi minimise karna hai,
+   search wale popup ko"): (1) left reference index collapses to a slim
+   rail holding only its vertical restore toggle, article gains the width;
+   (2) FIND IN PAGE bar collapses to a slim strip holding only its restore
+   toggle. Both preferences persist (html dataset flags, set pre-paint);
+   filter/query/marks state is untouched because controls are only hidden.
+   On narrow widths the index is the Sections overlay: while minimised the
+   overlay opens as the same slim rail. */
+#referenceView .refReaderTocHeader .refReaderTocTitle{font-family:inherit;font-size:15px;font-weight:700;color:inherit}
+#referenceView #refReaderCount{order:3;flex-basis:100%}
+#referenceView #refReaderIndexToggle{margin-left:auto;min-height:32px;padding:4px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
+html[data-ref-index-minimised="1"] #referenceView .refReaderCanvas{grid-template-columns:46px minmax(0,1fr)}
+html[data-ref-index-minimised="1"] body.referenceReaderMode #referenceView .refReaderCanvas{grid-template-columns:46px minmax(0,1fr)}
+html[data-ref-index-minimised="1"] #referenceView .refReaderTocWrap{padding:8px 4px;overflow:hidden}
+html[data-ref-index-minimised="1"] #referenceView .refReaderTocWrap>*:not(.refReaderTocHeader){display:none}
+html[data-ref-index-minimised="1"] #referenceView .refReaderTocHeader{flex-direction:column;align-items:center;padding:2px 0}
+html[data-ref-index-minimised="1"] #referenceView .refReaderTocTitle,html[data-ref-index-minimised="1"] #referenceView #refReaderCount{display:none}
+html[data-ref-index-minimised="1"] #referenceView #refReaderIndexToggle{margin-left:0;writing-mode:vertical-rl;padding:12px 7px}
+@media(max-width:900px){
+ html[data-ref-index-minimised="1"] #referenceView.refTocOpen .refReaderTocWrap{width:52px}
+}
+html[data-ref-find-minimised="1"] #refNavigator #refFindBar{grid-template-columns:auto;justify-content:start;padding:4px 0 0}
+html[data-ref-find-minimised="1"] #refNavigator #refFindToggle{min-height:30px;padding:4px 10px}
+html[data-ref-find-minimised="1"] #refNavigator #refFindBar::before{display:none}
+html[data-ref-find-minimised="1"] #refNavigator #refFindBar>*:not(#refFindToggle){display:none}
+#refNavigator #refFindToggle{white-space:nowrap}
+@media print{#refFindToggle,#refReaderIndexToggle{display:none}}

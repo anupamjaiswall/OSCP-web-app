@@ -5,7 +5,7 @@
  const $=id=>document.getElementById(id);
  const view=$('referenceView'),root=$('referenceRoot'),toc=$('refReaderToc');
  if(!view||!root||!toc)return;
- const mode=$('refReaderFullscreen'),close=$('refReaderExit'),toggle=$('refReaderTocToggle'),filter=$('refReaderFilter'),toolbarToggle=$('refReaderToolbarToggle');
+ const mode=$('refReaderFullscreen'),close=$('refReaderExit'),toggle=$('refReaderTocToggle'),filter=$('refReaderFilter'),toolbarToggle=$('refReaderToolbarToggle'),indexToggle=$('refReaderIndexToggle');
  let built=false,native=false,entries=[],active='',allGroups=[];
  const store='oscp:reference-reader:v1';
  /* 19 Dec 2026 (user: only the warm Parchment paper look, no 3 modes):
@@ -135,6 +135,20 @@
  }
  setToolbarMinimised(document.documentElement.dataset.refToolbarMinimised==='1');
  toolbarToggle?.addEventListener('click',()=>setToolbarMinimised(document.documentElement.dataset.refToolbarMinimised!=='1'));
+ /* 19 Dec 2026 (user: "left menu ... ko bi minimise karna hai"): the left
+    reference index collapses to a slim rail holding only its restore
+    toggle, so the article gains the width; preference persists
+    (pre-paint dataset in the template head). Filter/list state and the
+    mobile Sections overlay are untouched — on narrow widths the rail
+    is what the Sections button opens while minimised. */
+ function setIndexMinimised(min){
+   if(min)document.documentElement.dataset.refIndexMinimised='1';
+   else delete document.documentElement.dataset.refIndexMinimised;
+   try{localStorage.setItem('oscp:ref-index-minimised:v1',min?'1':'0')}catch(_){}
+   if(indexToggle){indexToggle.textContent=min?'+ Index dikhao':'− Chhota karo';indexToggle.setAttribute('aria-expanded',String(!min));indexToggle.setAttribute('aria-label',min?'Reference index dikhao':'Reference index chhota karo');}
+ }
+ setIndexMinimised(document.documentElement.dataset.refIndexMinimised==='1');
+ indexToggle?.addEventListener('click',()=>setIndexMinimised(document.documentElement.dataset.refIndexMinimised!=='1'));
  filter.addEventListener('input',applyFilter);
  $('refReaderClear')?.addEventListener('click',()=>{filter.value='';applyFilter();filter.focus();});
  $('refReaderStart')?.addEventListener('click',()=>jump('ref-0-v5-navigation-note'));
@@ -151,5 +165,5 @@
  observe.observe(view,{attributes:true,attributeFilter:['class']});
  const boot=()=>{if(window.OSCP_REFERENCE_READY)build();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.OSCP_REF_READER={build,jump,enter,leave,setToolbarMinimised,entries:()=>entries.length};
+ window.OSCP_REF_READER={build,jump,enter,leave,setToolbarMinimised,setIndexMinimised,entries:()=>entries.length};
 })();

@@ -10,7 +10,7 @@
   if($('refFindStyles'))return;
   const s=document.createElement('style');s.id='refFindStyles';
   s.textContent=`
-#refFindBar{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,1fr) auto auto auto auto;gap:7px;align-items:center;width:100%;padding:9px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+#refFindBar{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,1fr) auto auto auto auto auto;gap:7px;align-items:center;width:100%;padding:9px 0 0;margin-top:8px;border-top:1px solid var(--line)}
 #refFindInput{width:100%;min-width:0;height:38px;padding:8px 10px;border-radius:8px;font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace}
 #refFindCount{min-width:180px;text-align:center;font:800 12px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text);white-space:nowrap}
 #refFindBar .btn{min-height:38px;padding:7px 10px;white-space:nowrap}
@@ -32,14 +32,30 @@ mark.refFindMark.refFindCurrent{background:#ff9f43;color:#111!important;outline:
   const prev=document.createElement('button');prev.id='refFindPrev';prev.className='btn';prev.type='button';prev.textContent='↑ Pichhla';prev.title='Pichhla match (Shift+Enter / Shift+F3)';
   const next=document.createElement('button');next.id='refFindNext';next.className='btn primary';next.type='button';next.textContent='↓ Agla';next.title='Agla match (Enter / F3)';
   const clear=document.createElement('button');clear.id='refFindClear';clear.className='btn refFindClear';clear.type='button';clear.textContent='Saaf karo';
-  bar.append(input,count,prev,next,clear);nav.appendChild(bar);
+  const toggle=document.createElement('button');toggle.id='refFindToggle';toggle.className='btn refFindToggle';toggle.type='button';toggle.setAttribute('aria-controls','refFindBar');
+  bar.append(input,count,prev,next,clear,toggle);nav.appendChild(bar);
   input.addEventListener('input',()=>{clearTimeout(inputTimer);inputTimer=setTimeout(()=>find(input.value,{scroll:false}),110)});
   input.addEventListener('keydown',e=>{
    if(e.key==='Enter'){e.preventDefault();e.shiftKey?previous():nextMatch();}
    else if(e.key==='Escape'){e.preventDefault();clearFind({focus:true})}
   });
   prev.addEventListener('click',()=>previous());next.addEventListener('click',()=>nextMatch());clear.addEventListener('click',()=>clearFind({focus:true}));
+  toggle.addEventListener('click',()=>setFindMinimised(document.documentElement.dataset.refFindMinimised!=='1',{focus:true}));
+  setFindMinimised(document.documentElement.dataset.refFindMinimised==='1');
   updateControls();return bar;
+ }
+ /* 19 Dec 2026 (user: "upper pop up ko bi minimise karna hai, search wale
+    popup ko"): the FIND IN PAGE bar collapses to a slim strip holding
+    only its restore toggle; query, marks and count are untouched (CSS
+    hides the controls), preference persists (pre-paint dataset). */
+ function findMinimised(){return document.documentElement.dataset.refFindMinimised==='1'}
+ function setFindMinimised(min,{focus=false}={}){
+   if(min)document.documentElement.dataset.refFindMinimised='1';
+   else delete document.documentElement.dataset.refFindMinimised;
+   try{localStorage.setItem('oscp:ref-find-minimised:v1',min?'1':'0')}catch(_){}
+   const toggle=$('refFindToggle');
+   if(toggle){toggle.textContent=min?'+ Dhoondho dikhao':'− Chhota karo';toggle.setAttribute('aria-expanded',String(!min));toggle.setAttribute('aria-label',min?'Dhoondho wala bar dikhao':'Dhoondho wala bar chhota karo');if(focus)toggle.focus();}
+   return min;
  }
  function updateControls(message=''){
   const count=$('refFindCount'),prev=$('refFindPrev'),next=$('refFindNext');
@@ -122,7 +138,7 @@ mark.refFindMark.refFindCurrent{background:#ff9f43;color:#111!important;outline:
  function nextMatch({scroll=true}={}){return activate(current<0?0:current+1,{scroll})}
  function previous({scroll=true}={}){return activate(current<0?marks.length-1:current-1,{scroll})}
  function focus(seed=''){
-  ensureBar();const input=$('refFindInput');if(seed&&!input.value){input.value=seed;input.defaultValue=seed}input?.focus();input?.select();
+  ensureBar();if(findMinimised())setFindMinimised(false);const input=$('refFindInput');if(seed&&!input.value){input.value=seed;input.defaultValue=seed}input?.focus();input?.select();
  }
  function wrapOpenRef(){
   if(wrapped||typeof window.openRef!=='function')return;
@@ -146,8 +162,8 @@ mark.refFindMark.refFindCurrent{background:#ff9f43;color:#111!important;outline:
    const mark=e.target?.closest?.('mark.refFindMark');if(mark){const i=marks.indexOf(mark);if(i>=0)activate(i,{scroll:false});return}
    if(e.target?.closest?.('[data-view="referenceView"]'))setTimeout(()=>{ensureBar();const q=String($('globalSearch')?.value||'').trim();if(q&&!query)find(q,{scroll:false})},0)
   },true);
-  document.addEventListener('keydown',e=>{if(!referenceActive()||!marks.length)return;if(e.key==='F3'){e.preventDefault();e.shiftKey?previous():nextMatch()}},true);
-  window.OSCP_REFERENCE_FIND={find,next:nextMatch,prev:previous,previous,clear:clearFind,focus,state,ensureBar};
+  document.addEventListener('keydown',e=>{if(!referenceActive()||e.key!=='F3')return;if(findMinimised()){e.preventDefault();setFindMinimised(false);$('refFindInput')?.focus();if(marks.length)e.shiftKey?previous():nextMatch();return}if(!marks.length)return;e.preventDefault();e.shiftKey?previous():nextMatch()},true);
+  window.OSCP_REFERENCE_FIND={find,next:nextMatch,prev:previous,previous,clear:clearFind,focus,state,ensureBar,setMinimised:setFindMinimised,isMinimised:findMinimised};
   try{if(typeof V16_SELF_TESTS!=='undefined')V16_SELF_TESTS.push(
    ['V34.42 reference find controller',()=>[typeof window.OSCP_REFERENCE_FIND?.find==='function'&&typeof window.OSCP_REFERENCE_FIND?.next==='function'&&typeof window.OSCP_REFERENCE_FIND?.prev==='function','dhoondho/pichhla/agla']],
    ['V34.42 reference find band section ka match dikhata hai',()=>{

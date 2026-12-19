@@ -28,13 +28,14 @@ body.examFocus #refNavigator{top:calc(var(--topbar-h,56px) + 7px)}
    higher-specificity rules give it the labelled, compact toolbar look:
    scope label, sunk input, tabular count, 36px controls, dead Next at
    zero matches via the base :disabled dimming). */
-#refNavigator #refFindBar{grid-template-columns:auto minmax(220px,1fr) auto auto auto auto;gap:6px;padding:8px 0 2px;margin-top:2px;border-top:1px solid var(--line)}
+#refNavigator #refFindBar{grid-template-columns:auto minmax(220px,1fr) auto auto auto auto auto;gap:6px;padding:8px 0 2px;margin-top:2px;border-top:1px solid var(--line)}
 #refNavigator #refFindBar::before{content:"Find in page";font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 #refNavigator #refFindInput{height:36px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;color:var(--text);font:400 13.5px var(--sans);padding:6px 10px}
 #refNavigator #refFindInput:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);outline:none}
-#refNavigator #refFindCount{min-width:0;font:600 12.5px var(--mono);color:var(--muted)}
+#refNavigator #refFindCount{min-width:0;max-width:280px;overflow:hidden;text-overflow:ellipsis;font:600 12.5px var(--mono);color:var(--muted)}
 #refNavigator #refFindBar .btn{min-height:36px;padding:6px 10px;font-size:13.5px}
 #refNavigator .refCrumbHome:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:2px}
-@media(max-width:860px){#refNavigator #refFindBar{grid-template-columns:minmax(0,1fr) auto auto auto}#refNavigator #refFindBar::before{display:none}}
-@media(max-width:520px){#refNavigator #refFindBar{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:1280px){#refNavigator #refFindBar{grid-template-columns:minmax(0,1fr) auto auto auto auto}#refNavigator #refFindBar::before{display:none}#refNavigator #refFindInput{grid-column:1/-1}}
+@media(max-width:860px){#refNavigator #refFindBar{grid-template-columns:minmax(0,1fr) auto auto auto auto}#refNavigator #refFindBar::before{display:none}}
+@media(max-width:520px){#refNavigator #refFindBar{grid-template-columns:1fr 1fr 1fr}#refNavigator #refFindBar #refFindCount{grid-column:1/3;grid-row:2;text-align:left}#refNavigator #refFindBar #refFindToggle{grid-column:3;grid-row:2}#refNavigator #refFindBar #refFindPrev{grid-column:1;grid-row:3}#refNavigator #refFindBar #refFindNext{grid-column:2;grid-row:3}#refNavigator #refFindBar #refFindClear{grid-column:3;grid-row:3}}
 @media(prefers-reduced-motion:reduce){.skipLink{transition:none}}

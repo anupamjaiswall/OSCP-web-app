@@ -1142,6 +1142,15 @@ test('template 900px/1100px rules are intentional overrides, not exact duplicate
   ok(base.includes('html[data-theme="parchment"][data-nav-minimised="1"] .layout{grid-template-columns:minmax(0,1fr)}'),'desktop minimised state must expand content (specificity beats parchment-system grid)');
   ok(tpl.includes('oscp:nav-minimised:v1')&&tpl.includes('oscp:ref-toolbar-minimised:v1'),'minimise preferences must be read pre-paint (no flash)');
   ok(tpl.includes('id="refReaderToolbarToggle"')&&tpl.includes('id="refReaderToolbar"'),'reference toolbar minimise toggle must exist');
+  // 19 Dec 2026: left reference index + FIND IN PAGE bar minimise (user request).
+  ok(tpl.includes('oscp:ref-index-minimised:v1')&&tpl.includes('oscp:ref-find-minimised:v1'),'index/find minimise preferences must be read pre-paint (no flash)');
+  ok(tpl.includes('id="refReaderIndexToggle"')&&tpl.includes('aria-controls="refReaderTocWrap"'),'reference index minimise toggle must exist');
+  const readerCss=read('src/features/reference-find/reference-reader.css');
+  ok(readerCss.includes('html[data-ref-index-minimised="1"] #referenceView .refReaderCanvas{grid-template-columns:46px'),'minimised index must collapse to a slim rail so the article gains width');
+  ok(readerCss.includes('html[data-ref-find-minimised="1"] #refNavigator #refFindBar>*:not(#refFindToggle){display:none}'),'minimised find bar must keep only its restore toggle');
+  const findJs=read('src/features/reference-find/reference-find.js');
+  ok(findJs.includes("toggle.id='refFindToggle'")&&findJs.includes('setMinimised:setFindMinimised'),'find bar minimise toggle must be created and exposed');
+  ok(findJs.includes("if(findMinimised())setFindMinimised(false)"),'invoking find (focus/F3) while minimised must restore the bar');
   ok(!base.includes('.side{display:flex}'),'base.css no longer defines .side{display:flex} anywhere — the override the template header used to cite was deleted (#803)');
   ok(tpl.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'template 1100px block must exist');
   ok(!base.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'base.css 1100px block must not duplicate the template rule');
