@@ -6,27 +6,27 @@
 #referenceView .refReaderGroup>summary,#referenceView .refReaderLink{min-width:0;word-break:normal;overflow-wrap:break-word}
 #referenceView .refReaderArticleCol{min-width:0;width:100%;max-width:100%}
 #referenceView .refReaderArticleCol .reference{display:block;width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box}
-#referenceView .reference{background:#edf0e9;color:#23323a;line-height:1.63;padding:clamp(14px,2vw,24px)}
-#referenceView .reference details{display:block;min-width:0;max-width:100%;background:#f5f6f2;border:1px solid #d1dbd4;border-radius:12px;padding:12px 16px;margin:8px 0}
-#referenceView .reference details[open]>summary{color:#245e63;border-bottom-color:#d4e0d8}
-#referenceView .reference summary{color:#244750}
+#referenceView .reference{background:#f0ede9;color:#3a3723;line-height:1.63;padding:clamp(14px,2vw,24px)}
+#referenceView .reference details{display:block;min-width:0;max-width:100%;background:#f6f4f2;border:1px solid #dbd8d1;border-radius:12px;padding:12px 16px;margin:8px 0}
+#referenceView .reference details[open]>summary{color:#635724;border-bottom-color:#e0dcd4}
+#referenceView .reference summary{color:#504924}
 #referenceView .reference :is(p,li,dd,dt,blockquote,h1,h2,h3,h4,summary){max-width:100%;min-width:0;word-break:normal;overflow-wrap:break-word}
 #referenceView .reference :is(p,li,dd,dt){line-height:1.63}
 #referenceView .reference pre{display:block;width:100%;max-width:100%;min-width:0;white-space:pre;overflow-x:auto;overflow-y:hidden;overflow-wrap:normal;word-break:normal;background:var(--sunk);color:var(--text);border-color:var(--line);border-radius:10px;font-size:13px;line-height:1.55;tab-size:4;font-variant-ligatures:none}
-#referenceView .reference a{color:#185a6d;text-decoration-thickness:1px;text-underline-offset:3px}
-#referenceView .reference blockquote{background:#e4ebe5;color:#395354;border-left:3px solid #769e99;border-radius:0 8px 8px 0;padding:10px 12px}
-#referenceView .reference table thead th{background:#e0e9e1;color:#23383f}
-#referenceView .reference tbody tr:nth-child(even){background:#f0f3ed}
-#referenceView .reference h2{border-bottom:1px solid #cddad2;padding-bottom:6px;margin:20px 0 8px}
+#referenceView .reference a{color:#675b1e;text-decoration-thickness:1px;text-underline-offset:3px}
+#referenceView .reference blockquote{background:#ebe9e4;color:#544f39;border-left:3px solid #9e9576;border-radius:0 8px 8px 0;padding:10px 12px}
+#referenceView .reference table thead th{background:#e9e6e0;color:#3f3b23}
+#referenceView .reference tbody tr:nth-child(even){background:#f3f0ed}
+#referenceView .reference h2{border-bottom:1px solid #dad6cd;padding-bottom:6px;margin:20px 0 8px}
 #referenceView:fullscreen{background:var(--bg)}
-#referenceView .refExamQuickstart{min-width:0;max-width:100%;padding:16px;margin:14px 0 22px;background:#e3ebe4;border:1px solid #bdcec3;border-left:3px solid #6b9a8c;border-radius:12px}
-#referenceView .refExamQuickstart h3{margin:0 0 8px;color:#234f4c}
+#referenceView .refExamQuickstart{min-width:0;max-width:100%;padding:16px;margin:14px 0 22px;background:#ebe8e3;border:1px solid #cec9bd;border-left:3px solid #9a8f6b;border-radius:12px}
+#referenceView .refExamQuickstart h3{margin:0 0 8px;color:#4f4623}
 #referenceView .refExamQuickstart p{margin:8px 0}
 #referenceView .refExamQuickstart .quickLinks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-#referenceView .refExamQuickstart .quickLinks a{display:inline-block;max-width:100%;background:#f5f8f4;border:1px solid #bdd2c6;border-radius:8px;padding:7px 10px;text-decoration:none;font-weight:600}
+#referenceView .refExamQuickstart .quickLinks a{display:inline-block;max-width:100%;background:#f8f6f4;border:1px solid #d2ccbd;border-radius:8px;padding:7px 10px;text-decoration:none;font-weight:600}
 @media(max-width:1050px){#referenceView .refReaderCanvas,body.referenceReaderMode #referenceView .refReaderCanvas{grid-template-columns:220px minmax(0,1fr)}}
 @media(max-width:900px){#referenceView .refReaderCanvas,body.referenceReaderMode #referenceView .refReaderCanvas{width:100%;max-width:100%}#referenceView .refReaderTocWrap{max-width:none}#referenceView .refReaderArticleCol{width:100%}#referenceView .reference{padding:14px}#referenceView .refExamQuickstart{padding:12px}} /* #660: dupes in reader.css */
-@media print{#referenceView .reference{background:#fff;color:#172127!important}#referenceView .reference details{background:#fff!important;color:#172127!important}#referenceView .refExamQuickstart{background:#fff!important}}
+@media print{#referenceView .reference{background:#fbf5e2;color:#272517!important}#referenceView .reference details{background:#fbf5e2!important;color:#272517!important}#referenceView .refExamQuickstart{background:#fbf5e2!important}}
 
 /* V34.67: accessible color hierarchy only; Parchment tokens come from
    parchment-palette.css (single look since 19 Dec 2026). */
@@ -35,7 +35,7 @@
 .card,.target,.result,.decoder{background:var(--panel);border-color:var(--line)}
 .btn,.quick,.opsTab{background:var(--panel2);border-color:var(--line);color:var(--text)}
 .btn:hover,.quick:hover{border-color:color-mix(in srgb,var(--line) 45%,var(--text))}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-primary,#04120b);font-weight:700;box-shadow:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-primary,#110e05);font-weight:700;box-shadow:none}
 .navbtn{color:var(--muted)}
 .navbtn:hover,.navbtn.active{background:var(--panel2);color:var(--text)}
 .muted,.tiny,.readerLabel{color:var(--muted)}
@@ -55,35 +55,35 @@ a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
 #referenceView .refReaderQuick .btn:hover{background:var(--overlay,var(--panel2));color:var(--text)}
 #referenceView .refReaderToolbar h1{color:var(--text)}
 /* Reference surface: neutral desaturated paper, dark text, unmistakable headings. */
-#referenceView .reference{background:#ecf0eb;color:#20323b}
-#referenceView .reference h1,#referenceView .reference h2,#referenceView .reference h3{color:#204c56}
-#referenceView .reference h2{border-bottom-color:#c0d0cb}
-#referenceView .reference details{background:#f7f8f5;border-color:#cbd6d0}
-#referenceView .reference summary{color:#225065}
-#referenceView .reference details[open]>summary{color:#184f5e;border-bottom-color:#cbdad3}
-#referenceView .reference a{color:#165974}
-#referenceView .reference a:hover{color:#104458;text-decoration:underline}
-#referenceView .reference pre{background:#14232e;color:#e3edef;border-color:#425c67}
-#referenceView .reference .copybtn{background:#344752;color:#e8f2ee;border-color:#6b8790;min-height:32px;min-width:72px}
-#referenceView .reference :not(pre)>code{background:#e2ebe6;color:#284958;border-radius:8px;font-size:.92em;padding:.05em .3em}
+#referenceView .reference{background:#f0eeeb;color:#3b3720}
+#referenceView .reference h1,#referenceView .reference h2,#referenceView .reference h3{color:#564d20}
+#referenceView .reference h2{border-bottom-color:#d0ccc0}
+#referenceView .reference details{background:#f8f7f5;border-color:#d6d3cb}
+#referenceView .reference summary{color:#655b22}
+#referenceView .reference details[open]>summary{color:#5b511b;border-bottom-color:#dad6cb}
+#referenceView .reference a{color:#6b5f1f}
+#referenceView .reference a:hover{color:#514817;text-decoration:underline}
+#referenceView .reference pre{background:#2e2b14;color:#efede3;border-color:#676142}
+#referenceView .reference .copybtn{background:#524e34;color:#f2efe8;border-color:#908a6b;min-height:32px;min-width:72px}
+#referenceView .reference :not(pre)>code{background:#ebe8e2;color:#585128;border-radius:8px;font-size:.92em;padding:.05em .3em}
 #referenceView .reference pre code{background:transparent;color:inherit;padding:0}
-#referenceView .reference table thead th{background:#dfe8e2;color:#253e45}
-#referenceView .reference th,#referenceView .reference td{border-color:#c8d5ce}
-#referenceView .reference tbody tr:nth-child(even){background:#eff3ee}
-#referenceView .reference tbody tr:hover{background:#e3ece5}
-#referenceView .reference blockquote{background:#e0eae4;color:#3f565d;border-left:3px solid #6a9b90;border-radius:0 8px 8px 0}
-#referenceView .reference .tagRefLink{background:#dfece8;border-color:#a3c7c1;color:#165974}
-#referenceView .refExamQuickstart{background:#e0eae4;border-color:#a9c4b8;border-left:3px solid #528c7e}
-#referenceView .refExamQuickstart h3{color:#204c56}
-#referenceView .refExamQuickstart .quickLinks a{background:#f7f8f5;border-color:#accbc1;color:#165974}
+#referenceView .reference table thead th{background:#e8e5df;color:#454025}
+#referenceView .reference th,#referenceView .reference td{border-color:#d5d1c8}
+#referenceView .reference tbody tr:nth-child(even){background:#f3f1ee}
+#referenceView .reference tbody tr:hover{background:#ece9e3}
+#referenceView .reference blockquote{background:#eae7e0;color:#5d583f;border-left:3px solid #9b906a;border-radius:0 8px 8px 0}
+#referenceView .reference .tagRefLink{background:#ece9df;border-color:#c7bfa3;color:#6b5f1f}
+#referenceView .refExamQuickstart{background:#eae7e0;border-color:#c4bda9;border-left:3px solid #8c7f52}
+#referenceView .refExamQuickstart h3{color:#564d20}
+#referenceView .refExamQuickstart .quickLinks a{background:#f8f7f5;border-color:#cbc3ac;color:#6b5f1f}
 /* Code-block and search highlights must always keep dark ink on gold. */
 #referenceView .reference mark.refFindMark{background:#4a3a12;color:#f5e6c4;border-radius:8px;scroll-margin-top:96px}
-#referenceView .reference mark.refFindMark.refFindCurrent{background:var(--warn);color:#111111;outline:2px solid currentColor;outline-offset:1px}
+#referenceView .reference mark.refFindMark.refFindCurrent{background:var(--warn);color:#13120f;outline:2px solid currentColor;outline-offset:1px}
 @media print{
- body{background:#fff;color:#111}
+ body{background:#fbf5e2;color:#13120f}
  /* Round 2 #705: the reference print rules that used to live here
-    (#162027) were identical to the @media print block above once the
-    colour was unified to #172127 — deleted as duplicates, not moved. */
+    (#272516) were identical to the @media print block above once the
+    colour was unified to #272517 — deleted as duplicates, not moved. */
 }
 
 

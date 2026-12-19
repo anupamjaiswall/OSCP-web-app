@@ -147,9 +147,9 @@ html[data-app-theme="parchment"]{
   color-scheme:light;
   --bg:#f3ecd2;--surface:#fbf4df;--surface-2:#eee3c2;--code:#eee4cd;
   --fg:#302916;--muted:#695e40;--border:#d5c6a2;--accent:#77520e;
-  --accent-soft:#f0e4c5;--important:#77520e;--important-soft:#d5c6a2;
-  --cyan:#356c78;--cyan-soft:#e1ece8;--good:#526831;--good-soft:#ece7cc;
-  --ps:#66528d;--ps-soft:#eee8f5;--kali:#315f91;--kali-soft:#e4edf6;
+  --accent-soft:#f0e4c5;--important:#6e4a0c;--important-soft:#ecdcb2;
+  --cyan:#2c5a64;--cyan-soft:#e1ece8;--good:#47632c;--good-soft:#ece7cc;
+  --ps:#5d4a82;--ps-soft:#eee8f5;--kali:#2a5480;--kali-soft:#e4edf6;
 }
 html[data-app-theme] body{background:var(--bg)!important;color:var(--fg)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
 html[data-app-theme] body{display:block!important;width:100%!important;min-width:0!important}
@@ -175,6 +175,10 @@ html[data-app-theme] :is(button,.btn,.copy){background:var(--surface-2)!importan
 html[data-app-theme] :is(button,.btn,.copy):hover{border-color:var(--accent)!important}
 html[data-app-theme] .wrap{box-sizing:border-box}
 @media(max-width:700px){html[data-app-theme] .wrap{padding:18px 12px 48px}}
+/* 19 Dec 2026 Parchment audit: credit/tagline inline colours were dark-theme leftovers (2.06/2.15:1). */
+html[data-app-theme] .sig{color:var(--muted)!important}
+html[data-app-theme] .sig span{color:var(--accent)!important}
+html[data-app-theme] .tagline{color:var(--muted)!important}
 </style>
 <div class="wrap">
 

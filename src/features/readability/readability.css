@@ -41,12 +41,12 @@ body.readGuideLines .treePre{background-image:linear-gradient(to bottom,transpar
 @media print{#readabilityPanel,#readProgressTrack,#backTopBtn,#focusExitBtn,.methodTreeTabs{display:none!important}}
 
 .readerButtonsSingle{grid-template-columns:1fr}
-body.examHighContrast{--line:#8a9099;--chip:var(--panel2)}
+body.examHighContrast{--line:#6b5836;--chip:var(--panel2)}
 html[data-theme="parchment"] body.examHighContrast{--muted:#2a2110;--line:#6b5836}
 body.examHighContrast :is(.card,.btn,.chip,input,select,textarea,.opsTab){border-width:2px}
-body.examHighContrast .card,body.examHighContrast .result,body.examHighContrast .target,body.examHighContrast .decoder{border-color:#8a9099}
+body.examHighContrast .card,body.examHighContrast .result,body.examHighContrast .target,body.examHighContrast .decoder{border-color:#6b5836}
 body.examHighContrast :is(.muted,.tiny,.resultText,.score){color:var(--muted)}
-body.examHighContrast input,body.examHighContrast select,body.examHighContrast textarea{border-color:#8a9099}
+body.examHighContrast input,body.examHighContrast select,body.examHighContrast textarea{border-color:#6b5836}
 body.examHighContrast .reference{color:var(--text)}
 body.examHighContrast :focus-visible{outline:3px solid var(--text)!important;outline-offset:3px!important}
 

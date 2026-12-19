@@ -193,7 +193,7 @@
 .v16Core{color:var(--good);border-color:color-mix(in srgb,var(--good) 55%,var(--line));background:color-mix(in srgb,var(--good) 8%,var(--panel))}
 .v16Conditional{color:var(--muted);border-color:var(--line);background:var(--panel2)}
 .v16Sensitive{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--panel))}
-.v16Legacy{color:color-mix(in srgb,#a78bfa 65%,var(--text));border-color:color-mix(in srgb,#a78bfa 45%,var(--line));background:color-mix(in srgb,#a78bfa 8%,var(--panel))}
+.v16Legacy{color:#5d4a82;border-color:#a08fc0;background:#f0eaf6}
 .v16Last{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--line));background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
 .v16SignalGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;align-items:start}
 .v16SignalCard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);min-width:0}
@@ -207,7 +207,7 @@
 .reference .v16-ref-core{color:var(--good);border-color:color-mix(in srgb,var(--good) 55%,var(--line));background:color-mix(in srgb,var(--good) 8%,var(--panel))}
 .reference .v16-ref-cond{color:var(--muted);border-color:var(--line);background:var(--panel2)}
 .reference .v16-ref-sensitive{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--panel))}
-.reference .v16-ref-legacy{color:color-mix(in srgb,#a78bfa 65%,var(--text));border-color:color-mix(in srgb,#a78bfa 45%,var(--line));background:color-mix(in srgb,#a78bfa 8%,var(--panel))}
+.reference .v16-ref-legacy{color:#5d4a82;border-color:#a08fc0;background:#f0eaf6}
 .reference .v16-ref-last{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--line));background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
 @media(max-width:950px){
  .v16SignalGrid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}

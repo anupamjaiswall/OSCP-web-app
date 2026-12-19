@@ -170,10 +170,10 @@
 html[data-app-theme="parchment"]{
  color-scheme:light;--bg:#f3ecd2;--panel:#fbf4df;--panel2:#eee3c2;--code-bg:#eee4cd;
  --text:#302916;--muted:#695e40;--border:#d5c6a2;--accent-line:#d5c6a2;
- --green:#526831;--red:#a33222;--step:#356c78;--fallback:#93620d;--yellow:#93620d;
+ --green:#47632c;--red:#a33222;--step:#2c5a64;--fallback:#7c4d08;--yellow:#7c4d08;--purple:#6b3f8f;
  --user:#315f91;--user-dim:#e4edf6;--group:#66528d;--group-dim:#eee8f5;
  --computer:#9a5435;--computer-dim:#f2e3d8;--domain:#77520e;--domain-dim:#eee3c2;
- --ou:#526831;--ou-dim:#ece7cc;--gpo:#925276;--gpo-dim:#f1e3ed;--direct:#287c83;--direct-dim:#e1ece8;
+ --ou:#47632c;--ou-dim:#ece7cc;--gpo:#7e4466;--gpo-dim:#f1e3ed;--direct:#1f646b;--direct-dim:#e1ece8;
 }
 html[data-app-theme] body{background:var(--bg)!important;color:var(--text)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
 html[data-app-theme] body{display:block!important;width:100%!important;min-width:0!important}
@@ -196,6 +196,14 @@ html[data-app-theme] .callout.warn{background:var(--panel2)!important;border-col
 html[data-app-theme] .objsec{border-top-color:var(--accent)!important}
 html[data-app-theme] .wrap{box-sizing:border-box}
 @media(max-width:700px){html[data-app-theme] .wrap{padding:18px 12px 48px}}
+/* 19 Dec 2026 Parchment audit: code/legend colours were dark-theme leftovers below WCAG AA on cream (flag/opt 1.55-1.78:1, comments 2.0:1). */
+html[data-app-theme] :is(pre .flag,.cfg label .opt){color:#175e63!important}
+html[data-app-theme] pre .c{color:#5d5138!important}
+html[data-app-theme] pre .var{color:#7a5205!important}
+html[data-app-theme] pre .str{color:#2a5480!important}
+html[data-app-theme] .lbl.method .tag{background:rgba(107,63,143,.12)!important;border-color:rgba(107,63,143,.45)!important}
+html[data-app-theme] .lbl.step .tag{background:rgba(44,90,100,.12)!important;border-color:rgba(44,90,100,.45)!important}
+html[data-app-theme] .lbl.fallback .tag{background:rgba(124,77,8,.12)!important;border-color:rgba(124,77,8,.45)!important}
 </style>
 </head>
 <body>
