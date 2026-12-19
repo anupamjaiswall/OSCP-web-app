@@ -2,7 +2,7 @@
 .runtimeDiagStatus{display:grid;gap:7px;margin-top:8px}
 .runtimeDiagLine{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:10px 12px}
 .runtimeDiagLine b{font-size:13.5px;font-weight:600}.runtimeDiagLine span{font-size:12.5px;color:var(--muted);text-align:right}
-.runtimeDiagErrors{display:grid;gap:6px;margin-top:9px;max-height:260px;overflow:auto}
+.runtimeDiagErrors{display:grid;gap:6px;margin-top:9px;overflow:visible}
 .runtimeDiagError{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);background:var(--sunk);border-radius:8px;padding:10px}
 .runtimeDiagError .type{font:700 11.5px var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.08em}
 .runtimeDiagError .msg{font:13px/1.55 var(--mono);overflow-wrap:anywhere}

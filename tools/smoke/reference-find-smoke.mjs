@@ -128,10 +128,22 @@ async function main(){
       if(!/Raw template copied/.test(s.rawStatus)||!/Raw template copied/.test(s.rawToast)) throw new Error('Raw copy gave no visible feedback: '+JSON.stringify(s));
     }
     if(!copyCheck.fallbackValue||!copyCheck.fallbackValue.includes('$IP')||!/Raw template copied/.test(copyCheck.fallbackStatus)) throw new Error('Raw textarea fallback failed: '+JSON.stringify(copyCheck));
+    // 19 Dec 2026 no-inner-scroll regression: user screenshot of a capped
+    // [AD:BLOODHOUND] block, "i dont want this type of minimization
+    // anywhere". No display block in Full Reference may hide content
+    // behind an internal vertical scrollbar; blocks expand to full
+    // height and the page scrolls (horizontal line scroll is allowed).
+    const expandCheck=JSON.parse(await ev(`(()=>{
+      const blocks=[...document.querySelectorAll('#referenceRoot pre,#referenceRoot table,#referenceRoot .refExamQuickstart,#referenceRoot .privescUnifiedIndex')];
+      const capped=blocks.filter(el=>{const oy=getComputedStyle(el).overflowY;return (oy==='auto'||oy==='scroll')&&el.scrollHeight>el.clientHeight+1});
+      const pres=[...document.querySelectorAll('#referenceRoot pre')];
+      return JSON.stringify({blocks:blocks.length,pres:pres.length,capped:capped.length,tallestPre:Math.max(0,...pres.map(p=>p.clientHeight)),bloodhound:[...document.querySelectorAll('#referenceRoot pre')].filter(p=>p.textContent.includes('[AD:BLOODHOUND]')).map(p=>({h:p.clientHeight,sh:p.scrollHeight,oy:getComputedStyle(p).overflowY}))});
+    })()`));
+    if(expandCheck.capped!==0||expandCheck.tallestPre<=360) throw new Error('Reference display blocks still inner-scroll: '+JSON.stringify(expandCheck));
     const exceptions=rpc.events.filter(e=>e.method==='Runtime.exceptionThrown');
     if(exceptions.length) throw new Error('Uncaught browser exception: '+JSON.stringify(exceptions[0].params?.exceptionDetails||{}).slice(0,1000));
     close();
-    console.log('Reference find browser gate passed:',JSON.stringify({mode:MODE,apiMatches:total,next:true,previous:true,keyboard:true,spacedQueries:true,f3:true,collapsedDetails:true,clear:true,firstMark:true,copyRawButtons:true}));
+    console.log('Reference find browser gate passed:',JSON.stringify({mode:MODE,apiMatches:total,next:true,previous:true,keyboard:true,spacedQueries:true,f3:true,collapsedDetails:true,clear:true,firstMark:true,copyRawButtons:true,expandedBlocks:true}));
   }finally{
     chrome.kill();
     if(server)try{server.close()}catch(_){}

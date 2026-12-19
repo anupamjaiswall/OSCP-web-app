@@ -87,14 +87,14 @@ a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
 }
 
 
-/* 13 Dec 2026 minimisation (user: some things in Full Reference can be
-   minimised): long code/table blocks scroll inside a capped box instead
-   of stretching the page (outside-details <pre> alone measured ~12.5k px
-   of the ~46k px initial reference height); big index/quickstart divs
-   cap the same way; details boxes sit tighter. Content, search, copy
-   and anchors unchanged; print uncaps everything. */
-#referenceView .reference pre{max-height:360px;overflow:auto}
-#referenceView .reference table{display:block;max-height:440px;overflow:auto}
-#referenceView .reference :is(.refExamQuickstart,.privescUnifiedIndex){max-height:520px;overflow:auto}
+/* 19 Dec 2026 (user, screenshot of a capped [AD:BLOODHOUND] block: "i
+   dont want this type of minimization anywhere"): no display content box
+   is a fixed-height inner-scroll box. Code/table/quickstart blocks expand
+   to full content height and the page scrolls; only horizontal overflow
+   of long lines scrolls inside the block. This reverses the 13 Dec 2026
+   scroll caps. Content, search, copy and anchors unchanged. */
+#referenceView .reference pre{overflow-x:auto;overflow-y:visible}
+#referenceView .reference table{display:block;overflow-x:auto;overflow-y:visible}
+#referenceView .reference :is(.refExamQuickstart,.privescUnifiedIndex){overflow:visible}
 #referenceView .reference details{padding:12px 16px;margin:8px 0}
 @media print{#referenceView .reference pre,#referenceView .reference table,#referenceView .reference :is(.refExamQuickstart,.privescUnifiedIndex){max-height:none;overflow:visible}}
