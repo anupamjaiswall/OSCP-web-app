@@ -323,11 +323,19 @@ html[data-theme] .codeHead{display:flex;align-items:center;gap:8px;
  text-transform:uppercase;padding:6px 12px}
 html[data-theme] pre .codeHead{position:absolute;top:0;left:0;right:0;height:36px;
  border-radius:10px 10px 0 0;padding:0 12px}
-html[data-theme] pre .copybtn{top:4px;right:6px;height:32px;min-height:32px;
+html[data-theme] pre .copybtn{top:4px;right:6px;height:32px;min-height:32px;z-index:2;
  display:inline-flex;align-items:center;background:var(--panel2);color:var(--text-2);
  border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;
  font-family:var(--sans);font-size:var(--fs-12);font-weight:600;letter-spacing:0;text-transform:none}
 html[data-theme] pre .copybtn:hover{background:var(--overlay);color:var(--text-strong);border-color:var(--faint)}
+/* 19 Dec 2026 Raw-button bug: the rule above outranks .copybtn.rawCopy in
+   reference-reader.css, so Raw and Copy both sat at right:6px exactly on
+   top of each other (Copy unreachable, Raw looked dead). Raw sits left of
+   the 72px Copy button with an 8px gap; selector must stay this strong. */
+html[data-theme] pre .copybtn.rawCopy{right:86px}
+/* Reference comfort layers set pre padding with higher specificity than
+   pre:has(>.copybtn) above, so buttons overlaid the first code line. */
+html[data-theme] #referenceView .reference pre:has(>.copybtn){padding-top:46px}
 html[data-theme] :not(pre)>code{font-family:var(--mono);font-size:.92em;
  background:var(--panel2);border:1px solid var(--line);border-radius:6px;
  padding:.05em .3em;color:var(--text)}

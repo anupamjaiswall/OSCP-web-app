@@ -82,10 +82,56 @@ async function main(){
     if(detailsOpen!==true) throw new Error('Hidden match did not expand ancestor details: '+String(detailsOpen));
     const cleared=JSON.parse(await ev(`(()=>{document.getElementById('refFindClear').click();return JSON.stringify({marks:document.querySelectorAll('#referenceRoot mark.refFindMark').length,state:window.OSCP_REFERENCE_FIND.state(),count:document.getElementById('refFindCount')?.textContent,input:document.getElementById('refFindInput')?.value})})()`));
     if(cleared.marks!==0||cleared.state.total!==0||cleared.count!=='0 / 0'||cleared.input!=='') throw new Error('Clearing reference finder failed: '+JSON.stringify(cleared));
+    // 19 Dec 2026 Raw-button regression: Copy and Raw rendered exactly on
+    // top of each other (theme CSS outranked .rawCopy), Copy was
+    // unreachable and Raw gave no toast, so it looked like Raw did not
+    // copy. Assert both buttons are separately placed, Raw copies the
+    // unfilled template, Copy copies the variable-filled command, the
+    // textarea fallback works when the clipboard API is absent, and the
+    // user gets visible feedback.
+    const codeReady=await waitFor(async()=>await ev(`window.OSCP_CODE_BLOCKS_READY===true&&document.querySelectorAll('#referenceRoot .rawCopy').length>0`),30000);
+    if(!codeReady) throw new Error('Reference code blocks did not prepare Copy/Raw buttons');
+    const copyCheck=JSON.parse(await ev(`(async()=>{
+      const targetInput=document.querySelector('[data-setting="TARGET"]');
+      if(targetInput){targetInput.value='10.10.10.99';targetInput.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('saveSettings')?.click()}
+      await new Promise(r=>setTimeout(r,300));
+      window.__copyWrites=[];window.confirm=()=>true;
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__copyWrites.push(String(t))}}});
+      const pres=[...document.querySelectorAll('#referenceRoot pre')].filter(p=>p.querySelector('.rawCopy')&&p.querySelector('.copybtn:not(.rawCopy)')&&(p.querySelector('code')?.dataset.raw||'').includes('$IP')).slice(0,3);
+      const samples=[];
+      for(const p of pres){
+        const raw=p.querySelector('.rawCopy'),copy=p.querySelector('.copybtn:not(.rawCopy)'),code=p.querySelector('code');
+        const rr=raw.getBoundingClientRect(),cr=copy.getBoundingClientRect();
+        const overlap=rr.left<cr.right&&cr.left<rr.right&&rr.top<cr.bottom&&cr.top<rr.bottom;
+        let n=window.__copyWrites.length;
+        raw.click();await new Promise(r=>setTimeout(r,250));
+        const rawWrite=window.__copyWrites.slice(n);n=window.__copyWrites.length;
+        const rawToast=document.getElementById('toast')?.textContent||'';
+        const rawStatus=p.querySelector('.copyStatus')?.textContent||'';
+        copy.click();await new Promise(r=>setTimeout(r,250));
+        const copyWrite=window.__copyWrites.slice(n);
+        samples.push({overlap,rawRight:getComputedStyle(raw).right,copyRight:getComputedStyle(copy).right,rawWrite,copyWrite,rawToast,rawStatus,datasetHasIP:code.dataset.raw.includes('$IP')});
+      }
+      // Fallback: no clipboard API -> temporary textarea + execCommand.
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined});
+      let fallbackValue=null;const origExec=document.execCommand.bind(document);
+      document.execCommand=c=>{fallbackValue=document.activeElement?.value??null;return c==='copy'?true:origExec(c)};
+      const p0=pres[0];p0.querySelector('.rawCopy').click();await new Promise(r=>setTimeout(r,250));
+      document.execCommand=origExec;
+      return JSON.stringify({samples,fallbackValue,fallbackStatus:p0.querySelector('.copyStatus')?.textContent||''});
+    })()`));
+    if(copyCheck.samples.length<3) throw new Error('Copy/Raw check found too few $IP blocks: '+JSON.stringify(copyCheck));
+    for(const s of copyCheck.samples){
+      if(s.overlap) throw new Error('Copy and Raw buttons overlap: '+JSON.stringify(s));
+      if(s.rawWrite.length!==1||!s.rawWrite[0].includes('$IP')||s.rawWrite[0].includes('10.10.10.99')) throw new Error('Raw did not copy the unfilled template: '+JSON.stringify(s));
+      if(s.copyWrite.length!==1||!s.copyWrite[0].includes('10.10.10.99')||s.copyWrite[0].includes('$IP')) throw new Error('Copy did not copy the filled command: '+JSON.stringify(s));
+      if(!/Raw template copied/.test(s.rawStatus)||!/Raw template copied/.test(s.rawToast)) throw new Error('Raw copy gave no visible feedback: '+JSON.stringify(s));
+    }
+    if(!copyCheck.fallbackValue||!copyCheck.fallbackValue.includes('$IP')||!/Raw template copied/.test(copyCheck.fallbackStatus)) throw new Error('Raw textarea fallback failed: '+JSON.stringify(copyCheck));
     const exceptions=rpc.events.filter(e=>e.method==='Runtime.exceptionThrown');
     if(exceptions.length) throw new Error('Uncaught browser exception: '+JSON.stringify(exceptions[0].params?.exceptionDetails||{}).slice(0,1000));
     close();
-    console.log('Reference find browser gate passed:',JSON.stringify({mode:MODE,apiMatches:total,next:true,previous:true,keyboard:true,spacedQueries:true,f3:true,collapsedDetails:true,clear:true,firstMark:true}));
+    console.log('Reference find browser gate passed:',JSON.stringify({mode:MODE,apiMatches:total,next:true,previous:true,keyboard:true,spacedQueries:true,f3:true,collapsedDetails:true,clear:true,firstMark:true,copyRawButtons:true}));
   }finally{
     chrome.kill();
     if(server)try{server.close()}catch(_){}
