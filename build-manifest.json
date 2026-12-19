@@ -61,7 +61,7 @@
     "src/content/00-start-here/00-preface.html": "0e63ec4c102cc406253140a044b7c3501c49d042bf8a3e0f5d045261dd8a646e",
     "src/content/00-start-here/01-cockpit.html": "d8b34ca700cdf15cf68f1c4070a7e3bfd1545468365711b8a705a2394e11b7c2",
     "src/content/10-enumerate/02-enumeration.html": "852eb516a6179b724d157de76376e1e8526dfb3b87a18ea6ced4b0a03309f763",
-    "src/content/20-access/03-web-access-credentials.html": "a1c2f9de1b3ab31291bbfb75f597f5f7a937efd439eae5206cfdf816c44f5ffd",
+    "src/content/20-access/03-web-access-credentials.html": "bd872fcd4997c89bf13bf8ba16db1bdcda79d46d64609c4107513c57b6611d3c",
     "src/content/30-active-directory/04-active-directory.html": "389a46ad5045a83123c2e87322eddef0ca71efb9aa212820f145525541471027",
     "src/content/40-escalate/05-post-exploitation.html": "cdde096f2ffce08554f256d1717c6d941b2ebab45e7b16264cdf8a125e771375",
     "src/content/40-escalate/06-privilege-escalation.html": "6f625acea80e62157b76a3de9ebe4f7fd202a14ed0148fc5d6fd3d9539c09c43",
@@ -71,7 +71,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "26f8a03873505ea32431bd2facac031821b53ea023ad6dcb55a70afa6091b027",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "63c748e2e38954fbd314a1f01b8edfa454782ae07f415705140ce4f80edd80f9",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "07e52c4abbf0e8dedea7af19351c12f2a7cc537409888ec85954db347cc41a25",
+    "src/data/quality.json": "e3290b7c92fb1dbc3e1d2e76cc72b346a8cf401e8e691e274a4703ded49d47e9",
     "src/data/load-order.json": "10dc8c0a0ccf0ce8cc36743825b1b9eb4e7e74dbb35da483a40e1550d987a0d4",
     "src/data/style-order.json": "3533fe36407025e11f1cd763977f9126eb30f64d8d16a0988a3fa08005247942"
   }
