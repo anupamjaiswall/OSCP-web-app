@@ -139,7 +139,7 @@ html[data-theme="dusk"] #referenceView:fullscreen{background:#000000}
 
 /* ================= Shared system (all themes) ================= */
 html[data-theme] body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-15);line-height:1.6;
- font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 html[data-theme] ::selection{background:var(--selection);color:var(--selection-ink)}
 html[data-theme] :is(h1,h2,h3,h4){line-height:1.2;text-wrap:balance}
 html[data-theme] :is(p,li){text-wrap:pretty}
@@ -458,8 +458,8 @@ html[data-theme] .cmdItem:hover,html[data-theme] .cmdItem.active{
  background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
 /* Toast is a warning: amber stripe, capped width, overlay surface. */
 html[data-theme] .toast{background:var(--overlay);color:var(--text);
- border:1px solid var(--line-strong);border-left:3px solid var(--warn);border-radius:12px;
- box-shadow:var(--shadow);font-size:var(--fs-13);max-width:min(420px,calc(100vw - 32px))}
+ border:0;border-bottom:1px solid var(--line-strong);border-left:3px solid var(--warn);border-radius:0;
+ box-shadow:none;font-size:var(--fs-13);max-width:none}
 html[data-theme] #backTopBtn{border-radius:999px;background:var(--panel2);
  border:1px solid var(--line-strong);color:var(--text-2)}
 
@@ -524,10 +524,19 @@ html[data-theme] ::-webkit-scrollbar-thumb{background:var(--line-strong);
 html[data-theme] ::-webkit-scrollbar-thumb:hover{background:var(--faint)}
 html[data-theme] .side::-webkit-scrollbar{width:6px}
 
+/* Readiness checklist: one row per item (status | label | action). */
+html[data-theme] .readinessHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html[data-theme] .readinessHead .btn{margin-left:auto}
+html[data-theme] .readinessList{list-style:none;margin:8px 0 0;padding:0}
+html[data-theme] .readinessItem{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+html[data-theme] .readinessItem .readinessChip{margin:0;text-align:center;white-space:nowrap}
+html[data-theme] .readinessLabel{min-width:0}
+@media(max-width:640px){html[data-theme] .readinessItem{grid-template-columns:96px minmax(0,1fr)}html[data-theme] .readinessItem .btn{grid-column:2;justify-self:start}}
+
 /* ---------- Responsive tiers ----------
    >=1500 full shell; 1100-1499 secondary controls demote/hide so the
-   bar stays one row; <=1100 max two rows (search full-width second
-   row); <=640 emergency pair + menu + search only. --topbar-h tracks
+   bar stays one row; <=1100 max two rows (target + search share the
+   second row); <=640 emergency pair + menu + search only. --topbar-h tracks
    the real bar height so sidebar/work-strip offsets never occlude. */
 @media(max-width:1599px){
  /* With the history group visible the full control set needs ~1590px;
@@ -547,10 +556,11 @@ html[data-theme] .side::-webkit-scrollbar{width:6px}
  html[data-theme] .top a.btn{padding:0 8px}
 }
 @media(max-width:1100px){
- html[data-theme]{--topbar-h:104px}
+ html[data-theme]{--topbar-h:109px}
  html[data-theme] .top{flex-wrap:wrap;height:auto;min-height:var(--topbar-h);
   padding:8px 12px;align-content:center}
- html[data-theme] .searchbar{order:20;flex:1 1 100%;max-width:none;margin-left:0}
+ html[data-theme] .searchbar{order:20;flex:1 1 auto;min-width:0;max-width:none;margin-left:0}
+ html[data-theme] .topGroupTargetSearch{flex:1 1 100%;order:20;flex-wrap:nowrap}
  html[data-theme] .topThemeControl{display:none}
  html[data-theme] .layout{grid-template-columns:204px minmax(0,1fr)}
  html[data-theme] .main{padding:20px 20px 44px}
@@ -561,12 +571,14 @@ html[data-theme] .side::-webkit-scrollbar{width:6px}
  html[data-theme] .layout{grid-template-columns:minmax(0,1fr)}
  html[data-theme] .main{padding:16px 14px 40px}
  html[data-theme] .hero{padding:20px;border-radius:16px}
+ html[data-theme] .hero>div:first-child{flex:none;min-width:0}
  html[data-theme] .hero .chips{justify-content:flex-start;max-width:none}
  html[data-theme] body.navOpen .side{background:var(--sunk);
   border-right:1px solid var(--line);top:var(--topbar-h);height:auto;
   box-shadow:var(--side-shadow)}
 }
 @media(max-width:640px){
+ html[data-theme]{--topbar-h:104px}
  html[data-theme] .top{gap:6px;padding:8px 10px}
  html[data-theme] .brand span:last-child{display:none}
  html[data-theme] .brandMark{width:28px;height:28px}

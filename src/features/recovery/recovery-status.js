@@ -252,40 +252,40 @@ function renderReadiness(){
     {ok:adState==='pass',state:adState,label:adMiss?'AD reference files missing':(adVerified?'AD references inlined':'AD references not yet verified — open BloodHound ACL + AD Commands once'),fix:['Open AD refs →','bloodhoundAclView']}
   ];
   strip.replaceChildren();
+  const headRow=document.createElement('div');headRow.className='readinessHead';
   const head=document.createElement('b');head.textContent='Exam-day readiness: ';
-  strip.append(head);
+  headRow.append(head);
   /* #915: the strip is a point-in-time verdict, so it carries its time. */
-  const ts=document.createElement('span');ts.className='tiny';ts.textContent='as of '+new Date().toLocaleTimeString();strip.append(ts);
+  const ts=document.createElement('span');ts.className='tiny';ts.textContent='as of '+new Date().toLocaleTimeString();headRow.append(ts);
+  const open=document.createElement('button');open.type='button';open.className='btn';
+  open.textContent='Open Session backup →';
+  open.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
+  headRow.append(open);
+  strip.append(headRow);
+  const list=document.createElement('ul');list.className='readinessList';
   for(const item of items){
-    const chip=document.createElement('span');
     const state=item.state||(item.ok?'pass':'fail');
+    const row=document.createElement('li');row.className='readinessItem '+(state==='pass'?'good':'warn');
+    const chip=document.createElement('span');
     chip.className='readinessChip '+(state==='pass'?'good':'warn');
-    chip.textContent=(state==='pass'?'✓ PASS: ':state==='warn'?'? CHECK: ':'✗ FIX: ')+item.label;
-    strip.append(chip);
+    chip.textContent=(state==='pass'?'✓ PASS':state==='warn'?'? CHECK':'✗ FIX');
+    const label=document.createElement('span');label.className='readinessLabel';label.textContent=item.label;
+    row.append(chip,label);
     if(state!=='pass'){
       const btn=document.createElement('button');btn.type='button';btn.className='btn';
       btn.textContent=item.fix[0];
       btn.addEventListener('click',()=>{try{switchView(item.fix[1])}catch(e){}});
-      strip.append(btn);
+      row.append(btn);
     }
+    list.append(row);
   }
-  const open=document.createElement('button');open.type='button';open.className='btn';
-  /* 6 Dec 2026 (audit finding 2): the old label promised a "Preflight"
-     page but the click landed on Session backup. The real preflight is
-     the v33 dialog ("Exam app preflight", top-bar ✓ Preflight / Alt+F /
-     the Start card "Run app preflight →"); this strip's checks are
-     backup/storage/clock, which live in the Session view — and this
-     file's own fallback buttons already call the Session view the
-     "Reliability Center". Label now says where the click goes. */
-  open.textContent='Open Reliability Center (Session) →';
-  open.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
-  strip.append(open);
+  strip.append(list);
   }catch(e){
     try{
       strip.replaceChildren();
       const b=document.createElement('b');b.textContent='Exam-day readiness: ';
-      const t=document.createElement('span');t.textContent='Readiness check unavailable — the check failed to run. Open Reliability Center (Session view) to run it manually.';
-      const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Open Reliability Center →';
+      const t=document.createElement('span');t.textContent='Readiness check unavailable — the check failed to run. Open Session backup to run it manually.';
+      const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Open Session backup →';
       btn.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
       strip.append(b,t,btn);
     }catch(_){}
@@ -304,8 +304,8 @@ function install(){
     if(strip&&/loading/i.test(strip.textContent||'')){
       strip.replaceChildren();
       const b=document.createElement('b');b.textContent='Exam-day readiness: ';
-      const t=document.createElement('span');t.textContent='Readiness check unavailable — the check never ran. Open Reliability Center (Session view) to run it manually.';
-      const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Open Reliability Center →';
+      const t=document.createElement('span');t.textContent='Readiness check unavailable — the check never ran. Open Session backup to run it manually.';
+      const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Open Session backup →';
       btn.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
       strip.append(b,t,btn);
     }

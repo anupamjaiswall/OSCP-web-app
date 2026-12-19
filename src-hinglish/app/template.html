@@ -199,6 +199,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
  </div>
 </div>
 <button id="themeBtn" type="button" hidden aria-hidden="true" tabindex="-1">Theme compatibility</button>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toastIcon" aria-hidden="true"></span><span class="toastText"></span><button class="btn toastAction" id="toastAction" type="button" hidden>Abhi export karo</button><button class="btn toastDismiss" id="toastDismiss" type="button" hidden aria-label="Notification hatao" title="Hatao">×</button></div>
 <div id="oscpStorageBanner" role="alert" hidden><span data-oscp-storage-text></span><button class="btn" type="button" data-switchview="sessionView">Session backup kholo →</button><button class="btn" type="button" data-oscp-storage-dismiss>Hatao</button></div>
 <div id="oscpCorruptPanel" hidden></div>
 <div id="stuckExpiredBanner" role="alert" hidden><span id="stuckExpiredBannerText"></span><button class="btn" type="button" id="stuckExpiredAcknowledge">Samajh gaya</button><button class="btn" type="button" data-click="examStuckBtn">Stuck reset kholo →</button></div>
@@ -928,7 +929,6 @@ Re-check official OffSec rules immediately before exam day.</pre></div></section
 </main>
 </div>
 <div id="multiTabWarning" class="multiTabWarning" role="status" aria-live="assertive" hidden><div><b>Multi-tab edit warning</b><br><span id="multiTabWarningText">Ek aur OSCP Exam OS tab/window active hai.</span></div><button class="btn" id="multiTabDismiss" type="button">Is session ke liye hatao</button></div>
-<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toastIcon" aria-hidden="true"></span><span class="toastText"></span><button class="btn toastAction" id="toastAction" type="button" hidden>Abhi export karo</button><button class="btn toastDismiss" id="toastDismiss" type="button" hidden aria-label="Notification hatao" title="Hatao">×</button></div>
 <script>window.__OSCP_PARSE_STAGE__='ui-complete';window.__OSCP_BOOT_STAGE__='start';</script>
 <script id="buildMetaScript">/* @inject:script:app/build-meta.js */</script>
 <script>window.__OSCP_BOOT_STAGE__='01-build-meta';console.log('[OSCP_BOOT_STAGE]','01-build-meta');</script>

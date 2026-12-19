@@ -1961,14 +1961,14 @@ if(!autosnapshots.length&&targets.length){
 renderSettings();renderPlaceholders();prepareCode();
 
 /* #460: readiness strip still "loading…" 8 s after boot means the recovery
-   module never rendered it — show an error state + Reliability Center route. */
+   module never rendered it — show an error state + Session backup route. */
 setTimeout(()=>{
  const s=$('#startReadinessStrip');
  if(s&&/(loading|load ho raha)/i.test(s.textContent||'')){
   s.replaceChildren();
   const b=document.createElement('b');b.textContent='Exam-day readiness: ';
-  const t=document.createElement('span');t.textContent='Readiness check available nahi hai — check kabhi chala hi nahi. Manually chalane ke liye Reliability Center (Session view) kholo.';
-  const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Reliability Center kholo →';
+  const t=document.createElement('span');t.textContent='Readiness check available nahi hai — check kabhi chala hi nahi. Manually chalane ke liye Session backup kholo.';
+  const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='Session backup kholo →';
   btn.addEventListener('click',()=>{try{switchView('sessionView')}catch(e){}});
   s.append(b,t,btn);
  }
