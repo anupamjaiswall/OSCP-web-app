@@ -387,7 +387,7 @@ const totalJsBytes=jsFiles.reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
 const totalCssBytes=cssFiles.reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
 const templateBytes=Buffer.byteLength(templateHtml);
 const referencePayloadBytes=Buffer.byteLength(idReference);
-const themeBytes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0); // R2 #716 (2 Dec 2026): comfort split counts both files
+const themeBytes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/parchment-system.css','src/styles/themes/parchment-palette.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0); // R2 #716 (2 Dec 2026): comfort split counts both files
 const baseCssBytes=Buffer.byteLength(read('src/styles/base.css'));
 // The class attribute is "view active" on the default Start view
 // (simpleExamView), so a literal class="view" match undercounts by one:

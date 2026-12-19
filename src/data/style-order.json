@@ -17,7 +17,7 @@
     "features/reference-find/reference-comfort.css",
     "features/reference-find/reference-comfort-light.css",
     "features/readability/readability.css",
-    "styles/themes/paper-dusk.css",
-    "styles/themes/vintage-coverage.css"
+    "styles/themes/parchment-system.css",
+    "styles/themes/parchment-palette.css"
   ]
 }

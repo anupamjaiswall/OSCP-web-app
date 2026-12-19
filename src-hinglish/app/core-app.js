@@ -260,14 +260,8 @@ const evidence=['Target IP/hostname record kiya','Exact vuln/misconfiguration re
 function makeEvidenceTemplate(){return `============================================================\nTARGET\n============================================================\nIP: ${settings.TARGET||'TARGET'}\nHOSTNAME:\nOS / ROLE:\nDOMAIN: ${settings.DOMAIN||''}\n\nENUMERATION\nTCP PORTS:\nUDP PORTS:\nHOSTNAMES / VHOSTS:\nEXACT VERSIONS:\nINTERNAL SERVICES:\n\nCREDENTIALS\nUSER:\nSECRET TYPE:\nSOURCE:\nVALIDATED ON:\nACCESS GAINED:\n\nFOOTHOLD\nVECTOR:\nPREREQUISITES VALIDATED:\nEXACT COMMANDS:\nINITIAL USER:\nLOCAL.TXT:\nSCREENSHOT:\n\nPRIVILEGE ESCALATION\nVECTOR:\nWHY IT WORKS:\nVALIDATION:\nEXPLOIT COMMANDS:\nROOT / SYSTEM CONFIRMED:\nPROOF.TXT:\nSCREENSHOT:\n\nPIVOT / LATERAL\nROUTES:\nTUNNEL:\nNEW HOSTS:\nNEW CREDS:\n\nNEXT 3 ACTIONS\n1.\n2.\n3.\n`}
 
 $('#collapseDetails').onclick=()=>$$('#referenceRoot details,#refReaderToc details').forEach(d=>d.open=false);$('#expandDetails').onclick=()=>$$('#referenceRoot details,#refReaderToc details').forEach(d=>d.open=true);
-/* R1 #648 (2 Dec 2026): removed — the #themeBtn darkRef toggle and the
-   injected .reference.darkRef fallback style. Both were vestigial: no CSS
-   keys off body.themeLight or #referenceRoot.darkRef any more (Worker 1
-   unified comfort.css to html[data-theme]), the button's handler was
-   already overwritten by reference-reader.js at load, and the fallback's
-   five rules are all covered by comfort's html[data-theme="dusk"]
-   #referenceRoot rules at equal-or-higher specificity. CDP-verified
-   identical computed styles in all 3 themes, screen + print. */
+/* 19 Dec 2026: single warm Parchment look only (user removed the 3 theme
+   modes); no theme toggle exists anywhere in the app. */
 
 
 /* ===== V7 Operations Layer ===== */

@@ -7,7 +7,7 @@ version number; see `RESTRUCTURE-NOTES.md` for the move map.
 
 ```text
 src/app/template.html            shell; src/app/core-app.js is FROZEN (371,094 bytes, measured 30 Nov 2026; ratchet 335,773 in src/data/quality.json — over, see docs/KNOWN-LIMITATIONS.md)
- ├─ src/styles/base.css + themes/ (comfort, paper-dusk, vintage)
+ ├─ src/styles/base.css + themes/ (comfort, parchment-system, parchment-palette)
  ├─ src/features/<job>/          one folder per exam job, JS + CSS together
  │    ├─ search/, service-router/, exam-stuck/, exam-bank/, reference-find/
  │    ├─ reliability-preflight/, import-safety/, tooling/
@@ -72,7 +72,7 @@ There are no runtime imports, fetches, CDNs, or module loaders.
 
 ## Pure logic
 
-DOM-free logic should be extracted into testable modules instead of remaining buried in UI IIFEs. The test surface (13 Dec 2026) is 14 suites, 190 tests, 2,493 assertions under `npm test` (`tests/run-all.mjs`): `run-tests` (core contracts: escaping, scoring, evidence, Service Router parsing/classification, storage guard, migration), `vm-harness` (desk modules executed in a Node vm: privesc/AD strategies, workbench, hub, classifier), `import-safety` (backup parse/repair/transactional apply incl. hostile + truncated fixtures), `reliability-safety`, `context-actions`, `online-resources`, `tooling-2026`, `proof-bank`, `tmux-scripts`, `minify`, `build-payload`, `storage-guard`, `major-modules`, and `size-regression` (artifact size vs the hard limit). 16/16 suites pass in the 6 Dec 2026 verification run, after the 3 Dec 2026 Worker 3 pass (fetch-probe removal, tmux vendoring, legacy-migration deletion, canonical storage registry, CI-status record, date labelling, Preflight glyph, menu-row advanced toggle, pasted Control Panel objectives) re-baselined the byte ratchets to the measured 3 Dec 2026 values with a dated note in quality.json artifactSizeNote (the 2 Dec 2026 roast leftover pass had re-baselined them to the measured 2 Dec 2026 values with a dated coordinator decision in quality.json artifactSizeNote (the 1 Dec central consolidation had re-baselined them to the measured 1 Dec 2026 values) (the CSS ratchet test had been failing on concurrent 1 Dec edits by sibling agents that grew CSS without updating the ratchets; the smoke-presence test from the same batch was fixed by checking its moved markers in the shared harness, tools/smoke/harness.mjs, where the #588 dedup put them). The size-regression gate passes: the artifact is under the owner-raised hard limit of 3,000,000 (raised 6 Dec 2026 for the AD inline). The old 15/16 state (size-regression failing on the old 1,750,000 hard limit) is documented in `docs/KNOWN-LIMITATIONS.md`. The totals are the sum of every suite's own `passed:` line (run-all only sums passing suites in its headline — see `tests/run-all.mjs`); a meta-test in `tests/run-all.mjs` (roast #738) asserts these totals match this paragraph. The 4 Dec 2026 tap-feedback pass added 5 tests / 53 assertions in `tests/run-tests.mjs` (defaults OFF, silent when off, fires when on, never throws without vibrate/AudioContext, wiring/registry). The 4 Dec 2026 tap-feedback audibility fix added 1 test / 14 assertions (120 ms tone at gain 0.15, Test tap preview even while off, no double-fire on the Test tap button). The 4 Dec 2026 simplify pass added 1 test / 25 assertions in `tests/run-tests.mjs` (no duplicate Start-here card, essentials before phases, secondary Start cards collapsed, plain-language nav labels). The 6 Dec 2026 AD-inline pass added 1 test / 57 assertions in `tests/run-tests.mjs` (srcdoc markers in the template, no AD file src, two srcdoc iframes in the built artifact with the full page titles and attribution, build-report adPayloadBytes, cheat-sheet wording, srcdoc anchor/fullscreen branches, no .srcdoc assignment in app JS) and updated the owner-size test to the 6 Dec 2026 limits (soft 2,700,000, hard 3,000,000). The 6 Dec 2026 old-desk removal pass added 1 test / 8 assertions in `tests/run-tests.mjs` (legacy `linuxStrategyView` / `windowsStrategyView` ids redirect to `privescUnifiedView` with the OS pre-selected on switch, boot restore, popstate and hashchange — including the stored-id mapping running before the simple-mode gate, caught by the removal probe; both render shims gone; access-truth calls `renderAccessLadder` directly; dead `#winStrategyTarget` binding gone). The 6 Dec 2026 PR #21 CI-fix pass (plain-HTTP smoke 390px overflow on the privesc desk, HEAD-hostile link, deterministic build timestamps) kept the totals at 196 tests / 2,685 assertions; built artifact 2,659,874 bytes, SHA-256 f9e5781edfe9e723d51591f7c7c1c40ecf59a4f6ac1c517ec1d5c864af51d085; PR run 47633947539 passed, merged to main, main run 47634180575 passed and is recorded in `tools/smoke/ci-status.json`. The 6 Dec 2026 removal of one online-resource section (§22.9) deleted its locking test, so the totals are now 196 tests / 2,677 assertions. The 13 Dec 2026 removal of the Hinglish me Seekho study page (both builds) dropped 3 assertions tied to that page's sections, so the totals were 196 tests / 2,686 assertions. The 13 Dec 2026 neutral-dusk + runtime-error batch added 1 test / 16 assertions (session-only deduped runtime chip, 14-day expiry, resource labelling, absent-key storage, drift guards), so the totals were 197 tests / 2,702 assertions. The same-day Encrypted Session Backup removal (user request) deleted the exam-freeze suite and its encrypted-backup assertions, so the totals were 15 suites, 197 tests / 2,685 assertions. The same-day dead-weight removal batch (user approved the audit list, Online Resources kept) removed the passer-loop suite and the tap-feedback tests, so the totals are now 14 suites, 190 tests / 2,493 assertions.
+DOM-free logic should be extracted into testable modules instead of remaining buried in UI IIFEs. The test surface (13 Dec 2026) is 14 suites, 190 tests, 2,473 assertions under `npm test` (`tests/run-all.mjs`): `run-tests` (core contracts: escaping, scoring, evidence, Service Router parsing/classification, storage guard, migration), `vm-harness` (desk modules executed in a Node vm: privesc/AD strategies, workbench, hub, classifier), `import-safety` (backup parse/repair/transactional apply incl. hostile + truncated fixtures), `reliability-safety`, `context-actions`, `online-resources`, `tooling-2026`, `proof-bank`, `tmux-scripts`, `minify`, `build-payload`, `storage-guard`, `major-modules`, and `size-regression` (artifact size vs the hard limit). 16/16 suites pass in the 6 Dec 2026 verification run, after the 3 Dec 2026 Worker 3 pass (fetch-probe removal, tmux vendoring, legacy-migration deletion, canonical storage registry, CI-status record, date labelling, Preflight glyph, menu-row advanced toggle, pasted Control Panel objectives) re-baselined the byte ratchets to the measured 3 Dec 2026 values with a dated note in quality.json artifactSizeNote (the 2 Dec 2026 roast leftover pass had re-baselined them to the measured 2 Dec 2026 values with a dated coordinator decision in quality.json artifactSizeNote (the 1 Dec central consolidation had re-baselined them to the measured 1 Dec 2026 values) (the CSS ratchet test had been failing on concurrent 1 Dec edits by sibling agents that grew CSS without updating the ratchets; the smoke-presence test from the same batch was fixed by checking its moved markers in the shared harness, tools/smoke/harness.mjs, where the #588 dedup put them). The size-regression gate passes: the artifact is under the owner-raised hard limit of 3,000,000 (raised 6 Dec 2026 for the AD inline). The old 15/16 state (size-regression failing on the old 1,750,000 hard limit) is documented in `docs/KNOWN-LIMITATIONS.md`. The totals are the sum of every suite's own `passed:` line (run-all only sums passing suites in its headline — see `tests/run-all.mjs`); a meta-test in `tests/run-all.mjs` (roast #738) asserts these totals match this paragraph. The 4 Dec 2026 tap-feedback pass added 5 tests / 53 assertions in `tests/run-tests.mjs` (defaults OFF, silent when off, fires when on, never throws without vibrate/AudioContext, wiring/registry). The 4 Dec 2026 tap-feedback audibility fix added 1 test / 14 assertions (120 ms tone at gain 0.15, Test tap preview even while off, no double-fire on the Test tap button). The 4 Dec 2026 simplify pass added 1 test / 25 assertions in `tests/run-tests.mjs` (no duplicate Start-here card, essentials before phases, secondary Start cards collapsed, plain-language nav labels). The 6 Dec 2026 AD-inline pass added 1 test / 57 assertions in `tests/run-tests.mjs` (srcdoc markers in the template, no AD file src, two srcdoc iframes in the built artifact with the full page titles and attribution, build-report adPayloadBytes, cheat-sheet wording, srcdoc anchor/fullscreen branches, no .srcdoc assignment in app JS) and updated the owner-size test to the 6 Dec 2026 limits (soft 2,700,000, hard 3,000,000). The 6 Dec 2026 old-desk removal pass added 1 test / 8 assertions in `tests/run-tests.mjs` (legacy `linuxStrategyView` / `windowsStrategyView` ids redirect to `privescUnifiedView` with the OS pre-selected on switch, boot restore, popstate and hashchange — including the stored-id mapping running before the simple-mode gate, caught by the removal probe; both render shims gone; access-truth calls `renderAccessLadder` directly; dead `#winStrategyTarget` binding gone). The 6 Dec 2026 PR #21 CI-fix pass (plain-HTTP smoke 390px overflow on the privesc desk, HEAD-hostile link, deterministic build timestamps) kept the totals at 196 tests / 2,685 assertions; built artifact 2,659,874 bytes, SHA-256 f9e5781edfe9e723d51591f7c7c1c40ecf59a4f6ac1c517ec1d5c864af51d085; PR run 47633947539 passed, merged to main, main run 47634180575 passed and is recorded in `tools/smoke/ci-status.json`. The 6 Dec 2026 removal of one online-resource section (§22.9) deleted its locking test, so the totals are now 196 tests / 2,677 assertions. The 13 Dec 2026 removal of the Hinglish me Seekho study page (both builds) dropped 3 assertions tied to that page's sections, so the totals were 196 tests / 2,686 assertions. The 13 Dec 2026 neutral-dusk + runtime-error batch added 1 test / 16 assertions (session-only deduped runtime chip, 14-day expiry, resource labelling, absent-key storage, drift guards), so the totals were 197 tests / 2,702 assertions. The same-day Encrypted Session Backup removal (user request) deleted the exam-freeze suite and its encrypted-backup assertions, so the totals were 15 suites, 197 tests / 2,685 assertions. The same-day dead-weight removal batch (user approved the audit list, Online Resources kept) removed the passer-loop suite and the tap-feedback tests, so the totals are now 14 suites, 190 tests / 2,493 assertions.
 
 The browser Service Router delegates to `OSCP_SERVICE_CORE`; it no longer owns its parser implementation. The pure cores that must stay DOM-free are `features/search/search-core.js` and `features/service-router/service-router-core.js` — `validate.mjs` asserts the whole list (roast #629). `features/competitive-core/competitive-core.js` is named `-core` but touches document/localStorage and is a browser layer, not a pure core. The other five files roast #629 named as "DOM-free cores" were re-measured 1 Dec 2026 and genuinely use DOM APIs — passer-loop.js (`document.` ×14, storage ×3), tooling-2026.js (×8, ×0), reliability-safety.js (×9, ×15), import-safety.js (×5, ×13), exam-bank.js (×34, ×2) — so a file-level DOM ban cannot apply to them; the counts are also in `docs/INVENTORY.md` and pinned by a test in `tests/run-tests.mjs`.
 
@@ -122,30 +122,29 @@ CI rebuilds `index.html` and fails on drift.
   removed 2 Dec 2026 by the #649 CDP print probe — the L413 block, the L342
   block, and the L44 background flag, all shadowed by the later theme
   files' print rules; the 4 that stay are proven necessary by the same
-  probe), base 6, readability 5, paper-dusk 5,
-  vintage-coverage 3, command-layer 2, exam-integration 1,
+  probe), base 6, readability 5, parchment-system 5,
+  parchment-palette 2, command-layer 2, exam-integration 1,
   runtime-diagnostics 1, exam-navigator 1, scratch 1, reference-reader 0
   (its 9 were removed 2 Dec 2026, roast #657, by relying on specificity).
   The densest files are override layers by design — comfort re-scopes the
-  shell per theme layer, and readability layers reading density — so each
+  shell for the Parchment layer, and readability layers reading density — so each
   `!important` is listed with its reason in its file header; removing the
   rest is post-exam browser-verified work, not a freeze edit
   (roast #710/#718/#746).
-  The `themeOverrideAllowlist` in source-hygiene is EMPTY (no
-  `[data-theme]` selector repeats across files,
-  verified 29 Nov 2026) — a test in `tests/run-tests.mjs` asserts it
-  stays empty and that the gate sits before the cross-file duplicate
-  throw, so the check fails closed if a theme override ever appears
-  (roast #739).
+  The `themeOverrideAllowlist` in source-hygiene holds exactly the 16
+  named Parchment layered overrides created when the Paper mode was
+  removed (19 Dec 2026) and the comfort/system
+  `html:is(parchment,paper)` spelling collapsed into the palette's
+  parchment spelling — a test asserts the count and that the gate sits
+  before the cross-file duplicate throw (roast #739).
 - `npm run ratchet-check` enforces the downward-only size/count ratchets in
   `src/data/quality.json`. It never raises a ratchet; a regression needs a
   code cut or an explicit owner decision recorded in `artifactSizeNote`.
-- `npm run contrast-audit` checks 66 foreground/background pairs at WCAG AA
-  across the four variable themes (dark, dusk, paper, parchment) plus the
-  comfort layer (`html[data-theme]` light in `reference-comfort-light.css`, 6 pairs),
-  reading button colours per theme from the winning rule (last rule wins;
-  `var(--x)` resolved against that theme's variables) and the focus
-  indicator at 3:1.
+- `npm run contrast-audit` checks 21 foreground/background pairs at WCAG AA
+  for the single Parchment look plus the comfort reference layer
+  (6 pairs), reading button colours from the winning rule (last rule
+  wins; `var(--x)` resolved against the Parchment variables) and the
+  focus indicator at 3:1.
 - `npm run validate` checks offline CSP (parsed from the template meta tag),
   runtime resources, IDs and anchors (static source AND the built
   artifact), version wiring, accessibility live regions, escaping
@@ -243,7 +242,6 @@ depend on:
 | `OSCP_SERVICE_CORE` | `features/service-router/service-router-core.js` | Pure Service Router parser/classifier; the browser layer delegates, never re-implements. |
 | `OSCP_PRIVESC_UNIFIED`, `OSCP_LINUX_STRATEGY`, `OSCP_WINDOWS_STRATEGY`, `OSCP_WINNING_LINES` | `features/privesc/`, `features/strategies/` | The unified 12-step desk and its step data. |
 | `OSCP_AD_HUB`, `OSCP_AD_WINNING_STEPS`, `OSCP_AD_WORKBENCH` | `features/ad-tools/`, `features/strategies/` | The AD hub, detailed desk, and classifier/edge plans. |
-| `OSCP_THEME` | `features/reference-find/reference-reader.js` | `setTheme` — the one theme control. |
 | `OSCP_SESSION_SCHEMA_VERSION`, `OSCP_IMPORT_SAFETY_CORE` | `src/app/build-meta.js`, `features/import-safety/` | Schema version (consumed, never redeclared) + backup parse/repair core. |
 | `OSCP_RELIABILITY_CORE`, `OSCP_PASSER_CORE`, `OSCP_TOOLING_2026_CORE` | `features/reliability-preflight/`, `features/passer-loop/`, `features/tooling/` | Feature pure cores. |
 | Ready flags (`OSCP_REFERENCE_READY`, `OSCP_SEARCH_INDEX_READY`, `OSCP_CODE_BLOCKS_READY`, `OSCP_INITIAL_RENDER_READY`) | various | Boolean readiness signals, never data. |
@@ -285,9 +283,9 @@ chain test.
 ## CSS co-location rule (roast #180)
 
 - Feature CSS lives with its feature (`src/features/<job>/<job>.css`).
-  Global CSS lives in `src/styles/base.css`; themes live in
-  `src/styles/themes/` (`reference-comfort.css`, `paper-dusk.css`,
-  `vintage-coverage.css`).
+  Global CSS lives in `src/styles/base.css`; the single Parchment theme
+  lives in `src/styles/themes/` (`parchment-system.css`,
+  `parchment-palette.css`).
 - Do not add a new top-level stylesheet without adding it to
   `src/data/style-order.json` — the template inject order is validated
   against that file and drifts fail the build.
@@ -295,13 +293,12 @@ chain test.
   styles only (roast #201). A rename to `reference-comfort.css` was
   deferred — it would break the template inject path, and the template is
   UX-owned. Do not rename it unilaterally.
-- Theme variables are deduplicated: each theme's variable block lives in
-  exactly one place — dusk and paper in `paper-dusk.css`, parchment in
-  `vintage-coverage.css` (which also holds all parchment rules since roast
-  #647/#662). The contrast audit
-  (`tools/check/contrast-audit.mjs`) checks all four themes
-  (dark, dusk, paper, parchment) at WCAG AA 4.5:1; `reference-comfort.css` has no
-  variable block and is not covered by it.
+- Theme variables: one warm Parchment palette in
+  `parchment-palette.css` (mirrored as `:root` defaults in `base.css`);
+  Paper/Dusk modes, picker and switcher were removed 19 Dec 2026 at the
+  user's request and must not return without him asking. The contrast
+  audit (`tools/check/contrast-audit.mjs`) checks the Parchment pairs at
+  WCAG AA 4.5:1 plus the comfort reference layer.
 
 ## Style element IDs (roast #164)
 
@@ -334,7 +331,7 @@ Two storage namespaces exist and are NOT unified:
 
 | Key | Owner |
 |---|---|
-| `oscp:reference-reader:v1`, `oscp:reference-theme:v1` | `features/reference-find/reference-reader.js` |
+| `oscp:reference-reader:v1` (stale `oscp:reference-theme:v1` from pre-19-Dec builds is deleted on load) | `features/reference-find/reference-reader.js` |
 | `oscp:recent-nav:v24` | `features/exam-navigator/exam-navigator.js` |
 | `oscp:quick-note:v25`, `oscp:ref-solo:v25` | `features/command-layer/command-layer.js` |
 | `oscp:reader:v23` | `features/readability/readability.js` |

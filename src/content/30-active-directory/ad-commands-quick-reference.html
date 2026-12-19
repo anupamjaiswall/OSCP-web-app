@@ -137,8 +137,8 @@
   .subhead-lite.sl-orange{color:var(--accent);background:var(--accent-soft)}
   .ff-body{padding:14px 16px 4px}
 
-/* Keep the session setup heading black and bold in every app theme. */
-html[data-app-theme] .cfg h2{color:var(--fg)!important;font-weight:700!important} /* 13 Dec 2026: was #000 in every theme — 1.32:1 on the dusk surface */
+/* Keep the session setup heading bold on the Parchment surface. */
+html[data-app-theme] .cfg h2{color:var(--fg)!important;font-weight:700!important}
 /* Keep the setup hint as a normal full-width paragraph; prevent narrow-column word wrapping. */
 html[data-app-theme] .cfg .hint{display:block!important;width:100%!important;max-width:none!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;line-height:1.5!important}
 
@@ -150,22 +150,6 @@ html[data-app-theme="parchment"]{
   --accent-soft:#f0e4c5;--important:#77520e;--important-soft:#d5c6a2;
   --cyan:#356c78;--cyan-soft:#e1ece8;--good:#526831;--good-soft:#ece7cc;
   --ps:#66528d;--ps-soft:#eee8f5;--kali:#315f91;--kali-soft:#e4edf6;
-}
-html[data-app-theme="paper"]{
-  color-scheme:light;
-  --bg:#edf2f7;--surface:#fff;--surface-2:#f1f5f9;--code:#f0f4f8;
-  --fg:#233448;--muted:#596b7d;--border:#cbd7e3;--accent:#205b91;
-  --accent-soft:#e6eef7;--important:#205b91;--important-soft:#cbd7e3;
-  --cyan:#287c91;--cyan-soft:#e5f1f5;--good:#346f51;--good-soft:#e4f0e9;
-  --ps:#7052a0;--ps-soft:#f0ebf7;--kali:#205b91;--kali-soft:#e6eef7;
-}
-html[data-app-theme="dusk"]{
-  color-scheme:dark;
-  --bg:#000000;--surface:#0c0d10;--surface-2:#14161b;--code:#060708;
-  --fg:#d6d8db;--muted:#a8adb4;--border:#262b35;--accent:#34d399;
-  --accent-soft:#12151c;--important:#34d399;--important-soft:#0d2b1e;
-  --cyan:#79bdc6;--cyan-soft:#0a1114;--good:#8fbf7f;--good-soft:#0d140e;
-  --ps:#bca6e5;--ps-soft:#120f18;--kali:#91b6e8;--kali-soft:#0d141d;
 }
 html[data-app-theme] body{background:var(--bg)!important;color:var(--fg)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
 html[data-app-theme] body{display:block!important;width:100%!important;min-width:0!important}
@@ -191,13 +175,6 @@ html[data-app-theme] :is(button,.btn,.copy){background:var(--surface-2)!importan
 html[data-app-theme] :is(button,.btn,.copy):hover{border-color:var(--accent)!important}
 html[data-app-theme] .wrap{box-sizing:border-box}
 @media(max-width:700px){html[data-app-theme] .wrap{padding:18px 12px 48px}}
-/* Calm premium finish (16 Dec 2026): panels a shade above OLED black,
-   hairline borders, solid headings — matches the app dusk theme. */
-html[data-app-theme="dusk"] :is(.cfg,.checklist,.cmd,.ff-head,.ff-body,.subhead-lite,.pill,.chk-row,nav.jump a){
- background-image:linear-gradient(180deg,#101216,#0b0c0f)!important;border-radius:12px;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.45)!important}
-html[data-app-theme="dusk"] :is(button,.btn,.copy){background-image:none!important;background-color:#14161b!important;border-radius:9px}
-html[data-app-theme="dusk"] h1{color:#f0f2f5;letter-spacing:-.02em}
 </style>
 <div class="wrap">
 
@@ -773,23 +750,8 @@ setspn -Q */* | findstr /i svc</code></pre><button class="copy">COPY</button></d
 
 
 <script>
-/* Sync this locally embedded reference with the parent OSCP appearance selector. */
-(function(){
-  function syncTheme(){
-    try {
-      var theme = parent.document.documentElement.getAttribute('data-theme') || 'parchment';
-      document.documentElement.setAttribute('data-app-theme', theme);
-    } catch(e) {
-      document.documentElement.setAttribute('data-app-theme', 'parchment');
-    }
-  }
-  syncTheme();
-  try {
-    new MutationObserver(syncTheme).observe(parent.document.documentElement, {
-      attributes:true, attributeFilter:['data-theme']
-    });
-  } catch(e) {}
-})();
+/* Single warm Parchment look (19 Dec 2026): pin this embedded reference. */
+(function(){document.documentElement.setAttribute('data-app-theme','parchment');})();
 </script>
 </body><!-- end — sinogear -->
 </html>

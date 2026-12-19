@@ -1,42 +1,17 @@
-/* One design system, three themes. Final colour authority.
-   17 Dec 2026 (user: "sari theme ko accha karo"): the designer-audit
-   system that shipped for dusk now drives paper and parchment too —
-   same components, hierarchy, spacing, type scale and semantics;
-   each theme is a palette, not a separate product. Dusk keeps the
-   user-settled pure OLED black #000000 canvas. Paper is a crisp
-   blue-grey light theme; parchment (vintage-coverage.css) commits to
-   warm vellum/brass. In every theme the accent means exactly two
-   things: primary action and current location. Links have their own
-   colour; good/warn/bad are reserved for real state; phase colours
-   are muted markers only (dot/disc), never fills or label text.
+/* One design system, one look: warm Parchment paper.
+   19 Dec 2026 (user: "instead of 3 mode, give only paper like look to the
+   website, as it was previous" — confirmed Parchment): the Paper and Dusk
+   modes, the theme picker and every switcher were removed. This file is
+   the shared component system (geometry, hierarchy, spacing, type scale,
+   semantics); the Parchment palette lives in parchment-palette.css.
+   The accent means exactly two things: primary action and current
+   location. Links have their own colour; good/warn/bad are reserved for
+   real state; phase colours are muted markers only (dot/disc), never
+   fills or label text.
    Type: 8 size tokens, weights 400/600/700/800, 11.5px floor, mono
    only for literal data. Radius: 8/10/12/16, 999 chips only.
-   Elevation: surface step + 1px border (+ a soft card shadow in the
-   light themes, where borders alone read as no separation). */
-[data-theme="dusk"]{
- --bg:#000000;--sunk:#050607;--panel:#0a0b0e;--panel2:#12141a;--overlay:#171a21;
- --line:#22262f;--line-strong:#333945;
- --text:#d6d8db;--text-2:#c9ced6;--text-strong:#f2f3f5;--muted:#a8adb4;--faint:#8a9099;
- --accent:#34d399;--accent-hover:#4ade9e;--accent-active:#22b07e;--text-disabled:#7d838c;--link:#8fb8e8;--link-hover:#b3d2f2;
- --good:#7ee2a0;--warn:#fbbf24;--bad:#fb7185;--chip:#12141a;
- --code:#07080a;--focus:#34d399;--selection:#1d4d38;
- --shadow:0 24px 64px rgba(0,0,0,.8);--card-shadow:none;
- --topbar-bg:#000000;--side-bg:#050607;--accent-ink:#04120b;
- --accent-soft:rgba(52,211,153,.12);--accent-soft-border:rgba(52,211,153,.45);
- --good-hover-bg:#14301f;--good-hover-text:#7ee2a0;--good-hover-border:#2f6b4a;
- --bad-hover-bg:#2e1418;--bad-hover-text:#fecdd3;--bad-hover-border:rgba(251,113,133,.5);
- --warn-soft-border:rgba(251,191,36,.55);--zebra:rgba(255,255,255,.02);
- --backdrop:rgba(0,0,0,.78);--num-ink:#0a0b0e;--selection-ink:#ffffff;
- --side-shadow:24px 0 60px rgba(0,0,0,.7);
- --ph:#8a9099;--ph0:#8f86c9;--ph1:#5ea8c9;--ph2:#c98f4e;--ph3:#b07cc6;
- --ph4:#d16a8a;--ph5:#4fae9f;--ph6:#6fbf8f;
- --fs-11:11.5px;--fs-12:12.5px;--fs-13:13.5px;--fs-15:15px;
- --fs-17:17px;--fs-20:20px;--fs-32:32px;
- --sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
- --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
- --topbar-h:56px;
- color-scheme:dark;
-}
+   Elevation: surface step + 1px border + a soft card shadow, where
+   borders alone read as no separation. */
 /* Legacy-surface overrides the shared system does not name. Everything
    else (shell, cards, controls, code, tables, dialogs, reference) is
    owned by the shared system section below, token-driven per theme. */
@@ -50,83 +25,18 @@ html[data-theme] #refFindBar{background:var(--panel2);color:var(--text);border-c
 html[data-theme] #refFindCount{color:var(--muted)}
 html[data-theme] #referenceView .reference mark.refFindMark{background:#eed98c;color:#29261f!important}
 html[data-theme] #referenceView .reference mark.refFindMark.refFindCurrent{background:#e5b96e;color:#29261f!important}
-@media print{html[data-theme="dusk"] body,html[data-theme="dusk"] #referenceView .reference,html[data-theme="paper"] body,html[data-theme="paper"] #referenceView .reference{background:white!important;color:black!important}}
 
 
 
-/* Paper (light): crisp blue-grey canvas, white cards, green primary.
-   Full token set — the shared system below reads only tokens, so this
-   block (plus the body re-assert, which beats the comfort-light body
-   tokens that load earlier) is the whole theme. */
-html[data-theme="paper"]{
- --bg:#e8edf3;--sunk:#eef2f7;--panel:#ffffff;--panel2:#f2f5f9;--overlay:#ffffff;
- --line:#d3dce6;--line-strong:#aebfd2;
- --text:#1f2c3d;--text-2:#33465c;--text-strong:#101c2a;--muted:#4d6076;--faint:#576b82;
- --accent:#0b7a55;--accent-hover:#096a49;--accent-active:#075c3e;--text-disabled:#64788f;--link:#1d5fa8;--link-hover:#174a85;
- --good:#1e7a46;--warn:#8f5f08;--bad:#b0333c;--chip:#f2f5f9;
- --code:#f4f7fa;--focus:#0b7a55;--selection:#cfe4f7;--selection-ink:#101c2a;
- --shadow:0 24px 64px rgba(16,28,42,.28);
- --card-shadow:0 1px 2px rgba(16,28,42,.06),0 4px 14px rgba(16,28,42,.05);
- --topbar-bg:#ffffff;--side-bg:#f4f7fa;--accent-ink:#ffffff;
- --accent-soft:rgba(11,122,85,.10);--accent-soft-border:rgba(11,122,85,.45);
- --good-hover-bg:#e2f2e8;--good-hover-text:#17603a;--good-hover-border:#9cc7ae;
- --bad-hover-bg:#f9e6e8;--bad-hover-text:#8f2830;--bad-hover-border:#dfa3a9;
- --warn-soft-border:rgba(143,95,8,.55);--zebra:rgba(16,28,42,.03);
- --backdrop:rgba(16,28,42,.62);--num-ink:#ffffff;
- --side-shadow:24px 0 60px rgba(16,28,42,.25);
- --ph:#576b82;--ph0:#6d5fc0;--ph1:#1f7ea8;--ph2:#9c620e;--ph3:#9a4fae;
- --ph4:#c2436b;--ph5:#17705f;--ph6:#257a42;
- --fs-11:11.5px;--fs-12:12.5px;--fs-13:13.5px;--fs-15:15px;
- --fs-17:17px;--fs-20:20px;--fs-32:32px;
- --sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
- --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
- --topbar-h:56px;
- color-scheme:light;
-}
-/* reference-comfort-light.css redefines tokens on body for both light
-   themes (teal palette); body tokens beat inherited html tokens, so
-   re-assert the paper tokens on body — this file loads later and wins. */
-html[data-theme="paper"] body{
- --bg:#e8edf3;--sunk:#eef2f7;--panel:#ffffff;--panel2:#f2f5f9;--overlay:#ffffff;
- --line:#d3dce6;--line-strong:#aebfd2;
- --text:#1f2c3d;--text-2:#33465c;--text-strong:#101c2a;--muted:#4d6076;--faint:#576b82;
- --accent:#0b7a55;--accent-hover:#096a49;--accent-active:#075c3e;--text-disabled:#64788f;--link:#1d5fa8;--link-hover:#174a85;
- --good:#1e7a46;--warn:#8f5f08;--bad:#b0333c;--chip:#f2f5f9;
- --code:#f4f7fa;--focus:#0b7a55;--selection:#cfe4f7;
- background:var(--bg);color:var(--text);
-}
-/* Visibility fixes: hardcoded light-on-dark colours unreadable on the
-   light themes. Token-based so paper and parchment share them;
-   parchment equivalents that predate this live in vintage-coverage. */
-html:is([data-theme="paper"],[data-theme="parchment"]) .readinessChip.good{color:var(--good);border-color:var(--good)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .readinessChip.warn{color:var(--warn);border-color:var(--warn)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .v16Legacy{color:#5b3a8a;border-color:#8a6fc0}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(.unicodeDiff,.v15Runbook){background:var(--panel2);color:var(--text);border-color:var(--line)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .serviceParseSummary:not(.good):not(.warn){background:var(--panel2);color:var(--text)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .debtHigh{color:var(--good)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .debtWarn{color:var(--warn)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .usernameGenNotice.warn{color:var(--warn)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .check{color:var(--text)}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(.adEdgePlanBlock,.usernamePattern){background:var(--panel2);border-color:var(--line)}
-html[data-theme="paper"] #oscpCorruptPanel{background:#fdf3d7;color:#5b4216;border-color:#c4ac6b}
-html[data-theme="paper"] .skipLink{background:#fff;color:#174a85;border-color:#75a3c8}
-html[data-theme="paper"] .autoBadge{color:#1d5fa8;border-color:#1d5fa8}
-html[data-theme="dusk"] .workStripCell.empty .v{color:var(--faint);font-style:normal}
+/* Visibility fixes: hardcoded light-on-dark colours unreadable on
+   Parchment. Token-based; older parchment equivalents live in
+   parchment-palette.css. */
+html[data-theme="parchment"] .usernameGenNotice.warn{color:var(--warn)}
+html[data-theme="parchment"] .check{color:var(--text)}
+html[data-theme="parchment"] :is(.adEdgePlanBlock,.usernamePattern){background:var(--panel2);border-color:var(--line)}
 
-/* Sidebar theme choice and legible exam state routes in all modes. */
-html[data-theme] .sideThemeControl{
- display:flex;flex-direction:column;gap:5px;padding:10px 8px;margin-bottom:10px;
- border-bottom:1px solid var(--line);
-}
-html[data-theme] .sideThemeControl label{font-size:12px;font-weight:600;color:var(--muted)}
-html[data-theme] .sideThemeControl select{
- display:block;width:100%;max-width:none;min-height:38px;
- background:var(--panel);color:var(--text);border:1px solid var(--line);
- border-radius:4px;padding:7px 8px;font-size:13px;
-}
-html[data-theme] #themeBtn[hidden]{display:none!important}
 
-/* Feature CSS written for old dark defaults, remapped to dusk tokens.
+/* Feature CSS written for old dark defaults, remapped to Parchment tokens.
    Semantic state colours are meaning, not surface, and stay. */
 html[data-theme] #referenceView .reference .copybtn{background:var(--panel2);color:var(--text);border-color:var(--line-strong)}
 html[data-theme] .reference .v16-ref-core{background:var(--panel2);color:var(--text);border-color:var(--line-strong)}
@@ -135,9 +45,8 @@ html[data-theme] :is(.examBankCommand,.skipLink,.examHelpKey kbd,.examHelpRule,#
 html[data-theme] #readabilityPanel{background:var(--overlay);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow)}
 html[data-theme] :is(.readerButtons .btn.active,.methodTreeTabs .btn.active,#refNavigator .btn.active){background:var(--accent-soft);color:var(--text-strong);border-color:var(--accent-soft-border)}
 html[data-theme] #referenceView .refReaderLink:hover,html[data-theme] #referenceView .refReaderLink:focus-visible{background:var(--panel2);color:var(--text-strong)}
-html[data-theme="dusk"] #referenceView:fullscreen{background:#000000}
 
-/* ================= Shared system (all themes) ================= */
+/* ================= Shared system (Parchment) ================= */
 html[data-theme] body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-15);line-height:1.6;
  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 html[data-theme] ::selection{background:var(--selection);color:var(--selection-ink)}
@@ -153,7 +62,7 @@ html[data-theme] :is(.eyebrow,.heroEyebrow,.phaseEyebrow){font-family:var(--mono
 
 /* ---------- Top bar: one 56px row at >=1100px ----------
    Hierarchy by order + spacing: identity | target+search | history |
-   theme/read/help | STUCK+BANK adjacent at the end. Secondary controls
+   read/help | STUCK+BANK adjacent at the end. Secondary controls
    are demoted/hidden by width tier below so the row never wraps and
    the emergency pair never splits. */
 html[data-theme] .top{height:var(--topbar-h);min-height:var(--topbar-h);flex-wrap:nowrap;
@@ -197,11 +106,6 @@ html[data-theme] .kbd,html[data-theme] kbd{font-family:var(--mono);font-size:var
  border-radius:6px;color:var(--muted);padding:2px 7px;line-height:1}
 html[data-theme] #historyNavControls{order:6;flex:none}
 html[data-theme] #historyNavControls .btn{color:var(--muted);padding:0 10px}
-html[data-theme] .topThemeControl{order:7;flex:none;display:inline-flex;align-items:center;gap:7px;
- font-size:var(--fs-12);color:var(--faint)}
-html[data-theme] .topThemeControl select{height:40px;min-height:40px;width:104px;
- background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text-2);
- font-size:var(--fs-13);padding:0 8px}
 html[data-theme] .top #readabilityBtn{order:8;font-size:var(--fs-13);color:var(--muted)}
 html[data-theme] .top #examHelpBtn{order:9;font-size:var(--fs-15);font-weight:700;
  color:var(--muted);min-width:40px;padding:0}
@@ -250,7 +154,6 @@ html[data-theme] #advancedToggle[aria-pressed="true"]{background:var(--accent-so
  color:var(--text-strong);border-color:var(--accent-soft-border)}
 html[data-theme] .side .tiny{font-family:var(--sans);font-size:var(--fs-12);
  letter-spacing:0;line-height:1.55;color:var(--faint)}
-html[data-theme] .sideThemeControl[hidden]{display:none}
 
 /* ---------- Hero: flat L1, title left, quiet chips top-right ---------- */
 html[data-theme] .hero{position:relative;background:var(--panel);
@@ -550,7 +453,6 @@ html[data-theme] .readinessLabel{min-width:0}
 }
 @media(max-width:1399px){
  html[data-theme] .top #readabilityBtn{display:none}
- html[data-theme] .topThemeControl{font-size:0;gap:0}
 }
 @media(max-width:1279px){
  html[data-theme] #historyNavControls{display:none}
@@ -562,7 +464,6 @@ html[data-theme] .readinessLabel{min-width:0}
   padding:8px 12px;align-content:center}
  html[data-theme] .searchbar{order:20;flex:1 1 auto;min-width:0;max-width:none;margin-left:0}
  html[data-theme] .topGroupTargetSearch{flex:1 1 100%;order:20;flex-wrap:nowrap}
- html[data-theme] .topThemeControl{display:none}
  html[data-theme] .layout{grid-template-columns:204px minmax(0,1fr)}
  html[data-theme] .main{padding:20px 20px 44px}
  html[data-theme] .hero{padding:20px}
@@ -625,24 +526,21 @@ html[data-theme] .clockCountdownSecondary{font-size:26px;color:var(--muted)}
    inside :is() lifts the whole list), so its teal/blue fills would
    survive in paper and parchment. Mirror those selectors here —
    this file loads after comfort — with token values. */
-html:is([data-theme="paper"],[data-theme="parchment"]) .main :is(.hero h1,.card h2,.card h3){color:var(--text-strong)}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(.btn,.quick,.opsTab,.signal,.chip,.opsTabs button,.methodTreeTabs .btn){
+html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3){color:var(--text-strong)}
+html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal,.chip,.opsTabs button,.methodTreeTabs .btn){
  background:var(--panel2);color:var(--text);border-color:var(--line)}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(.btn,.quick,.opsTab,.signal):hover{
+html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover{
  background:var(--overlay);border-color:var(--line-strong);color:var(--text-strong)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .btn.good{background:var(--panel2);color:var(--good);border-color:var(--line-strong)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .btn.bad{background:var(--panel2);color:var(--bad);border-color:var(--line-strong)}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(input,select,textarea,.searchbar input):focus{border-color:var(--accent)}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(button,a,input,select,textarea,summary):focus-visible{
+html[data-theme="parchment"] .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+html[data-theme="parchment"] :is(input,select,textarea,.searchbar input):focus{border-color:var(--accent)}
+html[data-theme="parchment"] :is(button,a,input,select,textarea,summary):focus-visible{
  outline:2px solid var(--accent);outline-offset:2px}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(.paletteItem:hover,.paletteItem.active,.indexCard:hover,.indexCard:focus-visible){
+html[data-theme="parchment"] :is(.paletteItem:hover,.paletteItem.active,.indexCard:hover,.indexCard:focus-visible){
  background:var(--panel2);border-color:var(--line-strong);color:var(--text-strong);box-shadow:inset 3px 0 0 var(--accent)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .paletteItem{color:var(--text)}
-html:is([data-theme="paper"],[data-theme="parchment"]) .v34NextRank{background:var(--panel2);color:var(--text-2)}
-html:is([data-theme="paper"],[data-theme="parchment"]) #referenceView .refReaderToolbar h1{color:var(--text-strong)}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div){
+html[data-theme="parchment"] .paletteItem{color:var(--text)}
+html[data-theme="parchment"] .v34NextRank{background:var(--panel2);color:var(--text-2)}
+html[data-theme="parchment"] #referenceView .refReaderToolbar h1{color:var(--text-strong)}
+html[data-theme="parchment"] :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div){
  background:var(--panel2);border-color:var(--line);color:var(--text)}
-html:is([data-theme="paper"],[data-theme="parchment"]) :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog,#readabilityPanel){
+html[data-theme="parchment"] :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog,#readabilityPanel){
  background:var(--overlay);border-color:var(--line-strong);color:var(--text)}

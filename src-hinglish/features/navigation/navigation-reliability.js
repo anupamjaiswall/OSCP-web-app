@@ -1061,25 +1061,6 @@
     if(attackWindowActive()&&!confirm('External link — SIRF EXAM SE PEHLE. Tum attack window ke andar ho; exam/reporting window me live web resources mat kholo.\n\nPhir bhi kholun?')){e.preventDefault();e.stopImmediatePropagation()}
   },true);
 
-  /* #194: the one theme control in the top bar drives the single persisted
-     theme value (reference-reader's OSCP_THEME). The sidebar picker stays
-     in sync through the same API. */
-  /* Sync the top-bar theme control with the one saved value on load. */
-  try{
-    const top=document.getElementById('themePickerTop');
-    if(top){
-      const saved=localStorage.getItem('oscp:reference-theme:v1');
-      top.value=saved==='night'?'dusk':saved==='day'?'paper':'parchment';
-    }
-  }catch(e){}
-  document.getElementById('themePickerTop')?.addEventListener('change',e=>{
-    const v=e.target.value;
-    try{
-      if(window.OSCP_THEME?.setTheme)window.OSCP_THEME.setTheme(v);
-      else{const side=document.getElementById('themePickerSidebar');if(side){side.value=v;side.dispatchEvent(new Event('change',{bubbles:true}))}}
-    }catch(_){}
-  });
-
   /* #196: rule lock — the Metasploit box cannot be ticked until the
      restricted target (name/IP) is recorded; the recorded target is shown
      on Scope Guard. */

@@ -28,7 +28,7 @@ body[data-read-density="comfortable"] .card{padding:16px}body[data-read-density=
 body.examFocus #focusExitBtn{display:block}
 body.examFocus .layout{grid-template-columns:1fr}body.examFocus .side{display:none!important}
 body.examFocus .main{width:min(1500px,100%);margin:0 auto;padding-left:24px;padding-right:24px}
-body.examFocus .top .brand,body.examFocus .top .badge,body.examFocus #historyNavControls,body.examFocus #examStuckBtn,body.examFocus #examBankBtn,body.examFocus #themeBtn{display:none!important}
+body.examFocus .top .brand,body.examFocus .top .badge,body.examFocus #historyNavControls,body.examFocus #examStuckBtn,body.examFocus #examBankBtn{display:none!important}
 body.examFocus .top{justify-content:center}.examFocus .searchbar{max-width:920px}
 .methodTreeTabs{position:sticky;top:calc(var(--topbar-h,56px) + 8px);z-index:20;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line-strong,var(--line));border-radius:12px;padding:6px;margin:0 0 12px}
 .methodTreeTabs .btn.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--text)}
@@ -42,8 +42,7 @@ body.readGuideLines .treePre{background-image:linear-gradient(to bottom,transpar
 
 .readerButtonsSingle{grid-template-columns:1fr}
 body.examHighContrast{--line:#8a9099;--chip:var(--panel2)}
-html[data-theme="dusk"] body.examHighContrast{--muted:#f2f3f5}
-html:is([data-theme="paper"],[data-theme="parchment"]) body.examHighContrast{--muted:#101c2a;--line:#4d6076}
+html[data-theme="parchment"] body.examHighContrast{--muted:#2a2110;--line:#6b5836}
 body.examHighContrast :is(.card,.btn,.chip,input,select,textarea,.opsTab){border-width:2px}
 body.examHighContrast .card,body.examHighContrast .result,body.examHighContrast .target,body.examHighContrast .decoder{border-color:#8a9099}
 body.examHighContrast :is(.muted,.tiny,.resultText,.score){color:var(--muted)}

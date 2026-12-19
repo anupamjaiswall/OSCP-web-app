@@ -393,7 +393,7 @@ body:not(.advancedMode) .advancedNav{display:none}
  .searchbar{max-width:none;flex:1 1 100%;order:1}
  /* #968: the version chip stays visible at phone width (badgeText is hidden at ≤1100px instead). */
  .top{height:auto;min-height:var(--topbar-h,56px);flex-wrap:wrap;padding:8px;gap:8px}
- .top #historyNavControls,.top #examStuckBtn,.top #examBankBtn,.top #themeBtn{order:2}
+ .top #historyNavControls,.top #examStuckBtn,.top #examBankBtn{order:2}
  .top #examStuckBtn,.top #examBankBtn{font-size:11.5px;min-height:40px;padding:8px 10px}
  .top .kbd{display:none}
  .gate,.shortcutGrid{grid-template-columns:1fr}
@@ -432,8 +432,8 @@ button.chip{font:inherit;cursor:pointer;min-height:40px} /* 189 */
 .targetStrip button:active,.v15Disaster button:active,.modeToggle:active,button.chip:active,.simpleLinks .btn:active{transform:translateY(1px);background:var(--panel2)}
 .targetStrip button:disabled,.v15Disaster button:disabled,.modeToggle:disabled,button.chip:disabled,.simpleLinks .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
 .targetStrip button:focus-visible,.v15Disaster button:focus-visible,.modeToggle:focus-visible,button.chip:focus-visible,.simpleLinks .btn:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:2px}
-@media(max-width:1100px){.top .badgeText{display:none}.topThemeControl{font-size:0}.topThemeControl select{font-size:12.5px;min-height:40px}#v33TopCheck{font-size:11.5px;min-height:40px;padding:8px 10px}.searchbar{max-width:480px}.quickgrid,.settingsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.opsSpan4,.opsSpan5,.opsSpan6,.opsSpan7,.opsSpan8{grid-column:span 12}.targetList{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.adQuickMap{grid-template-columns:repeat(3,minmax(0,1fr))}.accessLadderRow{grid-template-columns:1fr}.simpleFlow{grid-template-columns:repeat(2,minmax(0,1fr))}.methodCommands{grid-template-columns:minmax(0,1fr)}} /* 740,745,746,747,761,762,841,849 */
-@media(max-width:900px){.hero{flex-direction:column}.decoderGrid{grid-template-columns:1fr}.sideThemeControl select{width:140px;min-height:40px;font-size:13.5px}.top .kbd{display:none}.v16SignalGrid{grid-template-columns:minmax(0,1fr)}} /* 755,748,766,768+741 partial,891 */
+@media(max-width:1100px){.top .badgeText{display:none}#v33TopCheck{font-size:11.5px;min-height:40px;padding:8px 10px}.searchbar{max-width:480px}.quickgrid,.settingsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.opsSpan4,.opsSpan5,.opsSpan6,.opsSpan7,.opsSpan8{grid-column:span 12}.targetList{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.adQuickMap{grid-template-columns:repeat(3,minmax(0,1fr))}.accessLadderRow{grid-template-columns:1fr}.simpleFlow{grid-template-columns:repeat(2,minmax(0,1fr))}.methodCommands{grid-template-columns:minmax(0,1fr)}} /* 740,745,746,747,761,762,841,849 */
+@media(max-width:900px){.hero{flex-direction:column}.decoderGrid{grid-template-columns:1fr}.top .kbd{display:none}.v16SignalGrid{grid-template-columns:minmax(0,1fr)}} /* 755,748,766,768+741 partial,891 */
 @media(max-width:760px){.paletteFooter{display:flex;font-size:11.5px;line-height:1.35;padding:8px 12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-gutter:stable}} /* 757: shrink, never hide hints */
 @media(max-height:700px){.paletteFooter{display:flex;font-size:11.5px;line-height:1.35;padding:6px 12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}} /* 848: one compact hint line */
 @media(max-width:700px){

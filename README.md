@@ -31,7 +31,7 @@ src/features/       one folder per exam job: search, service-router, exam-stuck,
 src/content/        00-start-here → 10-enumerate → 20-access → 30-active-directory
                     → 40-escalate → 50-move → 60-finish (manifest.json drives order)
 src/data/           build.json, quality.json, load-order.json (single load order)
-src/styles/         base.css + themes/ (paper-dusk, vintage); reference-reader comfort styles live in src/features/reference-find/reference-comfort.css, not here
+src/styles/         base.css + themes/ (parchment-system, parchment-palette); reference-reader comfort styles live in src/features/reference-find/reference-comfort.css, not here
 tools/              build/, check/, smoke/
 tmux/               install.sh + tmux config and clipboard helpers
 docs/               current docs; docs/archive/ holds dated research notes
@@ -80,7 +80,7 @@ Recovery restores supported layout and shell state; it does **not** resume live 
 - **Desktop + OSC52 clipboard bridge:** [tmux/tmux-mouse.conf](tmux/tmux-mouse.conf) routes y/Y/Enter/mouse drag to [tmux/clipboard.sh](tmux/clipboard.sh) for xclip/xsel (X11), wl-copy (Wayland), or Termux:API. tmux also attempts OSC52 to reach the outer terminal across SSH. No conflicting tmux-yank plugin configuration; copied text remains in tmux’s own buffer.
 - **Emergency clipboard rescue:** `tmux save-buffer - | xclip -selection clipboard` (X11), or `tmux save-buffer - | wl-copy` (Wayland). This requires a populated tmux buffer and a working local graphical display.
 - **Multi-machine tmux OSCP workflow:** one session and folder per machine (standalone/AD); no global `IP` export. Start at Full Reference → **Start here** for the 60-second launch/verify/scan steps.
-- **Fullscreen Full Reference reader:** unified Light/Dark theme for the entire app, including sidebar, top bar, cards, controls and Full Reference; both theme switches stay synchronized and persist locally without changing text wrapping.
+- **Fullscreen Full Reference reader:** single warm Parchment paper look for the entire app (sidebar, top bar, cards, controls, Full Reference, AD embeds) — no theme modes or picker since 19 Dec 2026.
 - **Linux / Windows / AD Method Trees:** branch-oriented exam methodology instead of a flat command dump.
 - **Privilege Escalation — One Place:** Linux and Windows in one desk, same 12 steps in the same order, OS switcher (Both / Linux only / Windows only), Copy + Ref buttons per OS, per-target progress shared with the old desks. Shortcut: `G` then `E`. Windows-only checks (Potato/token, DPAPI, named pipes, LAPS, DLL hijack, SeBackup) and Linux-only checks (sudo, SUID/caps, cron/systemd, containers, NFS) are all linked inside the same steps. The old WIN Linux / WIN Windows desks stay available as a fallback.
 - **AD — One Place:** the AD chain in order (context → authenticate → visibility → graph → Kerberoast → credential reuse → one edge → Rubeus route → prove → rollback) — 12 entries, 10 checking steps mapping all 12 AD winning steps exactly once plus 2 read-only entries (Rubeus route, rollback/close) — with Copy + Ref per step and progress shared with the WIN AD desk. Edge plans (14), credential router, Rubeus router (8 routes), failure decoder and fallback toolbox live in the WIN AD detailed desk, reached from the hub. Shortcut: `G` then `D`.
@@ -146,7 +146,7 @@ bytes is under the 2,700,000-byte soft limit) — see `docs/KNOWN-LIMITATIONS.md
 
 **Size freeze — bytes, not characters:** the artifact budget is soft 2,700,000 bytes (failing gate in `validate.mjs`) / hard 3,000,000 bytes (`build.mjs` throws past it) — raised from 1,500,000 / 1,750,000 by owner decision 30 Nov 2026, and from 2,000,000 / 2,500,000 by owner decision 6 Dec 2026 (AD inline: "do it then, however it works"). All sizes are bytes (`Buffer.byteLength`); a character count understates the budget. Every addition needs a compensating saving, recorded in `src/data/quality.json artifactSizeNote`.
 
-**Themes:** `src/features/reference-find/reference-comfort.css` is NOT a theme — it holds reference-reader comfort styles only. The themes are paper, parchment, and dusk (plus the dark default).
+**Theme:** one warm Parchment paper look only (19 Dec 2026; Paper/Dusk modes and the picker were removed at the user's request). `src/features/reference-find/reference-comfort.css` is NOT a theme — it holds reference-reader comfort styles only.
 
 ## Essential docs
 

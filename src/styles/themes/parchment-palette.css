@@ -1,12 +1,10 @@
-/* Parchment theme — warm vellum / wheat / ink / antique brass.
-   17 Dec 2026 (user: "sari theme ko accha karo"): parchment joins the
-   shared design system in paper-dusk.css. This file is now only the
-   palette (full token set, same semantics as dusk/paper: brass accent
-   = primary action + current location, rust links, muted phase
+/* Parchment palette — warm vellum / wheat / ink / antique brass.
+   19 Dec 2026: the app's only look (Paper/Dusk modes removed at the
+   user's request). This file is the palette (full token set: brass
+   accent = primary action + current location, rust links, muted phase
    markers, good/warn/bad for real state), the vintage flourishes, and
-   parchment-only visibility fixes. Component geometry, hierarchy and
-   states come from the shared system — no sepia wash over a different
-   product. Original system fonts stay (no serif override). */
+   Parchment visibility fixes. Component geometry, hierarchy and states
+   come from parchment-system.css. Original system fonts stay. */
 html[data-theme="parchment"] {
   --bg:#f1e7cb;--sunk:#eee1bf;--panel:#fbf5e2;--panel2:#f4ead0;--overlay:#fffaf0;
   --line:#d8c69c;--line-strong:#bfa873;
@@ -32,9 +30,9 @@ html[data-theme="parchment"] {
   --topbar-h:56px;
   color-scheme:light;
 }
-/* reference-comfort-light.css redefines tokens on body for both light
-   themes (teal palette) and body tokens beat inherited html tokens —
-   re-assert the parchment tokens on body; this file loads last and wins. */
+/* reference-comfort-light.css redefines tokens on body (teal palette)
+   and body tokens beat inherited html tokens — re-assert the Parchment
+   tokens on body; this file loads last and wins. */
 html[data-theme="parchment"] body{
   --bg:#f1e7cb;--sunk:#eee1bf;--panel:#fbf5e2;--panel2:#f4ead0;--overlay:#fffaf0;
   --line:#d8c69c;--line-strong:#bfa873;
@@ -58,7 +56,7 @@ html[data-theme="parchment"] body #referenceView .reference#referenceRoot h2{
 html[data-theme="parchment"] .top{border-bottom:2px solid var(--line-strong)}
 /* Button semantics stay distinct in parchment (audit #977): primary
    brass fill, good/bad neutral with semantic text, like the system —
-   restated here because the contrast audit reads parchment button
+   restated here because the contrast audit reads Parchment button
    colours from this file. */
 html[data-theme="parchment"] .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 html[data-theme="parchment"] .btn.good{background:var(--panel2);color:var(--good);border-color:var(--line-strong)}
@@ -86,7 +84,7 @@ html[data-theme="parchment"] :is(.pointProtect,.stateRoute.goodRoute) {
 }
 html[data-theme="parchment"] :is(.stateRoute.goodRoute b,.scoreSummary.good,.pointStatus.safe){color:#385526}
 /* Visibility fixes: hardcoded light-on-dark colours unreadable on
-   parchment (paper equivalents live in paper-dusk.css). */
+   Parchment. */
 html[data-theme="parchment"] .readinessChip.good{color:#3d5a2b;border-color:#5a7a3a}
 html[data-theme="parchment"] .readinessChip.warn{color:#6b4a08;border-color:#8a6d1a}
 html[data-theme="parchment"] .v16Legacy{color:#5b3a8a;border-color:#8a6fc0}
@@ -96,7 +94,7 @@ html[data-theme="parchment"] .debtHigh{color:#3d5a2b}
 html[data-theme="parchment"] .debtWarn{color:#6b4a08}
 html[data-theme="parchment"] #oscpCorruptPanel{background:#f3e4c1;color:#503c1b;border-color:#c8aa6d}
 html[data-theme="parchment"] .skipLink{background:#fbf4df;color:#302916;border-color:#98762d}
-/* Stable original typography in all three themes. */
+/* Stable original typography. */
 html[data-theme] #referenceView .reference,
 html[data-theme] #referenceView .reference :is(h1,h2,h3,h4),
 html[data-theme] :is(.hero h1,.card h2,.card h3,.indexSectionTitle,.readerQuickTitle) {

@@ -1,4 +1,4 @@
-/* V34.67: conservative low-glare reference. R2 #718: 4 !important here (print 4); 4 find-mark flags removed 02 Dec 2026, CDP-verified, see ROADMAP.md notes. Paper-dusk mark color wins everywhere. */
+/* V34.67: conservative low-glare reference. R2 #718: 4 !important here (print 4); 4 find-mark flags removed 02 Dec 2026, CDP-verified, see ROADMAP.md notes. Parchment mark color wins everywhere. */
 #referenceView .refReaderCanvas{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(220px,260px) minmax(0,1fr)}
 #referenceView .refReaderTocWrap{min-width:0;max-width:100%;background:var(--panel);border-color:var(--line)}
 #referenceView .refReaderQuick{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
@@ -19,26 +19,17 @@
 #referenceView .reference tbody tr:nth-child(even){background:#f0f3ed}
 #referenceView .reference h2{border-bottom:1px solid #cddad2;padding-bottom:6px;margin:20px 0 8px}
 #referenceView:fullscreen{background:var(--bg)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot blockquote{--c:var(--link);background:color-mix(in srgb,var(--c) 7%,var(--panel));color:var(--text);border-left:3px solid var(--c)}
 #referenceView .refExamQuickstart{min-width:0;max-width:100%;padding:16px;margin:14px 0 22px;background:#e3ebe4;border:1px solid #bdcec3;border-left:3px solid #6b9a8c;border-radius:12px}
 #referenceView .refExamQuickstart h3{margin:0 0 8px;color:#234f4c}
 #referenceView .refExamQuickstart p{margin:8px 0}
 #referenceView .refExamQuickstart .quickLinks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 #referenceView .refExamQuickstart .quickLinks a{display:inline-block;max-width:100%;background:#f5f8f4;border:1px solid #bdd2c6;border-radius:8px;padding:7px 10px;text-decoration:none;font-weight:600}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot .quickLinks a{background:var(--panel2);border-color:var(--line-strong,var(--line));color:var(--link)}
 @media(max-width:1050px){#referenceView .refReaderCanvas,body.referenceReaderMode #referenceView .refReaderCanvas{grid-template-columns:220px minmax(0,1fr)}}
 @media(max-width:900px){#referenceView .refReaderCanvas,body.referenceReaderMode #referenceView .refReaderCanvas{width:100%;max-width:100%}#referenceView .refReaderTocWrap{max-width:none}#referenceView .refReaderArticleCol{width:100%}#referenceView .reference{padding:14px}#referenceView .refExamQuickstart{padding:12px}} /* #660: dupes in reader.css */
-@media print{#referenceView .reference,html[data-theme="dusk"] #referenceView .reference#referenceRoot{background:#fff;color:#172127!important}#referenceView .reference details,html[data-theme="dusk"] #referenceView .reference#referenceRoot details{background:#fff!important;color:#172127!important}#referenceView .refExamQuickstart{background:#fff!important}}
+@media print{#referenceView .reference{background:#fff;color:#172127!important}#referenceView .reference details{background:#fff!important;color:#172127!important}#referenceView .refExamQuickstart{background:#fff!important}}
 
-/* V34.67: accessible color hierarchy only; all V34.66 sizing, grid,
-   word-breaking, mobile and print rules above remain unchanged. */
-body{
- --bg:#000000;--panel:#0a0b0e;--panel2:#12141a;--sunk:#050607;--overlay:#171a21;
- --text:#d6d8db;--muted:#a8adb4;--line:#22262f;--line-strong:#333945;
- --accent:#34d399;--link:#8fb8e8;--good:#7ee2a0;--warn:#fbbf24;--bad:#fb7185;--chip:#12141a;
- --shadow:0 24px 64px rgba(0,0,0,.8);
- background:var(--bg);color:var(--text);
-}
+/* V34.67: accessible color hierarchy only; Parchment tokens come from
+   parchment-palette.css (single look since 19 Dec 2026). */
 .top{background:var(--bg)}
 .side{background:var(--sunk)}
 .card,.target,.result,.decoder{background:var(--panel);border-color:var(--line)}
@@ -58,12 +49,12 @@ a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
 #referenceView .refReaderGroup>summary{color:var(--muted)}
 #referenceView .refReaderLink{color:var(--muted)}
 #referenceView .refReaderLink:hover,#referenceView .refReaderLink:focus-visible{background:var(--panel2);color:var(--text)}
-#referenceView .refReaderLink.active{background:#0f231f;color:#d6d8db;box-shadow:inset 3px 0 0 var(--accent)}
+#referenceView .refReaderLink.active{background:var(--accent-soft);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
 #referenceView #refReaderFilter{background:var(--sunk);border-color:var(--line);color:var(--text)}
 #referenceView .refReaderQuick .btn{background:var(--panel2);border-color:var(--line);color:var(--muted)}
 #referenceView .refReaderQuick .btn:hover{background:var(--overlay,var(--panel2));color:var(--text)}
 #referenceView .refReaderToolbar h1{color:var(--text)}
-/* Day mode: neutral desaturated paper, dark text, unmistakable headings. */
+/* Reference surface: neutral desaturated paper, dark text, unmistakable headings. */
 #referenceView .reference{background:#ecf0eb;color:#20323b}
 #referenceView .reference h1,#referenceView .reference h2,#referenceView .reference h3{color:#204c56}
 #referenceView .reference h2{border-bottom-color:#c0d0cb}
@@ -85,28 +76,6 @@ a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
 #referenceView .refExamQuickstart{background:#e0eae4;border-color:#a9c4b8;border-left:3px solid #528c7e}
 #referenceView .refExamQuickstart h3{color:#204c56}
 #referenceView .refExamQuickstart .quickLinks a{background:#f7f8f5;border-color:#accbc1;color:#165974}
-/* Night mode: pure OLED black (13 Dec 2026). Page exactly #000000,
-   surfaces near-black, softened text, clearer borders. */
-html[data-theme="dusk"] #referenceView .reference#referenceRoot{background:var(--panel);color:var(--text)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot h1,html[data-theme="dusk"] #referenceView .reference#referenceRoot h2,html[data-theme="dusk"] #referenceView .reference#referenceRoot h3{color:var(--text-strong,var(--text))}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot h2{border-bottom-color:var(--line-strong,var(--line));margin:20px 0 8px}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot details{background:var(--panel2);border-color:var(--line)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot summary{color:var(--text)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot details[open]>summary{color:var(--accent);border-bottom-color:var(--line)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot a{color:var(--link)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot a:hover{color:var(--link-hover,var(--link))}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot pre{background:var(--sunk);color:var(--text);border-color:var(--line)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot :not(pre)>code{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:.92em;padding:.05em .3em}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot pre code{background:transparent;color:inherit;padding:0}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot th,html[data-theme="dusk"] #referenceView .reference#referenceRoot td{border-color:var(--line);padding:8px 10px;font-size:13.5px;line-height:1.45}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot table thead th{background:var(--overlay,var(--panel2));color:var(--muted);font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel2) 55%,transparent)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot tbody tr:hover{background:var(--panel2)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot blockquote{--c:var(--link);background:color-mix(in srgb,var(--c) 7%,var(--panel));color:var(--text);border-left:3px solid var(--c);border-radius:0 8px 8px 0}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot .tagRefLink{background:color-mix(in srgb,var(--link) 8%,transparent);border-color:color-mix(in srgb,var(--link) 35%,transparent);color:var(--link)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot .refExamQuickstart{--c:var(--link);background:color-mix(in srgb,var(--c) 7%,var(--panel));border-color:color-mix(in srgb,var(--c) 35%,transparent);border-left:3px solid var(--c)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot .refExamQuickstart h3{color:var(--text)}
-html[data-theme="dusk"] #referenceView .reference#referenceRoot .refExamQuickstart .quickLinks a{background:var(--panel2);border-color:var(--line-strong,var(--line));color:var(--link)}
 /* Code-block and search highlights must always keep dark ink on gold. */
 #referenceView .reference mark.refFindMark{background:#4a3a12;color:#f5e6c4;border-radius:8px;scroll-margin-top:96px}
 #referenceView .reference mark.refFindMark.refFindCurrent{background:var(--warn);color:#111111;outline:2px solid currentColor;outline-offset:1px}

@@ -185,19 +185,21 @@ test('comfortable exam theme and isolated multi-machine launch quickstart',()=>{
  ok(ref.includes('tmux set-environment')&&ref.includes('not open shells'),'no false environment propagation promise');
  ok(tpl.includes('@inject:style:features/reference-find/reference-comfort.css')&&tpl.includes('id="refReaderStart"'),'comfort CSS included and quickstart reachable');
  ok(reader.includes("jump('ref-0-v5-navigation-note')"),'start button must jump to quickstart');
- for(const token of ['.reference details','.refExamQuickstart','html[data-theme="dusk"] #referenceView .reference#referenceRoot','@media print'])ok(css.includes(token),'theme contract missing '+token);
+ for(const token of ['.reference details','.refExamQuickstart','html[data-theme="parchment"] #referenceView .refReaderToolbar','@media print'])ok(css.includes(token),'theme contract missing '+token);
  ok(!css.includes('display:none!important}.reference pre'),'reference commands must remain visible');
 });
-test('one visible Appearance control and stable OSCP original fonts',()=>{
+test('single warm Parchment look, no theme picker, stable OSCP original fonts (19 Dec 2026)',()=>{
  const tpl=read('src/app/template.html');
- const vintage=read('src/styles/themes/vintage-coverage.css');
- const base=read('src/styles/themes/paper-dusk.css');
- ok(tpl.includes('id="themePickerSidebar"'),'Appearance picker remains visible in sidebar');
- ok(!tpl.includes('id="themePicker"'),'duplicate top selector must not render');
- ok(/id="themeBtn"[^>]*hidden/.test(tpl),'legacy top button should stay hidden');
- ok(/id="refReaderTheme"[^>]*hidden/.test(tpl),'reader mode must not show a second theme button');
- ok(!/font-family:Georgia|font-family:Charter|font-variant:small-caps/.test(vintage+base),'Vintage must not override original system fonts');
- ok(vintage.includes('system-ui')&&vintage.includes('font-variant:normal'),'reference text must retain original typography');
+ const palette=read('src/styles/themes/parchment-palette.css');
+ const system=read('src/styles/themes/parchment-system.css');
+ for(const gone of ['id="themePickerTop"','id="themePickerSidebar"','id="themePicker"','id="themeBtn"','id="refReaderTheme"','topThemeControl','sideThemeControl'])
+  ok(!tpl.includes(gone),'theme switcher must be gone: '+gone);
+ ok(tpl.includes('dataset.theme="parchment"')&&tpl.includes('colorScheme="light"'),'pre-paint script pins Parchment before first paint');
+ ok(tpl.includes('localStorage.removeItem("oscp:reference-theme:v1")'),'stale saved Paper/Dusk value is migrated away pre-paint');
+ ok(!/font-family:Georgia|font-family:Charter|font-variant:small-caps/.test(palette+system),'Parchment must not override original system fonts');
+ ok(palette.includes('system-ui')&&palette.includes('font-variant:normal'),'reference text must retain original typography');
+ ok(palette.includes('--bg:#f1e7cb')&&palette.includes('--accent:#7c5510'),'warm Parchment palette tokens present');
+ ok(!system.includes('[data-theme="dusk"]')&&!system.includes('[data-theme="paper"]'),'Paper/Dusk palettes removed from the design system');
 });
 // Round 2 #646: the old contrast asserts were NEEDLES — they checked
 // that a hex string exists SOMEWHERE in comfort.css and paired it with
@@ -267,54 +269,45 @@ function cssEffective(rules,scopeSelector,fgSelector,bgSelector){
   return {fg,bg};
 }
 const cssContrast=(a,b)=>{const lum=h=>{let c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);c=c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-test('entire-app light theme includes left sidebar and maintains AA contrasts',()=>{
+test('entire-app Parchment look includes left sidebar and maintains AA contrasts',()=>{
  const css=read('src/features/reference-find/reference-comfort.css')+read('src/features/reference-find/reference-comfort-light.css'),reader=read('src/features/reference-find/reference-reader.js'),tpl=read('src/app/template.html');
  const rules=parseCssRules(css);
  // [label, fg selector, bg selector, expected fg, expected bg] — true
  // effective values (last rule wins, variables resolved).
  for(const [label,fgSel,bgSel,fg,bg] of [
-  ['app','html:is([data-theme="parchment"],[data-theme="paper"]) body','html:is([data-theme="parchment"],[data-theme="paper"]) body','#243642','#e8eef0'],
-  ['muted','var(--muted)','html:is([data-theme="parchment"],[data-theme="paper"]) body','#526773','#e8eef0'],
-  ['sidebar','html:is([data-theme="parchment"],[data-theme="paper"]) .side','html:is([data-theme="parchment"],[data-theme="paper"]) .side','#243642','#dfe9eb'],
-  ['active navigation','html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn.active','html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn.active','#134d5a','#c5dfe0'],
-  ['link','html:is([data-theme="parchment"],[data-theme="paper"]) :is(a,.quick a)','html:is([data-theme="parchment"],[data-theme="paper"]) body','#145c70','#e8eef0'],
-  ['reference TOC','html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink','html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocWrap','#365660','#e4eeee'],
-  ['code','html:is([data-theme="parchment"],[data-theme="paper"]) pre','html:is([data-theme="parchment"],[data-theme="paper"]) pre','#233e4a','#dfe9eb'],
-  ['button','html:is([data-theme="parchment"],[data-theme="paper"]) :is(.btn,.quick,.opsTab,.signal,.chip)','html:is([data-theme="parchment"],[data-theme="paper"]) :is(.btn,.quick,.opsTab,.signal,.chip)','#244554','#e4edec'],
-  ['section heading','html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderGroup>summary','html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocWrap','#285562','#e4eeee'],
+  ['app','html[data-theme="parchment"] body','html[data-theme="parchment"] body','#243642','#e8eef0'],
+  ['muted','var(--muted)','html[data-theme="parchment"] body','#526773','#e8eef0'],
+  ['sidebar','html[data-theme="parchment"] .side','html[data-theme="parchment"] .side','#243642','#dfe9eb'],
+  ['active navigation','html[data-theme="parchment"] .navbtn.active','html[data-theme="parchment"] .navbtn.active','#134d5a','#c5dfe0'],
+  ['link','html[data-theme="parchment"] :is(a,.quick a)','html[data-theme="parchment"] body','#145c70','#e8eef0'],
+  ['reference TOC','html[data-theme="parchment"] #referenceView .refReaderLink','html[data-theme="parchment"] #referenceView .refReaderTocWrap','#365660','#e4eeee'],
+  ['code','html[data-theme="parchment"] pre','html[data-theme="parchment"] pre','#233e4a','#dfe9eb'],
+  ['button','html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal,.chip)','html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal,.chip)','#244554','#e4edec'],
+  ['section heading','html[data-theme="parchment"] #referenceView .refReaderGroup>summary','html[data-theme="parchment"] #referenceView .refReaderTocWrap','#285562','#e4eeee'],
  ]){
-   const eff=cssEffective(rules,'html:is([data-theme="parchment"],[data-theme="paper"]) body',fgSel,bgSel);
+   const eff=cssEffective(rules,'html[data-theme="parchment"] body',fgSel,bgSel);
    ok(eff.fg===fg,label+' effective fg is '+eff.fg+', expected '+fg);
    ok(eff.bg===bg,label+' effective bg is '+eff.bg+', expected '+bg);
    ok(cssContrast(eff.fg,eff.bg)>=4.5,label+' light-mode contrast below WCAG AA: '+cssContrast(eff.fg,eff.bg).toFixed(2));
  }
- for(const selector of ['html:is([data-theme="parchment"],[data-theme="paper"]) body','html:is([data-theme="parchment"],[data-theme="paper"]) .top','html:is([data-theme="parchment"],[data-theme="paper"]) .side','html:is([data-theme="parchment"],[data-theme="paper"]) .navbtn.active','html:is([data-theme="parchment"],[data-theme="paper"]) .card','html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderTocWrap','html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .refReaderLink','html:is([data-theme="parchment"],[data-theme="paper"]) #referenceView .reference pre','html:is([data-theme="parchment"],[data-theme="paper"]) #readabilityPanel'])
+ for(const selector of ['html[data-theme="parchment"] body','html[data-theme="parchment"] .top','html[data-theme="parchment"] .side','html[data-theme="parchment"] .navbtn.active','html[data-theme="parchment"] .card','html[data-theme="parchment"] #referenceView .refReaderTocWrap','html[data-theme="parchment"] #referenceView .refReaderLink','html[data-theme="parchment"] #referenceView .reference pre','html[data-theme="parchment"] #readabilityPanel'])
   ok(css.includes(selector),'whole-app light style missing '+selector);
- ok(reader.includes("document.documentElement.dataset.theme=theme"),'theme must set html[data-theme], not just the article (R2 #648: CSS reads only data-theme now)');
- ok(reader.includes("topThemeControl.onclick=()=>setNight("),'existing top-bar toggle must use unified setter');
- ok(reader.includes("localStorage.setItem(themeStorage")&&reader.includes('window.OSCP_THEME={setNight'),'theme saved and externally synchronized');
- ok(tpl.includes('id="themeBtn"')&&tpl.includes('id="refReaderTheme"'),'top and reader toggles remain');
+ ok(reader.includes("document.documentElement.dataset.theme='parchment'"),'reader pins html[data-theme=parchment]');
+ ok(reader.includes("localStorage.removeItem('oscp:reference-theme:v1')"),'stale theme value dropped on load (incl. restored backups)');
+ ok(!reader.includes('OSCP_THEME')&&!reader.includes('setNight'),'no theme switcher API remains');
+ ok(!tpl.includes('id="themeBtn"')&&!tpl.includes('id="refReaderTheme"'),'no theme toggles remain');
  ok(css.includes('grid-template-columns:minmax(0,1fr)')&&css.includes('white-space:pre;overflow-x:auto'),'layout and command wrapping remain safe');
 });
-test('readable day/night theme maintains AA text contrast and safe reference widths',()=>{
+test('readable Parchment reference maintains AA text contrast and safe reference widths',()=>{
  const css=read('src/features/reference-find/reference-comfort.css')+read('src/features/reference-find/reference-comfort-light.css');
  const tpl=read('src/app/template.html');
  const reader=read('src/features/reference-find/reference-reader.js');
  const rules=parseCssRules(css);
  for(const [label,fgSel,bgSel,fg,bg] of [
-  ['app text','body','body','#d6d8db','#000000'],
-  ['app muted','var(--muted)','body','#a8adb4','#000000'],
-  ['navigation','.navbtn','.side','#a8adb4','#050607'],
-  ['active nav','#referenceView .refReaderLink.active','#referenceView .refReaderLink.active','#d6d8db','#0f231f'],
-  ['paper body','#referenceView .reference','#referenceView .reference','#20323b','#ecf0eb'],
-  ['paper summary','#referenceView .reference summary','#referenceView .reference','#225065','#ecf0eb'],
-  ['paper link','#referenceView .reference a','#referenceView .reference','#165974','#ecf0eb'],
-  ['paper inline code','#referenceView .reference :not(pre)>code','#referenceView .reference :not(pre)>code','#284958','#e2ebe6'],
-  ['night body','html[data-theme="dusk"] #referenceView .reference#referenceRoot','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#d6d8db','#0a0b0e'],
-  ['night summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot summary','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#d6d8db','#0a0b0e'],
-  ['night link','html[data-theme="dusk"] #referenceView .reference#referenceRoot a','html[data-theme="dusk"] #referenceView .reference#referenceRoot','#8fb8e8','#0a0b0e'],
-  ['terminal','pre','pre','#d6d8db','#050607'],
-  ['copy','.copybtn','.copybtn','#d6d8db','#12141a'],
+  ['parchment body','#referenceView .reference','#referenceView .reference','#20323b','#ecf0eb'],
+  ['parchment summary','#referenceView .reference summary','#referenceView .reference','#225065','#ecf0eb'],
+  ['parchment link','#referenceView .reference a','#referenceView .reference','#165974','#ecf0eb'],
+  ['parchment inline code','#referenceView .reference :not(pre)>code','#referenceView .reference :not(pre)>code','#284958','#e2ebe6'],
   ['find highlight','#referenceView .reference mark.refFindMark','#referenceView .reference mark.refFindMark','#f5e6c4','#4a3a12'],
  ]){
    const eff=cssEffective(rules,'body',fgSel,bgSel);
@@ -322,12 +315,7 @@ test('readable day/night theme maintains AA text contrast and safe reference wid
    ok(eff.bg===bg,label+' effective bg is '+eff.bg+', expected '+bg);
    ok(cssContrast(eff.fg,eff.bg)>=4.5,label+' below WCAG AA contrast: '+cssContrast(eff.fg,eff.bg).toFixed(2));
  }
- ok(tpl.includes('id="refReaderTheme"'),'reader theme button must be visible in full-reference toolbar');
- ok(reader.includes("localStorage.setItem(themeStorage")&&reader.includes("localStorage.getItem(themeStorage"),'night/day choice should survive reload');
- /* R1 #648 (2 Dec 2026): the top toggle stays synchronized because the
-    reader OWNS its onclick (setNight), not via a MutationObserver watching
-    a darkRef class — the class mechanism and its observer are gone. */
- ok(reader.includes("if(topThemeControl)topThemeControl.onclick=()=>setNight(theme!=='dusk')"),'top theme toggle must be owned by the reader setNight, not by an observed class');
+ ok(!tpl.includes('id="refReaderTheme"'),'no reader theme button in the full-reference toolbar');
  ok(!reader.includes('new MutationObserver(syncTheme)'),'no theme MutationObserver may remain');
  ok(css.includes('grid-template-columns:minmax(0,1fr)')&&!css.includes('repeat(3,minmax(0,1fr))'),'reader sidebar cannot revert to cramped three-column');
  ok(css.includes('white-space:pre;overflow-x:auto'),'code block must scroll, not wrap by character');
@@ -335,11 +323,10 @@ test('readable day/night theme maintains AA text contrast and safe reference wid
 test('reference reader prevents character-wide word wrapping',()=>{
  const css=read('src/features/reference-find/reference-comfort.css')+read('src/features/reference-find/reference-comfort-light.css');
  ok(css.includes('grid-template-columns:minmax(0,1fr)'),'sidebar quick buttons must stack');
- /* 13 Dec 2026 pure OLED black: dusk page background is exactly
-    #000000 and surfaces near-black; the old teal palette (#131c25 body,
-    #a5ddd6 accent, #1e2b34 reference) must not return in dark layers. */
- for(const stale of ['#131c25','#a5ddd6','#1e2b34','#264843','#2c453f','#8fb7a6'])ok(!css.includes(stale)&&!read('src/styles/themes/paper-dusk.css').includes(stale),'green/teal dark colour must stay gone: '+stale);
- ok(read('src/styles/themes/paper-dusk.css').includes('--bg:#000000')&&read('src/styles/themes/paper-dusk.css').includes('--panel:#0a0b0e')&&read('src/styles/themes/paper-dusk.css').includes('--accent:#34d399'),'dusk variables are pure OLED black, softened text, mint-green accent (17 Dec 2026 war-room redesign)');
+ /* 19 Dec 2026 single Parchment look: the old teal/dark palettes must
+    not return, and the warm Parchment tokens are the only palette. */
+ for(const stale of ['#131c25','#a5ddd6','#1e2b34','#264843','#2c453f','#8fb7a6','#34d399'])ok(!css.includes(stale)&&!read('src/styles/themes/parchment-system.css').includes(stale),'old dark colour must stay gone: '+stale);
+ ok(read('src/styles/themes/parchment-palette.css').includes('--bg:#f1e7cb')&&read('src/styles/themes/parchment-palette.css').includes('--panel:#fbf5e2')&&read('src/styles/themes/parchment-palette.css').includes('--accent:#7c5510'),'Parchment variables are warm vellum, cream panels, brass accent (19 Dec 2026 single look)');
  ok(!css.includes('repeat(3,minmax(0,1fr))'),'three tiny columns break labels into one-character lines');
  ok(!css.includes('max-width:95ch'),'remove unneeded prose width clamp');
  ok(css.includes('grid-template-columns:minmax(220px,260px) minmax(0,1fr)'),'article must have shrinkable grid column');
@@ -500,16 +487,18 @@ test('dirty-form confirm ignores untouched pre-filled defaults; focus trap recov
  ok(core.includes("path.defaultValue=path.value"),'capture-path derived default must sync defaultValue when filled');
  ok(core.includes("$('#reportPreview').defaultValue=$('#reportPreview').value"),'generated report preview must sync defaultValue when rendered');
 });
-test('theme switcher uses only html[data-theme] — no vestigial class toggling (roast #648 JS, 2 Dec 2026)',()=>{
+test('no theme switcher remains — single Parchment look (19 Dec 2026)',()=>{
  const reader=read('src/features/reference-find/reference-reader.js');
- ok(reader.includes("const night=theme==='dusk'"),'syncTheme must derive night from the theme variable, never from a class');
+ ok(reader.includes("document.documentElement.dataset.theme='parchment'"),'reader pins Parchment');
+ ok(!reader.includes('OSCP_THEME')&&!reader.includes('setTheme')&&!reader.includes('setNight'),'no switcher API or setters remain');
  ok(!reader.includes("classList.toggle('themeLight'")&&!reader.includes('classList.toggle("themeLight"'),'reference-reader must not toggle body.themeLight');
  ok(!reader.includes("classList.toggle('darkRef'")&&!reader.includes("classList.contains('darkRef')"),'reference-reader must not toggle or read #referenceRoot.darkRef');
- ok(!reader.includes('new MutationObserver(syncTheme)'),'the class-watching theme MutationObserver goes with the class mechanism');
- ok(reader.includes('window.OSCP_THEME={setNight'),'the OSCP_THEME API (setNight/setTheme/toggle) must survive the removal');
+ ok(!reader.includes('new MutationObserver(syncTheme)'),'no theme MutationObserver may remain');
  const core=read('src/app/core-app.js');
  ok(!core.includes('.reference.darkRef{'),'core-app must not inject the .darkRef fallback style any more');
- ok(!core.includes("$('#themeBtn').onclick"),'core-app must not keep the dead #themeBtn darkRef toggle (reference-reader owns that button)');
+ ok(!core.includes("$('#themeBtn').onclick"),'core-app must not keep a theme toggle');
+ const nav=read('src/features/navigation/navigation-reliability.js');
+ ok(!nav.includes('themePickerTop')&&!nav.includes('OSCP_THEME'),'navigation must not wire a theme picker');
 });
 test('workspace/report gates share one evidence store; submission attestation stays human (roast #824/#863, 2 Dec 2026)',()=>{
  const core=read('src/app/core-app.js');
@@ -783,12 +772,13 @@ test('template-derived late tail equals the last 4 load-order entries (roast #74
 // caught. The allowlist is parsed from the file (not re-typed here),
 // and the gate + the cross-file duplicate throw must appear in the
 // same loop, in that order.
-test('themeOverrideAllowlist is empty and a real override would be caught (roast #739)',()=>{
+test('themeOverrideAllowlist holds only the 16 named Parchment layered overrides (roast #739; 19 Dec 2026)',()=>{
   const hygiene=read('tools/check/source-hygiene.mjs');
   const m=hygiene.match(/const themeOverrideAllowlist=new Set\(\[([\s\S]*?)\]\);/);
   ok(m,'themeOverrideAllowlist declaration not found in source-hygiene.mjs');
   const entries=m[1].split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('//')).map(l=>l.replace(/[',]/g,''));
-  eq(entries,[],'themeOverrideAllowlist must be empty, got: '+entries.join(', '));
+  eq(entries.length,16,'themeOverrideAllowlist must hold exactly the 16 named Parchment overrides, got: '+entries.join(', '));
+  ok(entries.every(e=>e.startsWith('html[data-theme="parchment"]')),'every allowlisted override is a Parchment selector');
   const gate=hygiene.indexOf('if(themeOverrideAllowlist.has(sel))continue;');
   const dupThrow=hygiene.indexOf("throw new Error('Duplicate CSS selector across files:");
   ok(gate>=0&&dupThrow>gate,'the allowlist gate must sit inside the loop that throws on cross-file duplicates — otherwise an override would never be caught');
@@ -1199,9 +1189,9 @@ test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
   eq(q.maxTotalCssBytes,totalCss,'maxTotalCssBytes must equal measured total CSS (re-baselined 30 Nov 2026 with the owner decision)');
   eq(q.maxBaseCssBytes,Buffer.byteLength(read('src/styles/base.css')),'maxBaseCssBytes must equal measured base.css');
   eq(q.maxBaseLayersCssBytes,Buffer.byteLength(read('src/styles/base-layers.css')),'maxBaseLayersCssBytes must equal measured base-layers.css (R2 #717 split, 2 Dec 2026)');
-  const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/paper-dusk.css','src/styles/themes/vintage-coverage.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
-  eq(themes,88928,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css; 75222 after the same-day OLED text/border softening, comment trim only, hex values same length; 76126 after the same-day Full Reference minimisation, +904 bytes: scroll caps for long pre/table/index blocks and tighter details spacing in reference-comfort.css; 79609 after the 14 Dec 2026 metallic body style, +3483 bytes: brushed-gunmetal gradient variables and dusk metallic surface/button/heading rules in paper-dusk.css; 84969 after the 16 Dec 2026 calm premium finish, +5360 bytes: metallic layer replaced by lifted panels/soft shadow/hairline borders, one steel-blue accent, filled primary, radius/spacing/type rhythm in paper-dusk.css, user: application not looking good; 99261 after the 17 Dec 2026 war-room redesign, +14292 bytes: calm premium layer replaced by mint-green identity, phase colour markers, hero banners, terminal code blocks, brand mark and compact shell in paper-dusk.css, user: still not looking good, think like a graphics designer; 111101 after the 17 Dec 2026 1000-point designer audit fix, +11840 bytes: one design system in paper-dusk.css — flat surfaces, mint discipline, muted phase markers, one-row shell, user: 1000 points feedback then fix; 87595 after the 17 Dec 2026 all-themes pass, -23506 bytes: the design system generalised to html[data-theme] with per-theme token palettes, duplicated parchment/paper component CSS deleted from vintage-coverage.css and paper-dusk.css, user: sari theme ko accha karo)');
-  eq(q.maxThemeBytes-themes,0,'theme headroom must be 0 bytes after 13 Dec 2026 dead-weight ratchet re-baseline (was 9 (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
+  const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/parchment-system.css','src/styles/themes/parchment-palette.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
+  eq(themes,73008,'measured theme bytes (62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css; 75222 after the same-day OLED text/border softening, comment trim only, hex values same length; 76126 after the same-day Full Reference minimisation, +904 bytes: scroll caps for long pre/table/index blocks and tighter details spacing in reference-comfort.css; 79609 after the 14 Dec 2026 metallic body style, +3483 bytes: brushed-gunmetal gradient variables and dusk metallic surface/button/heading rules in paper-dusk.css; 84969 after the 16 Dec 2026 calm premium finish, +5360 bytes: metallic layer replaced by lifted panels/soft shadow/hairline borders, one steel-blue accent, filled primary, radius/spacing/type rhythm in paper-dusk.css, user: application not looking good; 99261 after the 17 Dec 2026 war-room redesign, +14292 bytes: calm premium layer replaced by mint-green identity, phase colour markers, hero banners, terminal code blocks, brand mark and compact shell in paper-dusk.css, user: still not looking good, think like a graphics designer; 111101 after the 17 Dec 2026 1000-point designer audit fix, +11840 bytes: one design system in paper-dusk.css — flat surfaces, mint discipline, muted phase markers, one-row shell, user: 1000 points feedback then fix; 87595 after the 17 Dec 2026 all-themes pass, -23506 bytes: the design system generalised to html[data-theme] with per-theme token palettes, duplicated parchment/paper component CSS deleted from vintage-coverage.css and paper-dusk.css, user: sari theme ko accha karo)');
+  eq(q.maxThemeBytes-themes,0,'theme headroom must be 0 bytes after 19 Dec 2026 single-Parchment re-baseline (88928->73008: Paper/Dusk palettes, picker and switcher removed at user request; earlier: 13 Dec 2026 dead-weight ratchet re-baseline (was 9 (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
 });
 test('legacy migration blocks are deleted, state-migration.js is the only path (roast #476)',()=>{
   const core=read('src/app/core-app.js');
@@ -1339,13 +1329,13 @@ test('tmux links point at the vendored repo copy, no dead GitHub URL remains (ro
   ok(!ref.includes('github.com/anupamjaiswall/OSCP-web-app/blob/main/tmux/'),'no dead blob tmux URL may remain');
   for(const f of ['tmux/clipboard.sh','tmux/tmux-mouse.conf','tmux/tmux-splits.conf','tmux/install.sh','tmux/tmux.conf'])ok(read(f).length>0,'vendored file must exist: '+f);
 });
-test('top-bar Preflight button carries a text glyph and the theme picker already lives in the top bar (roast #849)',()=>{
+test('top-bar Preflight button carries a text glyph and no theme picker remains (roast #849; single Parchment 19 Dec 2026)',()=>{
   const integ=read('src/features/diagnostics/exam-integration.js');
   ok(integ.includes("btn('✓ Preflight',openPreflight)"),'the Preflight button must carry the ✓ text glyph (not emoji)');
   ok(integ.includes("setAttribute('aria-label','Exam app preflight (Alt+F)')"),'the Preflight button must keep an accessible name');
   const tpl=read('src/app/template.html');
-  ok(tpl.includes('id="themePickerTop"'),'the theme picker must live in the top bar, not the sidebar strip');
-  ok(tpl.includes('class="sideThemeControl" hidden'),'the sidebar picker must stay hidden (sync target only)');
+  ok(!tpl.includes('id="themePickerTop"'),'no theme picker in the top bar (single Parchment look)');
+  ok(!tpl.includes('sideThemeControl'),'no sidebar theme control remains');
   const css=read('src/styles/base-layers.css');
   ok(css.includes('#v33TopCheck{font-size:11.5px;min-height:40px;padding:8px 10px}'),'the <=1100px top-bar compaction must still style the Preflight button');
 });
