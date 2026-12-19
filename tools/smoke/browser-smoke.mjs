@@ -138,7 +138,7 @@ async function main(){
     const hashBoot=await evalValue(`JSON.stringify({hash:location.hash,active:document.querySelector('.view.active')?.id||'',start:document.getElementById('simpleExamView')?.classList.contains('active')===true})`);
     const hashBootState=JSON.parse(hashBoot||'{}');
     if(hashBootState.hash!=='#view='+START_VIEW||!hashBootState.start)throw new Error('hash deep-link boot did not restore simpleExamView: '+hashBoot);
-    // Single warm Parchment look (19 Dec 2026): cold boot pins parchment,
+    // Single aged-paper look (19 Dec 2026): cold boot pins parchment,
     // no picker exists, and no stale theme value survives in storage.
     const coldTheme=await evalValue(`JSON.stringify({theme:document.documentElement.dataset.theme,picker:!!document.getElementById('themePickerSidebar')||!!document.getElementById('themePickerTop'),stored:localStorage.getItem('oscp:reference-theme:v1'),api:typeof window.OSCP_THEME})`);
     const coldThemeState=JSON.parse(coldTheme||'{}');
@@ -371,7 +371,7 @@ async function main(){
     if(!(widths.article>320&&widths.paper>320&&widths.buttons.every(w=>w>140)&&widths.quote?.width>240&&widths.paragraph?.width>210))
       throw new Error('reference too narrow / per-character wrap: '+JSON.stringify(widths));
 
-    // Single warm Parchment look (19 Dec 2026): no picker, toggle or
+    // Single aged-paper look (19 Dec 2026): no picker, toggle or
     // switcher API anywhere; shell/sidebar/card/reader/dialog all render
     // the Parchment surfaces; forcing a stale data-theme value or the old
     // vestigial classes changes no computed style.
@@ -395,8 +395,8 @@ async function main(){
       });
     })()`));
     if(!(parchmentOnly.theme==='parchment'&&parchmentOnly.stored===null&&!parchmentOnly.controls&&parchmentOnly.api==='undefined'&&
-         parchmentOnly.before.side==='rgb(238, 225, 191)'&&parchmentOnly.before.card==='rgb(251, 245, 226)'&&
-         parchmentOnly.before.reader==='rgb(251, 245, 226)'&&parchmentOnly.before.dialog==='rgb(255, 250, 240)'&&
+         parchmentOnly.before.side==='rgb(243, 232, 200)'&&parchmentOnly.before.card==='rgb(252, 248, 234)'&&
+         parchmentOnly.before.reader==='rgb(252, 248, 234)'&&parchmentOnly.before.dialog==='rgb(252, 248, 234)'&&
          parchmentOnly.gradient==='none'&&
          parchmentOnly.forced.body===parchmentOnly.before.body&&parchmentOnly.forced.side===parchmentOnly.before.side&&
          parchmentOnly.forced.card===parchmentOnly.before.card&&parchmentOnly.forced.reader===parchmentOnly.before.reader))

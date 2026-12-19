@@ -145,9 +145,9 @@ html[data-app-theme] .cfg .hint{display:block!important;width:100%!important;max
 /* OSCP Exam OS shared appearance layer — keeps the original reference content and interactions. */
 html[data-app-theme="parchment"]{
   color-scheme:light;
-  --bg:#f3ecd2;--surface:#fbf4df;--surface-2:#eee3c2;--code:#eee4cd;
-  --fg:#302916;--muted:#695e40;--border:#d5c6a2;--accent:#77520e;
-  --accent-soft:#f0e4c5;--important:#6e4a0c;--important-soft:#ecdcb2;
+  --bg:#f8efd3;--surface:#fcf8ea;--surface-2:#ece2c3;--code:#fffdf4;
+  --fg:#211a0e;--muted:#5a4a28;--border:#e7ddbe;--accent:#6e6c02;
+  --accent-soft:#f3e8c8;--important:#694f10;--important-soft:#ecddac;
   --cyan:#2c5a64;--cyan-soft:#e1ece8;--good:#47632c;--good-soft:#ece7cc;
   --ps:#5d4a82;--ps-soft:#eee8f5;--kali:#2a5480;--kali-soft:#e4edf6;
 }
@@ -179,6 +179,20 @@ html[data-app-theme] .wrap{box-sizing:border-box}
 html[data-app-theme] .sig{color:var(--muted)!important}
 html[data-app-theme] .sig span{color:var(--accent)!important}
 html[data-app-theme] .tagline{color:var(--muted)!important}
+/* 19 Dec 2026 aged-paper reference look (user pointed at dCode.fr;
+   feel recreated generically): serif small-caps olive-brown headings,
+   tan bars, flat square panels, bold red links, white inputs. */
+html[data-app-theme] body{background:#f8efd3!important}
+html[data-app-theme] :is(h1,h2,h3,h4,summary.ff-head){font-family:Georgia,"Times New Roman",Times,serif!important;font-variant:small-caps;color:#694f10!important}
+html[data-app-theme] h1{font-size:24px!important}
+html[data-app-theme] :is(.cfg h2,section.blk h2){background:#ece2c3;border-bottom:1px solid #e7ddbe;padding:6px 10px;font-size:16px!important}
+html[data-app-theme] :is(.cfg,.checklist,.cmd,details.ff,.pill,pre,.g){border-radius:2px!important;box-shadow:none!important}
+html[data-app-theme] a{color:#c60000!important;font-weight:700;text-decoration:none}
+html[data-app-theme] a:hover{color:#900c00!important;text-decoration:underline}
+html[data-app-theme] :is(input,select,textarea){background:#fff!important;border:1px solid #c9c2ae!important;border-radius:3px!important;color:#211a0e!important}
+html[data-app-theme] label{font-family:Georgia,"Times New Roman",Times,serif;font-variant:small-caps;color:#900c00}
+html[data-app-theme] :is(button,.btn,.copy){background:#f8efd4!important;border:1px solid #a99a5f!important;border-radius:5px!important;color:#6e6c02!important;text-transform:uppercase;font-weight:700}
+html[data-app-theme] th{background:#ece2c3!important;color:#694f10!important;font-family:Georgia,"Times New Roman",Times,serif;font-variant:small-caps}
 </style>
 <div class="wrap">
 

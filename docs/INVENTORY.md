@@ -1,14 +1,14 @@
 # Generated inventory
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:0a52f6b9048a79a8a879b8689740fb23f9d4e53ab9fd6d368a9ca0df6542bcc0 by tools/build/generate-inventory.mjs -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:de8d345a90af821926172acd88c98926b010d98ccd07e85c90d1f23b91024e9d by tools/build/generate-inventory.mjs -->
 
 > Generated from the tree at build time by `tools/build/generate-inventory.mjs` (Round 2 #600 / #800). Do not hand-edit; every number below is measured from the source files, `build-report.json`, and `build-manifest.json` at generation time. Together with `src/data/build-report.json` this file is the single source of truth for doc numbers — hand-quoted numbers elsewhere rot.
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,529,798 bytes (SHA-256 `9eead231b4a610b497fde5448269d5e74e59ec334f07f2c87e97584353a0c1c1`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 170,202); hard limit 3,000,000 bytes (headroom 470,202). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,529,798 bytes.
+- Built artifact: 2,544,098 bytes (SHA-256 `6b0a2a79f45c014265efeca4e07513bf8df95e6b9d0880b00ec69f08f2609783`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 155,902); hard limit 3,000,000 bytes (headroom 455,902). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,544,098 bytes.
 
 ## Load order — single source (roast #573)
 
@@ -55,7 +55,7 @@
 
 ### Styles (style order, bytes)
 
-- `src/styles/base.css` — 44,612
+- `src/styles/base.css` — 44,553
 - `src/styles/base-layers.css` — 42,688
 - `src/features/exam-stuck/exam-stuck.css` — 1,507
 - `src/features/exam-bank/exam-bank.css` — 3,821
@@ -73,7 +73,7 @@
 - `src/features/reference-find/reference-comfort-light.css` — 18,006
 - `src/features/readability/readability.css` — 6,652
 - `src/styles/themes/parchment-system.css` — 39,861
-- `src/styles/themes/parchment-palette.css` — 6,641
+- `src/styles/themes/parchment-palette.css` — 19,624
 
 ## Storage-key registry — canonical, generated from code (roast #480)
 
@@ -96,17 +96,17 @@
 
 ## CSS audit
 
-- Total CSS 208,300 bytes (cap 208,300, headroom 0); base.css 44,612 bytes + base-layers.css 42,688 bytes (caps 44,612 + 42,688, headroom 0); themes (comfort + paper-dusk + vintage) 73,969 bytes (cap 73,969, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 221,224 bytes (cap 221,224, headroom 0); base.css 44,553 bytes + base-layers.css 42,688 bytes (caps 44,553 + 42,688, headroom 0); themes (comfort + paper-dusk + vintage) 86,952 bytes (cap 86,952, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 31 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 7, `src/styles/base-layers.css` 3, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/parchment-system.css` 4, `src/styles/themes/parchment-palette.css` 2.
-- Theme mechanism (single warm Parchment look since 19 Dec 2026; Paper/Dusk modes and picker removed): html[data-theme="parchment"] pinned pre-paint and by reference-reader.js, stale saved values dropped; comfort.css uses `html[data-theme]` 161×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); parchment-system.css uses `data-theme` 310×; parchment-palette.css uses `data-theme` 29×.
+- Theme mechanism (single warm Parchment look since 19 Dec 2026; Paper/Dusk modes and picker removed): html[data-theme="parchment"] pinned pre-paint and by reference-reader.js, stale saved values dropped; comfort.css uses `html[data-theme]` 161×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); parchment-system.css uses `data-theme` 310×; parchment-palette.css uses `data-theme` 126×.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.
-- 900px breakpoint (roast #660 / #704): 19 occurrences of `900px` across the CSS bundle (`src/styles/base.css` 7, `src/styles/base-layers.css` 4, `src/features/ad-tools/ad-username-generator.css` 1, `src/features/service-router/service-router.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-reader.css` 1, `src/features/reference-find/reference-comfort.css` 1, `src/features/readability/readability.css` 1, `src/styles/themes/parchment-system.css` 1), plus 3 occurrences in `src/app/template.html` (1 rule + 2 in comments). Canonical rule: since 2 Dec 2026 (roast #660) the ≤900px sidebar rule lives in base.css (end of file), single-sourced there with the nav-button rules, CDP-verified at 899/900/901px; the template no longer carries it (base.css #803 deleted the old horizontal-strip sidebar rules).
+- 900px breakpoint (roast #660 / #704): 20 occurrences of `900px` across the CSS bundle (`src/styles/base.css` 7, `src/styles/base-layers.css` 4, `src/features/ad-tools/ad-username-generator.css` 1, `src/features/service-router/service-router.css` 1, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-reader.css` 1, `src/features/reference-find/reference-comfort.css` 1, `src/features/readability/readability.css` 1, `src/styles/themes/parchment-system.css` 1, `src/styles/themes/parchment-palette.css` 1), plus 3 occurrences in `src/app/template.html` (1 rule + 2 in comments). Canonical rule: since 2 Dec 2026 (roast #660) the ≤900px sidebar rule lives in base.css (end of file), single-sourced there with the nav-button rules, CDP-verified at 899/900/901px; the template no longer carries it (base.css #803 deleted the old horizontal-strip sidebar rules).
 - base.css + base-layers.css `@media` blocks (roast #711 — consolidation post-exam): 29 blocks across 19 distinct conditions: `@media(max-width:900px){` ×7, `@media print{` ×1, `@media(max-width:980px){` ×2, `@media(max-width:850px){` ×1, `@media block). */
 @media(max-width:900px){` ×1, `@media(min-width:901px){` ×1, `@media(prefers-reduced-motion:reduce){` ×2, `@media (max-width:1100px){` ×1, `@media (max-width:760px){` ×2, `@media (max-width:1500px){` ×1, `@media (max-width:900px){` ×1, `@media (max-width:640px){` ×1, `@media(max-height:700px){` ×2, `@media(max-width:520px){` ×1, `@media(max-width:950px){` ×1, `@media(max-width:560px){` ×1, `@media(max-width:1100px){` ×1, `@media(max-width:760px){` ×1, `@media(max-width:700px){` ×1.
 - base.css + base-layers.css top-level repeated selectors (roast #650): 0 — the premise (repeated .top/.main/.side blocks) is disproved by measurement; repeats live only inside different @media contexts, which is responsive design, not duplication.
 - Duplicate-check exemptions, scoped to named selectors (roast #641 / #642, 2 Dec 2026): `reference-comfort.css` is no longer exempt as a whole file from the same-file check — its 42 distinct repeated selectors (53 repeat occurrences across its 235 rules) are named one by one in `sameFileAllowlist` in `tools/check/source-hygiene.mjs`; the cross-file exemption is likewise named selectors in `allowCrossFile` there (39 comfort selectors / 8 readability selectors are also defined in another file, plus the reader/comfort component overlaps). Any other repeat fails the gate.
 - parchment-system.css `.btn` rules (roast #745): 32 rules name `.btn`; effective Parchment colours are asserted by `tools/check/contrast-audit.mjs`. No consolidation — needs browser verification.
-- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 9,461 bytes + reference-comfort-light.css 18,006 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 44,612 bytes + base-layers.css 42,688 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
+- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 9,461 bytes + reference-comfort-light.css 18,006 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 44,553 bytes + base-layers.css 42,688 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
 
 ## Boot stages (roast #667)
 
