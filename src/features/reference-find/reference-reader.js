@@ -5,7 +5,7 @@
  const $=id=>document.getElementById(id);
  const view=$('referenceView'),root=$('referenceRoot'),toc=$('refReaderToc');
  if(!view||!root||!toc)return;
- const mode=$('refReaderFullscreen'),close=$('refReaderExit'),toggle=$('refReaderTocToggle'),filter=$('refReaderFilter');
+ const mode=$('refReaderFullscreen'),close=$('refReaderExit'),toggle=$('refReaderTocToggle'),filter=$('refReaderFilter'),toolbarToggle=$('refReaderToolbarToggle');
  let built=false,native=false,entries=[],active='',allGroups=[];
  const store='oscp:reference-reader:v1';
  /* 19 Dec 2026 (user: only the warm Parchment paper look, no 3 modes):
@@ -122,6 +122,19 @@
  mode.addEventListener('click',()=>document.body.classList.contains('referenceReaderMode')?leave():enter());
  close.addEventListener('click',leave);
  toggle.addEventListener('click',()=>setToc(!view.classList.contains('refTocOpen')));
+ /* 19 Dec 2026 (user: minimise the reference upper toolbar): collapses
+    .refReaderToolbar to a slim strip with only the restore toggle;
+    preference persists (pre-paint dataset in the template head).
+    Sections/full-screen/exit and left-index state are untouched. */
+ function setToolbarMinimised(min){
+   if(min)document.documentElement.dataset.refToolbarMinimised='1';
+   else delete document.documentElement.dataset.refToolbarMinimised;
+   try{localStorage.setItem('oscp:ref-toolbar-minimised:v1',min?'1':'0')}catch(_){
+   }
+   if(toolbarToggle){toolbarToggle.textContent=min?'+ Show toolbar':'− Minimise toolbar';toolbarToggle.setAttribute('aria-expanded',String(!min));}
+ }
+ setToolbarMinimised(document.documentElement.dataset.refToolbarMinimised==='1');
+ toolbarToggle?.addEventListener('click',()=>setToolbarMinimised(document.documentElement.dataset.refToolbarMinimised!=='1'));
  filter.addEventListener('input',applyFilter);
  $('refReaderClear')?.addEventListener('click',()=>{filter.value='';applyFilter();filter.focus();});
  $('refReaderStart')?.addEventListener('click',()=>jump('ref-0-v5-navigation-note'));
@@ -138,5 +151,5 @@
  observe.observe(view,{attributes:true,attributeFilter:['class']});
  const boot=()=>{if(window.OSCP_REFERENCE_READY)build();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.OSCP_REF_READER={build,jump,enter,leave,entries:()=>entries.length};
+ window.OSCP_REF_READER={build,jump,enter,leave,setToolbarMinimised,entries:()=>entries.length};
 })();

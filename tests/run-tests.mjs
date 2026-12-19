@@ -1135,10 +1135,13 @@ test('template 900px/1100px rules are intentional overrides, not exact duplicate
   // assertions, new home; the template must not carry it any more.
   ok(base.includes('.side{display:none}'),'base.css 900px block must hide the sidebar');
   ok(!tpl.includes('.side{display:none}'),'template must no longer carry the sidebar rule');
-  ok(base.includes('#navMenuBtn{display:inline-flex}'),'base.css must show the nav button at <=900px');
+  ok(base.includes('#navMenuBtn{display:inline-flex}'),'base.css must show the hamburger nav button at every width (19 Dec 2026 minimise)');
   ok(!tpl.includes('#navMenuBtn{display:inline-flex}'),'template must not duplicate the nav-button rule');
-  ok(base.includes('@media(min-width:901px){#navMenuBtn{display:none}}'),'base.css must hide the nav button at >=901px');
-  ok(!tpl.includes('@media(min-width:901px){#navMenuBtn{display:none}}'),'template must not duplicate the 901px nav-button rule');
+  ok(!base.includes('#navMenuBtn{display:none}'),'base.css must not hide the hamburger at desktop widths any more');
+  ok(base.includes('html[data-theme="parchment"][data-nav-minimised="1"] .side{display:none}'),'desktop minimised state must collapse the sidebar');
+  ok(base.includes('html[data-theme="parchment"][data-nav-minimised="1"] .layout{grid-template-columns:minmax(0,1fr)}'),'desktop minimised state must expand content (specificity beats parchment-system grid)');
+  ok(tpl.includes('oscp:nav-minimised:v1')&&tpl.includes('oscp:ref-toolbar-minimised:v1'),'minimise preferences must be read pre-paint (no flash)');
+  ok(tpl.includes('id="refReaderToolbarToggle"')&&tpl.includes('id="refReaderToolbar"'),'reference toolbar minimise toggle must exist');
   ok(!base.includes('.side{display:flex}'),'base.css no longer defines .side{display:flex} anywhere — the override the template header used to cite was deleted (#803)');
   ok(tpl.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'template 1100px block must exist');
   ok(!base.includes('.top{flex-wrap:wrap;height:auto;min-height:62px}'),'base.css 1100px block must not duplicate the template rule');
@@ -1348,6 +1351,9 @@ test('advanced toggle is surfaced in the menu row and only an explicit tap flips
   ok(nav.includes("for(const id of ['advancedToggle','advancedToggleMenu'])"),'both toggles must be labelled/synced together');
   const menuBlock=nav.slice(nav.indexOf('function setNavMenu'),nav.indexOf("document.getElementById('navMenuBtn')?.addEventListener"));
   ok(menuBlock.includes('function setNavMenu')&&menuBlock.includes("classList.toggle('navOpen'"),'the menu-open block must be the setNavMenu function');
+  ok(nav.includes('function setNavMinimised')&&nav.includes("localStorage.setItem('oscp:nav-minimised:v1'"),'desktop hamburger must minimise the sidebar and persist the preference');
+  const refReader=read('src/features/reference-find/reference-reader.js');
+  ok(refReader.includes('function setToolbarMinimised')&&refReader.includes("localStorage.setItem('oscp:ref-toolbar-minimised:v1'"),'reference toolbar minimise must persist the preference');
   ok(!menuBlock.includes('setAdvancedMode'),'opening the menu must never auto-enable advanced mode');
 });
 test('pasted Control Panel objective list breaks the report circularity (roast #912)',()=>{

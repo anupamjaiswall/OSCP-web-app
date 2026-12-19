@@ -58,3 +58,12 @@ html body.referenceReaderMode #focusExitBtn{display:none}
 #referenceView #refReaderFilter:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);outline:none}
 #referenceView .refReaderGroup>summary:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:-2px}
 #referenceView .refReaderLink:active{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+
+/* 19 Dec 2026 (user: minimise the reference upper toolbar): collapsed to a
+   slim strip holding only the restore toggle; preference persisted
+   (html[data-ref-toolbar-minimised], set pre-paint). Sections/Full screen/
+   Exit return on restore; left-index state is untouched. */
+html[data-theme="parchment"][data-ref-toolbar-minimised="1"] body #referenceView .refReaderToolbar{justify-content:flex-end;padding:4px 8px;margin-bottom:6px}
+html[data-ref-toolbar-minimised="1"] #referenceView .refReaderToolbar>div:first-child{display:none}
+html[data-ref-toolbar-minimised="1"] #referenceView .refReaderToolbar .row>*:not(#refReaderToolbarToggle){display:none}
+#referenceView #refReaderToolbarToggle{white-space:nowrap}

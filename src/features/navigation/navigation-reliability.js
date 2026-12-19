@@ -253,7 +253,7 @@
   window.switchView=switchView=function(id,opts){
     opts=opts||{};const legacy=LEGACY_VIEW_MAP[id]||null;id=safeView(id);
     /* #802: navigating closes the mobile menu (it is a fixed overlay). */
-    if(document.body.classList.contains('navOpen')){document.body.classList.remove('navOpen');document.getElementById('navMenuBtn')?.setAttribute('aria-expanded','false')}
+    if(document.body.classList.contains('navOpen')){document.body.classList.remove('navOpen');if(typeof syncNavMenuBtn==='function')syncNavMenuBtn();else document.getElementById('navMenuBtn')?.setAttribute('aria-expanded','false')}
     const before=activeView();
     const same=before===id;
     if(!historyReplay&&!same){
@@ -1090,17 +1090,46 @@
   }catch(e){}
   refreshMsfRecorded();
 
-  /* #185/#802: narrow-screen menu — the sidebar collapses behind a Menu
-     button (template top bar); only Start / Stuck / Bank / Search stay
-     visible. Close paths: Menu again, Esc, click outside, any navigation. */
+  /* #185/#802 narrow-screen menu + 19 Dec 2026 hamburger minimise
+     (user: "give hamburger option to minimise side menus"): the top-bar
+     Menu button shows at every width. At <=900px it toggles the overlay
+     sidebar (close: Menu again, Esc, click outside, any navigation);
+     above 900px it minimises the sidebar away so content expands, and
+     the preference persists across reloads (pre-paint dataset in the
+     template head, so no flash). aria-expanded always means "sidebar
+     visible" in the current mode. */
+  const navNarrow=()=>window.matchMedia('(max-width:900px)').matches;
+  const navMinimised=()=>document.documentElement.dataset.navMinimised==='1';
+  function syncNavMenuBtn(){
+    const b=document.getElementById('navMenuBtn');if(!b)return;
+    let expanded,label;
+    if(navNarrow()){expanded=document.body.classList.contains('navOpen');label=expanded?'Menu — hide navigation':'Menu — show navigation';}
+    else{expanded=!navMinimised();label=expanded?'Menu — minimise sidebar':'Menu — show sidebar';}
+    b.setAttribute('aria-expanded',String(expanded));
+    b.setAttribute('aria-label',label);b.title=label;
+  }
   function setNavMenu(open){
     document.body.classList.toggle('navOpen',!!open);
-    const b=document.getElementById('navMenuBtn');
-    if(b)b.setAttribute('aria-expanded',String(!!open));
+    syncNavMenuBtn();
     if(open){document.querySelector('.side .navbtn:not(.advancedNav)')?.focus();}
-    else if(document.activeElement?.closest?.('.side'))b?.focus();
+    else if(document.activeElement?.closest?.('.side'))document.getElementById('navMenuBtn')?.focus();
   }
-  document.getElementById('navMenuBtn')?.addEventListener('click',()=>{setNavMenu(!document.body.classList.contains('navOpen'))});
+  function setNavMinimised(min){
+    if(min)document.documentElement.dataset.navMinimised='1';
+    else delete document.documentElement.dataset.navMinimised;
+    try{localStorage.setItem('oscp:nav-minimised:v1',min?'1':'0')}catch(_){
+    }
+    syncNavMenuBtn();
+  }
+  document.getElementById('navMenuBtn')?.addEventListener('click',()=>{
+    if(navNarrow())setNavMenu(!document.body.classList.contains('navOpen'));
+    else setNavMinimised(!navMinimised());
+  });
+  window.addEventListener('resize',()=>{
+    if(!navNarrow()&&document.body.classList.contains('navOpen'))document.body.classList.remove('navOpen');
+    syncNavMenuBtn();
+  });
+  syncNavMenuBtn();
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&document.body.classList.contains('navOpen')&&!document.querySelector('.v26Backdrop.open,#examHelpBackdrop.open,#examBankModal.open,#quickNoteBackdrop.open,#examIndexBackdrop.open,#examResetModal.open')){e.preventDefault();setNavMenu(false)}
   });
@@ -1183,7 +1212,7 @@
   // Small testable surface for the built-in self-test and manual debugging.
   /* R2-541: the first aria-label pass above is the only one; the second
      pass (different stripping rule) is deleted so labels cannot differ. */
-  window.OSCP_NAV={activeView,isView,hashParts,shortcuts:{...SHORTCUTS},goKeys:{...GO_KEYS},goActions:Object.keys(GO_ACTIONS),setAdvancedMode,expandReferencePath,back:()=>history.back(),forward:()=>history.forward(),focusTrap:window.OSCP_FOCUS_TRAP,searchEnhanced:()=>!!window.renderSearch?.__oscpEnhanced};
+  window.OSCP_NAV={activeView,isView,hashParts,setNavMinimised,navMinimised,shortcuts:{...SHORTCUTS},goKeys:{...GO_KEYS},goActions:Object.keys(GO_ACTIONS),setAdvancedMode,expandReferencePath,back:()=>history.back(),forward:()=>history.forward(),focusTrap:window.OSCP_FOCUS_TRAP,searchEnhanced:()=>!!window.renderSearch?.__oscpEnhanced};
   try{
     if(typeof V16_SELF_TESTS!=='undefined'){
       V16_SELF_TESTS.push(
