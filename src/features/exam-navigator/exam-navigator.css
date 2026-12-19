@@ -5,11 +5,11 @@ body:has(a.skipLink:focus) a.skipLink:nth-of-type(2){top:52px}
 body:has(a.skipLink:focus) a.skipLink:nth-of-type(3){top:96px}
 
 #examHelpBackdrop{position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.6);display:none;place-items:center;padding:18px;backdrop-filter:blur(6px)}
-#examHelpBackdrop.open{display:grid}.examHelpDialog{width:min(840px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--overlay,var(--panel2));border:1px solid var(--line-strong,var(--line));border-radius:16px;box-shadow:var(--shadow);padding:24px;color:var(--text)}
+#examHelpBackdrop.open{display:grid}.examHelpDialog{width:min(840px,100%);max-height:calc(100dvh - 48px);overflow:auto;background:var(--overlay,var(--panel2));border:1px solid var(--line-strong,var(--line));border-radius:16px;box-shadow:var(--shadow);padding:24px;color:var(--text)}
 .examHelpHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.examHelpGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .examHelpKey{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;font-size:13.5px;line-height:1.45}.examHelpKey kbd{display:inline-block;border:1px solid var(--line-strong,var(--line));border-bottom-width:2px;background:var(--sunk);color:var(--text);border-radius:8px;padding:2px 7px;margin-bottom:6px;font:600 11.5px var(--mono)}
 .examHelpRule{--c:var(--link);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--panel));border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13.5px;line-height:1.45}
-#refNavigator{position:sticky;top:63px;z-index:35;max-width:1180px;margin:0 auto 10px;background:var(--panel);border:1px solid var(--line-strong,var(--line));border-radius:12px;padding:6px 8px;display:grid;grid-template-columns:auto minmax(240px,1fr) auto auto auto;gap:6px;align-items:center}
+#refNavigator{position:sticky;top:calc(var(--topbar-h,56px) + 7px);z-index:35;max-width:1180px;margin:0 auto 10px;background:var(--panel);border:1px solid var(--line-strong,var(--line));border-radius:12px;padding:6px 8px;display:grid;grid-template-columns:auto minmax(240px,1fr) auto auto auto;gap:6px;align-items:center}
 #refNavigator .refBreadcrumb{grid-column:1/-1;display:flex;align-items:center;gap:7px;min-width:0;font-size:12.5px;color:var(--muted);padding:0 2px}
 #refNavigator .refCrumbHome{appearance:none;border:0;background:transparent;color:var(--link);font:inherit;font-size:12.5px;font-weight:600;padding:2px 0;cursor:pointer;border-radius:8px}
 #refNavigator #refBreadcrumbCurrent{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-weight:700}
@@ -19,7 +19,7 @@ body:has(a.skipLink:focus) a.skipLink:nth-of-type(3){top:96px}
 .readerQuickList{display:flex;flex-wrap:wrap;gap:6px}.readerQuickList .btn{font-size:12.5px;min-height:32px;padding:5px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .readerQuickEmpty{font-size:12.5px;color:var(--muted)}.readerQuickGroup{border-top:1px solid var(--line);padding-top:9px;margin-top:9px}.readerQuickTitle{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
 .searchKeyboardHint{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}.result.keyboardPick{background:color-mix(in srgb,var(--accent) 8%,var(--panel));box-shadow:inset 3px 0 0 var(--accent);outline:none}
-body.examFocus #refNavigator{top:63px}
+body.examFocus #refNavigator{top:calc(var(--topbar-h,56px) + 7px)}
 @media(max-width:1100px){#refNavigator{top:105px}}
 @media(max-width:900px){.examHelpGrid{grid-template-columns:1fr 1fr}#refNavigator{top:105px;grid-template-columns:auto minmax(0,1fr) auto}.refNavSecondary{display:none}#examHelpBtn{font-size:12.5px;padding:6px 8px}}
 @media(max-width:560px){.examHelpGrid{grid-template-columns:1fr}#refNavigator{grid-template-columns:auto minmax(0,1fr) auto;padding:6px}}

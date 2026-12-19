@@ -3,13 +3,13 @@
    the dusk theme so var() always resolves; themes override the colour
    tokens only. Accent (mint) means primary action or current selection —
    nothing else. Links are steel blue (--link), success is --good. */
-:root{--bg:#000000;--panel:#0a0b0e;--panel2:#12141a;--sunk:#050607;--line:#22262f;--text:#d6d8db;--muted:#a8adb4;--accent:#34d399;--link:#8fb8e8;--good:#7ee2a0;--warn:#fbbf24;--bad:#fb7185;--chip:#12141a;--focus:#34d399;--selection:#17452f;--primary:#34d399;--on-primary:#04120b;--shadow:0 24px 64px rgba(0,0,0,.55);--sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;--fs-label:11.5px;--fs-meta:12.5px;--fs-ui:13.5px;--fs-body:15px;--fs-read:16px;--fs-h3:17px;--fs-h2:20px;--fs-h1:32px;--lh-tight:1.2;--lh-ui:1.45;--lh-body:1.6;--r-control:8px;--r-input:10px;--r-card:12px;--r-hero:16px;--r-chip:999px;--control-h:40px;--control-h-sm:36px;color-scheme:dark}
+:root{--bg:#000000;--panel:#0a0b0e;--panel2:#12141a;--sunk:#050607;--line:#22262f;--text:#d6d8db;--muted:#a8adb4;--text-disabled:#7d838c;--accent:#34d399;--link:#8fb8e8;--good:#7ee2a0;--warn:#fbbf24;--bad:#fb7185;--chip:#12141a;--focus:#34d399;--selection:#17452f;--primary:#34d399;--on-primary:#04120b;--shadow:0 24px 64px rgba(0,0,0,.55);--sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;--fs-label:11.5px;--fs-meta:12.5px;--fs-ui:13.5px;--fs-body:15px;--fs-read:16px;--fs-h3:17px;--fs-h2:20px;--fs-h1:32px;--lh-tight:1.2;--lh-ui:1.45;--lh-body:1.6;--r-control:8px;--r-input:10px;--r-card:12px;--r-hero:16px;--r-chip:999px;--control-h:40px;--control-h-sm:36px;color-scheme:dark}
 /* #658: --sunk/--selection/--focus live in base :root so every themed rule var() resolves; --focus equals --accent (same colour as before).
    --primary stays mint in every theme: flat mint fill + dark ink reads
    on dark and light surfaces alike. */
 ::selection{background:var(--selection);color:var(--text)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h,56px) + 16px)}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--sans);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}
 button:not(:disabled){cursor:pointer}
@@ -28,8 +28,8 @@ p:last-child{margin-bottom:0}
 .searchIcon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:var(--fs-body);line-height:1}
 .kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);background:var(--sunk);border:1px solid var(--line);color:var(--muted);padding:2px 6px;border-radius:6px;font-family:var(--mono);font-size:var(--fs-label);line-height:1.2}
 kbd{background:var(--sunk);border:1px solid var(--line);color:var(--muted);padding:2px 6px;border-radius:6px;font-family:var(--mono);font-size:var(--fs-label);line-height:1.2;white-space:nowrap}
-.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 62px)}
-.side{border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto;background:var(--panel)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100dvh - var(--topbar-h,56px))}
+.side{border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:var(--topbar-h,56px);height:calc(100dvh - var(--topbar-h,56px));overflow:auto;background:var(--panel)}
 .navbtn{width:100%;text-align:left;background:transparent;color:var(--muted);border:0;padding:9px 12px;border-radius:var(--r-control);margin:2px 0;font-size:var(--fs-ui);font-weight:600;line-height:1.35;transition:background-color .15s ease,color .15s ease}
 .navbtn:hover,.navbtn.active{background:var(--panel2);color:var(--text)}
 .navbtn.active{box-shadow:inset 3px 0 0 var(--accent)}
@@ -58,7 +58,7 @@ kbd{background:var(--sunk);border:1px solid var(--line);color:var(--muted);paddi
 .span12{grid-column:span 12}
 .stat{font-size:var(--fs-h1);font-weight:700;line-height:var(--lh-tight)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:var(--r-chip);padding:4px 10px;color:var(--muted);font-size:var(--fs-meta);font-weight:600;line-height:1.2;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line-strong,var(--line));border-radius:var(--r-chip);padding:4px 10px;color:var(--muted);font-size:var(--fs-meta);font-weight:600;line-height:1.2;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .chip.click{cursor:pointer}
 .chip.click:hover{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
 .chip.click:active{transform:translateY(1px)}
@@ -68,7 +68,7 @@ kbd{background:var(--sunk);border:1px solid var(--line);color:var(--muted);paddi
 .chip.bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:var(--r-control);padding:6px 16px;min-height:var(--control-h);max-width:100%;font-size:var(--fs-ui);font-weight:600;line-height:1.25;white-space:nowrap;flex-shrink:0;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .btn:hover{border-color:color-mix(in srgb,var(--line) 45%,var(--text));background:color-mix(in srgb,var(--panel2) 88%,var(--text))}
-.btn:active{transform:translateY(1px)}
+.btn:active{filter:brightness(.97)}
 .btn.primary{border-color:#34d399;background:#34d399;color:#04120b}
 .btn.primary:hover{border-color:color-mix(in srgb,var(--primary) 85%,#fff);background:color-mix(in srgb,var(--primary) 85%,#fff)}
 .btn.primary:active{background:color-mix(in srgb,var(--primary) 88%,#000)}
@@ -81,7 +81,7 @@ kbd{background:var(--sunk);border:1px solid var(--line);color:var(--muted);paddi
 .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
 .btn.ghost:hover{border-color:transparent;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
 .btn.small{min-height:var(--control-h-sm);padding:4px 12px;font-size:var(--fs-meta)}
-button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed}
+button:disabled,input:disabled,select:disabled,textarea:disabled{color:var(--text-disabled);cursor:not-allowed}
 /* Button fix (4 Dec 2026): one .btn system — single-line labels, never
    shrink/wrap mid-label; they wrap as whole buttons in .row/.top instead.
    .simpleLinks .btn keeps white-space:normal in base-layers.css (its only
@@ -96,10 +96,10 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:var(--fs-meta);font-weight:600;color:var(--text)}
-input,select,textarea{background:var(--sunk);border:1px solid var(--line);color:var(--text);border-radius:var(--r-input);padding:9px 12px;font-size:var(--fs-ui);line-height:var(--lh-ui);caret-color:var(--accent);outline:none;max-width:100%;min-width:0;transition:border-color .15s ease,background-color .15s ease}
+input,select,textarea{background:var(--sunk);border:1px solid var(--line-strong,var(--line));color:var(--text);border-radius:var(--r-input);padding:9px 12px;font-size:var(--fs-ui);line-height:var(--lh-ui);caret-color:var(--accent);outline:none;max-width:100%;min-width:0;transition:border-color .15s ease,background-color .15s ease}
 input:hover:not(:disabled),select:hover:not(:disabled),textarea:hover:not(:disabled){border-color:color-mix(in srgb,var(--line) 45%,var(--text))}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
-input::placeholder,textarea::placeholder{color:var(--muted);opacity:.55;font-style:italic}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
 input.inputWarn,select.inputWarn,textarea.inputWarn{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 18%,transparent)}
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--sunk) inset;-webkit-text-fill-color:var(--text);caret-color:var(--accent)}
@@ -174,7 +174,7 @@ code{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .reference table.ref-table th:last-child,.reference table.ref-table td:last-child{min-width:170px;white-space:normal;overflow-wrap:break-word}
 .reference table.ref-table td{white-space:normal;overflow-wrap:break-word}
 .reference blockquote{border-left:2px solid #b7c5d8;margin-left:0;padding-left:12px;color:#4b5b70;font-style:italic}
-.reference h1,.reference h2,.reference h3{scroll-margin-top:80px}
+.reference h1,.reference h2,.reference h3{scroll-margin-top:calc(var(--topbar-h,56px) + 24px)}
 .reference h1{font-size:var(--fs-h1);letter-spacing:-.02em}
 .reference h2{font-size:var(--fs-h2);margin:26px 0 10px}
 .reference h3{font-size:var(--fs-h3);margin:20px 0 8px}
@@ -191,8 +191,8 @@ details[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
    p3 = info/link (later), p4 = muted. Severity classes keep their names:
    guardIssue block/warn/info/good, detectCard err/warn/high(=ok). */
 .privacy{--c:var(--good);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-left:3px solid var(--c);border-radius:var(--r-input);padding:12px 14px;background:color-mix(in srgb,var(--c) 7%,var(--panel))}
-.toast{display:none;background:var(--panel);color:var(--text);border-bottom:1px solid var(--line);border-left:3px solid var(--warn);padding:10px 16px;font-size:var(--fs-ui);line-height:var(--lh-ui)}
-.toast.show{display:flex}
+.toast{display:none;background:var(--panel);color:var(--text);border-bottom:1px solid var(--line);border-left:3px solid var(--line-strong,var(--line));padding:10px 16px;font-size:var(--fs-ui);line-height:var(--lh-ui)}
+.toast.show{display:flex}.toast.toastWarn{border-left-color:var(--warn)}
 dialog{border:1px solid var(--line);border-radius:var(--r-hero);padding:24px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);max-width:min(560px,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -212,7 +212,10 @@ button.auditIssue{display:block;width:100%;text-align:left;cursor:pointer;font:i
  .brand{display:none}
 }
 @media print{
- .top,.side,.noPrint{display:none!important}
+ .top,.side,.noPrint,.btn,button{display:none!important}
+ a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;word-break:break-all}
+ pre,table{break-inside:avoid}h1,h2,h3{break-after:avoid}
+ table,th,td{border:1px solid #999!important}
  /* R2-898: printing from inside an open dialog prints the dialog, not the page behind it. The backdrops above print because their .open display (grid) now survives print (their print-hide rules were removed); this rule hides the active view underneath. One !important is unavoidable: it must beat .view.active{display:block!important} below. Net !important count still falls (4 removed from the feature print rules). */
  body:has(.v26Backdrop.open) .view.active,body:has(.v33Backdrop.open) .view.active,body:has(.v34FreshBackdrop.open) .view.active,body:has(.examResetBackdrop.open) .view.active,body:has(.examBankBackdrop.open) .view.active,body:has(#quickNoteBackdrop.open) .view.active,body:has(#examHelpBackdrop.open) .view.active{display:none!important}
  body{font-size:11pt;line-height:1.5}
@@ -228,7 +231,7 @@ button.auditIssue{display:block;width:100%;text-align:left;cursor:pointer;font:i
 .opsTabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin:4px 0 10px;padding:4px 2px}
 .opsTab{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:var(--r-control);padding:6px 12px;min-height:var(--control-h-sm);font-size:var(--fs-ui);font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .opsTab:hover{color:var(--text);border-color:color-mix(in srgb,var(--line) 45%,var(--text))}
-.opsTab:active{transform:translateY(1px)}
+.opsTab:active{filter:brightness(.97)}
 .opsTab.active{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2))}
 .opsGrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;min-width:0}
 .opsGrid>*{min-width:0}
@@ -426,13 +429,13 @@ button.auditIssue{display:block;width:100%;text-align:left;cursor:pointer;font:i
 .top .brand{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--text);padding:6px 4px;border-radius:8px}
 .topMetaBtn,.topMetaBadge,.topMetaControl{opacity:.82}
 .topMetaBtn:hover,.topMetaControl:hover{opacity:1}
-.searchClearBtn{position:absolute;right:64px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px;line-height:1}
+.searchClearBtn{position:absolute;right:64px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:15px;line-height:1}
 .searchClearBtn:hover{color:var(--text);background:var(--panel2)}
 input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .side .navbtn{display:flex;align-items:center;gap:10px}
 .navIcon{flex:0 0 20px;width:20px;height:20px;display:inline-grid;place-items:center;color:var(--muted)}
 .navbtn:hover .navIcon,.navbtn.active .navIcon{color:inherit}
-.navLabel{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.navLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .heroChips .chipDecorative{background:transparent;color:var(--muted);border-color:var(--line);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em}
 .searchViewBar{position:relative;display:flex;align-items:center;gap:10px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:0 0 14px}
 .searchViewBar:focus-within{border-color:var(--accent)}
@@ -466,3 +469,6 @@ body:has(#referenceView.active) #activeWorkStrip,body:has(#clockView.active) #ac
 [hidden]{display:none!important}
 @media (max-width:900px){.top{flex-wrap:wrap}.topGroupIdentity,.topGroupEmergency,.topGroupMeta{flex-wrap:wrap}.topGroupTargetSearch{flex:1 1 100%;order:5;flex-wrap:nowrap}.topGroupTargetSearch .searchbar{flex:1 1 auto;min-width:0;max-width:none}.topGroupMeta{margin-left:0}}
 @media (max-width:640px){.checks{grid-template-columns:1fr}}
+
+@media(max-height:700px){.hero{padding:14px 20px}.hero h1{font-size:24px}}
+@media(max-width:900px){body.navOpen::after{content:"";position:fixed;inset:0;background:var(--backdrop,rgba(0,0,0,.6));z-index:899;pointer-events:none}}

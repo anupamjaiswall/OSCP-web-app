@@ -3,7 +3,7 @@
 #referenceView .refReaderToolbar h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
 #referenceView .refReaderToolbar .row{display:flex;gap:7px;flex-wrap:wrap}
 #referenceView .refReaderCanvas{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:14px}
-#referenceView .refReaderTocWrap{position:sticky;top:68px;max-height:calc(100vh - 82px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line-strong,var(--line)) transparent}
+#referenceView .refReaderTocWrap{position:sticky;top:calc(var(--topbar-h,56px) + 12px);max-height:calc(100dvh - var(--topbar-h,56px) - 26px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line-strong,var(--line)) transparent}
 #referenceView .refReaderTocHeader{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 2px 8px}
 #referenceView .refReaderTocHeader span{font-family:var(--mono);font-size:12.5px;font-weight:400;color:var(--muted)}
 #referenceView #refReaderFilter{width:100%;min-width:0;min-height:36px;padding:6px 10px;color:var(--text);background:var(--sunk);border:1px solid var(--line);border-radius:10px;font-size:13.5px}
@@ -24,11 +24,11 @@
 #referenceView .refReaderTocToggle{display:none}
 #referenceView .refReaderReaderHint{font-size:12.5px;color:var(--muted);margin-top:4px}
 body.referenceReaderMode .top,body.referenceReaderMode .side{display:none}
-body.referenceReaderMode .layout,body.referenceReaderMode.examFocus .layout{display:block;min-height:100vh}
+body.referenceReaderMode .layout,body.referenceReaderMode.examFocus .layout{display:block;min-height:100dvh}
 body.referenceReaderMode .main,body.referenceReaderMode.examFocus .main{width:100%;max-width:none;padding:12px;margin:0}
 body.referenceReaderMode #referenceView{width:100%;max-width:none}
 body.referenceReaderMode #referenceView #v20ReferenceDelta{display:none}
-body.referenceReaderMode #referenceView .refReaderTocWrap{top:12px;max-height:calc(100vh - 24px)}
+body.referenceReaderMode #referenceView .refReaderTocWrap{top:12px;max-height:calc(100dvh - 24px)}
 body.referenceReaderMode #referenceView #refNavigator{top:0}
 body.referenceReaderMode #referenceView .refReaderCanvas{grid-template-columns:275px minmax(0,1fr)}
 body.referenceReaderMode #referenceView .refReaderReaderHint{display:none}

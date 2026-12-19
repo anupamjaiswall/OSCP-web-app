@@ -140,7 +140,7 @@
      (ledger), Evidence, Report, Submission, Clock, Vault, Cockpit and Board
      are not hidden behind "Show all". This set is CONSULTED by
      setAdvancedMode below (it used to be dead code — point 461). */
-  const SIMPLE_VIEWS=new Set(['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView','credentialsView','submissionView','clockView','vaultView','analyzerView','intakeView']);
+  const SIMPLE_VIEWS=new Set(['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView','credentialsView','submissionView','clockView','vaultView','analyzerView','intakeView','guardView']);
   const baseSwitch=window.switchView || switchView;
   let historyReplay=false;
   let navSerial=Number(history.state?.serial)||0;
@@ -967,6 +967,7 @@
       try{switchView('searchView');window.renderSearch(q)}catch(_){}
     }else if(e.key==='Escape'){
       e.preventDefault();
+      if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));return;}
       input.blur();
       if(__lastNonSearchFocus&&document.contains(__lastNonSearchFocus))__lastNonSearchFocus.focus();
       else if(__preSearchView)switchView(__preSearchView);
@@ -1212,6 +1213,41 @@
         ['Simple exam mode hai',()=>[OSCP_NAV.isView('simpleExamView')&&OSCP_NAV.isView('methodologyView')&&typeof OSCP_NAV.setAdvancedMode==='function','simple+method+toggle']],
         ['Simple mode exam ke zaroori views dikhata rehta hai',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','submissionView','clockView','vaultView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons simple mode me dikhte hain']}]
       );
+    }
+  }catch(e){}
+
+  /* 19 Dec 2026 audit: nav tooltip only when label actually truncated;
+     Tab trap inside overlay sidebar while it is open. */
+  try{
+    document.querySelectorAll('.navbtn .navLabel').forEach(l=>{
+      const b=l.closest('.navbtn');if(!b)return;
+      const sync=()=>{if(l.scrollWidth>l.clientWidth+1)b.title=l.textContent.trim();else if(b.title===l.textContent.trim())b.removeAttribute('title')};
+      b.dataset.navTitleTruncated='1';sync();window.addEventListener('resize',sync);
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Tab'||!document.body.classList.contains('navOpen'))return;
+      const items=[...document.querySelectorAll('.side .navbtn:not(.advancedNav),.side button:not(.advancedNav)')].filter(el=>el.offsetParent!==null);
+      if(!items.length)return;
+      const first=items[0],last=items[items.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    });
+  }catch(e){}
+
+  /* 19 Dec 2026 audit #996: roving tabindex + arrow keys on exam index tabs. */
+  try{
+    const tabs=[...document.querySelectorAll('.examIndexTabs [role="tab"],.examIndexTabs button')];
+    if(tabs.length){
+      const sync=()=>tabs.forEach(b=>b.tabIndex=(b.classList.contains('active')||b.getAttribute('aria-selected')==='true')?0:-1);
+      sync();tabs.forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));
+      document.querySelector('.examIndexTabs')?.addEventListener('keydown',e=>{
+        if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+        const i=tabs.indexOf(document.activeElement);if(i<0)return;
+        e.preventDefault();
+        const next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+        next.focus();next.click();setTimeout(sync,0);
+      });
+      document.querySelector('.examIndexTabs').dataset.examIndexRoving='1';
     }
   }catch(e){}
 })();
