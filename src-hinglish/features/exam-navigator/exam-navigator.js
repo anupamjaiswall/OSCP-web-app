@@ -148,9 +148,16 @@
    if($id('refNavigator')){refEntries=buildReferenceEntries();refIndex=Math.min(refIndex,Math.max(0,refEntries.length-1));renderRefSelect();return}
    refEntries=buildReferenceEntries();
    const nav=document.createElement('div');nav.id='refNavigator';nav.className='noPrint';nav.setAttribute('role','navigation');nav.setAttribute('aria-label','Reference section navigation');
-   nav.innerHTML='<div class="refBreadcrumb" id="refBreadcrumb" aria-label="Reference breadcrumb (raasta)"><button class="refCrumbHome" id="refBreadcrumbHome" type="button">Reference</button><span aria-hidden="true">›</span><span id="refBreadcrumbCurrent" aria-current="location">Reference</span></div><button class="btn" id="refPrev" type="button" title="Pichhla reference section" aria-label="Pichhla reference section">←</button><select id="refSectionSelect" aria-label="Reference section chuno"></select><button class="btn" id="refNext" type="button" title="Agla reference section" aria-label="Agla reference section">→</button><button class="btn refNavSecondary" id="refPinCurrent" type="button" aria-pressed="false">☆ Pin karo</button><span class="refPos refNavSecondary" id="refPosition" aria-live="polite"></span>';
+   nav.innerHTML='<div class="refBreadcrumb" id="refBreadcrumb" aria-label="Reference breadcrumb (raasta)"><button class="refCrumbHome" id="refBreadcrumbHome" type="button">Reference</button><span aria-hidden="true">›</span><span id="refBreadcrumbCurrent" aria-current="location">Reference</span><button class="btn" id="refNavToggle" type="button" aria-controls="refNavigator"></button></div><button class="btn" id="refPrev" type="button" title="Pichhla reference section" aria-label="Pichhla reference section">←</button><select id="refSectionSelect" aria-label="Reference section chuno"></select><button class="btn" id="refNext" type="button" title="Agla reference section" aria-label="Agla reference section">→</button><button class="btn refNavSecondary" id="refPinCurrent" type="button" aria-pressed="false">☆ Pin karo</button><span class="refPos refNavSecondary" id="refPosition" aria-live="polite"></span>';
    root.parentNode.insertBefore(nav,root);
    renderRefSelect();
+   /* 19 Dec 2026 (user: section navigator bar bhi minimise hona chahiye):
+      collapses breadcrumb/prev/select/next/Pin/Solo/counter to a slim
+      strip; find bar keeps its own minimise; nav state untouched. */
+   const setNavMinimised=(min,focus=false)=>{if(min)document.documentElement.dataset.refNavMinimised='1';else delete document.documentElement.dataset.refNavMinimised;try{localStorage.setItem('oscp:ref-nav-minimised:v1',min?'1':'0')}catch(_){}const tg=$id('refNavToggle');if(tg){tg.textContent=min?'+ Section bar':'− Chhota karo';tg.setAttribute('aria-expanded',String(!min));tg.setAttribute('aria-label',min?'Section navigator bar dikhao':'Section navigator bar chhota karo');if(focus)tg.focus()}return min};
+   setNavMinimised(document.documentElement.dataset.refNavMinimised==='1');
+   $id('refNavToggle')?.addEventListener('click',()=>setNavMinimised(document.documentElement.dataset.refNavMinimised!=='1',true));
+   window.OSCP_REF_NAV={setMinimised:setNavMinimised,isMinimised:()=>document.documentElement.dataset.refNavMinimised==='1'};
    $id('refBreadcrumbHome')?.addEventListener('click',()=>{refIndex=0;renderRefSelect();$id('referenceView')?.scrollIntoView({block:'start',behavior:'smooth'})});
    $id('refPrev')?.addEventListener('click',()=>goRefIndex(refIndex-1));
    $id('refNext')?.addEventListener('click',()=>goRefIndex(refIndex+1));

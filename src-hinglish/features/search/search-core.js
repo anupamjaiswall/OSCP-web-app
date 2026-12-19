@@ -177,6 +177,17 @@
     esc1:['adcs','certificate','certipy'],dacl:['acl','access control','bloodhound'],
     sddl:['acl','dacl','access control'],tty:['shell upgrade','pty','reverse shell'],
     'shell upgrade':['tty','pty','reverse shell'],pwn:['exploit','privilege escalation'],
+    /* 19 Dec 2026 reference phase: short forms candidates actually type. */
+    pe:['privilege escalation','privesc','sudo','suid','seimpersonate'],
+    rce:['remote code execution','command execution','shell','foothold'],
+    enum:['enumeration','nmap','service scan'],
+    creds:['credentials','password','hash','credential reuse'],
+    winpe:['windows privesc','winpeas','privilege escalation'],
+    linpe:['linux privesc','linpeas','privilege escalation'],
+    gtfo:['gtfobins','sudo','suid'],
+    adcsesc:['adcs','esc1','certipy','certificate'],
+    kerb5:['kerberos','kdc','ticket'],
+    spray2:['password spray','kerbrute'],
     '8000':['http','web'], '8080':['http','web','proxy'], '8443':['https','web'],
     '9000':['http','web'], '7000':['http','web'], '8888':['http','web']
   });
