@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:de8d345a90af821926172acd88c98926b010d98ccd07e85c90d1f23b91024e9d -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:ef23301420451e7792d7f62cf4fc946506085a742c615922f47d2f4e8d6e77cb -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -9,7 +9,7 @@
 | `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (43,854 bytes) |
 | `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,896 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (124,217 bytes) |
-| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (94,796 bytes) |
+| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (107,159 bytes) |
 | `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (84,637 bytes) |
 | `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (14,330 bytes) |
 | `40-escalate/06-privilege-escalation.html` | Escalate — privilege escalation | Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index (173,781 bytes) |
