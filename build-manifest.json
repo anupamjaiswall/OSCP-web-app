@@ -57,7 +57,7 @@
     "src/features/readability/readability.css": "a34003f924e45862d4ce7d8ec3b4af1f808da69222f26d1507a20771ce61ccd0",
     "src/styles/themes/parchment-system.css": "15e7cf460b1356ba8892e6dc99cca21ec37a55205db9d29c536480340b66af6e",
     "src/styles/themes/parchment-palette.css": "5420d7a5905781e6950d3d98a3c5ad10cf7b36d2056b04abe0c608c823fb8be9",
-    "src/app/template.html": "964a589445df492eb6e9d8557ee03d347582c669b8f501795c0f55bb29fa3f28",
+    "src/app/template.html": "10a2efdf7bd9e3346771264f6c467ecfc4044f360570a6909de895f64d593927",
     "src/content/00-start-here/00-preface.html": "0e63ec4c102cc406253140a044b7c3501c49d042bf8a3e0f5d045261dd8a646e",
     "src/content/00-start-here/01-cockpit.html": "d8b34ca700cdf15cf68f1c4070a7e3bfd1545468365711b8a705a2394e11b7c2",
     "src/content/10-enumerate/02-enumeration.html": "852eb516a6179b724d157de76376e1e8526dfb3b87a18ea6ced4b0a03309f763",
@@ -71,7 +71,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "26f8a03873505ea32431bd2facac031821b53ea023ad6dcb55a70afa6091b027",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "63c748e2e38954fbd314a1f01b8edfa454782ae07f415705140ce4f80edd80f9",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "e3290b7c92fb1dbc3e1d2e76cc72b346a8cf401e8e691e274a4703ded49d47e9",
+    "src/data/quality.json": "6057b09e835a90ab1c321d1380b1009991c22c684a6e2caa7cd627e6be19d6ef",
     "src/data/load-order.json": "10dc8c0a0ccf0ce8cc36743825b1b9eb4e7e74dbb35da483a40e1550d987a0d4",
     "src/data/style-order.json": "3533fe36407025e11f1cd763977f9126eb30f64d8d16a0988a3fa08005247942"
   }
