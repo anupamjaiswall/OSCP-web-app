@@ -10,7 +10,7 @@
 ::selection{background:var(--selection);color:var(--text)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--sans);font-variant-emoji:emoji;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--sans);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}
 button:not(:disabled){cursor:pointer}
 .brand,.navbtn,.quick,.playhead,.hero h1,.card h2,.card h3,summary,.chip,.btn{font-family:var(--sans)}
@@ -117,7 +117,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,.chip.click:focus-vis
 .flow .step{background:var(--panel2);border:1px solid var(--line);padding:7px 10px;border-radius:var(--r-control);font-size:var(--fs-ui)}
 .arrow{color:var(--muted)}
 pre{position:relative;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-input);padding:14px 16px;overflow:auto;color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.55}
-code{font-family:var(--mono)}
+code{font-family:var(--mono);font-variant-numeric:tabular-nums}
 :not(pre)>code{font-size:.9em;background:color-mix(in srgb,var(--text) 8%,transparent);border:0;border-radius:5px;padding:.08em .32em;color:color-mix(in srgb,var(--good) 75%,var(--text))}
 .copybtn{position:absolute;right:8px;top:8px;min-height:32px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:var(--r-control);padding:6px 10px;font-size:var(--fs-meta);font-weight:600;line-height:1;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .copybtn:hover{color:var(--text);border-color:var(--accent)}
@@ -191,8 +191,8 @@ details[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
    p3 = info/link (later), p4 = muted. Severity classes keep their names:
    guardIssue block/warn/info/good, detectCard err/warn/high(=ok). */
 .privacy{--c:var(--good);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-left:3px solid var(--c);border-radius:var(--r-input);padding:12px 14px;background:color-mix(in srgb,var(--c) 7%,var(--panel))}
-.toast{position:fixed;bottom:20px;right:20px;max-width:min(480px,calc(100vw - 40px));background:var(--panel);color:var(--text);border:1px solid var(--line);border-left:3px solid var(--warn);padding:14px 16px;border-radius:var(--r-card);box-shadow:var(--shadow);font-size:var(--fs-ui);line-height:var(--lh-ui);z-index:11000;opacity:0;transform:translateY(12px);transition:opacity .15s ease,transform .15s ease}
-.toast.show{opacity:1;transform:none}
+.toast{display:none;background:var(--panel);color:var(--text);border-bottom:1px solid var(--line);border-left:3px solid var(--warn);padding:10px 16px;font-size:var(--fs-ui);line-height:var(--lh-ui)}
+.toast.show{display:flex}
 dialog{border:1px solid var(--line);border-radius:var(--r-hero);padding:24px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);max-width:min(560px,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -442,10 +442,10 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
 .searchExampleChips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
 .searchExampleChip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:12.5px;cursor:pointer;min-height:32px}
 .searchExampleChip:hover{color:var(--text);border-color:var(--line-strong,var(--line))}
-#toast{display:flex;align-items:center;gap:10px}
+#toast{align-items:center;gap:10px}
 .toastWarn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));border-left:3px solid var(--warn)}
 .toastIcon{flex:0 0 auto;color:var(--warn)}
-.toastText{min-width:0}
+.toastText{flex:1 1 auto;min-width:0}
 .toastAction{flex:0 0 auto;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;min-height:36px}
 .toastDismiss{flex:0 0 auto;background:none;border:0;color:var(--muted);width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:15px}
 .toastDismiss:hover{color:var(--text);background:var(--panel2)}
@@ -464,5 +464,5 @@ body:has(#referenceView.active) #activeWorkStrip,body:has(#clockView.active) #ac
 @media (max-width:1500px){.topGroupMeta .topMetaBadge{display:none}}
 @media (max-width:760px){#stuckTopTimer{display:none}.topGroupEmergency .topBarKey{display:none}}
 [hidden]{display:none!important}
-@media (max-width:900px){.top{flex-wrap:wrap}.topGroupIdentity,.topGroupTargetSearch,.topGroupEmergency,.topGroupMeta{flex-wrap:wrap}.topGroupTargetSearch{flex:1 1 100%;order:5}.topGroupMeta{margin-left:0}}
+@media (max-width:900px){.top{flex-wrap:wrap}.topGroupIdentity,.topGroupEmergency,.topGroupMeta{flex-wrap:wrap}.topGroupTargetSearch{flex:1 1 100%;order:5;flex-wrap:nowrap}.topGroupTargetSearch .searchbar{flex:1 1 auto;min-width:0;max-width:none}.topGroupMeta{margin-left:0}}
 @media (max-width:640px){.checks{grid-template-columns:1fr}}
