@@ -111,7 +111,7 @@
 .revertMetric{grid-column:span 3;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;min-width:0}
 .revertMetric b{font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .revertMetric .tiny{display:block;margin-top:2px}
-.ledger{max-height:420px;overflow:auto;scrollbar-gutter:stable}
+.ledger{overflow:visible}
 .ledgerItem{--c:var(--muted);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--panel));border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.5}
 .ledgerItem.revert{--c:var(--warn)}
 .ledgerItem.incident{--c:var(--bad)}
@@ -219,7 +219,7 @@
 .winStrategyStep.done{border-color:color-mix(in srgb,var(--good) 45%,var(--line));background:color-mix(in srgb,var(--good) 6%,var(--panel))}
 .winStrategyStep h3{margin:0 0 6px;font-size:15px;font-weight:700;line-height:1.2}
 .winStrategyWhy{font-size:13.5px;line-height:1.5;color:var(--muted);margin:4px 0 8px}
-.winStrategyCmd{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13.5px;line-height:1.5;max-height:270px;overflow:auto;scrollbar-gutter:stable}
+.winStrategyCmd{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13.5px;line-height:1.5;overflow:visible}
 /* 6 Dec 2026 (CI run 47632697808, PR #21): the "Also check:" buttons are
    .btn (nowrap + flex-shrink:0), so a long label ("Sudo — configuration,
    escapes & CVEs →") is one unbreakable ~335px run whose min-content forced
@@ -235,7 +235,7 @@
 .adFastStep{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;min-width:0}
 .adFastStep.done{border-color:color-mix(in srgb,var(--good) 45%,var(--line));background:color-mix(in srgb,var(--good) 6%,var(--panel))}
 .adFastStep h3{margin:0;font-size:15px;font-weight:700;line-height:1.2}
-.adFastStep pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.5;max-height:260px;overflow:auto;scrollbar-gutter:stable}
+.adFastStep pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.5;overflow:visible}
 .adFastCheck{width:20px;height:20px;flex:0 0 auto;accent-color:var(--accent)}
 .adQuickMap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
 /* #728d: .adQuickBadge removed (zero usages). */
@@ -256,7 +256,7 @@
 .adEdgePlanGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;margin-top:12px;align-items:start}
 .adEdgePlanBlock{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:12px;min-width:0}
 .adEdgePlanBlock h3{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;line-height:1.2}
-.adEdgePlanBlock pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5;max-height:250px;margin:0;overflow:auto;scrollbar-gutter:stable}
+.adEdgePlanBlock pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5;margin:0;overflow:visible}
 .adEdgeRisk{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;line-height:1.35}
 .adEdgeRisk.low{color:var(--good);border-color:var(--good)}
 .adEdgeRisk.medium{color:var(--warn);border-color:var(--warn)}
@@ -268,7 +268,7 @@
 .toolCard h3{margin:0;font-size:15px;font-weight:700;line-height:1.2}
 .toolMeta{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
 .toolWhen{font-size:13.5px;line-height:1.5;color:var(--muted);margin:8px 0}
-.toolCmd{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;line-height:1.5;max-height:190px;overflow:auto;scrollbar-gutter:stable}
+.toolCmd{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;line-height:1.5;overflow:visible}
 .toolRule{border-left:3px solid var(--line);padding-left:12px;margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .toolRule.sensitive{border-color:var(--warn);color:var(--warn)}
 .toolRule.blocked{border-color:var(--bad);color:var(--bad)}
@@ -301,7 +301,7 @@ body:not(.advancedMode) .advancedNav{display:none}
 .methodCommands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px;align-items:start}
 .methodCommands details{margin:0;border-left:1px solid var(--line);padding-left:12px;min-width:0}
 .methodCommands summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
-.methodCommands pre{max-height:320px;overflow:auto;scrollbar-gutter:stable}
+.methodCommands pre{overflow-x:auto;overflow-y:visible}
 .pointProtect{border-color:color-mix(in srgb,var(--good) 35%,var(--line));background:color-mix(in srgb,var(--good) 6%,var(--panel))}
 .pointStatus{--c:var(--line);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:10px;padding:12px;background:color-mix(in srgb,var(--c) 7%,var(--panel));margin-bottom:12px;font-size:13.5px;line-height:1.5}
 .pointStatus.due{--c:var(--warn);box-shadow:inset 3px 0 0 var(--warn)}
@@ -336,7 +336,7 @@ body:not(.advancedMode) .advancedNav{display:none}
 .credentialRouteGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px;margin-top:12px;align-items:start}
 .credentialRouteBlock{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:12px;min-width:0}
 .credentialRouteBlock h3{margin:0 0 8px;font-size:13.5px;font-weight:700;line-height:1.2;color:var(--text)}
-.credentialRouteBlock pre{margin:0;max-height:260px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;scrollbar-gutter:stable}
+.credentialRouteBlock pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
 .credentialRouteCaution{border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--panel))}
 .resumePacketShell{display:grid;gap:10px;min-width:0;max-width:100%}
 .resumePacketShell>*{min-width:0;max-width:100%}

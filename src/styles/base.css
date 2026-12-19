@@ -311,7 +311,7 @@ button.auditIssue{display:block;width:100%;text-align:left;cursor:pointer;font:i
 .portChip{font-family:var(--mono);font-size:var(--fs-label);line-height:1.2;border-radius:var(--r-chip);padding:4px 8px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
 .portChip.hot{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel2));font-weight:700}
 .resumeCard{border:1px solid var(--line);border-radius:var(--r-input);background:var(--panel2);padding:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
-.timeline{max-height:330px;overflow:auto}
+.timeline{overflow:visible}
 .timelineItem{position:relative;padding:8px 8px 8px 25px;border-left:2px solid var(--line);margin-left:9px}
 .timelineItem:before{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .timelineTime{font-family:var(--mono);font-size:var(--fs-label);color:var(--muted)}
@@ -393,7 +393,7 @@ button.auditIssue{display:block;width:100%;text-align:left;cursor:pointer;font:i
 .journalTable tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel2) 45%,var(--panel))}
 .journalTable tbody tr:hover{background:var(--panel2)}
 .journalCmd{font-family:var(--mono);font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
-.journalPreview{max-height:470px;overflow:auto}
+.journalPreview{overflow:visible}
 .journalRow{display:grid;grid-template-columns:auto 90px 1fr 80px;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);align-items:start;font-size:var(--fs-ui)}
 .ruleSnapshot{border:1px solid var(--line);border-radius:var(--r-input);padding:12px;background:var(--panel2)}
 .scopePill{display:inline-block;font-family:var(--mono);font-size:var(--fs-label);line-height:1.2;border:1px solid var(--line);border-radius:var(--r-chip);padding:4px 8px;margin:3px;color:var(--muted)}
