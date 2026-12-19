@@ -1,7 +1,7 @@
 
-.tagRefLink{color:var(--link);text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer;border-radius:8px;padding:0 2px;font:inherit;font-weight:600}
+.tagRefLink{color:var(--link);text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer;border-radius:8px;padding:2px 4px;font:inherit;font-weight:600}
 .tagRefLink:hover{color:var(--link);background:color-mix(in srgb,var(--link) 12%,transparent);text-decoration-style:solid}
 .tagRefLink:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:2px;text-decoration:none}
-.reference .tagRefLink{color:#075c8c}.reference .tagRefLink:hover{color:#043f62;background:color-mix(in srgb,#075c8c 10%,transparent)}
+.reference .tagRefLink{color:var(--link)}.reference .tagRefLink:hover{color:var(--link-hover);background:color-mix(in srgb,var(--link) 10%,transparent)}
 pre .tagRefLink,code .tagRefLink{font-family:inherit}
 .tagRefLink:active{background:color-mix(in srgb,var(--link) 20%,transparent)}

@@ -1,209 +1,209 @@
 /* V34.68 — Entire-app light palette (Parchment only since 19 Dec 2026). COLOR OVERRIDES ONLY.
    Keep every V34.66 reader column, shortcut width and word-wrapping rule. */
 html[data-theme="parchment"] body{
- --bg:#f3f6f2;--panel:#ffffff;--panel2:#e9f0eb;
- --text:#21343e;--muted:#506471;--line:#c9d8d0;
- --accent:#145c70;--good:#216f51;--warn:#755112;--bad:#933f46;
- --chip:#e1eae5;--shadow:0 3px 14px rgba(43,66,62,.09);
+ --bg:#f6f4f2;--panel:#fbf5e2;--panel2:#f0eee9;
+ --text:#3e3a21;--muted:#63522e;--line:#d8d4c9;
+ --accent:#665a1e;--good:#6f5b21;--warn:#755112;--bad:#933f46;
+ --chip:#eae7e1;--shadow:0 3px 14px rgba(74,56,20,.09);
  background:var(--bg);color:var(--text);
  color-scheme:light;
 }
 html[data-theme="parchment"] .top{background:rgba(248,250,247,.98);border-bottom-color:var(--line);color:var(--text)}
-html[data-theme="parchment"] .brand{color:#243c46}
-html[data-theme="parchment"] .side{background:#ecf2ed;border-right-color:var(--line);color:var(--text)}
-html[data-theme="parchment"] .side .navSectionLabel,html[data-theme="parchment"] .side .tiny{color:#536874}
-html[data-theme="parchment"] .navbtn{color:#344e57}
-html[data-theme="parchment"] .navbtn:hover{background:#dce9e2;color:#203940}
-html[data-theme="parchment"] .navbtn.active{background:#cfe6db;color:#164e53;box-shadow:inset 3px 0 0 #207263}
+html[data-theme="parchment"] .brand{color:#464124}
+html[data-theme="parchment"] .side{background:#f2f0ec;border-right-color:var(--line);color:var(--text)}
+html[data-theme="parchment"] .side .navSectionLabel,html[data-theme="parchment"] .side .tiny{color:#746f53}
+html[data-theme="parchment"] .navbtn{color:#575134}
+html[data-theme="parchment"] .navbtn:hover{background:#e9e5dc;color:#403b20}
+html[data-theme="parchment"] .navbtn.active{background:#e6e0cf;color:#514718;box-shadow:inset 3px 0 0 #715f21}
 html[data-theme="parchment"] .navsep{background:var(--line)}
 html[data-theme="parchment"] .main{color:var(--text)}
 html[data-theme="parchment"] :is(.card,.result,.target,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec){
  background:var(--panel);border-color:var(--line);color:var(--text);
 }
 html[data-theme="parchment"] :is(.card,.result,.target,.decoder,.boardCard){box-shadow:var(--shadow)}
-html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3){color:#224c56}
+html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3){color:#564d22}
 html[data-theme="parchment"] :is(.muted,.tiny,.readerLabel,.resultText,.score,.recWhy,.timelineTime,.opsMetricLabel){color:var(--muted)}
 html[data-theme="parchment"] :is(.quick,.btn,.opsTab,.signal,.chip,.opsTabs button,.shortcut,.methodTreeTabs .btn){
  background:var(--panel2);color:var(--text);border-color:var(--line);
 }
-html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover{background:#dce9e2;border-color:#88ada1;color:#183b43}
-html[data-theme="parchment"] .btn.primary{background:#145c70;border-color:#0f4757;color:#ffffff;font-weight:700}
-html[data-theme="parchment"] .btn.good{background:#d9f0e2;border-color:#3d8a5f;color:#1c5c3f;font-weight:700}
+html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover{background:#e9e5dc;border-color:#ada488;color:#433c18}
+html[data-theme="parchment"] .btn.primary{background:#665a1e;border-color:#4f4617;color:#fbf5e2;font-weight:700}
+html[data-theme="parchment"] .btn.good{background:#f0e9d9;border-color:#8a753d;color:#5c4b1c;font-weight:700}
 html[data-theme="parchment"] .btn.bad{background:#f7e1e0;border-color:#b45a60;color:#7a2e35;font-weight:700}
-html[data-theme="parchment"] .chip{color:#36545e}
+html[data-theme="parchment"] .chip{color:#5e5836}
 html[data-theme="parchment"] :is(input,select,textarea,.searchbar input,#refReaderFilter){
- background:#ffffff;color:#21343e;border-color:#b7ccc2;
+ background:#fbf5e2;color:#3e3a21;border-color:#ccc6b7;
 }
-html[data-theme="parchment"] :is(input,select,textarea,.searchbar input):focus{border-color:#267a84}
-html[data-theme="parchment"] :is(input,textarea)::placeholder{color:#60737a;opacity:1}
-html[data-theme="parchment"] :is(.field label,.decoder dt,.readerLabel){color:#526974}
-html[data-theme="parchment"] :is(a,.quick a){color:#145c70}
-html[data-theme="parchment"] .progress,html[data-theme="parchment"] .scoreBar{background:#d9e6df;border-color:#b9cec4}
+html[data-theme="parchment"] :is(input,select,textarea,.searchbar input):focus{border-color:#847326}
+html[data-theme="parchment"] :is(input,textarea)::placeholder{color:#7a7660;opacity:1}
+html[data-theme="parchment"] :is(.field label,.decoder dt,.readerLabel){color:#746f52}
+html[data-theme="parchment"] :is(a,.quick a){color:#665a1e}
+html[data-theme="parchment"] .progress,html[data-theme="parchment"] .scoreBar{background:#e6e2d9;border-color:#cec8b9}
 html[data-theme="parchment"] :is(.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell){
- background:#f7faf7;color:#21343e;border-color:var(--line);
+ background:#faf9f7;color:#3e3a21;border-color:var(--line);
 }
-html[data-theme="parchment"] :is(.credTable th,.credTable td,.serviceTable th,.serviceTable td,.preflightTable th,.preflightTable td){border-color:#cbdad3;color:var(--text)}
-html[data-theme="parchment"] :is(.credTable th,.credTable td:first-child,.credTable th:first-child){background:#e9f1ec}
-html[data-theme="parchment"] :is(.privacy,.rec.p1){background:#e3f0e9;color:#245c48}
+html[data-theme="parchment"] :is(.credTable th,.credTable td,.serviceTable th,.serviceTable td,.preflightTable th,.preflightTable td){border-color:#dad6cb;color:var(--text)}
+html[data-theme="parchment"] :is(.credTable th,.credTable td:first-child,.credTable th:first-child){background:#f1efe9}
+html[data-theme="parchment"] :is(.privacy,.rec.p1){background:#f0ece3;color:#5c4e24}
 html[data-theme="parchment"] .rec.p2{background:#f7efda;color:#67511e}
 html[data-theme="parchment"] .rec.p3{background:#f8e9e8;color:#853d42}
-html[data-theme="parchment"] pre{background:#eaf0ec;color:#23404b;border-color:#bdcec7}
-html[data-theme="parchment"] .copybtn{background:#d7e7de;color:#205364;border-color:#a7c4b8}
-html[data-theme="parchment"] #readabilityPanel{background:#ffffff;color:#21343e;border-color:#b9cdc3;box-shadow:0 12px 32px rgba(31,52,49,.18)}
-html[data-theme="parchment"] #readabilityPanel .readerGroup{border-top-color:#ccdbd3}
-html[data-theme="parchment"] .readerButtons .btn.active,html[data-theme="parchment"] .methodTreeTabs .btn.active{background:#d1e9df;border-color:#7eae9d;color:#174e48}
-html[data-theme="parchment"] .methodTreeTabs{background:rgba(246,249,245,.98);border-color:#bdcec5}
-html[data-theme="parchment"] .toast,html[data-theme="parchment"] .runtimeDiagError{background:#ffffff;color:#20343e;border-color:#b4cac0}
-html[data-theme="parchment"] .badge{background:#e5f2e8;border-color:#8dbca4;color:#236448}
+html[data-theme="parchment"] pre{background:#f0eeea;color:#4b4523;border-color:#cecabd}
+html[data-theme="parchment"] .copybtn{background:#e7e3d7;color:#645920;border-color:#c4bda7}
+html[data-theme="parchment"] #readabilityPanel{background:#fbf5e2;color:#3e3a21;border-color:#cdc8b9;box-shadow:0 12px 32px rgba(74,56,20,.18)}
+html[data-theme="parchment"] #readabilityPanel .readerGroup{border-top-color:#dbd7cc}
+html[data-theme="parchment"] .readerButtons .btn.active,html[data-theme="parchment"] .methodTreeTabs .btn.active{background:#e9e3d1;border-color:#aea27e;color:#4e4217}
+html[data-theme="parchment"] .methodTreeTabs{background:rgba(246,249,245,.98);border-color:#cec9bd}
+html[data-theme="parchment"] .toast,html[data-theme="parchment"] .runtimeDiagError{background:#fbf5e2;color:#3e3a20;border-color:#cac4b4}
+html[data-theme="parchment"] .badge{background:#f2eee5;border-color:#bcaf8d;color:#645323}
 /* Full reference toolbar and LEFT reference index follow Day notes too. */
 html[data-theme="parchment"] #referenceView .refReaderToolbar{color:var(--text)}
-html[data-theme="parchment"] #referenceView .refReaderToolbar h1{color:#224c56}
-html[data-theme="parchment"] #referenceView .refReaderTocWrap{background:#edf4ee;border-color:#c0d3c8;box-shadow:0 3px 12px rgba(28,53,43,.06)}
-html[data-theme="parchment"] #referenceView .refReaderTocHeader{color:#25424b}
-html[data-theme="parchment"] #referenceView .refReaderTocHeader span{color:#566b73}
-html[data-theme="parchment"] #referenceView .refReaderGroup{border-top-color:#ccdcd1}
-html[data-theme="parchment"] #referenceView .refReaderGroup>summary{color:#285562}
-html[data-theme="parchment"] #referenceView .refReaderLink{color:#365660}
-html[data-theme="parchment"] #referenceView .refReaderLink:hover,html[data-theme="parchment"] #referenceView .refReaderLink:focus-visible{background:#d9ebe0;color:#174c4d}
-html[data-theme="parchment"] #referenceView .refReaderLink.active{background:#c9e4d6;color:#174d47;border-left-color:#347e6b}
-html[data-theme="parchment"] #referenceView #refReaderFilter{background:#ffffff;color:#253f49;border-color:#adc7bb}
-html[data-theme="parchment"] #referenceView .refReaderQuick .btn{background:#ffffff;color:#285361;border-color:#c4d9cd}
-html[data-theme="parchment"] #referenceView .refReaderQuick .btn:hover{background:#daece2;color:#174a49}
-html[data-theme="parchment"] #referenceView:fullscreen{background:#f3f6f2}
-html[data-theme="parchment"] #refFindBar{background:#eaf2ec;color:#233a44;border-color:#bccfc5}
-html[data-theme="parchment"] #refFindCount{color:#435d67}
-html[data-theme="parchment"] .tagRefLink{color:#185b67;background:#dcece4;border-color:#b3d0c1}
+html[data-theme="parchment"] #referenceView .refReaderToolbar h1{color:#564d22}
+html[data-theme="parchment"] #referenceView .refReaderTocWrap{background:#f4f2ed;border-color:#d3cec0;box-shadow:0 3px 12px rgba(28,53,43,.06)}
+html[data-theme="parchment"] #referenceView .refReaderTocHeader{color:#4b4525}
+html[data-theme="parchment"] #referenceView .refReaderTocHeader span{color:#736e56}
+html[data-theme="parchment"] #referenceView .refReaderGroup{border-top-color:#dcd7cc}
+html[data-theme="parchment"] #referenceView .refReaderGroup>summary{color:#625928}
+html[data-theme="parchment"] #referenceView .refReaderLink{color:#605936}
+html[data-theme="parchment"] #referenceView .refReaderLink:hover,html[data-theme="parchment"] #referenceView .refReaderLink:focus-visible{background:#ebe6d9;color:#4d4317}
+html[data-theme="parchment"] #referenceView .refReaderLink.active{background:#e4ddc9;color:#4d4217;border-left-color:#7e6d34}
+html[data-theme="parchment"] #referenceView #refReaderFilter{background:#fbf5e2;color:#494325;border-color:#c7c0ad}
+html[data-theme="parchment"] #referenceView .refReaderQuick .btn{background:#fbf5e2;color:#615828;border-color:#d9d3c4}
+html[data-theme="parchment"] #referenceView .refReaderQuick .btn:hover{background:#ece7da;color:#4a4017}
+html[data-theme="parchment"] #referenceView:fullscreen{background:#f6f4f2}
+html[data-theme="parchment"] #refFindBar{background:#f2f0ea;color:#443f23;border-color:#cfcabc}
+html[data-theme="parchment"] #refFindCount{color:#676143}
+html[data-theme="parchment"] .tagRefLink{color:#62561d;background:#ece8dc;border-color:#d0c8b3}
 /* Reader pre blocks are light only in day mode; no layout or wrapping changes. */
-html[data-theme="parchment"] #referenceView .reference pre{background:#e7eee9;color:#203c48;border-color:#bdcec6}
+html[data-theme="parchment"] #referenceView .reference pre{background:#eeece7;color:#484220;border-color:#cec9bd}
 html[data-theme="parchment"] #referenceView .reference pre code{background:transparent;color:inherit}
-html[data-theme="parchment"] #referenceView .reference .copybtn{background:#d2e5dc;color:#224f60;border-color:#a9c6b8}
-html[data-theme="parchment"] #referenceView .reference :not(pre)>code{background:#dfebe3;color:#264a59}
-html[data-theme="parchment"] #referenceView .reference mark.refFindMark{background:#ffe8a0;color:#222d30}
-html[data-theme="parchment"] #referenceView .reference mark.refFindMark.refFindCurrent{background:#ffc477;color:#222d30}
-@media print{html[data-theme="parchment"] body{background:#fff;color:#111}}
+html[data-theme="parchment"] #referenceView .reference .copybtn{background:#e5e0d2;color:#605622;border-color:#c6bea9}
+html[data-theme="parchment"] #referenceView .reference :not(pre)>code{background:#ebe7df;color:#595126}
+html[data-theme="parchment"] #referenceView .reference mark.refFindMark{background:#ffe8a0;color:#302e22}
+html[data-theme="parchment"] #referenceView .reference mark.refFindMark.refFindCurrent{background:#ffc477;color:#302e22}
+@media print{html[data-theme="parchment"] body{background:#fbf5e2;color:#13120f}}
 
 
 /* Auxiliary exam surfaces share Light mode; backdrop scrims remain translucent
    so the open dialog is visually distinguishable. */
 html[data-theme="parchment"] .activeWorkStrip,html[data-theme="parchment"] #refNavigator{
- background:rgba(248,251,248,.98);color:#21343e;border-color:#c0d2c8;
+ background:rgba(248,251,248,.98);color:#3e3a21;border-color:#d2cdc0;
 }
-html[data-theme="parchment"] #refNavigator .refCrumbHome{color:#145c70}
-html[data-theme="parchment"] #refNavigator #refBreadcrumbCurrent{color:#203843}
-html[data-theme="parchment"] #refNavigator .btn.active{background:#d2e9dc;color:#164f49;border-color:#7fbaa5}
+html[data-theme="parchment"] #refNavigator .refCrumbHome{color:#665a1e}
+html[data-theme="parchment"] #refNavigator #refBreadcrumbCurrent{color:#433e20}
+html[data-theme="parchment"] #refNavigator .btn.active{background:#e9e3d2;color:#4e4217;border-color:#baab7f}
 html[data-theme="parchment"] :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog){
- background:#ffffff;color:#21343e;border-color:#bbcfc4;
+ background:#fbf5e2;color:#3e3a21;border-color:#cfc9bb;
  box-shadow:0 18px 56px rgba(30,48,47,.19);
 }
 html[data-theme="parchment"] :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.examHelpRule,.workStateGrid textarea,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div){
- background:#f1f6f2;color:#21343e;border-color:#c5d7cc;
+ background:#f6f4f1;color:#3e3a21;border-color:#d7d2c5;
 }
-html[data-theme="parchment"] .workStateGrid label{color:#344f5a}
-html[data-theme="parchment"] .paletteSearch input{background:transparent;color:#21343e}
-html[data-theme="parchment"] .paletteItem{color:#21343e}
-html[data-theme="parchment"] :is(.paletteItem:hover,.paletteItem.active,.indexCard:hover,.indexCard:focus-visible){background:#e1eee6;border-color:#8cb8a7;color:#204d4c}
-html[data-theme="parchment"] :is(.paletteKind,.indexCard .indexMeta,.workStripCell .k){color:#536974}
-html[data-theme="parchment"] :is(.indexCard .indexTag,.v33Endpoint,.v34NextMeta){color:#205c70}
-html[data-theme="parchment"] .v33ServicePart b{color:#294c58}
-html[data-theme="parchment"] .v34NextRank{background:#d9eae0;color:#2a5863}
+html[data-theme="parchment"] .workStateGrid label{color:#5a5434}
+html[data-theme="parchment"] .paletteSearch input{background:transparent;color:#3e3a21}
+html[data-theme="parchment"] .paletteItem{color:#3e3a21}
+html[data-theme="parchment"] :is(.paletteItem:hover,.paletteItem.active,.indexCard:hover,.indexCard:focus-visible){background:#eeeae1;border-color:#b8ad8c;color:#4d4420}
+html[data-theme="parchment"] :is(.paletteKind,.indexCard .indexMeta,.workStripCell .k){color:#746f53}
+html[data-theme="parchment"] :is(.indexCard .indexTag,.v33Endpoint,.v34NextMeta){color:#706320}
+html[data-theme="parchment"] .v33ServicePart b{color:#585129}
+html[data-theme="parchment"] .v34NextRank{background:#eae5d9;color:#63592a}
 html[data-theme="parchment"] .v34NextGuard,html[data-theme="parchment"] .examResetRule{background:#f6eed8;color:#69511e}
 html[data-theme="parchment"] .examBankDanger{background:#f8e6e5;color:#843f43}
 html[data-theme="parchment"] .examBankClosureStatus.pending{background:#f8efd6;color:#755314;border-color:#c4ac6b}
-html[data-theme="parchment"] .examBankClosureStatus.complete{background:#ddf0e5;color:#236345;border-color:#89bfa2}
-html[data-theme="parchment"] .examBankClosureItem:has(input:checked){background:#e1f0e7;border-color:#8ebba7}
-html[data-theme="parchment"] .examBankCommand{background:#e5eee8;color:#254554;border-color:#b4cbc0}
-html[data-theme="parchment"] .examBankRuleNote{background:#e5eff1;color:#31545f;border-left-color:#5e9cb3}
-html[data-theme="parchment"] .examHelpKey kbd{background:#e4ece6;color:#2c4e58;border-color:#bacbc5}
-html[data-theme="parchment"] .v33PreflightSummary.pass{background:#dff0e5;color:#236344}
+html[data-theme="parchment"] .examBankClosureStatus.complete{background:#f0ebdd;color:#635223;border-color:#bfb089}
+html[data-theme="parchment"] .examBankClosureItem:has(input:checked){background:#f0ece1;border-color:#bbaf8e}
+html[data-theme="parchment"] .examBankCommand{background:#eeebe5;color:#544d25;border-color:#cbc5b4}
+html[data-theme="parchment"] .examBankRuleNote{background:#f1efe5;color:#5f5831;border-left-color:#b3a65e}
+html[data-theme="parchment"] .examHelpKey kbd{background:#eceae4;color:#58512c;border-color:#cbc7ba}
+html[data-theme="parchment"] .v33PreflightSummary.pass{background:#f0ebdf;color:#635223}
 html[data-theme="parchment"] .v33PreflightSummary.warn{background:#f6eed8;color:#755314}
 html[data-theme="parchment"] .v33PreflightSummary.fail{background:#f7e5e4;color:#843f43}
-html[data-theme="parchment"] .graphShell{background:#edf3f0}
+html[data-theme="parchment"] .graphShell{background:#f3f1ed}
 
 
 /* V34.73 — low-glare, fully coordinated light workspace.
    Scoped to the light theme: dark mode, layout, scroll and code wrapping stay intact. */
 html[data-theme="parchment"] body{
- --bg:#e9eef0; --panel:#f7f9f8; --panel2:#e1e9e9;
- --text:#223541; --muted:#506570; --line:#c4d2d4;
- --accent:#176579; --chip:#dce8e7;
+ --bg:#f0efe9; --panel:#f9f8f7; --panel2:#e9e7e1;
+ --text:#413d22; --muted:#63522e; --line:#d4d1c4;
+ --accent:#706220; --chip:#e8e5dc;
  --shadow:0 3px 14px rgba(33,56,66,.065);
  background:var(--bg);
 }
 html[data-theme="parchment"] .top{
- background:rgba(231,239,241,.97);border-bottom-color:#b7cbd0;
+ background:rgba(231,239,241,.97);border-bottom-color:#d0ccb7;
 }
 html[data-theme="parchment"] .side{
- background:#e0e9eb;border-right-color:#b9cbd0;
+ background:#ebe9e0;border-right-color:#d0ccb9;
 }
-html[data-theme="parchment"] .navbtn:hover{background:#cfdee2;color:#183d4d}
+html[data-theme="parchment"] .navbtn:hover{background:#e2dfcf;color:#4d4518}
 html[data-theme="parchment"] .navbtn.active{
- background:#c5dee0;color:#145569;
- box-shadow:inset 3px 0 0 #277b88;
+ background:#e0dbc5;color:#61561c;
+ box-shadow:inset 3px 0 0 #887727;
 }
 html[data-theme="parchment"] .main{background:transparent}
 html[data-theme="parchment"] :is(.card,.result,.target,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem,.shortcut,.cmdItem,.cmdList,.rec){
- background:#f7f9f8;border-color:#c7d5d6;
+ background:#f9f8f7;border-color:#d6d3c7;
 }
 html[data-theme="parchment"] :is(.quick,.btn,.opsTab,.signal,.chip,.opsTabs button,.methodTreeTabs .btn){
- background:#e2ebeb;border-color:#c1d2d4;color:#244451;
+ background:#ebe9e2;border-color:#d4d1c1;color:#514a24;
 }
 html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover{
- background:#d0e1e3;border-color:#8eb2b9;
+ background:#e3e0d0;border-color:#b9b28e;
 }
-html[data-theme="parchment"] .btn.primary{background:#166477;border-color:#12505e;color:#ffffff;font-weight:700}
+html[data-theme="parchment"] .btn.primary{background:#6d6020;border-color:#574c19;color:#fbf5e2;font-weight:700}
 html[data-theme="parchment"] :is(input,select,textarea,.searchbar input,#refReaderFilter){
- background:#f2f6f6;color:#223541;border-color:#b6cacf;
+ background:#f6f5f2;color:#413d22;border-color:#cfcbb6;
 }
 html[data-theme="parchment"] :is(input,select,textarea,.searchbar input):focus{
- background:#f8fbfb;border-color:#347f90;
+ background:#fbfaf8;border-color:#908034;
 }
-html[data-theme="parchment"] .kbd{background:#dbe7e8;color:#4b6570;border-color:#b7cbd0}
+html[data-theme="parchment"] .kbd{background:#e8e6db;color:#706a4b;border-color:#d0ccb7}
 html[data-theme="parchment"] pre{
- background:#dfe9eb;color:#233e4a;border-color:#b9ccd0;
+ background:#ebe9df;color:#4a4423;border-color:#d0ccb9;
 }
-html[data-theme="parchment"] .copybtn{background:#ccdee0;color:#204e5b;border-color:#a4c0c4}
-html[data-theme="parchment"] .progress,html[data-theme="parchment"] .scoreBar{background:#d1dfe1}
+html[data-theme="parchment"] .copybtn{background:#e0dccc;color:#5b5120;border-color:#c4bea4}
+html[data-theme="parchment"] .progress,html[data-theme="parchment"] .scoreBar{background:#e1ded1}
 html[data-theme="parchment"] :is(.flow .step,.evidenceGrid label,.portChip,.credTable,.credWrap,.serviceTable,.preflightTable,.graphShell){
- background:#edf3f2;border-color:#c4d3d4;
+ background:#f3f2ed;border-color:#d4d1c4;
 }
 html[data-theme="parchment"] #referenceView .refReaderTocWrap{
- background:#e1eced;border-color:#b9ccd0;
+ background:#edebe1;border-color:#d0ccb9;
 }
 html[data-theme="parchment"] #referenceView .refReaderLink:hover,html[data-theme="parchment"] #referenceView .refReaderLink:focus-visible{
- background:#cee0e1;
+ background:#e1ddce;
 }
 html[data-theme="parchment"] #referenceView .refReaderLink.active{
- background:#c0dfe0;color:#184e5c;border-left-color:#317988;
+ background:#e0dac0;color:#5a4f1a;border-left-color:#887931;
 }
 html[data-theme="parchment"] #referenceView .refReaderQuick .btn{
- background:#edf4f3;border-color:#b9d0d0;
+ background:#f4f2ed;border-color:#d0cbb9;
 }
 html[data-theme="parchment"] #referenceView .reference{
- background:#eef3f1;color:#213944;
+ background:#f3f2ee;color:#443f21;
 }
 html[data-theme="parchment"] #referenceView .reference details{
- background:#f7faf8;border-color:#c2d3d1;
+ background:#faf9f7;border-color:#d3cfc2;
 }
-html[data-theme="parchment"] #referenceView .reference table thead th{background:#d8e6e4}
-html[data-theme="parchment"] #referenceView .reference tbody tr:nth-child(even){background:#e6eeeb}
-html[data-theme="parchment"] #referenceView .reference tbody tr:hover{background:#d8e8e5}
+html[data-theme="parchment"] #referenceView .reference table thead th{background:#e6e3d8}
+html[data-theme="parchment"] #referenceView .reference tbody tr:nth-child(even){background:#eeece6}
+html[data-theme="parchment"] #referenceView .reference tbody tr:hover{background:#e8e4d8}
 html[data-theme="parchment"] #referenceView .reference pre{
- background:#dbe6e8;color:#213b49;border-color:#b5cbd0;
+ background:#e8e6db;color:#494321;border-color:#d0cbb5;
 }
 html[data-theme="parchment"] #referenceView .refExamQuickstart{
- background:#ddebe7;border-color:#afc9c2;
+ background:#ebe8dd;border-color:#c9c3af;
 }
-html[data-theme="parchment"] #refFindBar{background:#dfebea;border-color:#b8cdce}
+html[data-theme="parchment"] #refFindBar{background:#ebe8df;border-color:#cecab8}
 html[data-theme="parchment"] #readabilityPanel,html[data-theme="parchment"] :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog){
- background:#f1f6f5;color:#213944;border-color:#bdd0d1;
+ background:#f6f5f1;color:#443f21;border-color:#d1cdbd;
 }
 html[data-theme="parchment"] :is(.examResetStep,.examBankStep,.examBankClosure,.examBankClosureItem,.examHelpKey,.paletteSearch,.indexCard,.v33TargetSummary,.v33ServiceCard,.v34NextSummary,.v34NextCard,.v33Check,.outputTruthGrid>div){
- background:#e8f0ef;border-color:#c1d2d1;
+ background:#f0eee8;border-color:#d2cfc1;
 }
-html[data-theme="parchment"] .toast{background:#edf5f3;border-color:#a9c5c4}
+html[data-theme="parchment"] .toast{background:#f5f3ed;border-color:#c5bfa9}
 /* A consciously light print mode remains white for paper and ink. */
 @media print{
- html[data-theme="parchment"] body,html[data-theme="parchment"] #referenceView .reference{background:#fff;color:#172127}
+ html[data-theme="parchment"] body,html[data-theme="parchment"] #referenceView .reference{background:#fbf5e2;color:#272517}
 }
 
 
@@ -211,70 +211,70 @@ html[data-theme="parchment"] .toast{background:#edf5f3;border-color:#a9c5c4}
    more distinguishable hierarchy and accessible focus indicators.
    No layout, dimensions, clipboard behaviour or night-theme selectors changed. */
 html[data-theme="parchment"] body{
- --bg:#e8eef0;--panel:#f8faf9;--panel2:#e2ebec;
- --text:#243642;--muted:#526773;--line:#bfd0d3;
- --accent:#166477;--chip:#dce9e8;
+ --bg:#f0efe8;--panel:#faf9f8;--panel2:#eceae2;
+ --text:#423e24;--muted:#63522e;--line:#d3d0bf;
+ --accent:#6d6020;--chip:#e9e6dc;
  --shadow:0 2px 9px rgba(30,57,65,.07);
 }
 html[data-theme="parchment"] .top{
  background:rgba(240,245,245,.98);
- border-bottom:1px solid #b7cbd0;
+ border-bottom:1px solid #d0ccb7;
  box-shadow:0 1px 9px rgba(25,53,60,.045);
 }
-html[data-theme="parchment"] .side{background:#dfe9eb;border-right:1px solid #b5c9cf}
-html[data-theme="parchment"] .side .navSectionLabel{color:#4e6671;letter-spacing:.04em}
+html[data-theme="parchment"] .side{background:#ebe9df;border-right:1px solid #cfcbb5}
+html[data-theme="parchment"] .side .navSectionLabel{color:#63522e;letter-spacing:.04em}
 html[data-theme="parchment"] .navbtn.active{
- background:#c5dfe0;color:#134d5a;
- box-shadow:inset 3px 0 0 #247d8c;
+ background:#e0dbc5;color:#544a19;
+ box-shadow:inset 3px 0 0 #887728;
  font-weight:650;
 }
-html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3){color:#214b59}
+html[data-theme="parchment"] .main :is(.hero h1,.card h2,.card h3){color:#595021}
 html[data-theme="parchment"] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resumeCard,.detectCard,.gateItem){
- background:#f8faf9;border-color:#c7d6d7;
+ background:#faf9f8;border-color:#d7d4c7;
  box-shadow:0 2px 10px rgba(31,57,63,.055);
 }
 html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal,.chip){
- background:#e4edec;color:#244554;border-color:#bfd0d2;
+ background:#edebe4;color:#544d24;border-color:#d2cfbf;
 }
-html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover{background:#d3e4e4;border-color:#82afb7}
+html[data-theme="parchment"] :is(.btn,.quick,.opsTab,.signal):hover{background:#e4e1d3;border-color:#b7ae82}
 html[data-theme="parchment"] :is(button,a,input,select,textarea,summary):focus-visible{
- outline:3px solid #328b99;outline-offset:2px;
+ outline:3px solid #998732;outline-offset:2px;
 }
 html[data-theme="parchment"] :is(input,select,textarea,.searchbar input){
- background:#f5f8f7;border-color:#b3cbd0;
+ background:#f8f7f5;border-color:#d0cbb3;
 }
 html[data-theme="parchment"] #referenceView .refReaderTocWrap{
- background:#e4eeee;border-color:#b9cdd0;
+ background:#eeece4;border-color:#d0ccb9;
 }
-html[data-theme="parchment"] #referenceView .reference{background:#f1f4ef;color:#243941}
+html[data-theme="parchment"] #referenceView .reference{background:#f4f2ef;color:#413c24}
 html[data-theme="parchment"] #referenceView .reference details{
- background:#fafbf8;border-color:#ccd8d2;
+ background:#fbfaf8;border-color:#d8d5cc;
 }
 html[data-theme="parchment"] #referenceView .reference details[open]{
- background:#f7faf6;border-color:#aac8c4;
+ background:#faf8f6;border-color:#c8c2aa;
 }
-html[data-theme="parchment"] #referenceView .reference :is(h1,h2,h3){color:#225569}
+html[data-theme="parchment"] #referenceView .reference :is(h1,h2,h3){color:#695e22}
 html[data-theme="parchment"] #referenceView .reference blockquote{
- background:#e3eeea;border-left-color:#5b998f;color:#385963;
+ background:#eeebe3;border-left-color:#998b5b;color:#635c38;
 }
 html[data-theme="parchment"] #referenceView .reference pre{
- background:#e0e9e9;color:#213c49;border-color:#b6cbd0;
+ background:#e9e7e0;color:#494321;border-color:#d0ccb6;
 }
 html[data-theme="parchment"] #referenceView .reference table thead th{
- background:#dce9e5;color:#29434b;
+ background:#e9e6dc;color:#4b4529;
 }
-html[data-theme="parchment"] #referenceView .reference tbody tr:nth-child(even){background:#eaf1ec}
-html[data-theme="parchment"] #referenceView .reference tbody tr:hover{background:#dbe9e5}
+html[data-theme="parchment"] #referenceView .reference tbody tr:nth-child(even){background:#f1efea}
+html[data-theme="parchment"] #referenceView .reference tbody tr:hover{background:#e9e6db}
 html[data-theme="parchment"] #referenceView .refReaderLink.active{
- background:#c6e3e0;border-left-color:#2a7f88;color:#175260;
+ background:#e3ddc6;border-left-color:#88772a;color:#5c511b;
 }
-html[data-theme="parchment"] #refFindBar{background:#e3eeee;border-color:#b5cdd0}
+html[data-theme="parchment"] #refFindBar{background:#eeece3;border-color:#d0cbb5}
 html[data-theme="parchment"] :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog,#readabilityPanel){
- background:#f5f8f6;border-color:#bacfd0;
+ background:#f8f7f5;border-color:#d0ccba;
 }
 @media print{
- html[data-theme="parchment"] #referenceView .reference,html[data-theme="parchment"] #referenceView .reference details{background:#fff}
+ html[data-theme="parchment"] #referenceView .reference,html[data-theme="parchment"] #referenceView .reference details{background:#fbf5e2}
 }
 
 /* Explicit card hook retained for theme regression coverage. */
-html[data-theme="parchment"] .card{background:#f8faf9;border-color:#c7d6d7;color:#243642}
+html[data-theme="parchment"] .card{background:#faf9f8;border-color:#d7d4c7;color:#423e24}

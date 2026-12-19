@@ -125,7 +125,7 @@ html[data-theme] #goPendingIndicator{order:5;font-family:var(--mono);font-size:v
 /* ---------- Sidebar ---------- */
 html[data-theme] .side{background:var(--side-bg);border-right:1px solid var(--line);
  padding:14px 12px 20px;top:var(--topbar-h);height:calc(100dvh - var(--topbar-h));
- scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+ scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
 html[data-theme] .navSectionLabel{display:flex;align-items:center;gap:8px;
  font-family:var(--mono);font-size:var(--fs-11);font-weight:600;letter-spacing:.06em;
  text-transform:uppercase;color:var(--muted);line-height:1.35;
@@ -292,13 +292,13 @@ html[data-theme] .btn.bad:hover{background:var(--bad-hover-bg);color:var(--bad-h
 html[data-theme] .opsTab.active,html[data-theme] .signal.on{
  background:var(--accent-soft);color:var(--text-strong);border-color:var(--accent-soft-border);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 html[data-theme] :is(input,select,textarea,#refReaderFilter){
- background:var(--sunk);border:1px solid var(--line-strong);border-radius:10px;box-shadow:none;
+ background:var(--overlay);border:1px solid var(--line-strong);border-radius:10px;box-shadow:none;
  font-size:var(--fs-13);color:var(--text);transition:border-color .15s ease}
 html[data-theme] :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:none}
 html[data-theme] :is(input,select,textarea)::placeholder{color:var(--faint)}
 html[data-theme] .field label{font-size:var(--fs-12);font-weight:600;
  letter-spacing:.04em;text-transform:uppercase;color:var(--text-2)}
-/* Single focus ring everywhere: 2px mint, offset 2. No double halo. */
+/* Single focus ring everywhere: 2px brass, offset 2. No double halo. */
 html[data-theme] :is(button,a,input,textarea,select,summary):focus-visible{
  outline:2px solid var(--accent);outline-offset:2px}
 html[data-theme] a{color:var(--link);text-decoration:underline;
@@ -308,7 +308,7 @@ html[data-theme] a.btn{text-decoration:none}
 html[data-theme] .progress{background:var(--panel2);border:1px solid var(--line);
  border-radius:999px;height:8px}
 html[data-theme] .bar{background:var(--accent);box-shadow:none}
-html[data-theme] .check input{accent-color:var(--good)}
+html[data-theme] .check input{accent-color:var(--accent)}
 html[data-theme] #readProgressBar{background:var(--accent)}
 
 /* ---------- Code: flat block, flat header bar, no traffic lights ---------- */
@@ -372,7 +372,7 @@ html[data-theme] #referenceView .refReaderTocWrap{background:var(--panel);
  border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:none}
 html[data-theme] #referenceView .refReaderGroup>summary{font-family:var(--sans);
  font-size:var(--fs-11);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-html[data-theme] #referenceView .refReaderLink{border-radius:8px;
+html[data-theme] #referenceView .refReaderLink{border-radius:8px;padding-top:9px;padding-bottom:9px;
  font-size:var(--fs-13);line-height:1.4;color:var(--text-2)}
 html[data-theme] #referenceView .refReaderLink:hover{background:var(--panel2);color:var(--text-strong)}
 html[data-theme] #referenceView .refReaderLink.active{background:var(--accent-soft);
@@ -420,10 +420,10 @@ html[data-theme] #referenceView .refReaderQuick .btn{width:100%;justify-content:
  font-family:var(--sans);font-size:var(--fs-13);letter-spacing:0;text-transform:none;padding:0 12px}
 
 /* Scrollbars: neutral chrome, never brand colour. */
-html[data-theme] *{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+html[data-theme] *{scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
 html[data-theme] ::-webkit-scrollbar{width:10px;height:10px}
 html[data-theme] ::-webkit-scrollbar-track{background:transparent}
-html[data-theme] ::-webkit-scrollbar-thumb{background:var(--line-strong);
+html[data-theme] ::-webkit-scrollbar-thumb{background:var(--faint);
  border-radius:999px;border:2px solid var(--bg)}
 html[data-theme] ::-webkit-scrollbar-thumb:hover{background:var(--faint)}
 html[data-theme] .side::-webkit-scrollbar{width:6px}
@@ -544,3 +544,17 @@ html[data-theme="parchment"] :is(.examResetStep,.examBankStep,.examBankClosure,.
  background:var(--panel2);border-color:var(--line);color:var(--text)}
 html[data-theme="parchment"] :is(.examResetDialog,.examBankDialog,.examHelpDialog,.v26Dialog,.v33Dialog,#readabilityPanel){
  background:var(--overlay);border-color:var(--line-strong);color:var(--text)}
+
+/* 19 Dec 2026 Parchment audit pass (110-point audit, fix-now items):
+   field affordance, target sizes, empty states, forced-colors. */
+html[data-theme] select{min-height:40px}
+html[data-theme] #refReaderCount{white-space:nowrap}
+html[data-theme] .refReaderTocHeader{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+html[data-theme] .refCrumbHome{min-height:32px}
+html[data-theme] #workspaceEmpty{border-style:dashed;border-color:var(--line-strong);background:var(--panel2)}
+html[data-theme] .btn:disabled{color:var(--text-disabled);border-color:var(--line)}
+@media (forced-colors:active){
+ html[data-theme] :is(.btn,.chip,.card,.hero,.navbtn.active,.opsTab.active){border:1px solid ButtonText}
+ html[data-theme] :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid Highlight}
+ html[data-theme] .navbtn.active{outline:2px solid Highlight;outline-offset:-2px}
+}
