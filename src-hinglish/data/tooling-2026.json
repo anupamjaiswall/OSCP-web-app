@@ -8,10 +8,10 @@
    "name": "Penelope (OSCP-safe mode)",
    "category": "Shell Handling",
    "tier": "conditional",
-   "trigger": "Raw listener kaam karta hai, lekin exploitation path badle bina stable session handling, logging, resize aur multiple callbacks chahiye.",
+   "trigger": "Raw listener chal raha hai, lekin exploitation ka raasta badle bina stable session handling, logging, resize aur kai callbacks chahiye.",
    "command": "penelope -O -p $LPORT",
-   "fallback": "rlwrap -cAr nc -lvnp $LPORT; socat sirf tab use karo jab PTY/TTY behavior ke liye zaroorat ho.",
-   "rule": "-O / --oscp-safe use karo. MCP aur automatic-privesc/Traitor-style features exam workflow se bahar rakho; Meterpreter restrictions alag se phir bhi laagu hain."
+   "fallback": "rlwrap -cAr nc -lvnp $LPORT; socat tabhi use karo jab PTY/TTY behavior chahiye ho.",
+   "rule": "-O / --oscp-safe use karo. MCP aur automatic-privesc/Traitor jaise feature exam me use mat karo; Meterpreter wali pabandi alag se phir bhi lagegi."
   },
   {
    "id": "rusthound-ce",
@@ -19,10 +19,10 @@
    "name": "RustHound-CE",
    "category": "Active Directory",
    "tier": "conditional",
-   "trigger": "Linux/Windows se BloodHound CE collection chahiye aur bloodhound-ce-python ya SharpHound tooling wajah se mushkil hai ya fail ho raha hai.",
+   "trigger": "Linux/Windows se BloodHound CE collection chahiye, lekin bloodhound-ce-python ya SharpHound kisi wajah se mushkil hai ya fail ho raha hai.",
    "command": "rusthound-ce -d $DOMAIN -i $DC_IP -u \"$USER@$DOMAIN\" -p \"$PASS\" -o loot/rusthound -z",
-   "fallback": "Pehle Kali se bloodhound-ce-python; Windows foothold se SharpHound; important edges LDAP/PowerView/NetExec se manually validate karo.",
-   "rule": "Collector output graph evidence hai, is baat ka proof nahi ki edge exploitable hai. AD modify karne se pehle exact ACE/right/prerequisite validate karo."
+   "fallback": "Pehle Kali se bloodhound-ce-python try karo, Windows foothold se SharpHound; important edge LDAP/PowerView/NetExec se khud check karo.",
+   "rule": "Collector ka output sirf graph ka evidence hai, ye proof nahi hai ki edge exploit ho sakti hai. AD me kuch badalne se pehle exact ACE, right aur prerequisite pakke karo."
   },
   {
    "id": "smbclient-ng",
@@ -30,10 +30,10 @@
    "name": "smbclient-ng",
    "category": "SMB",
    "tier": "conditional",
-   "trigger": "Authenticated SMB access hai aur faster interactive share browsing, tree/list/cat/get workflows chahiye, ya classic smbclient UX tumhe slow kar raha hai.",
+   "trigger": "Authenticated SMB access hai aur share ko tezi se browse karna hai (tree/list/cat/get), ya purana smbclient tumhe slow lag raha hai.",
    "command": "smbclientng -H $IP -d \"$DOMAIN\" -u \"$USER\" -p \"$PASS\"",
-   "fallback": "smbclient portable baseline rehta hai; auth/permissions ke liye NetExec; Kerberos/DFS-specific behavior ke liye Impacket smbclient.",
-   "rule": "Packaging smbclientng ya smbclient-ng de sakta hai; local -h verify karo. Pehle list/read karo aur sirf objective ke liye zaroori files download karo."
+   "fallback": "smbclient har jagah chalne wala baseline hai; auth aur permissions ke liye NetExec, Kerberos/DFS wale kaam ke liye Impacket smbclient use karo.",
+   "rule": "Package me naam smbclientng ya smbclient-ng, dono me se kuch bhi ho sakta hai; local -h se check kar lo. Pehle list karke padho, aur sirf wahi file download karo jo objective ke liye zaroori hai."
   },
   {
    "id": "rustscan",
@@ -41,10 +41,10 @@
    "name": "RustScan",
    "category": "Discovery",
    "tier": "conditional",
-   "trigger": "Tum Nmap achhi tarah jaante ho aur aise target par fast port-discovery front-end chahiye jahan ordinary Nmap discovery bottleneck hai.",
+   "trigger": "Tumhe Nmap achhi tarah aata hai aur aise target par tez port-discovery chahiye jahan aam Nmap discovery slow pad rahi hai.",
    "command": "rustscan -a $IP -- -Pn -n",
-   "fallback": "Nmap hi source of truth rehta hai: full TCP discovery, uske baad confirmed ports par focused -sC -sV.",
-   "rule": "RustScan ko sirf discovery accelerator samjho. Nmap output save/re-run karo aur fast port list ko service enumeration mat samjho."
+   "fallback": "Final baat Nmap ki hi maano: pehle full TCP discovery, uske baad confirm hue ports par focused -sC -sV.",
+   "rule": "RustScan ko sirf discovery tez karne wala tool samjho. Nmap ka output save karo, zaroorat pade to dobara chalao, aur tez mili port list ko service enumeration mat samjho."
   }
  ]
 }

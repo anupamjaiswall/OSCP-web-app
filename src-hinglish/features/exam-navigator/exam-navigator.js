@@ -48,7 +48,7 @@
    const rg=document.createElement('div');rg.className='readerQuickGroup';
    const rh=document.createElement('div');rh.className='readerQuickTitle';
    const rs=document.createElement('span');rs.textContent='Haal ke (recent)';rh.appendChild(rs);
-   if(recent.length){rh.appendChild(makeQuickButton('Saaf karo','Haal ki navigation saaf karo',()=>{recent=[];saveRecent();renderReaderQuick();}));}
+   if(recent.length){rh.appendChild(makeQuickButton('Saaf karo','Recent navigation saaf karo',()=>{recent=[];saveRecent();renderReaderQuick();}));}
    rg.appendChild(rh);
    const rl=document.createElement('div');rl.className='readerQuickList';
    if(!recent.length){const e=document.createElement('div');e.className='readerQuickEmpty';e.textContent='Click kiye gaye tags aur khule reference sections yahan dikhenge.';rl.appendChild(e);}
@@ -191,7 +191,7 @@
      if(e.key==='Enter'){
        const q=input.value.trim();if(!q)return;
        e.preventDefault();
-       if(/^\[[A-Z0-9_-]+(?::[A-Z0-9_.-]+)+\]$/.test(q)){if(window.OSCP_TAG_LINKS?.goToTag){window.OSCP_TAG_LINKS.goToTag(q);return}if(typeof toast==='function')toast('Tag links uplabdh nahi — iski jagah saada shabd try karo: '+q);return;}
+       if(/^\[[A-Z0-9_-]+(?::[A-Z0-9_.-]+)+\]$/.test(q)){if(window.OSCP_TAG_LINKS?.goToTag){window.OSCP_TAG_LINKS.goToTag(q);return}if(typeof toast==='function')toast('Tag links nahi mil rahe — iski jagah saada shabd try karo: '+q);return;}
        document.querySelector('#searchResults [data-open]')?.click();
      }else if(e.key==='ArrowDown'){
        const first=document.querySelector('#searchResults [data-open]');if(first){e.preventDefault();first.focus();}
@@ -218,7 +218,7 @@
      if(typeof V16_SELF_TESTS!=='undefined'){
        V16_SELF_TESTS.push(
          ['Reference navigator',()=>[!!$id('refNavigator')&&refEntries.length>20,refEntries.length+' sections']],
-         ['Haal ke aur pin kiye quick access',()=>[!!$id('readerQuickAccess'),'reader quick access']],
+         ['Recent aur pin kiye hue quick access',()=>[!!$id('readerQuickAccess'),'reader quick access']],
          ['Keyboard help overlay',()=>[!!$id('examHelpBackdrop')&&!!$id('examHelpBtn'),'help overlay']],
          ['Search Enter shortcut',()=>[!!$id('globalSearch'),'search keyboard']]
        );

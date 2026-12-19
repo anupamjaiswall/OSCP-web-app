@@ -31,7 +31,7 @@
    linux:'filesystem',windows:'filesystem',
    linuxExtra:[['Practical attack trees','ref-12-31-linux-practical-attack-trees-finding-validation-path']],
    windowsExtra:[['Windows post-shell workflow','ref-13-0-v16-windows-post-shell-workflow'],['Fast filesystem triage (tez jaanch)','ref-13-0-filesystem-triage']]},
-  {id:'tools',title:'3. Automated pass — SAVE karo + PADHO',why:'Breadth ke liye automation use karo, phir saved output PADHO aur sirf concrete findings ko manual hypotheses banao. Result bhool gaye isliye dobara mat chalao.',
+  {id:'tools',title:'3. Automated pass — SAVE karo + PADHO',why:'Breadth ke liye automation use karo, phir saved output PADHO aur sirf concrete findings ko manual hypotheses banao. Result bhool gaye ho, isliye dobara mat chalao.',
    linux:'tools',windows:'tools',
    linuxExtra:[['Automated enumeration','ref-12-12-automated-enumeration-run-then-manually-validate']],
    windowsExtra:[['Automated enumeration','ref-13-1-automated-tools-run-these-first']]},
@@ -43,11 +43,11 @@
    linux:'sudo',windows:'privileges',
    linuxExtra:[['Sudo — configuration, escapes & CVEs','ref-12-13-sudo-configuration-escapes-cves']],
    windowsExtra:[['Token impersonation / Potato attacks','ref-13-4-token-impersonation-potato-decision-tree'],['Potato invocations','ref-13-19-token-impersonation-potato-attacks'],['Sensitive privilege abuse','ref-13-20-sensitive-privilege-abuse'],['SeBackup / SeRestore','ref-13-11-sebackup-serestore-sensitive-file-access']]},
-  {id:'services',title:'6. SUID/caps (Linux) · Services (Windows)',why:'Linux: SUID/SGID/capabilities. Windows: services. Dono ko ek hi proof chahiye: privileged context + controllable object + reliable trigger.',
+  {id:'services',title:'6. SUID/caps (Linux) · Services (Windows)',why:'Linux: SUID/SGID/capabilities. Windows: services. Dono ke liye ek hi proof chahiye: privileged context + controllable object + reliable trigger.',
    linux:'suidcaps',windows:'services',
    linuxExtra:[['SUID / SGID binaries','ref-12-14-suid-sgid-binaries'],['Linux capabilities','ref-12-18-linux-capabilities']],
    windowsExtra:[['Services — ACL + binary + registry + path','ref-13-2-services-acl-binary-registry-path'],['DLL / EXE / PATH hijacking','ref-13-9-dll-exe-path-hijacking'],['Registry / ACL / file permissions','ref-13-10-registry-acl-file-permission-methodology']]},
-  {id:'scheduled',title:'7. Scheduled execution check karo',why:'Useful condition hai privileged execution plus ek file, directory, command, environment file ya dependency jise tum asal me control kar sakte ho.',
+  {id:'scheduled',title:'7. Scheduled execution check karo',why:'Kaam ki condition hai: privileged execution + ek file, directory, command, environment file ya dependency jise tum asal me control kar sakte ho.',
    linux:'scheduled',windows:'tasks',
    linuxExtra:[['Cron, timers & scheduled jobs','ref-12-16-cron-timers-scheduled-jobs'],['Systemd services & timers','ref-12-19-systemd-services-timers']],
    windowsExtra:[['Scheduled tasks & autoruns','ref-13-3-scheduled-tasks-autoruns']]},
@@ -63,7 +63,7 @@
    linux:'platform',windows:'software',
    linuxExtra:[['NFS / RPC / network filesystems','ref-12-20-nfs-rpc-network-filesystems'],['Containers, Docker, LXC & LXD','ref-12-25-containers-docker-lxc-lxd'],['Snap, AppArmor & security frameworks','ref-12-24-snap-apparmor-security-frameworks'],['Application / language / plugin hijacking','ref-12-27-application-language-plugin-hijacking']],
    windowsExtra:[['Windows post-shell workflow','ref-13-0-v16-windows-post-shell-workflow']]},
-  {id:'reenum',title:'11. Context change ke baad re-enumerate karo',why:'Naya user, group, shell, secret, route ya service context badal deta hai ki tum kya padh aur execute kar sakte ho. Purana result ab bhi apply hota hai ye assume karne ke bajaye high-signal checks dobara chalao.',
+  {id:'reenum',title:'11. Context change ke baad re-enumerate karo',why:'Naya user, group, shell, secret, route ya service context badal deta hai ki tum kya padh sakte ho aur kya execute kar sakte ho. Ye mat maano ki purana result ab bhi apply hota hai — high-signal checks dobara chalao.',
    linux:'reenum',windows:'reenum',
    linuxExtra:[['Naye shell/context ke baad re-enumeration','ref-10-2-linux-internal-enumeration-advanced']],
    windowsExtra:[['Windows privesc decision tree','ref-13-14-windows-privesc-decision-tree'],['Windows practical attack trees','ref-13-15-windows-practical-attack-trees-finding-validation-path']]},
@@ -118,7 +118,7 @@
   setText('#privescLinuxDone',linDone+'/'+MAP.length);
   setText('#privescWindowsDone',winDone+'/'+MAP.length);
   setText('#privescPct',mode==='windows'?Math.round(winDone/MAP.length*100)+'%':mode==='linux'?Math.round(linDone/MAP.length*100)+'%':('L '+linDone+'/12 · W '+winDone+'/12'));
-  setText('#privescModeLabel',mode==='both'?'Dono OS dikh rahe hain — ek step, do command blocks':mode==='linux'?'Sirf Linux dikh raha hai — Windows ek click door hai':'Sirf Windows dikh raha hai — Linux ek click door hai');
+  setText('#privescModeLabel',mode==='both'?'Dono OS dikh rahe hain — ek step, do command blocks':mode==='linux'?'Sirf Linux dikh raha hai — Windows ek click par hai':'Sirf Windows dikh raha hai — Linux ek click door hai');
   ['both','linux','windows'].forEach(m=>{const b=$('#privescMode'+m[0].toUpperCase()+m.slice(1));if(b)b.setAttribute('aria-pressed',String(mode===m))});
   const hint=$('#privescTargetHint'),t=targets.find(x=>x.id===key);
   if(hint){hint.replaceChildren();if(t){const b=el('b',null,targetLabel(t));hint.append(document.createTextNode('Select kiya: '),b)}else hint.textContent='Koi exam target select nahi — target chunne tak checks disabled hain; progress kisi target par save NAHI hota.';}
@@ -155,8 +155,8 @@
  $('#privescModeLinux')?.addEventListener('click',()=>setMode('linux'));
  $('#privescModeWindows')?.addEventListener('click',()=>setMode('windows'));
  $('#privescTarget')?.addEventListener('change',renderPrivescUnified);
- $('#privescResetLinux')?.addEventListener('click',()=>{const k=privescTargetKey();if(confirm('Is target ke liye Linux privesc checklist reset karen?')){window.OSCP_LINUX_STRATEGY?.clear?.(k);renderPrivescUnified()}});
- $('#privescResetWindows')?.addEventListener('click',()=>{const k=privescTargetKey();if(confirm('Is target ke liye Windows privesc checklist reset karen?')){window.OSCP_WINDOWS_STRATEGY?.clear?.(k);renderPrivescUnified()}});
+ $('#privescResetLinux')?.addEventListener('click',()=>{const k=privescTargetKey();if(confirm('Is target ke liye Linux privesc checklist reset karun?')){window.OSCP_LINUX_STRATEGY?.clear?.(k);renderPrivescUnified()}});
+ $('#privescResetWindows')?.addEventListener('click',()=>{const k=privescTargetKey();if(confirm('Is target ke liye Windows privesc checklist reset karun?')){window.OSCP_WINDOWS_STRATEGY?.clear?.(k);renderPrivescUnified()}});
  $('#privescBank')?.addEventListener('click',()=>document.getElementById('examBankBtn')?.click());
 
  const baseSwitch=switchView;

