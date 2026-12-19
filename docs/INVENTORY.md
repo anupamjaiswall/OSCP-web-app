@@ -1,20 +1,20 @@
 # Generated inventory
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:ef23301420451e7792d7f62cf4fc946506085a742c615922f47d2f4e8d6e77cb by tools/build/generate-inventory.mjs -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:66fced2b398de3b9a9dff3ce65d9302d5aca4bc7b2adafb63d0f321d1da940f1 by tools/build/generate-inventory.mjs -->
 
 > Generated from the tree at build time by `tools/build/generate-inventory.mjs` (Round 2 #600 / #800). Do not hand-edit; every number below is measured from the source files, `build-report.json`, and `build-manifest.json` at generation time. Together with `src/data/build-report.json` this file is the single source of truth for doc numbers — hand-quoted numbers elsewhere rot.
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,570,387 bytes (SHA-256 `4806f1c5d8711dec82bb12e05bf60ab86f4c85d29a960851eaa0b028e2be03c3`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 129,613); hard limit 3,000,000 bytes (headroom 429,613). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,570,626 bytes.
+- Built artifact: 2,644,220 bytes (SHA-256 `7f935b7409730dc16bde526b0d384c7c74e3254778a8719d9b4d3f54cc3e036b`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 55,780); hard limit 3,000,000 bytes (headroom 355,780). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,644,220 bytes.
 
 ## Load order — single source (roast #573)
 
 - 34 scripts in `src/data/load-order.json` (late tail: last 4, derived from the template markers — see roast #743); 19 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 926,395 bytes (cap 926,395); core-app.js 307,113 bytes (cap 307,113); template 168,396 bytes (cap 168,636); reference payload 691,721 bytes (cap 691,721).
+- Total load-order JS: 926,395 bytes (cap 926,395); core-app.js 307,113 bytes (cap 307,113); template 168,396 bytes (cap 168,396); reference payload 765,582 bytes (cap 765,582).
 
 ### Scripts (load order, bytes)
 
@@ -68,7 +68,7 @@
 - `src/features/scratch/scratch-architecture.css` — 6,231
 - `src/features/diagnostics/runtime-diagnostics.css` — 1,811
 - `src/features/diagnostics/exam-integration.css` — 5,704
-- `src/features/reference-find/reference-reader.css` — 10,385
+- `src/features/reference-find/reference-reader.css` — 10,539
 - `src/features/reference-find/reference-comfort.css` — 9,461
 - `src/features/reference-find/reference-comfort-light.css` — 18,006
 - `src/features/readability/readability.css` — 6,652
@@ -96,7 +96,7 @@
 
 ## CSS audit
 
-- Total CSS 226,725 bytes (cap 226,725, headroom 0); base.css 44,961 bytes + base-layers.css 42,688 bytes (caps 44,961 + 42,688, headroom 0); themes (comfort + paper-dusk + vintage) 86,952 bytes (cap 86,952, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 226,879 bytes (cap 226,879, headroom 0); base.css 44,961 bytes + base-layers.css 42,688 bytes (caps 44,961 + 42,688, headroom 0); themes (comfort + paper-dusk + vintage) 86,952 bytes (cap 86,952, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 31 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 7, `src/styles/base-layers.css` 3, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/parchment-system.css` 4, `src/styles/themes/parchment-palette.css` 2.
 - Theme mechanism (single warm Parchment look since 19 Dec 2026; Paper/Dusk modes and picker removed): html[data-theme="parchment"] pinned pre-paint and by reference-reader.js, stale saved values dropped; comfort.css uses `html[data-theme]` 161×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); parchment-system.css uses `data-theme` 310×; parchment-palette.css uses `data-theme` 126×.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.

@@ -21,6 +21,7 @@ During the exam, start with the Cockpit and jump by search tags; do not scroll t
 </details>
 <details id="ref-exam-format-structure-scoring-time">
 <summary>📐 Exam format — structure, scoring, time</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this before the exam and when deciding whether to rotate, continue, or bank points, to recall the 3 standalones plus AD set structure and 23h45m attack window.</p><p><b>Needs:</b> the current Exam Control Panel and OffSec Exam Guide, which override this section, especially for the scaled 400/500 scoring from 1 Dec 2026.</p><p><b>Expected output:</b> Look for 60 points across 3 standalones (10 access + 10 privesc each) and 40 across the AD set (10/10/20) in raw terms, with no bonus points.</p><p><b>If it fails:</b> If it fails to match the control panel, follow the panel and current guide, attempt every machine, and do not treat a raw-point total as a pass guarantee.</p></div>
 <p><strong>Moved here (29 Nov 2026, roast #239):</strong> exam-format and scoring content used to sit inside “READ THIS FIRST”. It now has its own section so the preface stays one screen. Scaled scoring from 1 Dec 2026: 400/500 passes — the combinations inside the block below are pre-Dec 2026 raw-point arithmetic only; attempt every machine and submit the report. The Exam Control Panel and the current OffSec Exam Guide always override this file.</p>
 <pre class="ref-code"><code class="language-text">EXAM STRUCTURE (OffSec guide checked 24 Sep 2026)
 
@@ -52,6 +53,7 @@ TIME:
 </details>
 <details id="ref-v19-target-handoff-access-truth-layer">
 <summary>↩ TARGET HANDOFF + ACCESS TRUTH LAYER</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this when parking or rotating off a target, and whenever a Windows/AD login result tempts you to claim more access than you have proved.</p><p><b>Expected output:</b> Look for all six handoff fields completed and the result placed on one ladder rung, from transport failure or authenticated only up to interactive shell or proved admin.</p><p><b>If it fails:</b> If it fails to prove the next rung, for example nxc shows [+] but no share, query, or session works, record authenticated only and fix transport, identity format, or authorization before claiming admin.</p></div>
 <p><strong>Why:</strong> target rotation fails when the return condition exists only in memory; Windows/AD decisions fail when authentication is mistaken for authorization, command execution, an interactive shell or admin.</p>
 <h3>Six-line resume / park packet</h3>
 <ol>
@@ -94,6 +96,7 @@ impacket-wmiexec "$DOMAIN/$AUTH_USER@$TARGET" "whoami /all"  # password prompt
 </details>
 <details id="ref-read-this-first-2026-oscp-exam-operating-system">
 <summary>★ READ THIS FIRST — 2026 OSCP+ EXAM OPERATING SYSTEM</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this at the start of the exam and again whenever you feel stuck, to choose the target with the strongest evidence instead of following a fixed AD-first or standalone-first plan.</p><p><b>If it fails:</b> If it fails to produce new evidence in 20-30 minutes, meaning no new port, credential, file, privilege, hypothesis, or validated vulnerability, rotate targets and take a short break.</p></div>
 <p><code>[WORKFLOW:LOOP]</code></p>
 <p>Exam structure, scoring and time now live in the dedicated <a href="#ref-exam-format-structure-scoring-time">Exam format</a> section above — this section keeps the operating rules.</p>
 
@@ -149,6 +152,7 @@ new application source/config/backup
 </details>
 <details id="ref-bank-points-90-second-closure-gate">
 <summary>💰 Bank the points — 90-second closure gate</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this immediately when you obtain local.txt, proof.txt, or an AD objective, before another exploit, shell exit, revert, or break.</p><p><b>Needs:</b> an interactive target shell, the flag read from its original absolute path, the target IP shown with ip addr, ifconfig, or ipconfig, and the exam control panel.</p><p><b>If it fails:</b> If it fails, for example the screenshot lacks the IP or the submitted value differs from the flag, stay in the shell, re-read the original path, and fix the submission before moving on.</p></div>
 <p><code>[DECISION:PROOF] [EXAM:EVIDENCE] [EXAM:FOCUS]</code></p>
 <p>Do this <strong>before another exploit, shell exit, revert or break</strong> whenever you obtain <code>local.txt</code> or <code>proof.txt</code>.</p>
 <ol>
@@ -177,6 +181,7 @@ new application source/config/backup
 </details>
 <details id="ref-mutation-rollback-gate">
 <summary>🧯 Before changing target state — mutation / rollback gate</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this before changing any target state, such as a file, service, task, ACL, or AD attribute, that you may need to undo.</p><p><b>Needs:</b> proved control and trigger, the original state captured with owner, mode or ACL, and hash or value, banked flags, a re-entry path, and a written rollback command.</p><p><b>Expected output:</b> Look for the smallest reversible change verified once, with the resulting identity and changed object recorded, then restoration and revalidation where practical.</p><p><b>If it fails:</b> If it fails or breaks access, run the written rollback to restore the original state, revalidate your foothold, and do not stack a second change on top of the first.</p></div>
 <p><code>[STATE:MUTATION] [REQ:SAFE_RECOVERY] [REQ:TRIGGER]</code></p>
 <ol>
 <li><strong>Prove control and trigger:</strong> exact principal, permission, privileged consumer and execution/read event.</li>
@@ -191,6 +196,7 @@ new application source/config/backup
 </details>
 <details id="ref-2026-exam-rules-read-before-using-any-tool">
 <summary>🚫 2026 EXAM RULES — READ BEFORE USING ANY TOOL</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this before running any tool whose action might be restricted, especially Metasploit modules, Meterpreter, Responder, SQLmap, mass scanners, or spoofing.</p><p><b>Needs:</b> the current official OffSec Exam Guide and FAQ checked for exam day, and a recorded choice of the one target for restricted Metasploit functionality.</p><p><b>If it fails:</b> If it fails the rules check, stop that action and use an allowed manual equivalent; remember a failed restricted Metasploit attempt still locks your one-machine choice.</p></div>
 <blockquote>
 <p><strong>This block overrides older habits in the rest of the notes.</strong>
 Checked against the OffSec OSCP+ Exam Guide and FAQ on 24 Sep 2026.</p>
@@ -316,6 +322,7 @@ sessions -i 1
 </details>
 <details id="ref-v5-trust-reliability-layer-read-the-labels">
 <summary>⚗ TRUST / RELIABILITY LAYER — READ THE LABELS</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this when choosing a technique or tool feature, to read its EXAM-COMPATIBLE, EXAM-RESTRICTED, or EXAM-PROHIBITED label and every [REQ:...] marker before running it.</p></div>
 <p><code>[TRUST] [V5:TRUST] [EXAM:2026-09-23]</code> <em>(the V5 tag is retained for old bookmarks/searches)</em></p>
 <blockquote>
 <p><strong>Last rule verification:</strong> 24 Sep 2026.<br/>
@@ -457,6 +464,7 @@ rusthound-ce -h 2&gt;/dev/null | head
 </details>
 <details id="ref-v5-false-positive-rabbit-hole-database">
 <summary>🕳️ FALSE-POSITIVE / RABBIT-HOLE DATABASE</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this when a finding looks like a shortcut, such as a vulnerable version, SUID binary, writable service path, or BloodHound path, before spending more than 10 minutes on it.</p></div>
 <p><code>[FALSE-POSITIVE] [V5:FALSE-POSITIVE] [STUCK:VALIDATE]</code> <em>(the V5 tag is retained for old bookmarks/searches)</em></p>
 <p><strong>Priority key — written out in the table, not just a symbol:</strong> <strong>! Do not pursue until validated</strong> — the finding looks promising but is a known false-positive trap, so validate every prerequisite first; <strong>△ Conditional</strong> — investigate only if the listed prerequisites check out; <strong>✓ Worth investigating</strong> — the finding is a real candidate once the listed checks pass.</p>
 <table class="ref-table">
@@ -632,6 +640,7 @@ rusthound-ce -h 2&gt;/dev/null | head
 </details>
 <details id="ref-table-of-contents">
 <summary>📋 TABLE OF CONTENTS</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this when you need to locate which numbered file holds a topic, from 00 Preface and 02 Enumeration through 09 Reporting and 12 Online resources.</p><p><b>Needs:</b> only the topic you are hunting; Most Missed Tricks, the Quick Reference Card, and the Exam Day Checklist live inside the listed files and are found by search tag.</p><p><b>Expected output:</b> Look for the file number and name for your topic, for example 04 for the Active Directory attack chain or 06 for Linux and Windows privilege escalation.</p><p><b>If it fails:</b> If it fails to point you to the right place, search the app for the technique name or tag instead of opening files one by one.</p></div>
 <pre class="ref-code"><code>00.  Preface — read this first (this file)
 01.  Exam Cockpit — Layer 1 (01-cockpit.html)
 02.  Enumeration — host discovery, Nmap, every service (02-enumeration.html)
