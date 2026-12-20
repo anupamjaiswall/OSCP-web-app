@@ -87,17 +87,27 @@
    const seen=new Set(),out=[];
    /* #855: sections are details[id] + h2[id] not inside a details[id] —
       h3/summary entries duplicated the same anchors under different titles. */
-   root.querySelectorAll('details[id],h2[id]').forEach(el=>{
+   root.querySelectorAll('details[id],h2[id]').forEach((el,dom)=>{
      if(el.tagName==='H2'&&el.closest('details[id]'))return;
      const anchor=el.id;if(!anchor||seen.has(anchor))return;seen.add(anchor);
+     if(window.OSCP_REF_ORDER?.NAV_EXCLUDE?.has(anchor))return;
      const title=el.tagName==='DETAILS'?(el.querySelector('summary')?.textContent||anchor):(el.textContent||anchor);
-     out.push({anchor,title:cleanTitle(title),el});
+     const display=window.OSCP_REF_ORDER?.cleanTitle?window.OSCP_REF_ORDER.cleanTitle(title):cleanTitle(title);
+     out.push({anchor,title:cleanTitle(display||title),el,dom,
+       phase:window.OSCP_REF_ORDER?.phaseOf?window.OSCP_REF_ORDER.phaseOf(anchor):0});
    });
+   /* 20 Dec 2026 arrangement audit: prev/next and the section selector
+      follow the same canonical phase order as the left index (they used
+      raw DOM order and disagreed with the index). Within a phase, DOM
+      order is kept. */
+   out.sort((a,b)=>(a.phase-b.phase)||(a.dom-b.dom));
    return out;
  }
  function renderRefBreadcrumb(){
    const root=$id('refBreadcrumb'),current=$id('refBreadcrumbCurrent');if(!root||!current)return;
-   const entry=refEntries[refIndex];root.hidden=!entry;current.textContent=entry?.title||'Reference';
+   const entry=refEntries[refIndex];root.hidden=!entry;
+   const phaseName=entry&&window.OSCP_REF_ORDER?.PHASES?window.OSCP_REF_ORDER.PHASES[entry.phase]:'';
+   current.textContent=entry?((phaseName?phaseName.split(' — ')[0]+' › ':'')+entry.title):'Reference';
  }
  function updatePinButton(){
    const b=$id('refPinCurrent');if(!b||!refEntries.length)return;
@@ -108,7 +118,7 @@
  function renderRefSelect(){
    const sel=$id('refSectionSelect');if(!sel)return;
    sel.replaceChildren();
-   refEntries.forEach((x,i)=>{const o=document.createElement('option');o.value=x.anchor;o.textContent=(i+1)+' · '+x.title;sel.appendChild(o)});
+   refEntries.forEach(x=>{const o=document.createElement('option');o.value=x.anchor;o.textContent=x.title;sel.appendChild(o)});
    if(refEntries[refIndex])sel.value=refEntries[refIndex].anchor;
    const pos=$id('refPosition');if(pos)pos.textContent=refEntries.length?(refIndex+1)+' / '+refEntries.length:'0 / 0';
    /* #853: Prev/Next disable at the ends instead of clamping silently. */
@@ -134,11 +144,14 @@
    /* #854: the cutoff uses the navigator's own height, not a hardcoded 62. */
    const navH=$id('refNavigator')?.getBoundingClientRect().height||62;
    const cutoff=(document.querySelector('.top')?.getBoundingClientRect().bottom||62)+navH;
-   let best=0;
+   /* Entries are in canonical phase order, not DOM order, so pick the
+      section whose top is closest above the cutoff instead of breaking
+      at the first section below it. */
+   let best=refIndex,bestTop=-Infinity;
    for(let i=0;i<refEntries.length;i++){
      if(refEntries[i].el?.classList?.contains('refSoloHidden'))continue; /* #923 */
      const top=refEntries[i].el.getBoundingClientRect().top;
-     if(top<=cutoff)best=i;else break;
+     if(top<=cutoff&&top>bestTop){bestTop=top;best=i}
    }
    if(best!==refIndex){refIndex=best;renderRefSelect();}
  }

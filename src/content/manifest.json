@@ -99,8 +99,8 @@
       "sha256": "bfef0fceea621cdec51cf4fb4e64138796e61f24451701f022799bcc45454f0e"
     },
     "40-escalate/05-post-exploitation.html": {
-      "bytes": 15757,
-      "sha256": "9a508b1079975b8cf1922885ac3e3cf158938a1e4a7abff4a7529637e89261ad"
+      "bytes": 15809,
+      "sha256": "905f73397e57816e5d571b64e8e56d6984c4e9019964b5ef557ee6b1ff43e786"
     },
     "40-escalate/06-privilege-escalation.html": {
       "bytes": 188705,
