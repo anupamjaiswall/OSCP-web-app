@@ -1,4 +1,4 @@
-<h2 id="ref-18-reporting-documentation">17. REPORTING &amp; DOCUMENTATION</h2>
+<h2 id="ref-18-reporting-documentation">17. Reporting &amp; Documentation</h2>
 <blockquote>
 <p><strong>Official proof rule:</strong> each <code>local.txt</code> / <code>proof.txt</code> must be shown from its <strong>original location</strong> in an <strong>interactive shell</strong> using <code>cat</code> or <code>type</code>, and the same screenshot must show the target's IP address using <code>ip addr</code>, <code>ifconfig</code> or <code>ipconfig</code>. A web-based shell is not valid for proof-file submission.</p>
 </blockquote>
@@ -6,7 +6,7 @@
 <p><strong>Control-panel rule:</strong> submit every obtained <code>local.txt</code> / <code>proof.txt</code> value in the exam control panel <strong>before the attack window ends</strong>.</p>
 </blockquote>
 <details id="ref-18-1-screenshot-requirements-never-fail-on-this">
-<summary>📸 17.1 Screenshot Requirements --- Never Fail on This</summary>
+<summary>17.1 Screenshot Requirements — Never Fail on This</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this at every flag capture, before you move on.</p><p><b>Needs:</b> interactive shell, flag path, and target IP visible in one shot.</p><p><b>Expected output:</b> Look for flag contents, hostname or IP, and identity readable in the screenshot.</p><p><b>If it fails:</b> If it fails any element, retake it immediately while access is still live.</p></div>
 <p><code>[REPORT:PROOF] [EVIDENCE:PACKET]</code></p>
 <pre class="ref-code"><code class="language-bash"># ── LINUX PROOF SCREENSHOT ──
@@ -43,7 +43,7 @@ echo === PROOF === &amp;&amp; dir &lt;exact path from control panel / where you 
 </code></pre>
 </details>
 <details id="ref-18-2-proof-file-locations">
-<summary>📄 17.2 Proof File Locations</summary>
+<summary>17.2 Proof File Locations</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have a shell and need local.txt or proof.txt locations.</p><p><b>Needs:</b> privilege level known, since proof.txt needs admin or root.</p><p><b>If it fails:</b> If it fails, check the other standard locations and whether you are truly elevated.</p></div>
 <p><code>[REPORT:PROOF]</code></p>
 <pre class="ref-code"><code># Confirm the path FIRST: ls -l /root/proof.txt /home/*/proof.txt 2>/dev/null; dir C:\Users\*\Desktop\proof.txt — then use the exact path from where you found it (a non-root / non-Administrator shell lands elsewhere).
@@ -75,7 +75,7 @@ STAND-ALONE MACHINE POINTS:
 </code></pre>
 </details>
 <details id="ref-18-3-note-taking-template-use-per-machine">
-<summary>📝 17.3 Fast Live Notes Per Target</summary>
+<summary>17.3 Fast Live Notes Per Target</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this from the first scan on each machine.</p><p><b>If it fails:</b> If it fails to reconstruct your steps later, add commands and timestamps as you go.</p></div>
 <p><code>[EVIDENCE:PACKET] [OUTPUT:TRIAGE]</code></p>
 <pre class="ref-code"><code class="language-text">TARGET: IP / hostname / role
@@ -100,7 +100,7 @@ NEXT DECISIVE TEST:
 </details>
 
 <details id="ref-18-4-oscp-report-structure">
-<summary>📊 17.4 Report Structure — Reproducible, Ordered, Unambiguous</summary>
+<summary>17.4 Report Structure — Reproducible, Ordered, Unambiguous</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when writing the report after the attack window.</p><p><b>Needs:</b> per-machine notes, screenshots, and submitted flag values.</p><p><b>If it fails:</b> If it fails review, check order, IPs, and reproducibility of every step.</p></div>
 <p><code>[REPORT:PROOF] [EVIDENCE:PACKET]</code></p>
 <ol>
@@ -125,7 +125,7 @@ NEXT DECISIVE TEST:
 </details>
 
 <details id="ref-18-5-time-management-2026-rotation-strategy">
-<summary>⏱️ 17.5 Time Management — Evidence-Driven Rotation</summary>
+<summary>17.5 Time Management — Evidence-Driven Rotation</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this to plan rotation across machines during the exam window.</p><p><b>Needs:</b> current points, blockers per machine, and time remaining.</p><p><b>If it fails:</b> If it fails, park by the 20/90 rule and rotate; sunk cost is not evidence.</p></div>
 <p><code>[TIME:ROTATE]</code></p>
 <p>No universal "AD first" or "standalone first" strategy: work the strongest evidence.</p>
@@ -166,10 +166,10 @@ new AD edge / working primitive / validated exploit condition
 </details>
 
 <hr/>
-<h2 id="ref-19-quick-reference">18. QUICK REFERENCE</h2>
+<h2 id="ref-19-quick-reference">18. Quick Reference</h2>
 <blockquote><p>Recall aid only. Cockpit + Service Router remain the primary exam navigation.</p></blockquote>
 <details id="ref-19-1-ports-services-reference">
-<summary>🔌 18.1 Ports &amp; Services — Recognition Reference</summary>
+<summary>18.1 Ports &amp; Services — Recognition Reference</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a scan shows a port you do not immediately recognise.</p><p><b>Needs:</b> exact port, protocol, and banner from version detection.</p><p><b>Expected output:</b> Look for the service name, likely enumeration, and the section to open next.</p><p><b>If it fails:</b> If it fails, fingerprint the service manually; ports lie, banners less often.</p></div>
 <pre class="ref-code"><code class="language-text">21 FTP          22 SSH          25 SMTP          53 DNS
 80/443 HTTP/S   88 Kerberos     111 RPCbind      135 MSRPC
@@ -181,7 +181,7 @@ new AD edge / working primitive / validated exploit condition
 </code></pre>
 </details>
 <details id="ref-19-2-impacket-complete-toolkit">
-<summary>🛠️ 18.2 Impacket — Exam-Time Command Families</summary>
+<summary>18.2 Impacket — Exam-Time Command Families</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you need an Impacket tool and must pick the right one fast.</p><p><b>Needs:</b> credential type, target service, and domain context.</p><p><b>Expected output:</b> Look for the tool family matching the job: exec, dump, relay, or ticket.</p><p><b>If it fails:</b> If it fails, check syntax against the installed version; Impacket flags drift.</p></div>
 <p>Installed <code>-h</code> wins if syntax differs. Authentication does not imply authorization/admin execution.</p>
 <pre class="ref-code"><code class="language-bash"># EXECUTION — after rights are proven
@@ -215,7 +215,7 @@ impacket-wmiexec -k -no-pass "$DOMAIN/$AUTH_USER@$TARGET"
 </code></pre>
 </details>
 <details id="ref-19-3-nxc-full-reference">
-<summary>⚡ 18.3 nxc Full Reference</summary>
+<summary>18.3 nxc Full Reference</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when validating credentials or enumerating SMB, WinRM, LDAP, or MSSQL with nxc.</p><p><b>Needs:</b> target list, credential material, and lockout awareness.</p><p><b>If it fails:</b> If it fails, distinguish auth failure from signing, channel binding, or protocol disabled.</p></div>
 <pre class="ref-code"><code class="language-bash"># ── SMB ──
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS"
@@ -265,7 +265,7 @@ nxc rdp "$TARGET" -u "$AUTH_USER" -p "$AUTH_PASS"   # evidence-derived account, 
 </code></pre>
 </details>
 <details id="ref-19-4-essential-resources">
-<summary>🔗 18.4 Essential Resources</summary>
+<summary>18.4 Essential Resources</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when offline notes end and an allowed online reference is needed.</p><p><b>Needs:</b> the exact question you are answering, to avoid rabbit holes.</p><p><b>Expected output:</b> Look for the one page that answers it, then return to the target.</p><p><b>If it fails:</b> If it fails, park the question and rotate; browsing is not enumeration.</p></div>
 <p><strong>Online resources are permitted per the FAQ (see 12 §20); AI/LLM chatbots are not — do not open <em>those</em> during the exam/reporting window.</strong> Single source of truth for links, with last-checked dates: <button type="button" onclick="openRef('ref-22-online-resources')">12-online-resources.html →</button>. This list is the short exam-day copy (16 of its links are not in that file, so it is kept, not deleted).</p>
 <pre class="ref-code"><code>PRIVILEGE ESCALATION:
@@ -311,7 +311,7 @@ OSCP EXAM GUIDE:
 </code></pre>
 </details>
 <details id="ref-19-5-one-liner-command-bank">
-<summary>⚡ 18.5 One-Liner Command Bank</summary>
+<summary>18.5 One-Liner Command Bank</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you need a quick command pattern without opening a full section.</p><p><b>Needs:</b> variables for target, user, and ports set correctly.</p><p><b>If it fails:</b> If it fails, open the full section; one-liners assume context you may not have.</p></div>
 <pre class="ref-code"><code class="language-bash">#Git clone and push using ssh : 
 # Git: use your own host/repo — no lab host is an exam step (private-lab lines removed).
@@ -373,7 +373,7 @@ systeminfo
 tasklist
 schtasks /query /fo csv
 reg query HKCU\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated 2&gt;nul
-reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated 2&gt;nul   # one-shot triage, not a baseline — the baseline in 05 §1 already covers this
+reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated 2&gt;nul   # one-shot triage, not a baseline — the canonical check is 13.5
 
 # Quick cred hunt:
 findstr /si "password" *.txt *.xml *.ini *.config 2&gt;nul
@@ -396,7 +396,7 @@ impacket-secretsdump -just-dc-user "$DCSYNC_USER" -dc-ip "$DC_IP" -outputfile "d
 </details>
 <hr/>
 <details id="ref-19-x-stuck-20-30-minutes-reset-procedure">
-<summary>★ 18.6 STUCK \&gt; 20--30 MINUTES --- RESET PROCEDURE</summary>
+<summary>18.6 Stuck over 20–30 minutes — reset procedure</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when 20 minutes pass with no new evidence on a machine.</p><p><b>Expected output:</b> Look for a written blocker, a parked lead with return condition, and a rotation decision.</p><p><b>If it fails:</b> If it fails to unstick you, take the break and switch machines; fresh eyes beat force.</p></div>
 <p><code>[STUCK:RESET]</code></p>
 <pre class="ref-code"><code class="language-text">STOP EXPLOITING
@@ -428,9 +428,9 @@ NEW HYPOTHESIS
 <p>If you have been repeating the same exploit path for 30 minutes, stop
 and enumerate a different layer.</p>
 </details>
-<h2 id="ref-20-exam-day-checklist">19. EXAM DAY CHECKLIST</h2>
+<h2 id="ref-20-exam-day-checklist">19. Exam DAY Checklist</h2>
 <details id="ref-20-1-before-the-exam-starts">
-<summary>🌅 19.1 Before the Exam Starts</summary>
+<summary>19.1 Before the Exam Starts</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this in the hour before the exam window opens.</p><p><b>Needs:</b> ID, webcam, VPN pack readiness, backup internet, food and water.</p><p><b>Expected output:</b> Look for check-in passed and the first scan ready to launch at start time.</p><p><b>If it fails:</b> If it fails, use the one-hour grace period and proctor chat immediately.</p></div>
 <pre class="ref-code"><code>NIGHT BEFORE:
 [ ] Sleep 7-8 hours minimum — this is non-negotiable
@@ -460,7 +460,7 @@ and enumerate a different layer.</p>
 </code></pre>
 </details>
 <details id="ref-20-2-first-30-minutes-the-blitz">
-<summary>🚀 19.2 First 30 Minutes --- The Blitz</summary>
+<summary>19.2 First 30 Minutes — The Blitz</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this in the first 30 minutes to scan everything before deep dives.</p><p><b>Needs:</b> target list from the control panel and scan commands ready.</p><p><b>If it fails:</b> If it fails, prioritise AD and the most promising standalone by evidence.</p></div>
 <pre class="ref-code"><code class="language-bash"># ── AT THE EXACT START ──
 # Download/extract the OffSec exam-connection pack and connect with the provided OpenVPN config.
@@ -504,7 +504,7 @@ wait
 </code></pre>
 </details>
 <details id="ref-20-3-machine-priority-decision-tree">
-<summary>🎯 19.3 Machine Priority &amp; Decision Tree — by evidence, not raw points (raw-point priority only — scaled scoring: attempt every machine, submit even if raw looks low)</summary>
+<summary>19.3 Machine Priority &amp; Decision Tree — by evidence, not raw points (raw-point priority only — scaled scoring: attempt every machine, submit even if raw looks low)</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when choosing which machine to attack next.</p><p><b>Expected output:</b> Look for priority by evidence and points, with every machine attempted under scaled scoring.</p><p><b>If it fails:</b> If it fails, default to AD progress plus the standalone with the strongest lead.</p></div>
 <pre class="ref-code"><code>Point units: src/data/point-units.json — AD set 40 = local 10 + proof 10 + DC 20; standalone 10 + 10. Raw totals are planning only (scaled scoring from 1 Dec 2026: 400/500 passes).
 
@@ -539,7 +539,7 @@ STEP 4: IF YOU GET STUCK
 </code></pre>
 </details>
 <details id="ref-20-4-common-exam-mistakes-avoid-all-of-these">
-<summary>🚨 19.4 Common Exam Mistakes --- Avoid All of These</summary>
+<summary>19.4 Common Exam Mistakes — Avoid All of These</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this as a pre-flight and mid-exam sanity check.</p><p><b>Needs:</b> five honest minutes against your current state.</p><p><b>If it fails:</b> If it fails to catch your mistake, re-read the rules lock on Start.</p></div>
 <pre class="ref-code"><code>TECHNICAL MISTAKES:
   ✗ Running several noisy enumerators against one host before its port map is trustworthy
@@ -593,7 +593,7 @@ BOF reference only — not exam-critical: the standalone BOF machine was removed
 </code></pre>
 </details>
 <details id="ref-20-5-pre-submission-checklist">
-<summary>✅ 19.5 Pre-Submission Checklist</summary>
+<summary>19.5 Pre-Submission Checklist</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this before ending the exam and again before submitting the report.</p><p><b>Needs:</b> flags submitted, screenshots, report order, and file format verified.</p><p><b>If it fails:</b> If it fails any item, fix it while access or report time remains.</p></div>
 <p>Tick these in the Submission Gate — this list is the reading copy. <button class="btn" type="button" onclick="switchView('submissionView')">Open Submission Gate →</button></p>
 <pre class="ref-code"><code>BEFORE ENDING EXAM:
@@ -634,7 +634,7 @@ REPORT SUBMISSION:
 </details>
 <hr/>
 <details id="ref-2026-additions-easy-to-miss-modern-vectors">
-<summary>🔥 2026 ADDITIONS --- EASY-TO-MISS MODERN VECTORS</summary>
+<summary>2026 Additions — Easy-to-miss Modern Vectors</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when standard vectors stall and modern misconfigurations may apply.</p><p><b>Expected output:</b> Look for the one vector matching your exact stack evidence, not the whole list.</p><p><b>If it fails:</b> If it fails, return to enumeration; modern vectors still need preconditions.</p></div>
 <pre class="ref-code"><code class="language-text">[ ] Exact distro package revision, not just upstream version
 [ ] systemd timers, not only cron
@@ -686,9 +686,9 @@ COMPARE WITH EXISTING CREDENTIALS
 CHECK TRUST / AD RELATIONSHIPS
 </code></pre>
 </details>
-<h2 id="ref-bonus-most-missed-tricks">🔥 MOST MISSED TRICKS</h2>
+<h2 id="ref-bonus-most-missed-tricks">Most Missed Tricks</h2>
 <details id="ref-tricks-most-people-forget">
-<summary>💎 Tricks Most People Forget</summary>
+<summary>Tricks Most People Forget</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a machine feels one step from access and basics may be missed.</p><p><b>Expected output:</b> Look for the forgotten check that matches your current evidence.</p><p><b>If it fails:</b> If it fails, rotate machines; tricks are reminders, not a methodology.</p></div>
 <pre class="ref-code"><code class="language-bash"># ── ALWAYS CHECK THESE (commonly missed) ──
 
@@ -816,7 +816,7 @@ X-Remote-Addr: 127.0.0.1
 </code></pre>
 </details>
 <details id="ref-final-oscp-wisdom">
-<summary>🎓 Final OSCP Wisdom</summary>
+<summary>Final OSCP Wisdom</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when morale or judgement slips mid-exam.</p><p><b>If it fails:</b> If it fails, take the break, eat, and re-read your ledger before touching a target.</p></div>
 <pre class="ref-code"><code>MINDSET SHIFTS THAT MAKE PEOPLE PASS:
 
@@ -858,7 +858,7 @@ GOOD LUCK. YOU'VE GOT THIS.
 </code></pre>
 </details>
 <hr/>
-<h2 id="ref-2026-maintenance-primary-references">📚 2026 MAINTENANCE &amp; PRIMARY REFERENCES</h2>
+<h2 id="ref-2026-maintenance-primary-references">2026 Maintenance &amp; Primary References</h2>
 <h3 id="ref-current-oscp-exam-rules">Current OSCP+ Exam Rules</h3>
 <ul>
 <li>OSCP+ Exam Guide: <a data-pre-exam-only href="https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide" target="_blank" rel="noopener noreferrer" title="OffSec guide — check live before submitting">https://help.offsec.com/hc/en-us/articles/360040165632-OSCP-Exam-Guide ↗</a></li>

@@ -48,7 +48,7 @@ LOW
       → park
 </code></pre>
 <hr/>
-<h2 id="ref-c0-5-v5-reliability-filter">C0.5 RELIABILITY FILTER</h2>
+<h2 id="ref-c0-5-v5-reliability-filter">C0.5 Reliability Filter</h2>
 <pre class="ref-code"><code class="language-text">BEFORE RUNNING A TECHNIQUE:
   1. prerequisite proven?
   2. exact build/config known?
@@ -69,7 +69,7 @@ NO on 1/2/3/5 → enumerate/validate first
 </code></pre>
 <p>Search <code>[FALSE-POSITIVE]</code> before spending &gt;10 minutes on a weak hypothesis.</p>
 <hr/>
-<h2 id="ref-c1-port-first-action-index">C1. PORT → FIRST ACTION INDEX</h2>
+<h2 id="ref-c1-port-first-action-index">C1. Port → First Action Index</h2>
 <table class="ref-table">
 <thead>
 <tr>
@@ -206,7 +206,7 @@ STOP treating each service as unrelated
 [AD:FLOW]
 </code></pre>
 <hr/>
-<h2 id="ref-c2-web-5-minute-triage">C2. WEB — 5-MINUTE TRIAGE</h2>
+<h2 id="ref-c2-web-5-minute-triage">C2. WEB — 5-minute Triage</h2>
 <p>Search: <code>[WEB:ENUM]</code></p>
 <pre class="ref-code"><code class="language-text">1. Correct hostname? — curl -s -o /dev/null -w "%{http_code}" http://$IP/ -H "Host: $DOMAIN" vs without the Host header; if they differ, you have a vhost
 2. View source.
@@ -292,7 +292,7 @@ reverse proxy/backend difference?
 </code></pre>
 <p>Do not spend 30 minutes blindly changing headers with no new signal.</p>
 <hr/>
-<h2 id="ref-c3-i-have-a-credential-what-now">C3. I HAVE A CREDENTIAL — WHAT NOW?</h2>
+<h2 id="ref-c3-i-have-a-credential-what-now">C3. I Have A Credential — What NOW?</h2>
 <p>Search: <code>[CREDS:FANOUT]</code></p>
 <pre class="ref-code"><code class="language-text">PASSWORD
   ↓
@@ -344,7 +344,7 @@ VALID ON:
 ACCESS GAINED:
 </code></pre>
 <hr/>
-<h2 id="ref-c4-post-shell-single-source">C4. I HAVE A SHELL — WHAT NOW?</h2>
+<h2 id="ref-c4-post-shell-single-source">C4. I Have A Shell — What NOW?</h2>
 <p>Use the unified <a href="#ref-post-shell-enumeration">Post-Shell Enumeration — Linux &amp; Windows</a> guide. It contains the detailed commands, checks and branch order for both operating systems.</p>
 <ul>
 <li><a href="#ref-12-11-linux-privesc-situational-awareness-always-start-here">Linux: unified desk step 1 — situational awareness / baseline → enumerate → validate → privilege escalation</a></li>
@@ -352,7 +352,7 @@ ACCESS GAINED:
 </ul>
 <p>For target-specific step tracking, open the unified <strong>PrivEsc — One Place</strong> desk (06-privilege-escalation.html, §12 — the 12-step index; Linux steps 12.x, Windows steps 13.x). The old separate Linux / Windows desks were removed on 6 Dec 2026; the unified desk is the only privesc desk. After gaining a new user, token or privilege level, repeat the relevant post-shell checks.</p>
 <hr/>
-<h2 id="ref-c5-i-have-a-windows-shell-what-now">C5. I HAVE A WINDOWS SHELL — WHAT NOW?</h2>
+<h2 id="ref-c5-i-have-a-windows-shell-what-now">C5. I Have A Windows Shell — What NOW?</h2>
 <p>Search: <code>[WIN:SHELL]</code></p>
 <p>A Windows shell is not a privilege escalation — it is the start of the Windows post-shell workflow. Follow <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.1 — Windows post-shell workflow</a> in the unified PrivEsc desk (06-privilege-escalation.html, §13.1):</p>
 <pre class="ref-code"><code class="language-text">WINDOWS SHELL
@@ -369,7 +369,7 @@ ACCESS GAINED:
 </code></pre>
 <p>If the shell is a low-privilege CMD session, do not start running exploits. Run the Windows 13.1 baseline first — most Windows privesc paths are found in enumeration, not in exploit selection.</p>
 <hr/>
-<h2 id="ref-c6-i-have-domain-credentials-what-now">C6. I HAVE DOMAIN CREDENTIALS — WHAT NOW?</h2>
+<h2 id="ref-c6-i-have-domain-credentials-what-now">C6. I Have Domain Credentials — What NOW?</h2>
 <p>Search: <code>[AD:FLOW]</code></p>
 <pre class="ref-code"><code class="language-text">DOMAIN CREDS
    ↓
@@ -424,7 +424,7 @@ new machine / new subnet
   → [PIVOT:FLOW]
 </code></pre>
 <hr/>
-<h2 id="ref-c7-seimpersonate-30-second-branch">C7. SEIMPERSONATE — 30-SECOND BRANCH</h2>
+<h2 id="ref-c7-seimpersonate-30-second-branch">C7. Seimpersonate — 30-second Branch</h2>
 <p>Search: <code>[WIN:SEIMPERSONATE]</code></p>
 <pre class="ref-code"><code class="language-text">SeImpersonate / SeAssignPrimaryToken
              ↓
@@ -448,7 +448,7 @@ sc query RpcSs   # required RPC/service primitive available?</code></pre>
 </code></pre>
 <p>The exact OS/context/prerequisites still matter.</p>
 <hr/>
-<h2 id="ref-c8-pivot-fast-choice">C8. PIVOT — FAST CHOICE</h2>
+<h2 id="ref-c8-pivot-fast-choice">C8. Pivot — Fast Choice</h2>
 <p>Search: <code>[PIVOT:FLOW]</code></p>
 <pre class="ref-code"><code class="language-text">I need a subnet routed like local traffic
     → [PIVOT:LIGOLO]
@@ -472,7 +472,7 @@ single quick TCP relay
 6. Tool using expected proxy/interface/path?
 </code></pre>
 <hr/>
-<h2 id="ref-c9-shell-stabilization">C9. SHELL STABILIZATION</h2>
+<h2 id="ref-c9-shell-stabilization">C9. Shell Stabilization</h2>
 <p>Search: <code>[SHELL:STABLE]</code></p>
 <p>Raw listener works but the session is unstable? <button class="btn" type="button" onclick="openRef('ref-c9-shell-stabilization')">Penelope (OSCP-safe) →</button></p>
 <h3 id="ref-linux">Linux</h3>
@@ -507,7 +507,7 @@ WinRM creds?
 prefer stable Evil-WinRM session
 </code></pre>
 <hr/>
-<h2 id="ref-c10-common-error-decoder">C10. COMMON ERROR DECODER</h2>
+<h2 id="ref-c10-common-error-decoder">C10. Common Error Decoder</h2>
 <h3 id="kerberos-heading">Kerberos</h3>
 <p>Search: <code>[ERROR:KRB_SKEW]</code></p>
 <pre class="ref-code"><code class="language-text">KRB_AP_ERR_SKEW
@@ -558,7 +558,7 @@ weird terminal
   → stabilize before changing exploit
 </code></pre>
 <hr/>
-<h2 id="ref-c11-exploit-go-no-go">C11. EXPLOIT GO / NO-GO</h2>
+<h2 id="ref-c11-exploit-go-no-go">C11. Exploit GO / No-go</h2>
 <p>Search: <code>[EXPLOIT:GATE]</code></p>
 <pre class="ref-code"><code class="language-text">exact product/version?
       ↓
@@ -583,7 +583,7 @@ RUN
 </code></pre>
 <p>Especially for kernel/driver exploits.</p>
 <hr/>
-<h2 id="ref-c12-evidence-before-moving-on">C12. EVIDENCE — BEFORE MOVING ON</h2>
+<h2 id="ref-c12-evidence-before-moving-on">C12. Evidence — Before Moving ON</h2>
 <p>Search: <code>[EVIDENCE:PACKET]</code></p>
 <pre class="ref-code"><code class="language-text">[ ] IP/hostname recorded
 [ ] exact vulnerability/misconfiguration recorded
@@ -614,7 +614,7 @@ RUN
 # FLAG screenshots: do NOT use the -01…-07 scheme above — single rule, 09 §17.1: TARGET_local_YYYYMMDD-HHMMZ.png (one file per flag, never overwrite)
 </code></pre>
 <hr/>
-<h2 id="ref-c13-stuck-reset-3-minutes-max">C13. STUCK RESET — 3-MINUTE EXERCISE, 20-MINUTE PARK RULE</h2>
+<h2 id="ref-c13-stuck-reset-3-minutes-max">C13. Stuck Reset — 3-minute Exercise, 20-minute Park Rule</h2>
 <p>Search: <code>[STUCK:RESET]</code></p>
 <pre class="ref-code"><code class="language-text">WHAT DO I KNOW?
   ports
@@ -649,7 +649,7 @@ WRITE ONLY NEXT 3 ACTIONS.
 </code></pre>
 <p>If none of the next three actions can produce <strong>new evidence</strong>, rotate targets/surfaces.</p>
 <hr/>
-<h2 id="ref-c13-5-output-triage-before-switching-tools">C13.5 OUTPUT TRIAGE — BEFORE SWITCHING TOOLS</h2>
+<h2 id="ref-c13-5-output-triage-before-switching-tools">C13.5 Output Triage — Before Switching Tools</h2>
 <p>Search: <code>[OUTPUT:TRIAGE]</code></p>
 <p><strong>2026 passer pattern:</strong> missed information in tool output can cost more time than missing another tool. Classify the failure before changing syntax, frameworks or attack paths.</p>
 <pre class="ref-code"><code class="language-text">TIMEOUT / NO ROUTE
@@ -695,7 +695,7 @@ AUTH SUCCESS WITHOUT ADMIN SIGNAL
 5. New evidence? continue. Same result? record it and rotate.
 </code></pre>
 <hr/>
-<h2 id="ref-c14-output-recognition-cheat-table">C14. OUTPUT RECOGNITION CHEAT TABLE</h2>
+<h2 id="ref-c14-output-recognition-cheat-table">C14. Output Recognition Cheat Table</h2>
 <table class="ref-table">
 <thead>
 <tr>
@@ -793,7 +793,7 @@ AUTH SUCCESS WITHOUT ADMIN SIGNAL
 </tbody>
 </table>
 <hr/>
-<h2 id="ref-c15-search-tag-index">C15. SEARCH TAG INDEX</h2>
+<h2 id="ref-c15-search-tag-index">C15. Search TAG Index</h2>
 <h3 id="ref-services">Services</h3>
 <pre class="ref-code"><code class="language-text">[PORT:21]      FTP
 [PORT:22]      SSH
@@ -897,7 +897,7 @@ AUTH SUCCESS WITHOUT ADMIN SIGNAL
 [TIME:ROTATE]
 </code></pre>
 <hr/>
-<h2 id="ref-c16-reference-driven-next-action-loop">C16. REFERENCE-DRIVEN NEXT-ACTION LOOP</h2>
+<h2 id="ref-c16-reference-driven-next-action-loop">C16. Reference-driven Next-action Loop</h2>
 <p><code>[WORKFLOW:LOOP] [OUTPUT:TRIAGE] [AD:FLOW] [EXAM:FOCUS]</code></p>
 <p>Use external cheatsheets and mindmaps as <strong>branch finders</strong>, not as scripts to run blindly. The goal is to turn each observation into one testable hypothesis, preserve evidence and avoid spending exam time on branches whose prerequisites are missing.</p>
 <pre class="ref-code"><code class="language-text">OBSERVATION → HYPOTHESIS → PREREQUISITES → SMALLEST VALIDATION
