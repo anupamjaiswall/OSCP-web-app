@@ -213,10 +213,11 @@ html[data-theme="parchment"] #backTopBtn{border-radius:2px;background:#f8efd4;bo
 html[data-theme="parchment"] .progress{border-radius:2px;background:#f3e8c8;border-color:#c2b183}
 html[data-theme="parchment"] .bar{background:#6e6c02}
 /* Full Reference: sheet + tan H2 bars, serif headings. */
-html[data-theme="parchment"] body #referenceView .refReaderToolbar{background:#fcf8ea;border:1px solid var(--line);border-radius:2px;padding:12px;margin-bottom:10px}
+html[data-theme="parchment"] body #referenceView .refReaderToolbar{background:#fcf8ea;border:1px solid var(--line);border-radius:2px;padding:8px 12px;margin-bottom:6px}
 html[data-theme="parchment"] body #referenceView .refReaderTocWrap{background:#fcf8ea;border:1px solid var(--line);border-radius:2px;padding:12px}
 html[data-theme="parchment"] body #referenceView .refReaderGroup>summary{font-family:var(--serif);font-variant:small-caps;font-size:14px;color:var(--head)}
-html[data-theme="parchment"] body #referenceView .refReaderLink{border-radius:2px;color:#c60000;font-weight:700}
+html[data-theme="parchment"] body #referenceView .refReaderLink{border-radius:2px;color:var(--muted);font-weight:500;padding-top:5px;padding-bottom:5px}
+html[data-theme="parchment"] body #referenceView .refReaderHeadingLink{color:var(--text);font-weight:700}
 html[data-theme="parchment"] #referenceView .refReaderLink:hover{background:var(--bar);color:#900c00;text-decoration:underline}
 html[data-theme="parchment"] body #referenceView .refReaderLink.active{background:var(--bar);color:var(--text-strong);box-shadow:inset 3px 0 0 #900c00}
 html[data-theme="parchment"] body #referenceView .reference#referenceRoot{background:#fcf8ea;border:1px solid var(--line);border-radius:2px}
