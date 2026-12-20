@@ -494,9 +494,9 @@ searchsploit openssh 7.2
 <p><span class="v16-ref-tier v16-ref-last">! LAST RESORT</span> <strong>ACCESS: REMOTE unauthenticated · RESULT: potential root RCE · RELIABILITY: race/complex</strong>. Disclosed 1 Jul 2024 · CVSS 8.1. Qualys identified vulnerable upstream OpenSSH ranges including 8.5p1 up to but not including 9.8p1 on glibc-based Linux, subject to distro fixes/backports. Treat this as a triage candidate, not a first-line OSCP exploit.</p>
 <p><b>REMOTE, not Linux LPE — do not burn privesc time on it.</b> This belongs to enumeration/foothold (remote OpenSSH RCE, race in glibc), not to the Linux privilege-escalation sequence. The <code>nmap</code> check below runs from Kali, not from the target.</p>
 <pre class="ref-code"><code class="language-bash">ssh -V  # Kali: prints YOUR client version — never use as target-server evidence; use nmap -sV -p22 / banner grab for the server
-# $TARGET = the SSH host under test (target IP from the enumeration notes):
-export TARGET='<target-ip>'
-nmap -sV -p22 "$TARGET"
+# $TARGET_HOST = the SSH host under test (target IP from the enumeration notes):
+export TARGET_HOST='<target-ip>'
+nmap -sV -p22 "$TARGET_HOST"
 # Then verify the exact distro package revision / vendor patch status.
 # Do NOT burn exam time on a race exploit while simpler evidence-backed paths remain.</code></pre>
 <p>Primary: <a data-pre-exam-only href="https://www.qualys.com/regresshion-cve-2024-6387" target="_blank" rel="noopener noreferrer">https://www.qualys.com/regresshion-cve-2024-6387 ↗</a></p>

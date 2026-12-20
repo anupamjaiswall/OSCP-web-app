@@ -35,7 +35,17 @@ function buildSearchItems(){
   ['methodologyView','Best OSCP Methodology'],
   ['privescUnifiedView','Privilege Escalation — One Place'],
   ['adHubView','Active Directory — One Place'],
-  ['serviceRouterView','Service Router']
+  ['serviceRouterView','Service Router'],
+  ['bloodhoundAclView','BloodHound ACL abuse edges WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword'],
+  ['adCommandsQuickRefView','AD Commands quick reference'],
+  ['toolArsenalView','Best Tools'],['workspaceView','Workspace per-target'],
+  ['reportsView','Evidence and Report'],['credentialsView','Credentials Matrix'],
+  ['debtView','Credentials untested debt'],['vaultView','Evidence Vault'],
+  ['clockView','Exam Clock'],['settingsView','Settings placeholders'],
+  ['sessionView','Session backup export import'],['journalView','Command Journal'],
+  ['intakeView','Scan Intake'],['analyzerView','Output Analyzer'],
+  ['guardView','Scope and Rule Guard'],['submissionView','Submission Gate'],
+  ['revertView','Revert and Incidents'],['searchView','Search']
  ];
  const tagOf=txt=>[...new Set([...(txt||'').matchAll(/\[[A-Z0-9:_.-]+\]/g)].map(x=>x[0]))];
  for(const [viewId,label] of viewSections){
@@ -209,7 +219,7 @@ function substitute(raw){
  // or conceptual labels such as TARGET/DOMAIN in decision trees.
  /* R2-513: <IP> is prose, not a placeholder — the old list rewrote it inside
     explanatory text. $TARGET / TARGET_IP / <TARGET> still substitute. */
- const explicit=[[/\$TARGET\b|\bTARGET_IP\b|<TARGET>/g,m.TARGET],[/\$IP\b/g,m.TARGET],[/\$LHOST\b|<LHOST>/g,m.LHOST],[/\$LPORT\b|<LPORT>/g,m.LPORT],[/\$DOMAIN\b|<DOMAIN>/g,m.DOMAIN],[/\$DC_IP\b|<DC_IP>/g,m.DC_IP],[/\$DC\b|<DC>/g,m.DC],[/\$USERNAME\b|<USERNAME>/g,m.USERNAME],[/\$USER\b/g,m.USERNAME],[/\$RHOST\b/g,m.TARGET]];
+ const explicit=[[/\$TARGET\b|\bTARGET_IP\b|<TARGET>/g,m.TARGET],[/\$IP\b/g,m.TARGET],[/\$LHOST\b|<LHOST>/g,m.LHOST],[/\$LPORT\b|<LPORT>/g,m.LPORT],[/\$DOMAIN\b|<DOMAIN>/g,m.DOMAIN],[/\$DC_IP\b|<DC_IP>/g,m.DC_IP],[/\$DC\b|<DC>/g,m.DC],[/\$USERNAME\b|<USERNAME>/g,m.USERNAME],[/\$USER\b/g,m.USERNAME],[/\$AUTH_USER\b/g,m.USERNAME],[/\$RHOST\b/g,m.TARGET]];
  for(const [re,v] of explicit)if(v)s=s.replace(re,v);
  // A few legacy snippets use bare placeholders as URL/UNC or payload values.
  // Replace only the value position so the surrounding command grammar stays intact.
@@ -225,7 +235,7 @@ function prepareCode(){
     dirty flag and restart with a fresh block list when the pump finishes. */
  if(__prepareCodeQueued){__prepareCodeDirty=true;return}
  __prepareCodeQueued=true;
- const blocks=[...document.querySelectorAll('#referenceRoot pre')].sort((a,b)=>{const inView=e=>{const r=e.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0?0:1};return inView(a)-inView(b)});let i=0;
+ const blocks=[...document.querySelectorAll('#referenceRoot pre')];let i=0; /* document order; no rect-sort layout thrash (20 Dec audit) */
  /* R2-514: expose a ready count — TOTAL is the block list for this run,
     DONE advances each tick, so a stalled pump is visible (DONE < TOTAL)
     instead of a bare not-ready flag. */
@@ -259,7 +269,7 @@ function prepareCode(){
    strings, tok-com comments, tok-var shell variables, tok-num
    IPs/numbers, tok-op pipes/redirects. Anything unrecognised stays
    plain text — a missed highlight is fine, a wrong one is not. */
-const UNFILLED_VAR_RE=/^\$(?:IP|TARGET|RHOST|LHOST|LPORT|DOMAIN|DC_IP|DC|USERNAME|USER|PASS|PASSWORD)\b/;
+const UNFILLED_VAR_RE=/^\$(?:IP|TARGET_HOST|TARGET|RHOST|LHOST|LPORT|DOMAIN|DC_IP|DC|USERNAME|USER|AUTH_USER|AUTH_PASS|WEB_URL|INTERNAL_IP|BASE_DN|NTLMHASH|PASS|PASSWORD)\b/;
 function syntaxTokens(text){
  const toks=[];let i=0,expectCmd=true,lineStart=true;
  const push=(cls,s)=>{if(s)toks.push([cls,s])};
@@ -465,7 +475,7 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
  if(!clean||!normCore(clean)){$('#searchStats').textContent='Type a tag, port, error, privilege, tool, or clue.';const rec=safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string').slice(0,8);$('#searchResults').replaceChildren();if(rec.length){const wrap=document.createElement('div');wrap.className='recentSearches';const lab=document.createElement('span');lab.className='tiny';lab.textContent='Recent searches:';wrap.append(lab);for(const r of rec){const b=document.createElement('button');b.className='chip click';b.type='button';b.dataset.recent=r;b.textContent=r;wrap.append(b)}$('#searchResults').append(wrap)}$$('[data-recent]').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.recent;renderSearch(b.dataset.recent)});return}
  if(!window.OSCP_REFERENCE_READY){ensureSearchItems();$('#searchStats').textContent='Preparing embedded reference for search…';const loading=document.createElement('div');loading.className='card muted';loading.textContent='Loading the offline methodology index once. Your query will run automatically when it is ready.';$('#searchResults').replaceChildren(loading);return}
  const _lim=window.OSCP_SEARCH_CORE?.SEARCH_RESULT_LIMIT||60;
- const _all=ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ const _all=ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.title.length-b.title.length);
  const _total=_all.length; /* #869: count before slicing */
  let scored=_all.slice(0,_lim);
  const _long=clean.split(/\\s+/).filter(Boolean).length>8;
@@ -2082,7 +2092,7 @@ function v15StateIssues(){return v15StateIssuesFor({targets,credentials,evidence
 function v15SafeRepairPreview(){const r=[];if(targets.length&&(!activeTargetId||!targets.some(t=>t.id===activeTargetId)))r.push('Set active target to the first valid target.');for(const t of targets){if(!t.v15)r.push(`Initialize reliability state for ${targetLabel(t)}.`);if((t.path||[]).some(x=>!x.id||!Number.isFinite(+x.epoch)))r.push(`Stamp missing path IDs/epochs on ${targetLabel(t)}.`);if((t.findings||[]).some(x=>!x.id||!Number.isFinite(+x.epoch)))r.push(`Stamp missing finding IDs/epochs on ${targetLabel(t)}.`)}return r}
 function v15ApplySafeRepair(){targets=targets.map(upgradeV16Target);if(targets.length&&(!activeTargetId||!targets.some(t=>t.id===activeTargetId)))activeTargetId=targets[0].id;saveTargets();saveOps();toast('Safe repair applied — no records deleted')}
 
-function v15ScoreActions(t){if(!t)return[];const q=attentionQueue(t),rows=[];if(v15StaleItems(t).length)rows.push({title:'Revalidate live state after revert',tag:'[STATE:STALE]',why:v15StaleItems(t).join(', '),score:99,parts:['+99 stale live-state blocker']});for(const x of q){let score={0:100,1:84,2:66,3:48,4:30}[x.p]??40,parts=[`base ${score} from priority P${x.p}`];if(x.kind==='evidence'){score+=15;parts.push('+15 evidence/points closure')}if(x.kind==='credential'){score+=10;parts.push('+10 credential coverage')}if(x.kind==='finding'){score+=7;parts.push('+7 high-signal validation')}if(x.kind==='coverage'){score+=3;parts.push('+3 explicit enumeration gap')}if(t.needsReestablish&&x.kind!=='evidence'){score-=12;parts.push('-12 target live state not re-established')}score=Math.max(0,Math.min(100,score));rows.push({...x,score,parts})}return rows.sort((a,b)=>b.score-a.score).slice(0,8)}
+function v15ScoreActions(t){if(!t)return[];const q=attentionQueue(t),rows=[];if(v15StaleItems(t).length)rows.push({title:'Revalidate live state after revert',tag:'[STATE:STALE]',why:v15StaleItems(t).join(', '),score:99,parts:['+99 stale live-state blocker']});for(const x of q){let score={0:100,1:84,2:66,3:48,4:30}[x.p]??40,parts=[`base ${score} from priority P${x.p}`];if(x.kind==='evidence'){score+=15;parts.push('+15 evidence/points closure')}if(x.kind==='credential'){score+=10;parts.push('+10 credential coverage')}if(x.kind==='finding'){score+=7;parts.push('+7 high-signal validation')}if(x.kind==='coverage'){score+=3;parts.push('+3 explicit enumeration gap')}if(t.needsReestablish&&x.kind!=='evidence'){score-=12;parts.push('-12 target live state not re-established')}score=Math.max(0,Math.min(100,score));rows.push({...x,score,parts})}return rows.sort((a,b)=>b.score-a.score||a.title.length-b.title.length).slice(0,8)}
 function v15Debt(t){if(!t)return{credential:0,coverage:0,evidence:0,validation:0,output:0};const credential=credentialDebts().filter(d=>d.t.id===t.id).length,coverage=uncoveredServices(t).reduce((n,x)=>n+x.missing.length,0),evidence=closureItems(t).filter(x=>!x.ok).length,validation=(t.findings||[]).filter(f=>['prereq','high'].includes(f.confidence)).length,output=analyzerDetections.filter(x=>x.selected&&!x.skipApply).length;return{credential,coverage,evidence,validation,output}}
 
 function v15Chain(t){return upgradeV16Target(t).v15.chain}
