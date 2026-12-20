@@ -1,6 +1,6 @@
 {
  "schema": "tooling-2026/v1",
- "note": "Source of truth for the 4 reviewed 2026 tool additions. src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
+ "note": "Source of truth for the reviewed 2026 tool additions (4 on 3 Oct 2026, plus the 4 ksmtp tools on 20 Dec 2026). src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
  "additions": [
   {
    "id": "penelope",
@@ -45,6 +45,50 @@
    "command": "rustscan -a $IP -- -Pn -n",
    "fallback": "Nmap remains the source of truth: full TCP discovery followed by focused -sC -sV on confirmed ports.",
    "rule": "Treat RustScan only as a discovery accelerator. Save/re-run Nmap output and do not confuse a fast port list with service enumeration."
+  },
+  {
+   "id": "bernese",
+   "reviewed": "2026-12-20",
+   "name": "bernese (BloodHound terminal explorer)",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "You have a SharpHound/RustHound-CE collection and want to triage AD attack paths from the terminal instead of (or before) the BloodHound CE GUI.",
+   "command": "pipx install git+https://github.com/ksmtp/bernese\nbernese -d loot/collection.zip summary",
+   "fallback": "BloodHound CE GUI remains the primary graph view; validate every edge manually with LDAP/PowerView/NetExec before acting.",
+   "rule": "New, small repo (github.com/ksmtp/bernese, checked 20 Dec 2026): read the code and test it on lab data before exam use. A chained path is a hypothesis — prove each ACE/right/prerequisite yourself and be able to explain it in the report."
+  },
+  {
+   "id": "credhunt",
+   "reviewed": "2026-12-20",
+   "name": "credhunt (plaintext credential hunter)",
+   "category": "Credentials",
+   "tier": "conditional",
+   "trigger": "You have a foothold and want a fast read-only sweep for plaintext passwords in config files, histories, registry, saved sessions and notes.",
+   "command": "./credhunt.sh -o credhunt.txt\npowershell -ep bypass -f .\\credhunt.ps1 -OutFile credhunt.txt",
+   "fallback": "Manual grep/findstr sweeps plus LinPEAS/WinPEAS; it does not touch LSASS, DPAPI or browser stores — use dedicated tooling for those.",
+   "rule": "New, small repo (github.com/ksmtp/credhunt, checked 20 Dec 2026): read the script before running it on a target and test in the lab first. Treat every hit as a lead — validate the credential and record where it was found."
+  },
+  {
+   "id": "lpehunt",
+   "reviewed": "2026-12-20",
+   "name": "lpehunt (Linux LPE CVE second opinion)",
+   "category": "Linux PrivEsc",
+   "tier": "conditional",
+   "trigger": "LinPEAS flags a Linux kernel/userspace CVE and you want a detection-only second opinion before spending time on an exploit.",
+   "command": "bash lpehunt.sh -v",
+   "fallback": "Manual version/backport checks (uname, package changelogs) plus GTFOBins/manual privesc enumeration; download the script to Kali and serve it yourself — do not curl-pipe from the internet on an exam box.",
+   "rule": "Detection only, no exploit code. New, small repo (github.com/ksmtp/lpehunt, checked 20 Dec 2026): read it and lab-test first; CONFIRMED/LIKELY still needs your own prerequisite proof before any exploit attempt."
+  },
+  {
+   "id": "lfihunt",
+   "reviewed": "2026-12-20",
+   "name": "lfihunt (LFI / path traversal finder)",
+   "category": "Web",
+   "tier": "conditional",
+   "trigger": "A web parameter may read files (file/page/template) and manual traversal checks are inconclusive or slow.",
+   "command": "pipx install git+https://github.com/ksmtp/lfihunt\nlfihunt -u 'http://$IP/logs?file=app.log'",
+   "fallback": "Manual curl/Burp traversal with baseline comparison; PayloadsAllTheThings for bypass families once a primitive is proven.",
+   "rule": "Self-described OSCP-safe (detection + reading files you choose, no auto-shell/log poisoning) — that is the author claim, not OffSec endorsement. New, small repo (github.com/ksmtp/lfihunt, checked 20 Dec 2026): read the code, lab-test first, keep requests targeted, and prove the read manually for the report."
   }
  ]
 }
