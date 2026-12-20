@@ -9,7 +9,7 @@
     "src/features/search/search-core.js": "aa9f774441d0d505efd0939c45fccc9b953b2f1ca3067f214477e1f5d956995a",
     "src/app/storage-guard.js": "8e9f1dfb9797173da075b5d313de52ae99fd0312b48ac47a4871f9bc03a01265",
     "src/app/state-migration.js": "083c33d841e54fd57d229e342ae28d7599065a27fa2e20dffa1d4bd65a40e009",
-    "src/app/core-app.js": "fcd68891055e160fb1b8a49eb4f63ec51580ed916b0a263f707b99d246d2386f",
+    "src/app/core-app.js": "eb3f6fda4d84a01f3b180e8822c31d64577cff1cddad1501e4574cf6419cc4e3",
     "src/features/command-layer/command-stability.js": "c2f090a07da50626236fa39f16e62442378168738e04143f1e573062e7aeef35",
     "src/features/strategies/windows-strategy.js": "374b651b9a691cc6be26004878c55a4735adba4a37381853ee158c33ac4cbd04",
     "src/features/strategies/linux-strategy.js": "62651a170cd7e174f9156055f0ab5b52b06d20a2dabee6876cbf78a9aa412c45",
@@ -51,7 +51,7 @@
     "src/features/scratch/scratch-architecture.css": "665065227eae5b47be4c930fab8322eb88d814ccee063a275f7edd10c8c94afc",
     "src/features/diagnostics/runtime-diagnostics.css": "a50608d983077d4c20448bf2b85fc12f9d85853cea2024201aa8daa5aa2707ad",
     "src/features/diagnostics/exam-integration.css": "a507f4ab81f771de2042119a2cbe06437fb7a7d6b9fd0c0918472d5be6d45f9c",
-    "src/features/reference-find/reference-reader.css": "829744cdfb5670a1b1647a48f236a038fd03a2977457e8ee1f2cf601a61c2e96",
+    "src/features/reference-find/reference-reader.css": "0a72524997612dff7f87669e6fb03f46767ee29f6cf2747dfc1b02e97ed3392b",
     "src/features/reference-find/reference-comfort.css": "5324e4e9e5304edc1261c93a3bbfdf7a388950200814e89c8ab5a8ece510bacf",
     "src/features/reference-find/reference-comfort-light.css": "64f0c3decdb3bdaf328eb6133c947dd17a5aacad80758cf4d7d1eddae3ccfbf2",
     "src/features/readability/readability.css": "a34003f924e45862d4ce7d8ec3b4af1f808da69222f26d1507a20771ce61ccd0",
@@ -71,7 +71,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "26f8a03873505ea32431bd2facac031821b53ea023ad6dcb55a70afa6091b027",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "63c748e2e38954fbd314a1f01b8edfa454782ae07f415705140ce4f80edd80f9",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "10e77179aeb2f858cb200de163f49c48ad526bbfd3c386ada7eaff809e919eb8",
+    "src/data/quality.json": "6c93a0f3de4b85656d8138496cdec43eec0369299a18c76788b05e4a28fade40",
     "src/data/load-order.json": "10dc8c0a0ccf0ce8cc36743825b1b9eb4e7e74dbb35da483a40e1550d987a0d4",
     "src/data/style-order.json": "3533fe36407025e11f1cd763977f9126eb30f64d8d16a0988a3fa08005247942"
   }

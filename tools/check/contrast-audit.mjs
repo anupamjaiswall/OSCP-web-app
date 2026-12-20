@@ -143,5 +143,23 @@ for(const theme of expected){
     if(r<min)failed++;
   }
 }
+// 20 Dec 2026 syntax highlighting: token colours read from
+// reference-reader.css rules, audited on the parchment code sheet
+// (#fffdf4, parchment-palette.css pre background) in normal and
+// high-contrast modes.
+{
+  const reader=read('src/features/reference-find/reference-reader.css');
+  const codeBg='#fffdf4';
+  for(const cls of ['tok-cmd','tok-flag','tok-str','tok-com','tok-var','tok-num','tok-op']){
+    for(const [label,prefix] of [['syntax',''],['syntax HC','body.examHighContrast ']]){
+      const rule=reader.match(new RegExp(prefix.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'#referenceRoot pre code \\.'+cls+'\\{([^}]*)\\}'))?.[1]||'';
+      const fg=rule.match(/color:\s*(#[0-9a-f]{6})/i)?.[1]?.toLowerCase();
+      if(!fg)throw new Error('Missing '+label+' colour rule for .'+cls);
+      const r=ratio(fg,codeBg);checked++;
+      console.log((r>=4.5?'✓':'✗')+' ['+label+'] '+cls+'/code '+r.toFixed(2)+':1 (min 4.5:1)');
+      if(r<4.5)failed++;
+    }
+  }
+}
 if(failed)throw new Error(failed+' contrast pair(s) below required WCAG AA text threshold');
 console.log('Contrast audit passed: '+checked+' critical foreground/background pairs for the single Parchment look plus comfort reference layer (roast #706).');

@@ -240,7 +240,7 @@ function prepareCode(){
    if(!pre.querySelector('.copybtn')){const b=document.createElement('button');b.type='button';b.className='copybtn noPrint';b.textContent='Copy';b.onclick=async()=>{if(pre.dataset.copyPlain==='true'){const ok=await copyText(code.textContent);setCopyStatus(b,ok,'Configuration copied','Copy blocked by browser — select text manually');toast(ok?'Configuration copied':'Copy blocked by browser — select text manually');return}await guardedCopyText(sanitizeUnicode(code.textContent),'Reference snippet',null,{allowPlaceholders:true,statusEl:b})};pre.appendChild(b);const rb=document.createElement('button');rb.type='button';rb.className='copybtn rawCopy noPrint';rb.textContent='Raw';rb.title='Copy the raw template, variables unfilled';rb.onclick=async()=>{const ok=await copyText(sanitizeUnicode(code.dataset.raw||''));setCopyStatus(rb,ok,'Raw template copied','Copy blocked by browser — select text manually');toast(ok?'Raw template copied (variables unfilled)':'Copy blocked by browser — select text manually')};pre.appendChild(rb)}
   }
   window.OSCP_CODE_BLOCKS_DONE=i;
-  if(i<blocks.length)setTimeout(pump,0);else{__prepareCodeQueued=false;window.OSCP_CODE_BLOCKS_READY=true;if(__prepareCodeDirty){__prepareCodeDirty=false;prepareCode()}}
+  if(i<blocks.length)setTimeout(pump,0);else{__prepareCodeQueued=false;window.OSCP_CODE_BLOCKS_READY=true;/* Syntax rendering replaces code text nodes; if a find ran while the pump was still working, its marks inside code blocks were wiped — refresh the active find once decoration completes. */try{const q=window.OSCP_REFERENCE_FIND?.state?.().query;if(q)window.OSCP_REFERENCE_FIND.find(document.getElementById('refFindInput')?.value||q,{scroll:false})}catch(_){}if(__prepareCodeDirty){__prepareCodeDirty=false;prepareCode()}}
  };
  setTimeout(pump,0);
 }
@@ -250,7 +250,47 @@ function prepareCode(){
    copies dataset.raw. $PASS/$PASSWORD are never filled (self-test:
    reference substitution must not inject a password) — they stay
    highlighted for manual entry. */
-function renderRefCode(code){const filled=substitute(code.dataset.raw||'');const parts=filled.split(/(\$(?:IP|TARGET|RHOST|LHOST|LPORT|DOMAIN|DC_IP|DC|USERNAME|USER|PASS|PASSWORD)\b)/g);code.replaceChildren(...parts.map(part=>{if(/^\$/.test(part)){const m=document.createElement('mark');m.className='unfilledVar';m.textContent=part;return m}return document.createTextNode(part)}))}
+/* 20 Dec 2026 (user: syntax highlighting, top-3 improvements): a
+   conservative display-only tokenizer for reference code blocks.
+   Invariant: token texts concatenate back to the filled command
+   byte-for-byte, so Copy (textContent) and Raw (dataset.raw) are
+   unchanged; unfilled variables keep the yellow mark. Classes:
+   tok-cmd command name, tok-flag flags/options, tok-str quoted
+   strings, tok-com comments, tok-var shell variables, tok-num
+   IPs/numbers, tok-op pipes/redirects. Anything unrecognised stays
+   plain text — a missed highlight is fine, a wrong one is not. */
+const UNFILLED_VAR_RE=/^\$(?:IP|TARGET|RHOST|LHOST|LPORT|DOMAIN|DC_IP|DC|USERNAME|USER|PASS|PASSWORD)\b/;
+function syntaxTokens(text){
+ const toks=[];let i=0,expectCmd=true,lineStart=true;
+ const push=(cls,s)=>{if(s)toks.push([cls,s])};
+ while(i<text.length){
+  const rest=text.slice(i);let m;
+  if(rest[0]==='\n'){push('',rest[0]);i++;expectCmd=true;lineStart=true;continue}
+  if(lineStart&&/^[ \t]+/.test(rest)){m=/^[ \t]+/.exec(rest);push('',m[0]);i+=m[0].length;continue}
+  if((lineStart||/[ \t]$/.test(text.slice(0,i)))&&rest[0]==='#'&&/^#(?:[ \t]|$|!)/.test(rest)){m=/^[^\n]*/.exec(rest);push('tok-com',m[0]);i+=m[0].length;expectCmd=false;lineStart=false;continue}
+  if((m=UNFILLED_VAR_RE.exec(rest))){push('unfilledVar',m[0]);i+=m[0].length;expectCmd=false;lineStart=false;continue}
+  if(rest[0]==="'"||rest[0]==='"'||rest[0]==='`'){
+   const q=rest[0];let j=1;
+   while(j<rest.length&&rest[j]!==q&&rest[j]!=='\n'){if(q!=='\''&&rest[j]==='\\')j++;j++}
+   if(rest[j]===q)j++;
+   push('tok-str',rest.slice(0,j));i+=j;expectCmd=false;lineStart=false;continue}
+  if((m=/^\$\{[^}\n]*\}|^\$[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z_][A-Za-z0-9_]*)?|^%[A-Za-z_][A-Za-z0-9_]*%/.exec(rest))){push('tok-var',m[0]);i+=m[0].length;expectCmd=false;lineStart=false;continue}
+  if((m=/^(?:&&|\|\||>>|2>>|2>|&>|\||;|>|<)/.exec(rest))){push('tok-op',m[0]);i+=m[0].length;expectCmd=/^(?:&&|\|\||\||;)$/.test(m[0]);lineStart=false;continue}
+  if((m=/^\$\(/.exec(rest))){push('tok-op',m[0]);i+=m[0].length;expectCmd=true;lineStart=false;continue}
+  if((m=/^https?:\/\/[^\s'"$]+/.exec(rest))){push('tok-str',m[0]);i+=m[0].length;expectCmd=false;lineStart=false;continue}
+  if(!expectCmd&&(m=/^--[A-Za-z][A-Za-z0-9-]*/.exec(rest))){push('tok-flag',m[0]);i+=m[0].length;lineStart=false;continue}
+  if(!expectCmd&&(m=/^-[A-Za-z][A-Za-z0-9]*/.exec(rest))&&/[ \t]$/.test(text.slice(0,i))){push('tok-flag',m[0]);i+=m[0].length;lineStart=false;continue}
+  if(!expectCmd&&(m=/^\/[A-Za-z][A-Za-z0-9_-]*(?=[: \t]|$)/.exec(rest))&&/[ \t]$/.test(text.slice(0,i))){push('tok-flag',m[0]);i+=m[0].length;lineStart=false;continue}
+  if((m=/^\b\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?\b/.exec(rest))){push('tok-num',m[0]);i+=m[0].length;expectCmd=false;lineStart=false;continue}
+  if(expectCmd&&(m=/^(?:[A-Za-z]:\\|\.{0,2}[\\/])?[A-Za-z0-9_][A-Za-z0-9_.\\/-]*/.exec(rest))){
+   push('tok-cmd',m[0]);i+=m[0].length;lineStart=false;
+   expectCmd=/^(?:sudo|doas|xargs|env|time|command|nice|proxychains4?|rlwrap)$/i.test(m[0]);continue}
+  m=/^[^\s'"`$#|;&<>]+/.exec(rest)||/^\s+/.exec(rest)||/^./.exec(rest);
+  push('',m[0]);i+=m[0].length;if(!/^\s+$/.test(m[0]))expectCmd=false;lineStart=false;
+ }
+ return toks;
+}
+function renderRefCode(code){const filled=substitute(code.dataset.raw||'');if(code.dataset.filledCache===filled&&code.dataset.syntaxDone==='1')return;code.dataset.filledCache=filled;code.dataset.syntaxDone='1';code.replaceChildren(...syntaxTokens(filled).map(([cls,s])=>{if(!cls)return document.createTextNode(s);const el=document.createElement(cls==='unfilledVar'?'mark':'span');el.className=cls;el.textContent=s;return el}))}
 function applyPlaceholders(){ $$('#referenceRoot pre code').forEach(code=>{if(code.dataset.raw)renderRefCode(code)});}
 
 function applySecretPersistence(want){persistSecrets=!!want;safeStoreSet(STORE+'persistSecrets',persistSecrets?'1':'0');saveTargets();if(typeof saveOps==='function')saveOps();return persistSecrets}
