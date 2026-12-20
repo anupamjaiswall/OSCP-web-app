@@ -155,19 +155,9 @@ NO on 1/2/3/5 → enumerate/validate first
 <td>validate creds → Evil-WinRM → local enum</td>
 </tr>
 <tr>
-<td>6379 Redis</td>
-<td><code>[PORT:6379]</code></td>
-<td>auth? → keys/data → config/write capability</td>
-</tr>
-<tr>
-<td>27017 MongoDB</td>
-<td><code>[PORT:27017]</code></td>
-<td>auth? → DBs/collections → app secrets</td>
-</tr>
-<tr>
-<td>5900+ VNC</td>
-<td><code>[PORT:5900]</code></td>
-<td>auth/version → known creds → desktop context</td>
+<td>2375/2376 Docker API</td>
+<td><code>[PORT:2375]</code></td>
+<td>unauthenticated Docker API → container escape</td>
 </tr>
 <tr>
 <td>5432 Postgres</td>
@@ -175,14 +165,24 @@ NO on 1/2/3/5 → enumerate/validate first
 <td>creds → databases → <code>COPY TO PROGRAM</code> superuser check</td>
 </tr>
 <tr>
+<td>5900+ VNC</td>
+<td><code>[PORT:5900]</code></td>
+<td>auth/version → known creds → desktop context</td>
+</tr>
+<tr>
+<td>6379 Redis</td>
+<td><code>[PORT:6379]</code></td>
+<td>auth? → keys/data → config/write capability</td>
+</tr>
+<tr>
 <td>8009 AJP</td>
 <td><code>[WEB:AJP]</code></td>
 <td>Ghostcat file read</td>
 </tr>
 <tr>
-<td>2375/2376 Docker API</td>
-<td><code>[PORT:2375]</code></td>
-<td>unauthenticated Docker API → container escape</td>
+<td>27017 MongoDB</td>
+<td><code>[PORT:27017]</code></td>
+<td>auth? → DBs/collections → app secrets</td>
 </tr>
 <tr>
 <td>23/110/143/631/873/6667/9042/9200/6443/11211</td>

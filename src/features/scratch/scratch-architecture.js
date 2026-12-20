@@ -183,7 +183,7 @@
  function start(){
    setupWork();setupPalette();setupKeys();renderStrip();
    lastTargetKey=scratchTargetKey();
-   setInterval(()=>{const k=scratchTargetKey();if(k!==lastTargetKey){lastTargetKey=k;renderStrip()}},900);
+   setInterval(()=>{if(document.hidden)return;const k=scratchTargetKey();if(k!==lastTargetKey){lastTargetKey=k;renderStrip()}},900);
    const health=healthCheck();
    try{
      if(typeof V16_SELF_TESTS!=='undefined'){
