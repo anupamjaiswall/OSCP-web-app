@@ -87,28 +87,28 @@
       "sha256": "a53a30090e7b22b3083c4fd8f19d6e23b872b14bad529f013a82865dfd2bd6ff"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 144502,
-      "sha256": "ce61004c495e463e333505d166ad08fcada0588985225c1ed40d3b820130a07a"
+      "bytes": 144517,
+      "sha256": "51834cde5f76eab1fa03717f559a83adaf6591c165eace555a7e8450c0e0fc40"
     },
     "20-access/03-web-access-credentials.html": {
       "bytes": 116705,
       "sha256": "daf63ac201ca69f5765478759aaabdcc659a35a0e608e5c46ab8cc48440b973e"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 93290,
-      "sha256": "2f03f479a5ac8dc77a641bdd85de94327a26bc51ea0da2775459a390e294ba7c"
+      "bytes": 93435,
+      "sha256": "c7cb5e510beed42562ad263c3c452170063e940faeb2a7fee5b83c97103b52f0"
     },
     "40-escalate/05-post-exploitation.html": {
       "bytes": 15775,
       "sha256": "e497559140dae2fabaa88dc6ec25ba59298eadc90cc99eed5d5c462424539afc"
     },
     "40-escalate/06-privilege-escalation.html": {
-      "bytes": 188478,
-      "sha256": "8701b0796a2fdc378bd407f2e5b850ed872f46e5c2856dd0c5867130ed7d15fc"
+      "bytes": 188528,
+      "sha256": "f18df7ac875ae78944406bdc28d47884505f9b7a268d21824d3d860abb1be09d"
     },
     "50-move/07-pivot-transfer-execution.html": {
-      "bytes": 47815,
-      "sha256": "5bf2e43faaffc412b6e203b5c9daf2c50deaf8f1387f107fe9f944daa3634621"
+      "bytes": 47825,
+      "sha256": "8b6a0c373ab848b1d2fede4895c22385609b5dff9af9ed627c37323142dcf5bd"
     },
     "60-finish/09-reporting-exam-references.html": {
       "bytes": 58382,

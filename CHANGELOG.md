@@ -1,5 +1,14 @@
 # Changelog
 
+## Full-audit batch B: variable safety, router coverage, search index, nav order (20 Dec 2026)
+
+- $TARGET conflict fixed: sections that exported TARGET as a host IP now use TARGET_HOST, so they no longer overwrite the target.sh machine label.
+- Auto-fill now fills $AUTH_USER from the Username setting; $AUTH_PASS stays manual. Unfilled highlighting now covers AUTH_USER/AUTH_PASS/WEB_URL/INTERNAL_IP/BASE_DN/NTLMHASH/TARGET_HOST.
+- Service Router catalogue: Redis, Oracle TNS, MongoDB, VNC, AJP, Docker, Elasticsearch and Memcached added (15 -> 23 services).
+- Search indexes 16 more views (BloodHound ACL edges incl. WriteDacl, AD Commands, Best Tools, Workspace, Evidence, Credentials, Clock, Settings and more); equal scores tie-break to the shorter, more specific title.
+- Nav: Post-Shell Enumeration moved from Access to Escalate phase; Pivot opens 14.0 Setup Once instead of skipping to 14.2.
+- Code decoration no longer rect-sorts 433 blocks (layout thrash); document order.
+
 ## Full-audit batch A: heading cleanup + search aliases + stale pointers (20 Dec 2026)
 
 User asked for every improvement possible ("10000 points"); honest audit found 89 genuine distinct points (50 fix-now, 14 subjective/deferred, 16 already fine, 9 conflicts with settled choices) — audit file workspace/your_files/oscp-full-audit-2026-12-20.md. This batch: 233 headings cleaned (leading emoji and `---` noise removed, caps-heavy titles normalised, anchors unchanged), 13.6 number-first title, 18.6 literal `\>` fixed, 18 missing search aliases added and the duplicate `sudo` alias key merged, two stale cross-references corrected (06 §13.13 claim, 05 §1 baseline), Online Resources triple open-book blockquote merged to one and link count corrected to 28 unique.
