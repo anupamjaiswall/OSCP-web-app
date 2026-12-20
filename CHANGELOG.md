@@ -1,5 +1,12 @@
 # Changelog
 
+## Full-audit batch C: weight, timers, ordering (20 Dec 2026)
+
+- Two BloodHound screenshots recompressed PNG -> WebP (same dimensions, quality 82): artifact shrinks ~194 KB.
+- Exam clock and scratch poll skip work while the tab is hidden.
+- Cockpit C1 port index tail reordered to port order (Docker 2375, Postgres 5432, VNC 5900, Redis 6379, AJP 8009, MongoDB 27017).
+- December 2026 CVE batch + Appendix B moved next to the 5.4-5.6 CVE cards in Access order (anchors unchanged), instead of trailing after 8.4.
+
 ## Full-audit batch B: variable safety, router coverage, search index, nav order (20 Dec 2026)
 
 - $TARGET conflict fixed: sections that exported TARGET as a host IP now use TARGET_HOST, so they no longer overwrite the target.sh machine label.

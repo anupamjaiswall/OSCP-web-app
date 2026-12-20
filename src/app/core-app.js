@@ -1933,7 +1933,7 @@ $('#saveExamClock').onclick=()=>{
 };
 $('#clockNowStart').onclick=()=>{clockStartInput.value=clockLocalValue(new Date());$('#saveExamClock').click();};
 $('#clearExamClock').onclick=()=>{examClock={start:''};safeStoreRemove(STORE+'examClock');v9Dirty=true;syncClockInputFromSaved();renderClock();clockFeedbackText('Exam start time cleared.');};
-setInterval(renderClock,1000);
+setInterval(()=>{if(!document.hidden)renderClock()},1000);
 
 /* Revert ledger */
 function upgradeV14Target(t){t=upgradeV13Target(t);t.revertEpoch=+t.revertEpoch||0;t.needsReestablish=!!t.needsReestablish;t.reestablishNote=t.reestablishNote||'';return t}

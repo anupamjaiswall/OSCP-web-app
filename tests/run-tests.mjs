@@ -1301,7 +1301,7 @@ test('AD reference pages are inlined into index.html as static srcdoc (6 Dec 202
   ok(built.includes('AD Commands — Quick Reference'),'built artifact must contain the inlined AD commands page title');
   ok(built.includes('sinogear'),'the sinogear attribution comment must survive the inline');
   const report=JSON.parse(read('src/data/build-report.json'));
-  ok(typeof report.minified.adPayloadBytes==='number'&&report.minified.adPayloadBytes>600000,'build-report must record the inlined AD bytes, got '+report.minified.adPayloadBytes);
+  ok(typeof report.minified.adPayloadBytes==='number'&&report.minified.adPayloadBytes>450000 /* 20 Dec 2026: WebP screenshots shrank payload ~194 KB */,'build-report must record the inlined AD bytes, got '+report.minified.adPayloadBytes);
   ok(!tpl.includes('ad-cheat-sheet'),'AD cheat sheet removed 13 Dec 2026 dead-weight batch');
   const nav=read('src/features/navigation/navigation-reliability.js');
   ok(nav.includes("frame.hasAttribute('srcdoc')"),'anchor deep-linking must branch on srcdoc, not set frame.src to about:srcdoc');
