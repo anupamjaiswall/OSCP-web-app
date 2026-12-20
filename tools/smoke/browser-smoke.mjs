@@ -357,6 +357,9 @@ async function main(){
       throw new Error('reference reader fullscreen/sidebar failure: '+readerStateRaw);
 
     // Layout regression: prevent one-character-per-line reader/sidebar rendering.
+    // 20 Dec 2026: Full Reference is simple by default; quick-jump buttons
+    // live behind "More tools", so open advanced before measuring them.
+    await evalValue(`(()=>{if(document.documentElement.dataset.refAdvanced!=='1')document.getElementById('refToolsToggle')?.click();return document.documentElement.dataset.refAdvanced||''})()`);
     const widths=JSON.parse(await evalValue(`(()=>{
       const view=document.getElementById('referenceView');
       const width=e=>e?.getBoundingClientRect().width||0;

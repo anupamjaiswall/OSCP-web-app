@@ -98,7 +98,7 @@
    solo=safeGet(SOLO_STORE,'0')==='1';
    const nav=$id('refNavigator');if(!nav)return;
    if(!$id('refSoloCurrent')){
-     const b=document.createElement('button');b.id='refSoloCurrent';b.type='button';b.className='btn refNavSecondary';b.textContent='○ Solo';b.title='Show only the current reference section';
+     const b=document.createElement('button');b.id='refSoloCurrent';b.type='button';b.className='btn refNavSecondary refAdvancedOnly';b.textContent='○ Solo';b.title='Show only the current reference section';
      const pos=$id('refPosition');nav.insertBefore(b,pos||null);
      b.addEventListener('click',()=>{solo=!solo;safeSet(SOLO_STORE,solo?'1':'0');applySolo(currentRefAnchor())});
    }

@@ -119,3 +119,50 @@ pre>.copyStatus{position:absolute;top:42px;right:6px;z-index:2;background:var(--
 .resultCmd{display:block;font:600 12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin:5px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recentSearches{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 @media print{#refNavToggle,.refFormatStrip{display:none}}
+
+/* 20 Dec 2026 (user: "full reference is still complex can be made
+   simpler"): simple by default. One "More tools" toggle reveals the
+   secondary controls (.refAdvancedOnly); everything stays one click
+   away, nothing is removed, and the minimise toggles he asked for
+   stay — only quieter (ghost style) so content wins. In full-screen
+   reader mode the Exit button always shows, simple or not. */
+html:not([data-ref-advanced="1"]) #referenceView .refAdvancedOnly{display:none}
+body.referenceReaderMode #referenceView #refReaderExit{display:inline-flex}
+#referenceView .refMinimiseGhost{background:transparent;border-color:transparent;color:var(--muted);font-size:12.5px;font-weight:600;min-height:32px;padding:4px 8px;box-shadow:none}
+#referenceView .refMinimiseGhost:hover{color:var(--text);border-color:var(--line);background:var(--panel2)}
+#referenceView #refToolsToggle{font-weight:600}
+#referenceView .refDeltaCard{padding:10px 14px}
+#referenceView .refDeltaCard>summary{cursor:pointer;list-style-position:outside}
+#referenceView .refDeltaCard>summary h2{display:inline;font-size:15px;margin:0;background:none;padding:0}
+#referenceView .refDeltaCard[open]>summary{margin-bottom:6px}
+html:not([data-ref-advanced="1"]) #refNavigator #refFindBar{grid-template-columns:auto minmax(220px,1fr) auto auto auto}
+@media(max-width:1280px){html:not([data-ref-advanced="1"]) #refNavigator #refFindBar{grid-template-columns:minmax(0,1fr) auto auto}}
+@media(max-width:520px){
+ html:not([data-ref-advanced="1"]) #refNavigator #refFindBar{grid-template-columns:1fr auto auto}
+ html:not([data-ref-advanced="1"]) #refNavigator #refFindBar #refFindCount{grid-column:1;grid-row:2}
+ html:not([data-ref-advanced="1"]) #refNavigator #refFindBar #refFindNext{grid-column:2;grid-row:2}
+ html:not([data-ref-advanced="1"]) #refNavigator #refFindBar #refFindToggle{grid-column:3;grid-row:2}
+}
+@media print{#refToolsToggle{display:none}}
+/* Simple-mode round 2: breadcrumb title duplicates the section
+   selector, so in simple mode the breadcrumb row dissolves and only
+   its minimise toggle remains, inline after Next. Index count sits
+   beside the title instead of its own row. AD summary reads as one
+   quiet line, not a heading pill. */
+html:not([data-ref-advanced="1"]) #refNavigator .refBreadcrumb{display:contents}
+html:not([data-ref-advanced="1"]) #refNavigator #refBreadcrumbCurrent{display:none}
+html:not([data-ref-advanced="1"]) #refNavigator{grid-template-columns:auto minmax(240px,1fr) auto auto}
+@media(max-width:900px){html:not([data-ref-advanced="1"]) #refNavigator{grid-template-columns:auto minmax(0,1fr) auto auto}}
+@media(max-width:520px){
+ html:not([data-ref-advanced="1"]) #referenceView .refReaderToolbar .row{flex-wrap:nowrap;gap:5px}
+ #referenceView .refReaderToolbar .btn{padding:6px 8px;font-size:13px}
+ #referenceView #refReaderToolbarToggle{white-space:nowrap}
+}
+html:not([data-ref-advanced="1"]) #refNavigator #refPrev{grid-column:1}
+html:not([data-ref-advanced="1"]) #refNavigator #refSectionSelect{grid-column:2}
+html:not([data-ref-advanced="1"]) #refNavigator #refNext{grid-column:3}
+html:not([data-ref-advanced="1"]) #refNavigator #refNavToggle{grid-column:4;margin-left:0}
+html:not([data-ref-advanced="1"]) #referenceView .refReaderTocHeader{flex-wrap:nowrap}
+html:not([data-ref-advanced="1"]) #referenceView #refReaderCount{order:2;flex-basis:auto;font-size:11.5px;white-space:nowrap}
+html:not([data-ref-advanced="1"]) #referenceView #refReaderIndexToggle{order:3;padding:4px 2px}
+html:not([data-ref-advanced="1"]) #refNavigator #refPrev,html:not([data-ref-advanced="1"]) #refNavigator #refSectionSelect,html:not([data-ref-advanced="1"]) #refNavigator #refNext,html:not([data-ref-advanced="1"]) #refNavigator #refNavToggle{grid-row:1}
