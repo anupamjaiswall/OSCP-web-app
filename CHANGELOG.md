@@ -1,5 +1,12 @@
 # Changelog
 
+## Chapter renumbering + AD order (20 Dec 2026, user: "Pehle 3 improvements kar do")
+
+- Chapters now run 0-20 with no gaps: Reporting 18->17, Quick Reference 19->18, Exam Day 20->19, Online Resources 22->20 (22.10->20.9); x-numbering removed (5.x->5.3, 8.x->8.4, 9.x->9.12, 19.x->18.6); duplicate 5.1/5.2 CVE cards became 5.4/5.5 and Public Exploit Intake 5.6; CVE triage appendix is now Appendix B; post-shell gained 10./11. chapter headings.
+- AD chain reads straight: ACL/DACL Abuse (now 9.9) and Lateral Movement (now 9.10) moved before Domain Compromise (now 9.11) in content, index, prev/next, selector and breadcrumb.
+- All anchor IDs frozen, so saved links, pins and search still land; 28 textual cross-references updated (367 inventoried), stale preface TOC entries for removed files deleted, "§20 Penelope" corrected to C9. Historical §22.9 removal notes left as dated history.
+- Entries 242->243 (241 in navigation), 297 ids, 0 duplicates.
+
 ## Syntax highlighting in reference commands (20 Dec 2026, at the user's order)
 - First of the top-3 improvements the user chose ("Pehle 3 improvements kar do"). Reference code blocks (433) now colour command names, flags/options, quoted strings, comments, shell variables, IPs and pipes/redirects, so long commands are easier to read without errors. The highlighter is display-only: token text round-trips byte-for-byte (verified on all 433 blocks plus tricky cases — quotes, pipes, redirects, PowerShell, Cypher), so Copy still copies the filled command, Raw the unfilled template, and $PASS is still never auto-filled; unfilled variables keep the yellow mark. Colours pass WCAG AA on the parchment code sheet in normal and high-contrast modes (contrast audit now checks 35 pairs). The two AD iframe references keep their own existing variable highlighting and command builders. No inner-scroll caps, minimise toggles and Parchment theme unchanged.
 - Verification: `npm run check` 10/10 gates PASS (14 suites, 191 tests, 2,555 assertions); browser smokes file 6/6.

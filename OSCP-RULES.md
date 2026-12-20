@@ -116,7 +116,7 @@ unsafe DOM primitives). Results below are for this restructured copy.
   Service Router planner (`src/features/service-router/service-router.js`)
   no longer scores against 70 and shows raw points per machine with no
   total>=70 good state. The reporting reference
-  (`src/content/60-finish/09-reporting-exam-references.html` §§18.5, 20.3)
+  (`src/content/60-finish/09-reporting-exam-references.html` §§17.5, 19.3)
   no longer uses 70 as a trigger: the 70-point combinations are labelled
   pre-Dec raw-point examples only, with "attempt every machine and submit
   even if raw looks low".
@@ -132,7 +132,7 @@ unsafe DOM primitives). Results below are for this restructured copy.
   now asserts the FIXED state (no `examScore(ad,ss,70)` anywhere in the
   built file; planner carries "Scaled scoring — raw totals are planning
   only") instead of the old literal.
-- The BOF line was also removed from the Common Exam Mistakes list in §20.4 of the reporting reference and moved to a "BOF reference only" note there.
+- The BOF line was also removed from the Common Exam Mistakes list in §19.4 of the reporting reference and moved to a "BOF reference only" note there.
 - **OffSec rules snapshot:** verified 24 Sep 2026; the scaled-scoring
   announcement (21 Oct 2026) is incorporated above. **Re-verify against
   the live OffSec Exam Guide before the exam** — this re-verification

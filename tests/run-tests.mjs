@@ -161,7 +161,7 @@ test('exam Nmap default NSE, first-pass Nikto and tmux clipboard workflow',()=>{
  const ref=read('src/content/10-enumerate/02-enumeration.html'),mouse=read('tmux/tmux-mouse.conf'),conf=read('tmux/tmux.conf');
  const nmap=ref.slice(ref.indexOf('# STEP 2: TARGETED VERSION'),ref.indexOf('# STEP 5: OS detection'));
  // Roast #136: standardise the detail pass on -sC -sV in both files
- // (02 STEP 2 and 09 §20.2 blitz). The OLD test asserted the pre-#136
+ // (02 STEP 2 and 09 §19.2 blitz). The OLD test asserted the pre-#136
  // state (STEP 2 as -sV only, "should not repeat default NSE") and went
  // red the moment the Content agent applied the roast fix — the test was
  // stale, not the content. STEP 4 stays the explicit --script=default
@@ -590,7 +590,7 @@ test('innerHTML counter is string/comment/regex-aware and matches the raw count 
  const total=loadOrder.scripts.reduce((n,s)=>n+countInnerHTMLAssignments(read('src/'+s)),0);
  ok(total===96,'disciplined count across load-order JS must be 96, equal to the ceiling (got '+total+')');
 });
-test('prose URLs are linkified and labelled pre-exam-only; 19.4 points at the single source of truth; badge renders from build.json (roast #775-779/#215/#817/#846)',()=>{
+test('prose URLs are linkified and labelled pre-exam-only; 18.4 points at the single source of truth; badge renders from build.json (roast #775-779/#215/#817/#846)',()=>{
  for(const f of ['src/content/10-enumerate/02-enumeration.html','src/content/40-escalate/06-privilege-escalation.html','src/content/30-active-directory/04-active-directory.html']){
    const prose=read(f).replace(/<pre[\s\S]*?<\/pre>/g,'').replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,'');
    ok(!/https?:\/\/[^\s<)"']+/.test(prose),'no bare prose URL may remain in '+f+' (linkify, outside <pre>)');

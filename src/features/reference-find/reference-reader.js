@@ -55,9 +55,9 @@
     Overrides file each section under the phase where it is used, not the
     legacy chapter number in its anchor: Cockpit routers C1-C16 sit in the
     phase they route to (Setup held 43 entries), the Dec 2026 CVE batch
-    and CVE cards 5.1-5.3 are Access (were Finish/Enumerate), the
+    and CVE cards 5.4-5.6 are Access (were Finish/Enumerate), the
     standalone fast path is Escalate (was AD), exam-day checklist is
-    Setup (was Finish; 20.5 pre-submission stays Finish). Anchors and
+    Setup (was Finish; 19.5 pre-submission stays Finish). Anchors and
     content order are unchanged. */
  const PHASE_OVERRIDE={
    'ref-c1-port-first-action-index':1,'ref-c14-output-recognition-cheat-table':1,
@@ -86,7 +86,7 @@
    if(/^ref-[2-5]-/.test(anchor))return 1;
    if(/^ref-[6-8]-/.test(anchor))return 2;
    if(/^ref-9-/.test(anchor))return 3;
-   if(anchor==='ref-post-shell-enumeration'||/^ref-1[0-3]-/.test(anchor))return 4;
+   if(anchor==='ref-post-shell-enumeration'||anchor==='ref-post-shell-windows'||/^ref-1[0-3]-/.test(anchor))return 4;
    if(/^ref-1[4-6]-/.test(anchor))return 5;
    return 6;
  }
