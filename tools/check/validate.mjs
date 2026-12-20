@@ -67,7 +67,24 @@ async function checkLinks(){
     // A plain UA: some hosts 403 datacenter/unknown agents on HEAD.
     const headers={'user-agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'};
     try{
-      let res=await fetch(url,{method:'HEAD',redirect:'follow',signal:ctrl.signal,headers});
+      let res;
+      try{res=await fetch(url,{method:'HEAD',redirect:'follow',signal:ctrl.signal,headers});}
+      catch(e){
+        // 20 Dec 2026: faradaysec.com hangs on HEAD (8s timeout in CI and
+        // locally) but serves GET fine — verified live in a browser the
+        // same day. Same philosophy as below: HEAD is a hint, GET is the
+        // verdict, so a HEAD timeout retries once as GET with a fresh
+        // timeout. A GET that also fails still fails the gate.
+        if(e.name!=='AbortError')throw e;
+        const ctrl2=new AbortController();
+        const timer2=setTimeout(()=>ctrl2.abort(),8000);
+        try{
+          res=await fetch(url,{method:'GET',redirect:'follow',signal:ctrl2.signal,headers});
+          if(res.status>=200&&res.status<400)viaGet.push(url+' (HEAD timeout, GET '+res.status+')');
+          try{await res.body?.cancel()}catch(_){}
+          return res.status;
+        }finally{clearTimeout(timer2)}
+      }
       if(res.status===400||res.status===404||res.status===405||res.status===501){
         // HEAD is a hint, GET is the verdict: some live hosts (e.g.
         // portswigger.net/web-security) answer 404 to HEAD but 200 to GET,
