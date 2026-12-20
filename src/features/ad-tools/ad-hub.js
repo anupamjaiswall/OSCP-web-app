@@ -68,7 +68,7 @@
    win:[],noCheck:true,cmdFrom:'rubeus-session',anchor:'ref-9-4a-rubeus-material-router',
    open:'adStrategyView',openLabel:'Open Rubeus router →'},
   {id:'proveMember',title:'11. Prove — member-host shell / admin access',why:'A successful SMB bind is not a shell and a graph path is not domain compromise. Prove one member-host shell or admin access.',
-   win:['member'],cmdFrom:'win', /* Round 2 #83/#102: Ref derives from the winning step (9.11) — override removed */
+   win:['member'],cmdFrom:'win', /* Round 2 #83/#102: Ref derives from the winning step (9.10) — override removed */
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'pivot',title:'12. New identity / shell → local privesc → re-collect',why:'Every new token, hash, ticket, certificate, route or privileged session may open a different edge. Do Windows local privesc where necessary, then re-collect the graph and rights.',
    win:['pivot'],cmdFrom:'win',

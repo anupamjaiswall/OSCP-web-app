@@ -210,7 +210,7 @@ echo "Open TCP: $ports"
 # If lists differ materially: inspect --reason, packet loss, VPN/pivot path and one known service.
 
 # STEP 2: TARGETED VERSION + DEFAULT-SCRIPT FINGERPRINT (-sC -sV) — confirmed opens only
-# Standard detail pass for this app (same as 09 §20.2): -sC = default NSE scripts, -sV = version detection.
+# Standard detail pass for this app (same as 09 §19.2): -sC = default NSE scripts, -sV = version detection.
 test -z "$ports" &amp;&amp; echo "NO OPEN PORTS EXTRACTED — re-check scans/nmap/tcp-all.nmap; do NOT run STEP 2 until $ports is non-empty"   # never "exit 1" here: pasted into an interactive pane it kills your shell
 test -n "$ports" &amp;&amp; sudo nmap -Pn -n -sC -sV -p "$ports" -oA scans/nmap/tcp-detail "$IP"
 
@@ -833,7 +833,7 @@ smbclient //$IP/SHARE -U user --pw-nt-hash NTLMHASH
 #   - Sysvol/NETLOGON → Group Policy → GPP passwords (cpassword)
 # GPP password decrypt:
 gpp-decrypt "ENCRYPTEDPASSWORD"
-# Or: smbclient "//$DC/SYSVOL" -U "$DOMAIN/$AUTH_USER" -c 'recurse; ls Policies/*/MACHINE/Preferences/Groups/Groups.xml'   # or nxc … -M gpp_password (see 09 §19.3)
+# Or: smbclient "//$DC/SYSVOL" -U "$DOMAIN/$AUTH_USER" -c 'recurse; ls Policies/*/MACHINE/Preferences/Groups/Groups.xml'   # or nxc … -M gpp_password (see 09 §18.3)
 </code></pre>
 </details>
 <details id="ref-4-7-ldap-ports-389-636-3268-3269">
@@ -1535,7 +1535,7 @@ msf&gt; use auxiliary/scanner/mssql/mssql_login
 </details>
 <hr/>
 <details id="ref-5-x-2026-cve-triage-methodology-do-not-exploit-by-version-alone">
-<summary>➜ 5.x 2026 CVE Triage Methodology --- Do Not Exploit by Version Alone</summary>
+<summary>➜ 5.3 2026 CVE Triage Methodology --- Do Not Exploit by Version Alone</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a version banner suggests a CVE, before giving any public PoC serious exam time.</p><p><b>Expected output:</b> Look for a completed record covering exact build and package revision, local or remote, authentication and configuration prerequisites, backport status, PoC reliability, and a validation command result.</p><p><b>If it fails:</b> If it fails any gate, such as unproven configuration, missing privileges, or a backported fix, park the CVE and return to the strongest evidence-backed path instead of exploiting by version alone.</p></div>
 <pre class="ref-code"><code class="language-text">EXACT PRODUCT
       ↓
@@ -1559,7 +1559,7 @@ SOURCE + PREREQUISITE REVIEW
       ↓
 TARGET
 </code></pre>
-<p>Canonical LOCAL/REMOTE gate: the <strong>CVE Context Card in 03 §5.1</strong> is the one canonical card — fill it before giving a version-based exploit serious time. This section is the triage workflow; the card is the per-CVE record.</p>
+<p>Canonical LOCAL/REMOTE gate: the <strong>CVE Context Card in 03 §5.4</strong> is the one canonical card — fill it before giving a version-based exploit serious time. This section is the triage workflow; the card is the per-CVE record.</p>
 <p>For every candidate CVE record:</p>
 <ul>
 <li>[ ] CVE ID</li>

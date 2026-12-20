@@ -1,12 +1,12 @@
 <hr/>
-<h2 id="ref-22-online-resources">22. ONLINE RESOURCES — CURATED EXAM REFERENCE DESK</h2>
+<h2 id="ref-22-online-resources">20. ONLINE RESOURCES — CURATED EXAM REFERENCE DESK</h2>
 <blockquote><p><strong>[ONLINE:RESOURCES] [EXAM:OPEN-BOOK]</strong> Use online references to verify syntax, prerequisites and technique details. OffSec's current OSCP+ FAQ permits notes and online resources during the exam, but AI/LLM chatbots with direct prompt access are prohibited. Current OffSec instructions and your Exam Control Panel always override this offline list.</p></blockquote>
 <blockquote><p><strong>Privacy rule:</strong> prefer documentation pages that do not require you to upload target data. Do not paste flags, credentials, hashes, tickets, dumps, screenshots or other exam-sensitive material into third-party websites just to decode/crack/analyze it. Use local tools such as <code>hashcat</code>, <code>john</code>, <code>CyberChef</code> offline where available, and installed <code>-h/--help</code> for exact tool syntax.</p></blockquote>
 
 <blockquote><p><strong>Online resources are permitted during the exam per the FAQ</strong> (open-book exam: notes and online resources allowed), but AI/LLM chatbots are not — these links are cached here for reference; do not paste exam data into any of them. Pre-exam only are any AI-assisted resources and any AI/LLM chatbot. GitHub repos below are pinned to the reference commit checked 29 Nov 2026 where a pin is given.</p></blockquote>
-<blockquote><p><strong>Link health — last checked 29 Nov 2026</strong> (automated HEAD check from this workspace): 22 of 25 unique links returned HTTP 200. <strong>One resource was removed from this file on 6 Dec 2026 at the user's request, so the list is now 21 of 24 unique links returning 200.</strong> The 3 OffSec help links returned 403 to the automated HEAD check — verified alive 29 Nov 2026 via a page fetch (full article text returned for all three), so the 403 is a bot-block on the automated check, not a dead link. <strong>1 further link (the getSH tool-cheatsheet, §22.10) returned 404 and has been removed from this file</strong> — flagged in its row below; verify or drop it before relying on it. Re-check before the exam; a 200 today is not a promise for exam day. <strong>Four ksmtp tool links (bernese, credhunt, lpehunt, lfihunt) were added 20 Dec 2026 and returned HTTP 200 when checked that day</strong> — they are new, small repositories, so read the code and lab-test before exam use. Automated re-check exists: <code>npm run validate-links</code> (tools/check/validate.mjs --links) HEADs every href in src/content/, fails on 404, warns on non-200 — re-run it pre-exam.</p></blockquote>
+<blockquote><p><strong>Link health — last checked 29 Nov 2026</strong> (automated HEAD check from this workspace): 22 of 25 unique links returned HTTP 200. <strong>One resource was removed from this file on 6 Dec 2026 at the user's request, so the list is now 21 of 24 unique links returning 200.</strong> The 3 OffSec help links returned 403 to the automated HEAD check — verified alive 29 Nov 2026 via a page fetch (full article text returned for all three), so the 403 is a bot-block on the automated check, not a dead link. <strong>1 further link (the getSH tool-cheatsheet, §20.9) returned 404 and has been removed from this file</strong> — flagged in its row below; verify or drop it before relying on it. Re-check before the exam; a 200 today is not a promise for exam day. <strong>Four ksmtp tool links (bernese, credhunt, lpehunt, lfihunt) were added 20 Dec 2026 and returned HTTP 200 when checked that day</strong> — they are new, small repositories, so read the code and lab-test before exam use. Automated re-check exists: <code>npm run validate-links</code> (tools/check/validate.mjs --links) HEADs every href in src/content/, fails on 404, warns on non-200 — re-run it pre-exam.</p></blockquote>
 <details id="ref-22-1-offsec-official-rules">
-<summary>🛡️ 22.1 OffSec Official — Check These First When Rules Matter</summary>
+<summary>🛡️ 20.1 OffSec Official — Check These First When Rules Matter</summary>
 <p><strong>Last checked: 29 Nov 2026. OffSec help returned 403 to the automated HEAD check — verified alive 29 Nov 2026 via page fetch (full article text returned); the 403 is a bot-block, not a dead link.</strong></p>
 <p><code>[ONLINE:OFFSEC] [RULES:AUTHORITATIVE]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Use it when…</th><th>Link</th></tr></thead><tbody>
@@ -18,7 +18,7 @@
 </details>
 
 <details id="ref-22-2-linux-windows-privesc">
-<summary>⬆️ 22.2 Linux / Windows Privilege Escalation References</summary>
+<summary>⬆️ 20.2 Linux / Windows Privilege Escalation References</summary>
 <p><strong>Last checked: 29 Nov 2026 (original 3 links, all 200); lpehunt and credhunt added and checked 20 Dec 2026 (both 200) · Pre-exam only.</strong></p>
 <p><code>[ONLINE:PRIVESC] [LINUX:SUDO] [LINUX:SUID] [WIN:LOLBAS] [LINUX:LPE-CVE] [CRED:HUNT]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
@@ -31,7 +31,7 @@
 </details>
 
 <details id="ref-22-3-active-directory">
-<summary>🏰 22.3 Active Directory / Windows Domain References</summary>
+<summary>🏰 20.3 Active Directory / Windows Domain References</summary>
 <p><strong>Last checked: 29 Nov 2026 (original 4 links, all 200); bernese added and checked 20 Dec 2026 (200) · Pre-exam only.</strong></p>
 <p><code>[ONLINE:AD] [AD:FLOW] [AD:ADCS] [AD:BLOODHOUND]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
@@ -44,7 +44,7 @@
 </details>
 
 <details id="ref-22-4-web-application">
-<summary>🌐 22.4 Web Application References</summary>
+<summary>🌐 20.4 Web Application References</summary>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All links returned 200; lfihunt added and checked 20 Dec 2026 (200). PHP2Shell PoC pinned to commit <code>caffb96</code> (HEAD checked 29 Nov 2026).</strong></p>
 <p><code>[ONLINE:WEB] [WEB:ENUM] [WEB:API]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
@@ -58,7 +58,7 @@
 </details>
 
 <details id="ref-22-5-pivot-shell-transfer">
-<summary>🛣️ 22.5 Pivoting, Shells &amp; Transfer</summary>
+<summary>🛣️ 20.5 Pivoting, Shells &amp; Transfer</summary>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All links returned 200. PayloadsAllTheThings pinned to commit <code>08ea40e</code> (HEAD checked 29 Nov 2026).</strong></p>
 <p><code>[ONLINE:PIVOT] [PIVOT:LIGOLO] [SHELL:REVERSE]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
@@ -69,7 +69,7 @@
 </details>
 
 <details id="ref-22-6-exploit-verification">
-<summary>🔎 22.6 Exploit / CVE Verification</summary>
+<summary>🔎 20.6 Exploit / CVE Verification</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this before running any public exploit found online.</p><p><b>Expected output:</b> Look for exact version match, understood code, and a revert plan.</p><p><b>If it fails:</b> If it fails verification, do not run it; find another source or exploit manually.</p></div>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All 3 links returned 200.</strong></p>
 <p><code>[ONLINE:CVE] [EXPLOIT:GATE]</code></p>
@@ -86,7 +86,7 @@ THEN test the smallest reversible path</code></pre>
 </details>
 
 <details id="ref-22-7-local-first-lookup">
-<summary>🧰 22.7 Local-First Lookup — Prefer This for Sensitive Material</summary>
+<summary>🧰 20.7 Local-First Lookup — Prefer This for Sensitive Material</summary>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. Local-first guidance — no external links in this group.</strong></p>
 <p><code>[ONLINE:SAFE-USE] [HASH:LOCAL]</code></p>
 <ul>
@@ -98,7 +98,7 @@ THEN test the smallest reversible path</code></pre>
 </details>
 
 <details id="ref-22-8-five-resource-emergency-shortlist">
-<summary>⚡ 22.8 If You Only Remember Five Sites (+ Four Tool Docs for AD/Pivot Work)</summary>
+<summary>⚡ 20.8 If You Only Remember Five Sites (+ Four Tool Docs for AD/Pivot Work)</summary>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All 5 links returned 200.</strong></p>
 <p><code>[ONLINE:TOP5]</code></p>
 <ol>
@@ -113,7 +113,7 @@ THEN test the smallest reversible path</code></pre>
 
 
 <details id="ref-22-10-workflow-toolkits-ad-mindmap">
-<summary>🧭 22.10 Workflow Toolkits &amp; Active Directory Mindmap</summary>
+<summary>🧭 20.9 Workflow Toolkits &amp; Active Directory Mindmap</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when AD enumeration needs a visual workflow reference.</p><p><b>If it fails:</b> If it fails to match your state, trust BloodHound evidence over any mindmap.</p></div>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. 5 of 5 links returned 200 — the getSH tool-cheatsheet returned 404 and was removed (see its row). Pins: getSH <code>40d1229</code>, CTF-Toolkit <code>2a3b26c</code>, ocd-mindmaps <code>6d16ca0</code> (HEADs checked 29 Nov 2026).</strong></p>
 <p><code>[ONLINE:WORKFLOW] [TOOLS:CHEATSHEET] [AD:MINDMAP] [EXAM:VERIFY]</code></p>

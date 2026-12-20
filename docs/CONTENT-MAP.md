@@ -1,21 +1,21 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:ac04c81b553f2e6c72e7b04dbb86b7d646859fea1f0c30e75da9cc80da5425af -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:2de42290f353a3d00f9f9f77195c512b3da6ad6f4ca81dae45d0b01284e77bf3 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
 | File | Phase | Scope |
 |---|---|---|
-| `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,797 bytes) |
-| `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,896 bytes) |
+| `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,563 bytes) |
+| `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,895 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (144,698 bytes) |
-| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (116,849 bytes) |
-| `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (93,421 bytes) |
-| `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (15,809 bytes) |
+| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (116,875 bytes) |
+| `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (93,423 bytes) |
+| `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (15,775 bytes) |
 | `40-escalate/06-privilege-escalation.html` | Escalate — privilege escalation | Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index (188,705 bytes) |
 | `50-move/07-pivot-transfer-execution.html` | Move — pivot, transfer, execution | Pivot, transfer and execution — lateral movement (47,914 bytes) |
-| `60-finish/09-reporting-exam-references.html` | Finish — reporting, evidence, online resources | Reporting and documentation, exam references (58,525 bytes) |
-| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (22,321 bytes) |
+| `60-finish/09-reporting-exam-references.html` | Finish — reporting, evidence, online resources | Reporting and documentation, exam references (58,503 bytes) |
+| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (22,319 bytes) |
 
 ## Inlined into index.html — AD reference pages
 
@@ -38,8 +38,8 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 ## Size notes (roast #43/#44)
 
 - Reference payload (manifest content, source bytes): the largest driver of artifact size — review content by bytes, not by section.
-- Most lopsided fragments: `40-escalate/06-privilege-escalation.html` (188,705 bytes) vs `40-escalate/05-post-exploitation.html` (15,809 bytes), a 11.9× spread. Do not add to `40-escalate/06-privilege-escalation.html` without a size check; splitting it is a content decision (roast #44).
-- `40-escalate/06-privilege-escalation.html` (188,705 bytes) vs `40-escalate/05-post-exploitation.html` (15,809 bytes).
+- Most lopsided fragments: `40-escalate/06-privilege-escalation.html` (188,705 bytes) vs `40-escalate/05-post-exploitation.html` (15,775 bytes), a 12.0× spread. Do not add to `40-escalate/06-privilege-escalation.html` without a size check; splitting it is a content decision (roast #44).
+- `40-escalate/06-privilege-escalation.html` (188,705 bytes) vs `40-escalate/05-post-exploitation.html` (15,775 bytes).
 
 ## The 48 views (roast #50 — the roast said 49, then 50; the true count is 48: two desk views were removed in the 29 Nov size cut, and simpleExamView carries class="view active" so a literal class="view" match undercounts by one)
 
