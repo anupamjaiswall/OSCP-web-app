@@ -5,24 +5,24 @@
   "sourceDate": "2026-11-29",
   "builtAt": "2026-11-29T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2649135,
-  "sha256": "2f5f1643d0691edd5cd6d5627e84ad9c9f4cd9c467c4d775d2c2fa3f3abe0267",
-  "softHeadroom": 50865,
-  "hardHeadroom": 350865,
+  "bytes": 2654655,
+  "sha256": "0ee80c86fb2dbe7c4c014a8eb5d10ca5faf49f55fa5a864b7aa9fa28bc625bc2",
+  "softHeadroom": 45345,
+  "hardHeadroom": 345345,
   "status": "ok",
   "shippable": true,
   "sections": {
-    "jsBytes": 928450,
+    "jsBytes": 931681,
     "cssBytes": 231509,
     "templateBytes": 168838,
-    "payloadBytes": 765582,
+    "payloadBytes": 767883,
     "templateInlineCssBytes": 4364,
     "adPayloadBytes": 692105
   },
   "minified": {
-    "jsBytes": 828287,
+    "jsBytes": 831510,
     "cssBytes": 208538,
-    "payloadBytes": 762185,
+    "payloadBytes": 764482,
     "adPayloadBytes": 685708
   },
   "jsByFile": {
@@ -31,7 +31,7 @@
     "features/search/search-core.js": 17873,
     "app/storage-guard.js": 9871,
     "app/state-migration.js": 8388,
-    "app/core-app.js": 307720,
+    "app/core-app.js": 307757,
     "features/command-layer/command-stability.js": 14199,
     "features/strategies/windows-strategy.js": 10946,
     "features/strategies/linux-strategy.js": 10343,
@@ -57,7 +57,7 @@
     "features/recovery/recovery-status.js": 21961,
     "features/reference-find/reference-reader.js": 12280,
     "features/reference-find/reference-find.js": 13021,
-    "features/tooling/tooling-2026.js": 21552,
+    "features/tooling/tooling-2026.js": 24746,
     "features/reliability-preflight/reliability-safety.js": 19682,
     "features/import-safety/import-safety.js": 33491
   }

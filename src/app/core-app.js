@@ -1537,7 +1537,7 @@ const V13_TOOL_SNAPSHOTS=[
  {name:'Ligolo-ng v0.9.1 managed syntax',verified:'2026-09-16',tag:'[PIVOT:LIGOLO]',maxDays:60},
  /* R2-929: the tooling desk itself is a watchdog item, so its 3 Oct 2026
     review ages visibly instead of sitting as a stale line on the desk. */
- {name:'Tooling desk — Best Tools 2026 (penelope, RustHound-CE, smbclient-ng, RustScan)',verified:'2026-10-03',tag:'[TOOLING:2026]',maxDays:90}
+ {name:'Tooling desk — Best Tools 2026 (penelope, RustHound-CE, smbclient-ng, RustScan, bernese, credhunt, lpehunt, lfihunt)',verified:'2026-12-20',tag:'[TOOLING:2026]',maxDays:90}
 ];
 let freshnessState=safeStoredRecord(STORE+'freshness',{rulesVerified:V13_RULE_DEFAULT});
 let preExamState=safeStoredRecord(STORE+'preExam',{});
