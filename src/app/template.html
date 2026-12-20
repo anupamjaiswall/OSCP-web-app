@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'self'; form-action 'none'; base-uri 'none'">
-<script>document.documentElement.dataset.theme="parchment";document.documentElement.style.colorScheme="light";try{localStorage.removeItem("oscp:reference-theme:v1");if(localStorage.getItem("oscp:nav-minimised:v1")==="1")document.documentElement.dataset.navMinimised="1";if(localStorage.getItem("oscp:ref-toolbar-minimised:v1")==="1")document.documentElement.dataset.refToolbarMinimised="1";if(localStorage.getItem("oscp:ref-index-minimised:v1")==="1")document.documentElement.dataset.refIndexMinimised="1";if(localStorage.getItem("oscp:ref-find-minimised:v1")==="1")document.documentElement.dataset.refFindMinimised="1";if(localStorage.getItem("oscp:ref-nav-minimised:v1")==="1")document.documentElement.dataset.refNavMinimised="1"}catch(e){}</script>
+<script>document.documentElement.dataset.theme="parchment";document.documentElement.style.colorScheme="light";try{localStorage.removeItem("oscp:reference-theme:v1");if(localStorage.getItem("oscp:nav-minimised:v1")==="1")document.documentElement.dataset.navMinimised="1";if(localStorage.getItem("oscp:ref-toolbar-minimised:v1")==="1")document.documentElement.dataset.refToolbarMinimised="1";if(localStorage.getItem("oscp:ref-index-minimised:v1")==="1")document.documentElement.dataset.refIndexMinimised="1";if(localStorage.getItem("oscp:ref-find-minimised:v1")==="1")document.documentElement.dataset.refFindMinimised="1";if(localStorage.getItem("oscp:ref-nav-minimised:v1")==="1")document.documentElement.dataset.refNavMinimised="1";if(localStorage.getItem("oscp:ref-advanced:v1")==="1")document.documentElement.dataset.refAdvanced="1"}catch(e){}</script>
 <title>OSCP Exam-Only Operating System</title>
 <meta name="theme-color" content="#f8efd3">
 <meta name="application-name" content="OSCP Exam OS">
@@ -845,30 +845,31 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 
 <section id="referenceView" class="view">
 <div class="refReaderToolbar noPrint" id="refReaderToolbar">
- <div><h1>Full Reference</h1><div class="refReaderReaderHint">Offline notes · searchable left index · exam-first reading</div></div>
+ <div><h1>Full Reference</h1><div class="refReaderReaderHint">Pick a section on the left, or find text below.</div></div>
  <div class="row">
-  <button class="btn" id="refReaderToolbarToggle" type="button" aria-expanded="true" aria-controls="refReaderToolbar">− Minimise toolbar</button>
   <button class="btn refReaderTocToggle" id="refReaderTocToggle" type="button" aria-expanded="false" aria-controls="refReaderTocWrap">☰ Sections</button>
-  <button class="btn primary" id="refReaderFullscreen" type="button" aria-pressed="false">⛶ Full screen</button>
-  <button class="btn" id="refReaderExit" type="button">Exit to app</button>
+  <button class="btn" id="refToolsToggle" type="button" aria-expanded="false" aria-controls="referenceView" title="Show or hide the extra reference tools (full screen, pin, solo, collapse all…)">More tools</button>
+  <button class="btn primary refAdvancedOnly" id="refReaderFullscreen" type="button" aria-pressed="false">⛶ Full screen</button>
+  <button class="btn refAdvancedOnly" id="refReaderExit" type="button">Exit to app</button>
+  <button class="btn refMinimiseGhost" id="refReaderToolbarToggle" type="button" aria-expanded="true" aria-controls="refReaderToolbar">− Minimise toolbar</button>
  </div>
 </div>
 <div class="refReaderCanvas">
  <aside class="refReaderTocWrap" id="refReaderTocWrap" aria-label="Full reference left navigation">
-  <div class="refReaderTocHeader"><span class="refReaderTocTitle">Reference index</span><button class="btn" id="refReaderIndexToggle" type="button" aria-expanded="true" aria-controls="refReaderTocWrap" aria-label="Minimise reference index" title="Minimise the left reference index">− Minimise</button><span id="refReaderCount">Loading…</span></div>
-  <div class="row"><input id="refReaderFilter" type="search" autocomplete="off" aria-label="Filter reference sections" placeholder="Filter sections: tmux, AD, nmap…" style="flex:1"><button class="btn" id="refReaderClear" type="button" aria-label="Clear index filter">×</button></div>
-  <div class="row" style="margin:6px 0"><button class="btn" id="collapseDetails" type="button" style="flex:1">Collapse all</button><button class="btn" id="expandDetails" type="button" style="flex:1">Expand all</button></div>
-  <div class="refReaderQuick"><button class="btn" id="refReaderStart" type="button">Start here</button><button class="btn" id="refReaderPre" type="button">Setup</button><button class="btn" id="refReaderDuring" type="button">During exam</button></div>
+  <div class="refReaderTocHeader"><span class="refReaderTocTitle">Sections</span><button class="btn refMinimiseGhost" id="refReaderIndexToggle" type="button" aria-expanded="true" aria-controls="refReaderTocWrap" aria-label="Minimise reference index" title="Minimise the left reference index">− Minimise</button><span id="refReaderCount">Loading…</span></div>
+  <div class="row"><input id="refReaderFilter" type="search" autocomplete="off" aria-label="Search reference sections" placeholder="Search sections: tmux, AD, nmap…" style="flex:1"><button class="btn" id="refReaderClear" type="button" aria-label="Clear section search">×</button></div>
+  <div class="row refAdvancedOnly" style="margin:6px 0"><button class="btn" id="collapseDetails" type="button" style="flex:1">Collapse all</button><button class="btn" id="expandDetails" type="button" style="flex:1">Expand all</button></div>
+  <div class="refReaderQuick refAdvancedOnly"><button class="btn" id="refReaderStart" type="button">Start here</button><button class="btn" id="refReaderPre" type="button">Setup</button><button class="btn" id="refReaderDuring" type="button">During exam</button></div>
   <nav id="refReaderToc" aria-label="Reference section tree"><span class="tiny">The offline reference index loads automatically.</span></nav>
-  <div class="tiny">Select a heading to jump directly. The main app navigation remains unchanged.</div>
+  <div class="tiny refAdvancedOnly">Select a heading to jump directly. The main app navigation remains unchanged.</div>
  </aside>
  <div class="refReaderArticleCol">
- <div class="card" id="v20ReferenceDelta" style="max-width:1180px;margin:0 auto 14px;border-color:var(--line-strong)">
-  <h2>AD / Windows fallback coverage</h2>
+ <details class="card refDeltaCard" id="v20ReferenceDelta" style="max-width:1180px;margin:0 auto 10px;border-color:var(--line-strong)">
+  <summary><h2>AD / Windows fallback coverage</h2></summary>
   <p class="muted">Search terms: RunasCs · SharpView · windapsearch · Certify · sshuttle · Empire · Covenant · PowerSploit · Inveigh · ADPEEAS · PingCastle.</p>
   <p><b>Hard rule:</b> Responder/Inveigh poisoning or spoofing is not an OSCP workflow. Native/manual proof remains first; these are fallbacks for a specific unresolved question.</p>
   <button class="btn" data-switchview="adStrategyView" type="button">Open AD / Windows fallback toolbox →</button>
-</div>
+</details>
 
  <article class="reference" id="referenceRoot"><div id="referenceLoading" class="card muted">Deep reference loads after the exam controls are ready…</div></article>
  </div>

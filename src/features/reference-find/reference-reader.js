@@ -176,6 +176,25 @@
  }
  setIndexMinimised(document.documentElement.dataset.refIndexMinimised==='1');
  indexToggle?.addEventListener('click',()=>setIndexMinimised(document.documentElement.dataset.refIndexMinimised!=='1'));
+ /* 20 Dec 2026 (user: "full reference is still complex can be made
+    simpler"): simple by default — secondary tools (full screen/exit,
+    collapse/expand all, quick jumps, Pin/Solo, find Previous/Clear,
+    position counter) sit behind one "More tools" toggle, one click
+    away, nothing removed. Preference persists (pre-paint dataset);
+    the minimise toggles he asked for are untouched. The AD fallback
+    card is a one-line collapsed details in simple mode and opens in
+    advanced mode; it can still be opened by hand either way. */
+ const toolsToggle=$('refToolsToggle');
+ function setAdvanced(on){
+   if(on)document.documentElement.dataset.refAdvanced='1';
+   else delete document.documentElement.dataset.refAdvanced;
+   try{localStorage.setItem('oscp:ref-advanced:v1',on?'1':'0')}catch(_){}
+   if(toolsToggle){toolsToggle.textContent=on?'Fewer tools':'More tools';toolsToggle.setAttribute('aria-expanded',String(!!on));}
+   const delta=$('v20ReferenceDelta');if(delta&&delta.tagName==='DETAILS')delta.open=!!on;
+   return !!on;
+ }
+ setAdvanced(document.documentElement.dataset.refAdvanced==='1');
+ toolsToggle?.addEventListener('click',()=>setAdvanced(document.documentElement.dataset.refAdvanced!=='1'));
  filter.addEventListener('input',applyFilter);
  $('refReaderClear')?.addEventListener('click',()=>{filter.value='';applyFilter();filter.focus();});
  $('refReaderStart')?.addEventListener('click',()=>jump('ref-0-v5-navigation-note'));
@@ -192,5 +211,5 @@
  observe.observe(view,{attributes:true,attributeFilter:['class']});
  const boot=()=>{if(window.OSCP_REFERENCE_READY)build();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.OSCP_REF_READER={build,jump,enter,leave,setToolbarMinimised,setIndexMinimised,entries:()=>entries.length};
+ window.OSCP_REF_READER={build,jump,enter,leave,setToolbarMinimised,setIndexMinimised,setAdvanced,isAdvanced:()=>document.documentElement.dataset.refAdvanced==='1',entries:()=>entries.length};
 })();
