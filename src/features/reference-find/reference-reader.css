@@ -108,6 +108,24 @@ html[data-ref-nav-minimised="1"] #refNavigator #refNavToggle{min-height:30px;pad
 .refFormatNotes{border:1px solid var(--line,#d8c690);background:var(--panel2,#f3ead0);padding:8px 12px;margin:6px 0 10px}
 .refFormatNotes p{margin:3px 0}
 mark.unfilledVar{background:#f3d86b;color:#16130a;border-radius:2px;padding:0 .12em;font-weight:700}
+/* 20 Dec 2026 syntax highlighting (display-only spans from
+   syntaxTokens in core-app.js). Colours measured on the parchment
+   code sheet #fffdf4, all >=5.5:1 (WCAG AA); high-contrast mode
+   darkens + bolds them. Print keeps them (dark on white is fine). */
+#referenceRoot pre code .tok-cmd{color:#7a1f1f;font-weight:700}
+#referenceRoot pre code .tok-flag{color:#1d4e89}
+#referenceRoot pre code .tok-str{color:#276738}
+#referenceRoot pre code .tok-com{color:#5c5540;font-style:italic}
+#referenceRoot pre code .tok-var{color:#7c4a03;font-weight:600}
+#referenceRoot pre code .tok-num{color:#6b2d8f}
+#referenceRoot pre code .tok-op{color:#8a3b12;font-weight:700}
+body.examHighContrast #referenceRoot pre code .tok-cmd{color:#5c1212}
+body.examHighContrast #referenceRoot pre code .tok-flag{color:#123a68;font-weight:700}
+body.examHighContrast #referenceRoot pre code .tok-str{color:#174d27;font-weight:600}
+body.examHighContrast #referenceRoot pre code .tok-com{color:#3d3826}
+body.examHighContrast #referenceRoot pre code .tok-var{color:#5c3702}
+body.examHighContrast #referenceRoot pre code .tok-num{color:#4c1d68;font-weight:600}
+body.examHighContrast #referenceRoot pre code .tok-op{color:#652a0a}
 .copybtn.rawCopy{right:86px}
 /* Copy outcome inside a code block: pinned under the Copy/Raw buttons so
    success/failure is visible where the user clicked, not buried after the
