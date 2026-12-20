@@ -1,6 +1,6 @@
 /* V34.62 fullscreen reference. R2 #657: 9 !important removed 2 Dec 2026 (specificity instead); verified by file-mode smoke + probe. */
-#referenceView .refReaderToolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
-#referenceView .refReaderToolbar h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
+#referenceView .refReaderToolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px}
+#referenceView .refReaderToolbar h1{margin:0;font-size:17px;font-weight:700;line-height:1.2}
 #referenceView .refReaderToolbar .row{display:flex;gap:7px;flex-wrap:wrap}
 #referenceView .refReaderCanvas{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:14px}
 #referenceView .refReaderTocWrap{position:sticky;top:calc(var(--topbar-h,56px) + 12px);max-height:calc(100dvh - var(--topbar-h,56px) - 26px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line-strong,var(--line)) transparent}
@@ -11,7 +11,7 @@
 #referenceView .refReaderQuick .btn{white-space:normal;min-height:36px;padding:6px 8px;font-size:12.5px;font-weight:600}
 #referenceView #refReaderToc{margin:5px 0 12px}
 #referenceView .refReaderGroup{margin:4px 0;border-top:1px solid var(--line)}
-#referenceView .refReaderGroup>summary{font-size:11.5px;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);font-weight:700;padding:8px 4px;overflow-wrap:anywhere;border-radius:8px}
+#referenceView .refReaderGroup>summary{font-size:11.5px;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);font-weight:700;padding:6px 4px;overflow-wrap:anywhere;border-radius:8px}
 #referenceView .refReaderLink{display:block;width:100%;text-align:left;appearance:none;border:0;border-radius:8px;background:transparent;padding:7px 10px;font-size:13.5px;line-height:1.4;color:var(--muted);cursor:pointer;overflow-wrap:anywhere}
 #referenceView .refReaderLink:hover{color:var(--text);background:var(--panel2)}
 #referenceView .refReaderLink:focus-visible{color:var(--text);background:var(--panel2);outline:2px solid var(--focus,var(--accent));outline-offset:-2px}
@@ -20,9 +20,9 @@
 #referenceView .refReaderLink[hidden],#referenceView .refReaderGroup[hidden]{display:none}
 #referenceView .refReaderArticleCol{min-width:0}
 #referenceView .refReaderArticleCol .reference{max-width:none;margin:0}
-#referenceView #refNavigator{max-width:none}
+#referenceView #refNavigator{max-width:none;padding:4px 8px;margin-bottom:6px}
 #referenceView .refReaderTocToggle{display:none}
-#referenceView .refReaderReaderHint{font-size:12.5px;color:var(--muted);margin-top:4px}
+#referenceView .refReaderReaderHint{display:none}
 body.referenceReaderMode .top,body.referenceReaderMode .side{display:none}
 body.referenceReaderMode .layout,body.referenceReaderMode.examFocus .layout{display:block;min-height:100dvh}
 body.referenceReaderMode .main,body.referenceReaderMode.examFocus .main{width:100%;max-width:none;padding:12px;margin:0}
@@ -101,11 +101,10 @@ html[data-ref-find-minimised="1"] #refNavigator #refFindBar>*:not(#refFindToggle
 #refNavigator #refNavToggle{white-space:nowrap;margin-left:auto;min-height:30px;padding:4px 10px;font-size:12.5px}
 html[data-ref-nav-minimised="1"] #refNavigator>*:not(#refNavToggle):not(#refFindBar){display:none}
 html[data-ref-nav-minimised="1"] #refNavigator #refNavToggle{min-height:30px;padding:4px 10px}
-.refFormatStrip{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
-.refFormatChip{border:1px solid var(--line-strong,#a99a5f);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;color:var(--text)}
+.refFormatStrip{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 2px;font-size:12px;color:var(--muted)}
+.refFormatChip{border:0;padding:0;font-size:12px;font-weight:600;color:var(--muted)}
 .refFormatChip::before{content:attr(data-label)}
-.refFormatChip.missing{opacity:.62;border-style:dashed}
-.refFormatChip.missing::after{content:" —"}
+.refFormatChip.missing{opacity:.75;font-style:italic}
 .refFormatNotes{border:1px solid var(--line,#d8c690);background:var(--panel2,#f3ead0);padding:8px 12px;margin:6px 0 10px}
 .refFormatNotes p{margin:3px 0}
 mark.unfilledVar{background:#f3d86b;color:#16130a;border-radius:2px;padding:0 .12em;font-weight:700}
@@ -172,3 +171,13 @@ html:not([data-ref-advanced="1"]) #refNavigator #refPrev,html:not([data-ref-adva
    (Escalate) scans as chapters instead of one flat list. */
 #referenceView .refReaderGroup>summary+button.refReaderHeadingLink{border-top:0;margin-top:2px}
 #referenceView .refReaderLink:not(.refReaderHeadingLink){padding-left:20px}
+
+/* 20 Dec 2026 arrangement audit, chrome half: content first. The AD
+   fallback card sits behind More tools; toolbar is one compact row;
+   format strip is one quiet line instead of five chips; index links
+   stop shouting (red/bold) — active entry keeps the accent. */
+#referenceView{scroll-margin-top:calc(var(--topbar-h,56px) + 8px)}
+#referenceView #refFindBar{padding-top:6px;margin-top:6px}
+.refFormatChip:not(:last-child)::after{content:" · "}
+.refFormatChip.missing::after{content:" — · "}
+.refFormatChip.missing:last-child::after{content:" —"}
