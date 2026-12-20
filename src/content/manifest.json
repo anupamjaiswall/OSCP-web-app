@@ -79,44 +79,44 @@
   },
   "sizes": {
     "00-start-here/00-preface.html": {
-      "bytes": 48563,
-      "sha256": "4ce97b27781516483e07d20247582a3da54e9c5e6f3103e0949613c594267a04"
+      "bytes": 48508,
+      "sha256": "54481e92ec2c0cf3bc32041313adf473a6c0eae1576d78309f5d2067d3d7c155"
     },
     "00-start-here/01-cockpit.html": {
       "bytes": 30895,
-      "sha256": "3b3ea3ef96e8b885bd6ee60d0f55e271d379eae089082470aa359fe9a62d935d"
+      "sha256": "a53a30090e7b22b3083c4fd8f19d6e23b872b14bad529f013a82865dfd2bd6ff"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 144698,
-      "sha256": "3d2e865e0dbc48867631c52508b7d9cd4f4c2c728f76771d16e9e75357efeae8"
+      "bytes": 144502,
+      "sha256": "ce61004c495e463e333505d166ad08fcada0588985225c1ed40d3b820130a07a"
     },
     "20-access/03-web-access-credentials.html": {
-      "bytes": 116875,
-      "sha256": "21400ef9ee3e6948e3622b6c7e4e2eeaec7ba3945d8def04f5f4224601e3ecf0"
+      "bytes": 116705,
+      "sha256": "daf63ac201ca69f5765478759aaabdcc659a35a0e608e5c46ab8cc48440b973e"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 93423,
-      "sha256": "d805d51251a76856f09515415550e1f2c01e2d5433302e9de1f364e803fff772"
+      "bytes": 93290,
+      "sha256": "2f03f479a5ac8dc77a641bdd85de94327a26bc51ea0da2775459a390e294ba7c"
     },
     "40-escalate/05-post-exploitation.html": {
       "bytes": 15775,
-      "sha256": "f1de154d53fad20f17cb682aae41762968bcc9dd210d252710c2b58f31955b99"
+      "sha256": "e497559140dae2fabaa88dc6ec25ba59298eadc90cc99eed5d5c462424539afc"
     },
     "40-escalate/06-privilege-escalation.html": {
-      "bytes": 188705,
-      "sha256": "7571f8424930616d3c675573e1e7a07f243b53c69405a3dd30650531bb03b62f"
+      "bytes": 188478,
+      "sha256": "8701b0796a2fdc378bd407f2e5b850ed872f46e5c2856dd0c5867130ed7d15fc"
     },
     "50-move/07-pivot-transfer-execution.html": {
-      "bytes": 47914,
-      "sha256": "1e8b04e996aced3aa4bfd8e00f5c6e06cabc5c512d674da0913bde2f4b030be7"
+      "bytes": 47815,
+      "sha256": "5bf2e43faaffc412b6e203b5c9daf2c50deaf8f1387f107fe9f944daa3634621"
     },
     "60-finish/09-reporting-exam-references.html": {
-      "bytes": 58503,
-      "sha256": "8a3c5f7f4201a4af00e935c9181dae3928a04fe981752e328b7a4a1651060f53"
+      "bytes": 58382,
+      "sha256": "4e84bf1440fde1148feceaba33a6b2f0c45bc36ae61bec58b9fa62ab62616c0a"
     },
     "60-finish/12-online-resources.html": {
-      "bytes": 22319,
-      "sha256": "8b25ce2263a732713bd1f37342c959d9b63523ff708ccb212a20b9a736aabc7e"
+      "bytes": 21827,
+      "sha256": "402830748033c8aeb7ef244a60eee8ad6acbcc66da2f7842162926ab786714c6"
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 550773,

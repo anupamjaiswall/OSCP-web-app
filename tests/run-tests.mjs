@@ -550,7 +550,7 @@ test('copy failures are never silent and leave a persistent status (roast #885, 
 });
 test('sudo is a search-alias key; tooling entries are dated and watched; vault flags kind/diff mismatches; chips carry their why; STUCK/BANK show shortcuts (roast #942/#929/#953/#859/#980/#994)',()=>{
  const sc=read('src/features/search/search-core.js');
- ok(sc.includes("sudo:['privesc','privilege escalation','suid','seimpersonate']"),'sudo must be a search-alias key, not only a privesc value');
+ ok(sc.includes("sudo:['privesc','privilege escalation','suid','seimpersonate','gtfobins','sudo -l']"),'sudo must be a search-alias key, not only a privesc value');
  const tool=read('src/features/tooling/tooling-2026.js');
  for(const id of ['penelope','rusthound-ce','smbclient-ng','rustscan'])ok(tool.includes("id:'"+id+"',reviewed:'2026-10-03'"),'ADDITIONS entry '+id+' must carry its review date');
  ok(tool.includes('Primary answers the question'),'tooling chips must have a one-line why under them, not only hover titles');

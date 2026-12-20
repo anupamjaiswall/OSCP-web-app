@@ -1,5 +1,9 @@
 # Changelog
 
+## Full-audit batch A: heading cleanup + search aliases + stale pointers (20 Dec 2026)
+
+User asked for every improvement possible ("10000 points"); honest audit found 89 genuine distinct points (50 fix-now, 14 subjective/deferred, 16 already fine, 9 conflicts with settled choices) — audit file workspace/your_files/oscp-full-audit-2026-12-20.md. This batch: 233 headings cleaned (leading emoji and `---` noise removed, caps-heavy titles normalised, anchors unchanged), 13.6 number-first title, 18.6 literal `\>` fixed, 18 missing search aliases added and the duplicate `sudo` alias key merged, two stale cross-references corrected (06 §13.13 claim, 05 §1 baseline), Online Resources triple open-book blockquote merged to one and link count corrected to 28 unique.
+
 ## Chapter renumbering + AD order (20 Dec 2026, user: "Pehle 3 improvements kar do")
 
 - Chapters now run 0-20 with no gaps: Reporting 18->17, Quick Reference 19->18, Exam Day 20->19, Online Resources 22->20 (22.10->20.9); x-numbering removed (5.x->5.3, 8.x->8.4, 9.x->9.12, 19.x->18.6); duplicate 5.1/5.2 CVE cards became 5.4/5.5 and Public Exploit Intake 5.6; CVE triage appendix is now Appendix B; post-shell gained 10./11. chapter headings.

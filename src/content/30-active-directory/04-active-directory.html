@@ -1,4 +1,4 @@
-<h2 id="ref-9-active-directory-full-attack-chain">9. ACTIVE DIRECTORY --- FULL ATTACK CHAIN</h2>
+<h2 id="ref-9-active-directory-full-attack-chain">9. Active Directory — Full Attack Chain</h2>
 <blockquote>
 <p>⚠️ <strong>Exam note:</strong> since Nov 2024 the AD set is "assumed compromise"
 --- you're handed a low-priv domain username + password on Day 1, goal
@@ -9,7 +9,7 @@ engagements --- just don't expect it to be how you get INTO the AD
 set.</p>
 </blockquote>
 <details id="ref-9-0a-issued-domain-credential-first-ten-minutes">
-<summary>🚦 9.0A Issued Domain Credential — First 10 Minutes + Failure Rescue</summary>
+<summary>9.0A Issued Domain Credential — First 10 Minutes + Failure Rescue</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this the moment you get a domain credential, before any spray or exploit.</p><p><b>If it fails:</b> If it fails to authenticate, check time skew, domain name format, and whether the password must change.</p></div>
 <p><code>[DECISION:AD]</code> <code>[REQ:DOMAIN_CREDS]</code> <code>[AD:AUTH-RESCUE]</code></p>
 <blockquote>
@@ -78,7 +78,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 <p><strong>New-session rule:</strong> a new shell, remote protocol or logon method can produce a different token, groups, profile, network reachability and credential visibility. Baseline again instead of assuming equivalence.</p>
 </details>
 <details id="ref-9-0a-1-secretsdump-credential-extraction-gate">
-<summary>🧾 9.0A.1 secretsdump / Credential Extraction — Decision Gate</summary>
+<summary>9.0A.1 secretsdump / Credential Extraction — Decision Gate</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you think you have rights to dump domain secrets and need the decision check first.</p><p><b>If it fails:</b> If it fails, you likely lack replication rights; go back to ACL and group membership evidence.</p></div>
 <p><code>[AD:SECRETS] [CREDS:FANOUT] [OUTPUT:TRIAGE]</code></p>
 <blockquote><p><strong>Do not run credential dumping merely because you have a credential.</strong> First prove the right that makes extraction possible. Recent pass reports mention <code>secretsdump</code> as high-value in AD; the useful lesson is the prerequisite gate, not blind dumping.</p></blockquote>
@@ -117,7 +117,7 @@ impacket-secretsdump -just-dc-user "$DCSYNC_USER" -dc-ip "$DC_IP" "$DOMAIN/$AUTH
 <p><strong>Failure decoder:</strong> access denied = rights; RPC/SMB failure = path/protocol; usage/import error = local tool/version. Do not label all three "bad credentials."</p>
 </details>
 <details id="ref-9-0b-ad-ten-case-sanity-map">
-<summary>🧭 9.0B AD Ten-Case Sanity Map — OSCP-Safe</summary>
+<summary>9.0B AD Ten-Case Sanity Map — OSCP-Safe</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when AD enumeration gives scattered facts and you need the likely case pattern.</p><p><b>Expected output:</b> Look for which of the ten cases your evidence matches and the one next proof to collect.</p><p><b>If it fails:</b> If it fails to match a case, collect BloodHound and credential state before forcing a path.</p></div>
 <p><strong>Recognition map, not a checklist to execute top-to-bottom.</strong> Current evidence, exact prerequisites and current OffSec rules choose the next action.</p>
 <pre class="ref-code"><code class="language-text">PRACTICAL CHAIN
@@ -139,7 +139,7 @@ context → identity → roast/visibility → graph → exact edge → usable ac
 </details>
 
 <details id="ref-9-1-ad-attack-flow-overview">
-<summary>🗺️ 9.1 AD Attack Flow Overview</summary>
+<summary>9.1 AD Attack Flow Overview</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this at the start of the AD set to order enumeration before attacks.</p><p><b>Expected output:</b> Look for domain, DC, users, groups, SPNs, ACLs, and a first credential or roastable account.</p><p><b>If it fails:</b> If it fails to produce a lead, re-run unauthenticated enumeration and check DNS/time first.</p></div>
 <p><code>[AD:FLOW]</code></p>
 <h3>2026 Exam Fast Path — Issued Domain Credentials</h3>
@@ -202,7 +202,7 @@ PHASE 4: DOMAIN OBJECTIVE
 </code></pre>
 </details>
 <details id="ref-9-2-unauthenticated-enumeration">
-<summary>🔍 9.2 Unauthenticated Enumeration</summary>
+<summary>9.2 Unauthenticated Enumeration</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have no domain credential yet but can reach the DC.</p><p><b>Needs:</b> DC IP, domain name, and LDAP/SMB/Kerberos reachable.</p><p><b>Expected output:</b> Look for domain naming context, user lists, password policy, and null-session shares.</p><p><b>If it fails:</b> If it fails, confirm DNS resolution and time sync; AD tools fail silently on both.</p></div>
 <pre class="ref-code"><code class="language-bash"># Variables in this section: $DC_IP and $DOMAIN come from 9.0A — if you jumped
 # straight to 9.2, run the 9.0A export block first. $IP below is an alias for
@@ -258,7 +258,7 @@ ldapdomaindump $IP -o loot/ad/ldapdump 2&gt;/dev/null   # No auth attempt
 </details>
 
 <details id="ref-9-2a-ad-username-candidate-generation">
-<summary>👤 9.2A AD Username Candidate Generation — Offline First</summary>
+<summary>9.2A AD Username Candidate Generation — Offline First</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have names from a website or documents but no confirmed usernames.</p><p><b>Needs:</b> real names and the domain naming convention candidates.</p><p><b>Expected output:</b> Look for a short candidate list to validate with Kerberos, not a spray list.</p></div>
 <p><code>[AD:USERNAMES] [AD:KERBEROS]</code></p>
 <p><strong>Purpose:</strong> turn real names already discovered in scope into a <em>small hypothesis list</em>. Generation is offline. A generated string is not a valid account until Kerberos/LDAP/RPC proves it.</p>
@@ -282,7 +282,7 @@ ldapsearch -x -H "ldap://$DC_IP" -b "$BASE_DN" '(objectClass=user)' sAMAccountNa
 </details>
 
 <details id="ref-9-2b-credspray-targeted-credential-validation">
-<summary>🔑 9.2B CredSpray — Targeted Credential Validation (NetExec)</summary>
+<summary>9.2B CredSpray — Targeted Credential Validation (NetExec)</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have candidate credentials and must validate without lockout.</p><p><b>Needs:</b> password policy and lockout threshold known before the first attempt.</p><p><b>Expected output:</b> Look for one clean success or a definitive failure per account, logged per target.</p><p><b>If it fails:</b> If it fails, stop at the lockout margin and hunt for better credential material.</p></div>
 <p><code>[AD:CREDS] [AD:SPRAY] [GUARDED]</code></p>
 <p><strong>Purpose:</strong> CredSpray is a Bash wrapper around NetExec (<code>nxc</code>) for validating known, evidence-derived credentials across selected protocols. It can handle separate user/password/hash files or a combined credential file. Use it only on explicitly in-scope systems and only after checking the domain password/lockout policy.</p>
@@ -334,7 +334,7 @@ credspray.sh -t "$TARGET" -u loot/local-users.txt -p '<evidence-derived-local-pa
 <p><strong>References:</strong> Pre-exam only — verify the tool against the current OffSec rules before use; repo unpinned. <a data-pre-exam-only href="https://github.com/strikoder/CredSpray">CredSpray GitHub ↗</a> · <a data-pre-exam-only href="https://pypi.org/project/credspray/">PyPI documentation ↗</a> · <a data-pre-exam-only href="https://www.netexec.wiki/">NetExec documentation ↗</a>.</p>
 </details>
 <details id="ref-9-3-responder-analyze-mode-only">
-<summary>🛡️ 9.3 Responder — Analyze Mode Only</summary>
+<summary>9.3 Responder — Analyze Mode Only</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this to observe name-resolution traffic without poisoning, per exam rules.</p><p><b>Needs:</b> a foothold or network position where broadcasts reach you, analyze mode only.</p><p><b>Expected output:</b> Look for hosts asking for names, which reveals shares, printers, and misconfigurations.</p><p><b>If it fails:</b> If it fails to see traffic, you are on the wrong segment; do not switch to poisoning.</p></div>
 <blockquote><p><strong>RULE-SENSITIVE:</strong> Responder may be used only for an action permitted by the current exam guide. Poisoning and spoofing are prohibited.</p></blockquote>
 <pre class="ref-code"><code class="language-bash"># Passive analysis only: inspect requests without answering them.
@@ -353,7 +353,7 @@ sudo tcpdump -ni "$IFACE" -c 50 -w loot/ad/llmnr.pcap 'udp port 5355 or udp port
 <p>Do not enable LLMNR/NBT-NS poisoning, WPAD responses, forced authentication, or relay workflows. If the required action is unclear, stop and re-check the official guide.</p>
 </details>
 <details id="ref-9-3a-setspn-spn-enumeration">
-<summary>🔎 9.3A setspn — SPN Enumeration from a Windows Foothold</summary>
+<summary>9.3A setspn — SPN Enumeration from a Windows Foothold</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this from a Windows foothold when you need service accounts to roast.</p><p><b>Needs:</b> domain-joined Windows shell, any domain user context.</p><p><b>If it fails:</b> If it fails, query LDAP for servicePrincipalName from Kali with your credential instead.</p></div>
 <p><code>[AD:KERBEROS] [AD:SPN] [WINDOWS:SETSPN]</code></p>
 <p><strong>What setspn is:</strong> a Windows built-in for reading Service Principal Names. It runs in your current domain session on the victim — no tool to transfer, and you do <strong>not</strong> need the password of the account you are checking. This is the check to run when you have a domain foothold (for example a web-shell service account) and can see another service account you cannot log in as yet: does it have an SPN? If yes, it is Kerberoastable (§9.4).</p>
@@ -378,7 +378,7 @@ setspn -X
 <p><strong>Decision:</strong> SPN on a <strong>user</strong> account → Kerberoast it with the impacket / Rubeus commands in <a href="#ref-9-4-kerberos-attacks">§9.4 Kerberos Attacks</a> and crack with <code>hashcat -m 13100</code> (commands there, not repeated here). SPNs on <strong>computer</strong> accounts (name ends in <code>$</code>) are normal and not worth roasting — computer-account passwords are long and random, not crackable. No SPN on the user → not Kerberoastable, move on. Kali-side equivalent, when you have credentials and no Windows session: the <code>ldapsearch</code> <code>(servicePrincipalName=*)</code> query in §4.7 LDAP enumeration.</p>
 </details>
 <details id="ref-9-4-kerberos-attacks">
-<summary>🎫 9.4 Kerberos Attacks</summary>
+<summary>9.4 Kerberos Attacks</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have usernames, SPNs, or a domain credential and Kerberos is reachable.</p><p><b>If it fails:</b> If it fails, check clock skew first, then whether the account is roastable at all.</p></div>
 <p><code>[AD:KERBEROS]</code></p>
 <pre class="ref-code"><code class="language-bash"># $IP below = the DC ($DC_IP from 9.0A) — the Kerberos target in this section:
@@ -491,7 +491,7 @@ klist   # verify the ticket actually landed in this logon session
 </details>
 
 <details id="ref-9-4a-rubeus-material-router">
-<summary>🧭 9.4A Rubeus — Windows-Side Kerberos Material Router</summary>
+<summary>9.4A Rubeus — Windows-Side Kerberos Material Router</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this on a Windows foothold when you hold tickets or need Kerberos material handled locally.</p><p><b>Expected output:</b> Look for ticket lists, roastable hashes, or a TGT you can reuse in the same session.</p><p><b>If it fails:</b> If it fails, export the material and work from Kali Impacket tools instead.</p></div>
 <p><strong>Use Rubeus when the useful Kerberos context is on a Windows foothold.</strong> From Kali, Impacket is usually cleaner for password-prompted TGT/TGS work. Do not switch tools because of a Kerberos error until DNS, FQDN, DC identity and clock skew are checked.</p>
 <table><thead><tr><th>What you actually have</th><th>First Rubeus action</th><th>Success means</th><th>Next move</th></tr></thead><tbody>
@@ -518,7 +518,7 @@ klist
 </details>
 
 <details id="ref-9-4b-password-state-recovery">
-<summary>🔁 9.4B Password Expired / Must Change — Mutation-Safe Recovery</summary>
+<summary>9.4B Password Expired / Must Change — Mutation-Safe Recovery</summary>
 <div class="refFormatNotes"><p><b>Needs:</b> the exact account state error and a new password that meets policy.</p><p><b>Expected output:</b> Look for a successful change followed by a clean logon with the new password.</p><p><b>If it fails:</b> If it fails, the account may be disabled or the old password wrong; verify with one careful attempt.</p></div>
 <p>Use this only after an explicit signal such as <code>STATUS_PASSWORD_MUST_CHANGE</code>, <code>STATUS_PASSWORD_EXPIRED</code>, or <code>KDC_ERR_KEY_EXPIRED</code>. That often means the credential is <strong>valid but policy-restricted</strong>; do not discard it or start spraying alternatives.</p>
 <pre class="ref-code"><code class="language-bash"># Read installed syntax first. Omitting password/newpass keeps them out of the saved command and lets the tool prompt.
@@ -536,7 +536,7 @@ KRB5CCNAME=$PWD/user.ccache \
 <p><strong>Before mutating:</strong> record the exact error, principal, target/DC, credential provenance and time. A password change can invalidate sessions/tickets and password-history policy may prevent restoring the old value. <code>-reset</code> is a different operation requiring a proven reset/admin right—do not use it merely because self-change failed. After success, update the Credential Matrix once and revalidate only the blocked service.</p>
 </details>
 <details id="ref-9-5-bloodhound-complete-workflow">
-<summary>🔎 9.5 BloodHound --- Complete Workflow</summary>
+<summary>9.5 BloodHound — Complete Workflow</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this as soon as any domain credential works, to map paths instead of guessing.</p><p><b>If it fails:</b> If it fails to collect, check LDAP signing, DNS, and collector credentials before re-running blindly.</p></div>
 <blockquote>
 <p>✅ <strong>EXAM-COMPATIBLE ENUMERATION</strong> · ✓ FIRST CHOICE for AD graph analysis · <code>[REQ:DOMAIN_CREDS]</code> for normal credentialed collection.</p>
@@ -623,7 +623,7 @@ MATCH (c:Computer), (u:User {name:"$AUTH_USER@$DOMAIN"}), p=shortestPath((u)-[*1
 </code></pre>
 </details>
 <details id="ref-9-6-ad-attack-path-methodology-build-the-graph-don-t-just-run-tools">
-<summary>➜ 9.6 AD Attack-Path Methodology --- Build the Graph, Don't Just Run Tools</summary>
+<summary>9.6 AD Attack-Path Methodology — Build the Graph, Don't Just Run Tools</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when BloodHound shows many edges and you must pick one provable path.</p><p><b>Needs:</b> collected graph data plus your current credential and group state.</p><p><b>Expected output:</b> Look for the shortest path where every edge precondition is already in hand.</p><p><b>If it fails:</b> If it fails, collect again with the newest credential; stale graphs hide the real path.</p></div>
 <pre class="ref-code"><code class="language-text">LOW-PRIV DOMAIN USER
         ↓
@@ -694,7 +694,7 @@ DPAPI secret
 </details>
 
 <details id="ref-9-6a-v16-impacket-013-ad-helpers">
-<summary>⚙ 9.6A Impacket 0.13 AD Helpers — ACL, Owner, LAPS, Computers, dMSA</summary>
+<summary>9.6A Impacket 0.13 AD Helpers — ACL, Owner, LAPS, Computers, dMSA</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when an ACL, LAPS, or dMSA task needs a targeted Impacket helper instead of manual LDAP.</p></div>
 <p><span class="v16-ref-tier v16-ref-core">✓ CORE</span> Impacket 0.13.2 added/strengthened helpers that map directly to common BloodHound findings. Use your installed <code>-h</code> output as the syntax authority.</p>
 <h3>WriteDACL / DACL inspection</h3>
@@ -757,7 +757,7 @@ impacket-dpapidump -sccm -dc-ip "$DC_IP" "$DOMAIN/$USER@$TARGET_HOST"  # passwor
 <blockquote><p><strong>Collection gate:</strong> record the target, privilege, purpose, output location and report relevance. Do not collect broadly merely because a tool can.</p></blockquote>
 </details>
 <details id="ref-9-6b-ad-acl-chaining-and-nested-group-review">
-<summary>🧩 9.6B AD ACL Chaining &amp; Nested Group Review</summary>
+<summary>9.6B AD ACL Chaining &amp; Nested Group Review</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when BloodHound shows ACL edges through nested groups you do not directly control.</p><p><b>Needs:</b> group membership chains and the exact rights on the target object.</p><p><b>Expected output:</b> Look for the first object you can actually modify, then the next edge it unlocks.</p><p><b>If it fails:</b> If it fails, re-check effective rights; nested membership often differs from the graph summary.</p></div>
 <p><code>[AD:ACL-CHAIN] [AD:GROUPS] [AD:BLOODHOUND]</code></p>
 <blockquote><p><strong>Goal:</strong> follow effective permissions across group membership and object ACLs. A low-privileged user may not have a direct path to a high-value object; the useful edge can be inherited through one or more nested groups. Treat BloodHound edges as hypotheses and verify the exact principal, target, right and direction before acting.</p></blockquote>
@@ -803,7 +803,7 @@ Current user
 
 
 <details id="ref-9-6c-v19-credential-material-router">
-<summary>🔑 9.6C Credential Material Router — Type, Scope, One-Host Proof, Then Expand</summary>
+<summary>9.6C Credential Material Router — Type, Scope, One-Host Proof, Then Expand</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this whenever new credential material appears and before spraying it anywhere.</p><p><b>Needs:</b> material type, scope, and one host to prove it on first.</p><p><b>Expected output:</b> Look for one proven logon, then a controlled list of where else it is valid.</p><p><b>If it fails:</b> If it fails on the proof host, classify it as stale or wrong-scope and do not spray.</p></div>
 <p><span class="v16-ref-tier v16-ref-core">✓ CORE</span> A secret is not a generic “credential.” Its account scope, cryptographic form, target naming and supported protocol decide which client can use it. The Windows desk renders copy-ready plans for all eight material types below.</p>
 <table><thead><tr><th>Material</th><th>Critical distinction</th><th>First proof</th><th>Do not conclude</th></tr></thead><tbody>
@@ -839,7 +839,7 @@ nxc smb "$TARGET" -u '<gmsa-account>$' -H "$NTLMHASH"
 </details>
 
 <details id="ref-9-6b-v19-bloodhound-edge-execution-desk">
-<summary>🧭 9.6D BloodHound Edge Execution Desk — Prove, Act, Verify, Restore</summary>
+<summary>9.6D BloodHound Edge Execution Desk — Prove, Act, Verify, Restore</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you picked a BloodHound edge and are about to execute it.</p><p><b>If it fails:</b> If it fails, verify the edge precondition on the live object; graphs go stale after changes.</p></div>
 <p><span class="v16-ref-tier v16-ref-core">✓ CORE</span> A graph edge says what a principal may be able to do to an object. It does not prove that your current credential format, ticket, token, DNS, route, protocol, host policy or installed tool syntax can execute the path. Use the interactive planner in <strong>Windows</strong> for copy-ready commands.</p>
 <h3>The five-line edge record</h3>
@@ -867,7 +867,7 @@ PRE-STATE / ROLLBACK / VERIFICATION:</code></pre>
 </details>
 
 <details id="ref-9-7-ad-cs-esc1-esc17-decision-tree">
-<summary>🎫 9.7 AD CS --- ESC1/4/8/13/15/16/17 Decision Tree — the rest in Certipy output</summary>
+<summary>9.7 AD CS — ESC1/4/8/13/15/16/17 Decision Tree — the rest in Certipy output</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when AD CS exists and Certipy output shows template or CA misconfigurations.</p><p><b>If it fails:</b> If it fails, match the exact ESC case in Certipy output; templates differ by enrollee and manager approval.</p></div>
 <blockquote>
 <p>✅ <strong>MANUAL ENUMERATION/VALIDATION</strong> · <code>[REQ:DOMAIN_CREDS]</code> · action legality matters; do not use prohibited spoofing/poisoning as part of a relay path.</p>
@@ -942,7 +942,7 @@ certipy auth -pfx <user>.pfx -dc-ip $DC_IP  # use the actual filename from ls
 </details>
 
 <details id="ref-9-7a-v16-adcs-fast-matrix">
-<summary>🎯 9.7A AD CS Fast ESC Matrix — ESC1/4/8/13/15/16/17 — the rest in Certipy output</summary>
+<summary>9.7A AD CS Fast ESC Matrix — ESC1/4/8/13/15/16/17 — the rest in Certipy output</summary>
 <p><span class="v16-ref-tier v16-ref-cond">● CONDITIONAL</span> Use <code>certipy find</code> for enumeration, then manually validate the exact path. Current Certipy 5.1.0 explicitly added/expanded ESC4 and ESC17 support.</p>
 <table>
 <thead><tr><th>Path</th><th>Signal</th><th>Must prove</th><th>Next check</th></tr></thead>
@@ -959,7 +959,7 @@ certipy auth -pfx <user>.pfx -dc-ip $DC_IP  # use the actual filename from ls
 </details>
 
 <details id="ref-9-7b-v16-certighost-cve-2026-54121">
-<summary>👻 9.7B Certighost — CVE-2026-54121 Prerequisite Decision Card</summary>
+<summary>9.7B Certighost — CVE-2026-54121 Prerequisite Decision Card</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only when AD CS evidence matches the Certighost prerequisites exactly.</p><p><b>If it fails:</b> If it fails, the CA configuration is not vulnerable; return to the ESC decision tree.</p></div>
 <p><span class="v16-ref-tier v16-ref-sensitive">△ RULE-SENSITIVE</span><span class="v16-ref-tier v16-ref-cond">● CONDITIONAL</span> This is not "AD CS installed → domain admin." Microsoft documents multiple environmental prerequisites. Evaluate the action against current OffSec rules before any PoC that starts rogue/relay-style services.</p>
 <pre class="ref-code"><code class="language-text">ENTERPRISE CA PRESENT?
@@ -1005,7 +1005,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip $DC_IP -enabled -std
 </details>
 
 <details id="ref-9-8-acl-delegation-machine-account-methodology">
-<summary>◆ 9.8 ACL / Delegation / Machine Account Methodology</summary>
+<summary>9.8 ACL / Delegation / Machine Account Methodology</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you hold rights over computers, delegation, or machine account creation.</p><p><b>Needs:</b> exact rights proven on the object and a controlled computer or SPN plan.</p><p><b>Expected output:</b> Look for a new controlled principal or delegation you can authenticate through.</p><p><b>If it fails:</b> If it fails, re-check MachineAccountQuota and who can write the relevant attributes.</p></div>
 <p><code>[AD:ACL]</code></p>
 <p>Prioritize:</p>
@@ -1038,7 +1038,7 @@ CAN IT BE CHAINED TO ANOTHER OBJECT?
 </code></pre>
 </details>
 <details id="ref-9-10-acl-dacl-abuse">
-<summary>🔐 9.9 ACL / DACL Abuse</summary>
+<summary>9.9 ACL / DACL Abuse</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have GenericAll, WriteDacl, WriteOwner, or similar rights on an AD object.</p><p><b>Needs:</b> the exact right and target object confirmed, plus a rollback note.</p><p><b>Expected output:</b> Look for the changed ACL taking effect, then the logon or reset it enables.</p><p><b>If it fails:</b> If it fails, check inheritance and whether you modified the right object instance.</p></div>
 <p><code>[AD:ACL]</code></p>
 <pre class="ref-code"><code class="language-bash"># ── FIND EXPLOITABLE ACES ──
@@ -1087,7 +1087,7 @@ net group "Domain Admins" attacker /add /domain  # only if the edge plan verifie
 </code></pre>
 </details>
 <details id="ref-9-11-lateral-movement-in-ad">
-<summary>🏃 9.10 Lateral Movement in AD</summary>
+<summary>9.10 Lateral Movement in AD</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a credential or hash is proven on one host and you need the next host.</p><p><b>Needs:</b> valid material, reachable service (SMB, WinRM, RDP, LDAP), and local admin proof.</p><p><b>Expected output:</b> Look for a shell or session on the next host with identity confirmed by whoami.</p><p><b>If it fails:</b> If it fails, distinguish auth success from admin rights; Pwn3d! matters, not just logon.</p></div>
 <p><code>[AD:LATERAL]</code></p>
 <pre class="ref-code"><code class="language-bash"># $TARGET = one justified host per line (IP/FQDN) — $IP was undefined in this
@@ -1133,7 +1133,7 @@ netsh advfirewall firewall add rule name="WinRM" dir=in action=allow protocol=TC
 </code></pre>
 </details>
 <details id="ref-9-9-domain-compromise-final-steps">
-<summary>💀 9.11 Domain Compromise --- Final Steps</summary>
+<summary>9.11 Domain Compromise — Final Steps</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have Domain Admin equivalent rights and need proof plus persistence-free closure.</p><p><b>If it fails:</b> If it fails, your rights are partial; go back to the graph for the missing edge.</p></div>
 <pre class="ref-code"><code class="language-bash"># ── DCSYNC (one account first) ──
 # Requires: DCSync rights (DA, or granted via ACL)
@@ -1199,7 +1199,7 @@ pypykatz lsa minidump lsass.dmp
 </details>
 <hr/>
 <details id="ref-9-x-standalone-fast-path-foothold-root-without-wandering">
-<summary>🎯 9.12 STANDALONE FAST PATH — Foothold → Root Without Wandering</summary>
+<summary>9.12 STANDALONE FAST PATH — Foothold → Root Without Wandering</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this on standalone machines to go foothold to root without wandering.</p><p><b>If it fails:</b> If it fails, park with a written return condition and rotate to the next machine.</p></div>
 <p><code>[AD:FLOW]</code></p>
 <h3>Foothold triage</h3>

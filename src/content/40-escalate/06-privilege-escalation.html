@@ -1,5 +1,5 @@
 <span id="ref-c4-i-have-a-linux-shell-what-now"></span>
-<h2 id="ref-12-privilege-escalation-linux-every-vector">12. PRIVILEGE ESCALATION --- LINUX (EVERY VECTOR)</h2>
+<h2 id="ref-12-privilege-escalation-linux-every-vector">12. Privilege Escalation — Linux (every Vector)</h2>
 <div class="privescUnifiedIndex">
 <!-- #847: index mirrors privesc-unified.js MAP; update together. -->
 <p><b>Privilege Escalation — One Place: unified index.</b> Linux (12.x) and Windows (13.x) use the same 12 steps in the same order in the unified desk. Pick your step, then your OS. The detailed sections below follow the same vector order. Windows-only checks (Potato/token, DPAPI, named pipes, LAPS, DLL hijack, SeBackup) and Linux-only checks (sudo, SUID/caps, cron/systemd, containers, NFS) are linked inside each step of the unified desk.</p>
@@ -20,7 +20,7 @@
 </table>
 </div>
 <details id="ref-12-1-copy-fail-cve-2026-31431">
-<summary>⚠ 12.1 Copy Fail --- CVE-2026-31431</summary>
+<summary>12.1 Copy Fail — CVE-2026-31431</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only when kernel version evidence matches Copy Fail and local shell is in hand.</p><p><b>If it fails:</b> If it fails, the kernel is patched or not the vulnerable range; return to configuration privesc.</p></div>
 <ul>
 <li>Theori PoC: <a data-pre-exam-only href="https://github.com/theori-io/copy-fail-CVE-2026-31431" target="_blank" rel="noopener noreferrer">https://github.com/theori-io/copy-fail-CVE-2026-31431 ↗</a></li>
@@ -41,7 +41,7 @@ ls -la; cat README.md 2&gt;/dev/null | head -n 60
 # entry point that matches this kernel, park the CVE.</code></pre>
 </details>
 <details id="ref-12-2-pkexec-pwnkit-cve-2021-4034">
-<summary>⚠ 12.2 pkexec / PwnKit --- CVE-2021-4034</summary>
+<summary>12.2 pkexec / PwnKit — CVE-2021-4034</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when pkexec is present and the polkit version predates the PwnKit fix.</p><p><b>Needs:</b> local shell and a writable directory to stage in.</p></div>
 <p>Reference: <a data-pre-exam-only href="https://github.com/ly4k/PwnKit" target="_blank" rel="noopener noreferrer">https://github.com/ly4k/PwnKit ↗</a></p>
 <pre class="ref-code"><code class="language-bash">which pkexec
@@ -60,7 +60,7 @@ make 2&gt;/dev/null || gcc -o PwnKit PwnKit.c 2&gt;/dev/null || ls -la
 </details>
 
 <details id="ref-12-2a-v16-high-yield-linux-lpe-pack">
-<summary>🔥 12.2A High-Yield Linux LPE Pack — 2023–2025 Before Exotic Kernel Research</summary>
+<summary>12.2A High-Yield Linux LPE Pack — 2023–2025 Before Exotic Kernel Research</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this after configuration checks, when a 2023-2025 local exploit matches exact versions.</p><p><b>If it fails:</b> If it fails, version evidence was wrong; do not cycle exploits blindly, re-check package revisions.</p></div>
 <p><span class="v16-ref-tier v16-ref-cond">● CONDITIONAL</span> These are recognition/triage cards. Exact distro package revisions and prerequisites override upstream banners.</p>
 
@@ -137,7 +137,7 @@ systemctl status udisks2 --no-pager 2&gt;/dev/null</code></pre>
 
 <p><strong>Unverified kernel-research cards (12.3–12.9) live at the end of the Linux sections, after 12.28/12.29 — kernel is LAST (see 12.29).</strong> Start at 12.11, not here. The moved cards are: GhostLock (12.3), DirtyFrag (12.4), DirtyClone (12.5), Bad-epoll (12.6), Fragnesia (12.7), OVSwrap (12.8), Pack2TheRoot (12.9) — all UNVERIFIED / triage only.</p>
 <details id="ref-12-10-sudo-wget-privilege-escalation">
-<summary>⚠ 12.10 sudo wget Privilege Escalation</summary>
+<summary>12.10 sudo wget Privilege Escalation</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when sudo -l shows wget or a similar downloader allowed as root.</p><p><b>Needs:</b> the exact sudo rule and a file or URL root will fetch or overwrite.</p><p><b>Expected output:</b> Look for the downloaded or overwritten file landing with root ownership.</p><p><b>If it fails:</b> If it fails, read the sudo rule literally; argument restrictions usually block the trick.</p></div>
 <p>Reference:
 <a data-pre-exam-only href="https://morgan-bin-bash.gitbook.io/linux-privilege-escalation/sudo-wget-privilege-escalation" target="_blank" rel="noopener noreferrer">https://morgan-bin-bash.gitbook.io/linux-privilege-escalation/sudo-wget-privilege-escalation ↗</a></p>
@@ -165,7 +165,7 @@ chmod +x /tmp/x; /tmp/x   # execution step — without this, /tmp/x is never run
 execution path → check prerequisites → exploit → re-enumerate.</p>
 </blockquote>
 <details id="ref-12-11-linux-privesc-situational-awareness-always-start-here">
-<summary>➜ 12.11 Linux PrivEsc Situational Awareness --- ALWAYS START HERE</summary>
+<summary>12.11 Linux PrivEsc Situational Awareness — ALWAYS START HERE</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this first on every Linux foothold before choosing a privesc vector.</p><p><b>Needs:</b> local shell, id output, and sudo -l attempted.</p><p><b>Expected output:</b> Look for sudo rights, SUID, capabilities, cron, writable paths, and kernel version in one pass.</p></div>
 <pre class="ref-code"><code class="language-bash">id
 whoami
@@ -219,7 +219,7 @@ command -v systemctl || echo "no systemctl on this host — use the ps/init.d fa
 </code></pre>
 </details>
 <details id="ref-12-12-automated-enumeration-run-then-manually-validate">
-<summary>⚙ 12.12 Automated Enumeration --- Run, Then Manually Validate</summary>
+<summary>12.12 Automated Enumeration — Run, Then Manually Validate</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this after manual awareness to catch what you missed, not instead of it.</p><p><b>Needs:</b> transfer method for the script and a writable temp directory.</p><p><b>Expected output:</b> Look for highlighted vectors, then prove each manually before exploiting.</p><p><b>If it fails:</b> If it fails to run, check architecture, permissions, and line endings on the transferred file.</p></div>
 <pre class="ref-code"><code class="language-bash"># Define $LHOST once — every download below uses it. tun0 is the usual
 # attack interface; if yours differs, set LHOST to the Kali IP manually.
@@ -274,7 +274,7 @@ chmod +x /tmp/unix-privesc-check
 file owner, ACL, process, version, configuration and execution context. The Linux desk uses the same <code>$LHOST</code> definition and the same <code>-l 2</code> LSE level as this section.</p>
 </details>
 <details id="ref-12-13-sudo-configuration-escapes-cves">
-<summary>🔐 12.13 Sudo --- Configuration, Escapes &amp; CVEs</summary>
+<summary>12.13 Sudo — Configuration, Escapes &amp; CVEs</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when sudo -l shows any command, version, or environment you might abuse.</p><p><b>Needs:</b> exact sudo version and the full sudo -l output.</p><p><b>If it fails:</b> If it fails, the rule is tighter than it looks; check env_keep and argument limits.</p></div>
 <blockquote>
 <p>✅ <strong>EXAM-COMPATIBLE</strong> · ✓ FIRST CHOICE · <code>[REQ:LOCAL_SHELL]</code></p>
@@ -360,7 +360,7 @@ not apply. Harmless test first: <code>sudo -u #-1 id</code>.</li>
 <p>Do not use upstream version strings alone; distro backports matter.</p>
 </details>
 <details id="ref-12-14-suid-sgid-binaries">
-<summary>! 12.14 SUID / SGID Binaries</summary>
+<summary>12.14 SUID / SGID Binaries</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when find shows SUID/SGID binaries beyond the distro defaults.</p><p><b>Needs:</b> the binary list compared against GTFOBins entries.</p><p><b>If it fails:</b> If it fails, the binary drops privileges or is a default; move to capabilities and cron.</p></div>
 <blockquote>
 <p>✅ <strong>EXAM-COMPATIBLE</strong> · ✓ FIRST CHOICE · <code>[REQ:LOCAL_SHELL]</code></p>
@@ -401,7 +401,7 @@ Does it parse attacker-controlled input?
 <p>Reference: <a data-pre-exam-only href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/ ↗</a></p>
 </details>
 <details id="ref-12-15-writable-files-directories-ownership">
-<summary>✏️ 12.15 Writable Files, Directories &amp; Ownership</summary>
+<summary>12.15 Writable Files, Directories &amp; Ownership</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when root-owned scripts, configs, or directories are writable by your user.</p><p><b>Needs:</b> proof of writability and who executes or reads the file.</p><p><b>If it fails:</b> If it fails, check ownership of parent directories; write access alone is not execution.</p></div>
 <p><code>[LINUX:WRITABLE]</code></p>
 <pre class="ref-code"><code class="language-bash"># Scope the expensive pass first (named directories), then the full scan bounded:
@@ -450,7 +450,7 @@ service EnvironmentFile
 </code></pre>
 </details>
 <details id="ref-12-16-cron-timers-scheduled-jobs">
-<summary>⏰ 12.16 Cron, Timers &amp; Scheduled Jobs</summary>
+<summary>12.16 Cron, Timers &amp; Scheduled Jobs</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when cron jobs or timers run scripts you can influence.</p><p><b>Needs:</b> job schedule, owner, and the script path permissions.</p><p><b>If it fails:</b> If it fails, wait one cycle and check logs; the job may run as your user, not root.</p></div>
 <blockquote>
 <p>✅ <strong>EXAM-COMPATIBLE</strong> · ✓ FIRST CHOICE when privileged dependency is writable · <code>[REQ:LOCAL_SHELL] [REQ:WRITE_ACCESS] [REQ:TRIGGER]</code></p>
@@ -493,7 +493,7 @@ systemctl show &lt;unit-from-list-timers&gt; -p User,ExecStart
 <p>Also check systemd timers in <strong>12.19</strong>.</p>
 </details>
 <details id="ref-12-17-path-hijacking">
-<summary>🛤️ 12.17 PATH Hijacking</summary>
+<summary>12.17 PATH Hijacking</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a privileged script calls commands without absolute paths.</p><p><b>Needs:</b> a writable directory early in the PATH the privileged process uses.</p><p><b>Expected output:</b> Look for your planted binary executing in the privileged context.</p><p><b>If it fails:</b> If it fails, the process likely resets PATH; check sudo secure_path and service environment.</p></div>
 <p><code>[LINUX:PATH]</code></p>
 <p>Find relative execution:</p>
@@ -517,7 +517,7 @@ Can the privileged process be triggered?
 <p>Do not modify PATH blindly; first establish the exact execution context.</p>
 </details>
 <details id="ref-12-18-linux-capabilities">
-<summary>⚡ 12.18 Linux Capabilities</summary>
+<summary>12.18 Linux Capabilities</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when getcap shows binaries with cap_setuid, cap_dac_override, or similar.</p><p><b>Needs:</b> capability list and a GTFOBins-style abuse for that binary.</p><p><b>Expected output:</b> Look for a root shell or file read through the capability, proven by id.</p><p><b>If it fails:</b> If it fails, the capability may be in the permitted set only; check effective flags.</p></div>
 <blockquote>
 <p>✅ <strong>EXAM-COMPATIBLE</strong> · ✓ FIRST CHOICE when capability semantics match · <code>[REQ:LOCAL_SHELL]</code></p>
@@ -548,7 +548,7 @@ exploitation.</p>
 <p>Reference: <a data-pre-exam-only href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/ ↗</a></p>
 </details>
 <details id="ref-12-19-systemd-services-timers">
-<summary>⚙️ 12.19 Systemd, Services &amp; Timers</summary>
+<summary>12.19 Systemd, Services &amp; Timers</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when custom services or timers run writable binaries or scripts.</p><p><b>Needs:</b> unit files, ExecStart paths, and their permissions.</p><p><b>Expected output:</b> Look for a service you can modify or restart into your code as root.</p><p><b>If it fails:</b> If it fails, you may lack restart rights; check polkit and timer triggers instead.</p></div>
 <blockquote>
 <p>✅ <strong>EXAM-COMPATIBLE</strong> · ✓ FIRST CHOICE when privileged dependency is writable · <code>[REQ:LOCAL_SHELL] [REQ:WRITE_ACCESS] [REQ:TRIGGER]</code></p>
@@ -580,7 +580,7 @@ ls -l /tmp/pspy* 2&gt;/dev/null &amp;&amp; /tmp/pspy -pf -i 1000
 <p>Writable-unit search (including user units and runtime units) is at the top of this section — <code>find /etc/systemd /lib/systemd /usr/lib/systemd /run/systemd/system /etc/systemd/user ~/.config/systemd/user -writable</code>. User units (<code>/root/.config/systemd/user/</code>, <code>/etc/systemd/user/</code>) and runtime units (<code>/run/systemd/system/</code>) are searched there too; a writable unit in YOUR OWN <code>~/.config/systemd/user/</code> is not a privesc.</p>
 </details>
 <details id="ref-12-20-nfs-rpc-network-filesystems">
-<summary>🌐 12.20 NFS / RPC / Network Filesystems</summary>
+<summary>12.20 NFS / RPC / Network Filesystems</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when NFS exports or RPC services are reachable and exports look permissive.</p><p><b>Needs:</b> export list and no_root_squash or writable share evidence.</p></div>
 <p><code>[LINUX:NFS]</code></p>
 <pre class="ref-code"><code class="language-bash"># $TARGET = the NFS server IP (from the enumeration notes — the host that
@@ -621,7 +621,7 @@ mount | grep /tmp/mnt || echo "unmounted"
 </code></pre>
 </details>
 <details id="ref-12-21-ssh-credentials-secrets">
-<summary>🔑 12.21 SSH, Credentials &amp; Secrets</summary>
+<summary>12.21 SSH, Credentials &amp; Secrets</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when home directories, backups, or configs may hold keys and passwords.</p><p><b>Needs:</b> read access to the locations and a list of users to test against.</p><p><b>If it fails:</b> If it fails, keys may be passphrase-protected; crack offline or hunt config passwords.</p></div>
 <p><code>[LINUX:CREDS]</code></p>
 <pre class="ref-code"><code class="language-bash"># Scope to readable paths first at depth 4; /root is unreadable low-priv (its
@@ -661,7 +661,7 @@ shell history
 </code></pre>
 </details>
 <details id="ref-12-22-processes-proc-ipc-secrets-in-memory">
-<summary>★ 12.22 Processes, /proc, IPC &amp; Secrets in Memory</summary>
+<summary>12.22 Processes, /proc, IPC &amp; Secrets in Memory</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when privileged processes run and their command lines or memory may leak secrets.</p><p><b>Needs:</b> process list with owners and readable /proc entries.</p><p><b>If it fails:</b> If it fails, hidepid or ptrace scope is blocking you; pivot to files and configs.</p></div>
 <p><code>[LINUX:PROCESSES]</code></p>
 <pre class="ref-code"><code class="language-bash"># Baseline ps/ss already ran in 12.11 — not repeated here; this section adds
@@ -687,7 +687,7 @@ ls -la /proc/&lt;PID&gt;/fd 2&gt;/dev/null
 </ul>
 </details>
 <details id="ref-12-23-d-bus-polkit-packagekit">
-<summary>🔌 12.23 D-Bus, Polkit &amp; PackageKit</summary>
+<summary>12.23 D-Bus, Polkit &amp; PackageKit</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when polkit rules or PackageKit look permissive for your user.</p><p><b>Expected output:</b> Look for actions your user can trigger without admin auth, proven by pkcheck or logs.</p><p><b>If it fails:</b> If it fails, the rule requires admin auth; note it and return to sudo/SUID routes.</p></div>
 <p><code>[LINUX:POLKIT]</code></p>
 <pre class="ref-code"><code class="language-bash">busctl --system list 2&gt;/dev/null
@@ -714,7 +714,7 @@ to install packages as root; patched in 1.3.5.</p>
 <p>Reference: <a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-41651" target="_blank" rel="noopener noreferrer">https://nvd.nist.gov/vuln/detail/CVE-2026-41651 ↗</a></p>
 </details>
 <details id="ref-12-24-snap-apparmor-security-frameworks">
-<summary>📦 12.24 Snap, AppArmor &amp; Security Frameworks</summary>
+<summary>12.24 Snap, AppArmor &amp; Security Frameworks</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when snap, AppArmor, or similar frameworks are present and possibly misconfigured.</p><p><b>Needs:</b> framework state and any profiles or interfaces granted to your user.</p><p><b>If it fails:</b> If it fails, the profile is enforcing correctly; do not fight it, find another vector.</p></div>
 <p><code>[LINUX:SNAP]</code></p>
 <pre class="ref-code"><code class="language-bash">snap version 2&gt;/dev/null
@@ -738,7 +738,7 @@ sestatus 2&gt;/dev/null
 </ul>
 </details>
 <details id="ref-12-25-containers-docker-lxc-lxd">
-<summary>🐳 12.25 Containers, Docker, LXC &amp; LXD</summary>
+<summary>12.25 Containers, Docker, LXC &amp; LXD</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you are in a container or the docker/lxd group or socket is reachable.</p><p><b>Needs:</b> proof of container context, socket access, or group membership.</p><p><b>Expected output:</b> Look for host filesystem access or a privileged container you can start.</p><p><b>If it fails:</b> If it fails, check socket permissions and whether the container is actually privileged.</p></div>
 <blockquote>
 <p>✅ <strong>EXAM-COMPATIBLE MANUAL PATH</strong> · △ validate actual host-resource control · <code>[REQ:LOCAL_SHELL]</code></p>
@@ -785,7 +785,7 @@ docker run --rm --privileged -v /:/host alpine chroot /host /bin/sh
 </code></pre>
 </details>
 <details id="ref-12-26-wildcards-symlinks-toctou">
-<summary>🔗 12.26 Wildcards, Symlinks &amp; TOCTOU</summary>
+<summary>12.26 Wildcards, Symlinks &amp; TOCTOU</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when privileged jobs expand wildcards or follow symlinks in writable directories.</p><p><b>Needs:</b> the job command line and a writable directory it operates in.</p><p><b>Expected output:</b> Look for your crafted filename or symlink being acted on by the privileged job.</p><p><b>If it fails:</b> If it fails, the tool may use -- or absolute paths; read the exact invocation again.</p></div>
 <p><code>[LINUX:TOCTOU]</code></p>
 <h3>Wildcards</h3>
@@ -839,7 +839,7 @@ use()
 a race condition.</p>
 </details>
 <details id="ref-12-27-application-language-plugin-hijacking">
-<summary>◆ 12.27 Application / Language / Plugin Hijacking</summary>
+<summary>12.27 Application / Language / Plugin Hijacking</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when privileged apps load plugins, libraries, or modules from writable paths.</p><p><b>Needs:</b> load path evidence and write access to a searched location.</p><p><b>If it fails:</b> If it fails, the app likely uses absolute or signed paths; verify with strace-style evidence.</p></div>
 <p><code>[LINUX:PLUGIN]</code></p>
 <p>Check:</p>
@@ -872,7 +872,7 @@ ldd /path/to/binary
 </code></pre>
 </details>
 <details id="ref-12-28-kernel-driver-package-cve-triage">
-<summary>▣ 12.28 Kernel / Driver / Package CVE Triage</summary>
+<summary>12.28 Kernel / Driver / Package CVE Triage</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only after configuration privesc is exhausted and exact versions are known.</p><p><b>Expected output:</b> Look for a CVE whose affected range, preconditions, and PoC all match this host.</p><p><b>If it fails:</b> If it fails triage, park kernel exploits and re-enumerate; wrong-kernel exploits crash boxes.</p></div>
 <blockquote>
 <p>✅ <strong>MANUAL EXPLOITATION MAY BE EXAM-COMPATIBLE</strong> · ! LAST RESORT · <code>[REQ:LOCAL_SHELL] [REQ:EXACT_BUILD] [REQ:CONFIG] [REQ:SAFE_RECOVERY]</code></p>
@@ -940,7 +940,7 @@ Local exploitability
 </ul>
 </details>
 <details id="ref-12-29-kernel-exploit-decision-rule">
-<summary>⚗ 12.29 Kernel Exploit Decision Rule</summary>
+<summary>12.29 Kernel Exploit Decision Rule</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this before running any kernel exploit, as the go/no-go gate.</p><p><b>Expected output:</b> Look for four yes answers: version, preconditions, understandable PoC, revert plan.</p><p><b>If it fails:</b> If it fails the gate, do not run it; a crashed exam box costs more than a parked lead.</p></div>
 <p>Before compiling/running a kernel exploit:</p>
 <ul>
@@ -968,21 +968,21 @@ normally preferable to a fragile kernel exploit.</p>
 </details>
 <p><strong>Moved here from before 12.11:</strong> the cards below (12.3–12.9) are unverified kernel research. They sit after the kernel decision rule on purpose — do not start here.</p>
 <details id="ref-12-3-ghostlock-smb-availability-research">
-<summary>⚠ 12.3 GhostLock --- SMB Availability Research</summary>
+<summary>12.3 GhostLock — SMB Availability Research</summary>
 <p>Reference: <a data-pre-exam-only href="https://github.com/kimd155/ghostlock" target="_blank" rel="noopener noreferrer">https://github.com/kimd155/ghostlock ↗</a></p>
 <p><strong>Classification note:</strong> GhostLock is not a Linux LPE CVE; it is SMB
 availability research. Preserved here as requested.</p>
 <p><b>UNVERIFIED RESEARCH — do not start here.</b> No CVE, no affected/fixed version, no date in this file. See the appendix note at the end of the Linux sections (12.28) for the full unverified-research list.</p>
 </details>
 <details id="ref-12-4-dirtyfrag">
-<summary>⚠ 12.4 DirtyFrag</summary>
+<summary>12.4 DirtyFrag</summary>
 <p>Reference: <a data-pre-exam-only href="https://github.com/V4bel/dirtyfrag" target="_blank" rel="noopener noreferrer">https://github.com/V4bel/dirtyfrag ↗</a></p>
 <p>Preserved as a Linux kernel privilege-escalation research reference.
 Validate affected kernels and prerequisites.</p>
 <p><b>UNVERIFIED RESEARCH — do not start here.</b> No CVE, no affected/fixed version, no date in this file. See the appendix note at the end of the Linux sections (12.28).</p>
 </details>
 <details id="ref-12-5-dirtyclone-cve-2026-43503">
-<summary>⚠ 12.5 DirtyClone --- CVE-2026-43503</summary>
+<summary>12.5 DirtyClone — CVE-2026-43503</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only when kernel evidence matches DirtyClone and you already have a local shell.</p></div>
 <p>Reference: <a data-pre-exam-only href="https://github.com/entra1337/DirtyClone" target="_blank" rel="noopener noreferrer">https://github.com/entra1337/DirtyClone ↗</a></p>
 <p>Python PoC for Linux kernel LPE via page-cache corruption. Verify exact
@@ -997,21 +997,21 @@ unshare -Urn id
 # prerequisite. It does not prove the DirtyClone exploit works here.</code></pre>
 </details>
 <details id="ref-12-6-bad-epoll">
-<summary>⚠ 12.6 Bad-epoll</summary>
+<summary>12.6 Bad-epoll</summary>
 <p>Reference: <a data-pre-exam-only href="https://github.com/J-jaeyoung/bad-epoll" target="_blank" rel="noopener noreferrer">https://github.com/J-jaeyoung/bad-epoll ↗</a></p>
 <p>Preserved as a kernel exploitation research reference. Confirm affected
 versions and prerequisites.</p>
 <p><b>UNVERIFIED RESEARCH — do not start here.</b> No CVE, no affected/fixed version, no date in this file. See the appendix note at the end of the Linux sections (12.28).</p>
 </details>
 <details id="ref-12-7-fragnesia">
-<summary>⚠ 12.7 Fragnesia</summary>
+<summary>12.7 Fragnesia</summary>
 <p>Reference:
 <a data-pre-exam-only href="https://github.com/v12-security/pocs/blob/main/fragnesia%2FREADME.md" target="_blank" rel="noopener noreferrer">https://github.com/v12-security/pocs/blob/main/fragnesia%2FREADME.md ↗</a></p>
 <p>Validate affected kernel versions, configuration and prerequisites.</p>
 <p><b>UNVERIFIED RESEARCH — do not start here.</b> No CVE, no affected/fixed version, no date in this file. See the appendix note at the end of the Linux sections (12.28).</p>
 </details>
 <details id="ref-12-8-ovswrap-cve-2026-64531">
-<summary>⚠ 12.8 OVSwrap --- CVE-2026-64531</summary>
+<summary>12.8 OVSwrap — CVE-2026-64531</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only when the host matches OVSwrap prerequisites exactly.</p><p><b>Needs:</b> local shell and version evidence for the affected component.</p><p><b>Expected output:</b> Look for root id output after the PoC, not just a clean exit code.</p></div>
 <p>Reference: <a data-pre-exam-only href="https://github.com/HackSpeak/CVE-2026-64531" target="_blank" rel="noopener noreferrer">https://github.com/HackSpeak/CVE-2026-64531 ↗</a></p>
 <p>Linux kernel Open vSwitch LPE research PoC. Verify the required Open
@@ -1024,7 +1024,7 @@ ls /sys/module/openvswitch 2&gt;/dev/null
 # If either fallback shows OVS, the lsmod-negative result was wrong — continue the gate.</code></pre>
 </details>
 <details id="ref-12-9-pack2theroot-cve-2026-41651">
-<summary>⚠ 12.9 Pack2TheRoot --- CVE-2026-41651</summary>
+<summary>12.9 Pack2TheRoot — CVE-2026-41651</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only when package tooling versions match Pack2TheRoot prerequisites.</p><p><b>Needs:</b> local shell and exact package manager version evidence.</p><p><b>Expected output:</b> Look for root execution proven by id, with the package state recorded.</p><p><b>If it fails:</b> If it fails, versions are patched; return to configuration vectors.</p></div>
 <p>Reference: <a data-pre-exam-only href="https://github.com/shibaaa204/Pack2TheRoot.git" target="_blank" rel="noopener noreferrer">https://github.com/shibaaa204/Pack2TheRoot.git ↗</a></p>
 <p>PackageKit LPE PoC. Verify the exact PackageKit version/configuration.</p>
@@ -1037,7 +1037,7 @@ command -v tmux &amp;&amp; tmux new -s second || echo "no tmux — open a second
 # PackageKit version, and only then run the PoC from the first shell.</code></pre>
 </details>
 <details id="ref-12-30-linux-privesc-decision-tree-60-second-pass">
-<summary>★ 12.30 Linux PrivEsc Decision Tree --- 60-Second Triage Pass (Baseline Only)</summary>
+<summary>12.30 Linux PrivEsc Decision Tree — 60-Second Triage Pass (Baseline Only)</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this for a 60-second triage pass on any Linux foothold before deep dives.</p><p><b>Needs:</b> id, sudo -l, SUID/capability/cron quick outputs.</p><p><b>If it fails:</b> If it fails to rank a vector, run automated enumeration and validate manually.</p></div>
 <p><code>[LINUX:TREE]</code></p>
 <p><b>Canonical order = the unified 12-step desk order</b> (baseline → filesystem → automated → credentials → sudo → SUID/caps → scheduled → processes → writable → platform → re-enumerate → kernel). This 60-second pass follows that same order — time-box it: stop after ~60 s and park the rest; 12.31's trees are indexed by finding, not by sequence.</p>
@@ -1077,7 +1077,7 @@ Kernel/package CVE
 </code></pre>
 </details>
 <details id="ref-12-31-linux-practical-attack-trees-finding-validation-path">
-<summary>➜ 12.31 Linux Practical Attack Trees --- Finding → Validation → Path</summary>
+<summary>12.31 Linux Practical Attack Trees — Finding → Validation → Path</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have a finding and need the validation steps to a root path.</p><p><b>If it fails:</b> If it fails validation, the finding is not exploitable here; record why and rotate.</p></div>
 <p><code>[LINUX:TREE]</code></p>
 <p>Use these <strong>after the 60-second pass</strong>. The objective is to turn a promising enumeration result into a short, testable hypothesis instead of rereading the entire Linux section. The trees are indexed by finding; the canonical sequence is the unified 12-step desk order in 12.30.</p>
@@ -1353,10 +1353,10 @@ Public reproducer matches target?
 </details>
 <hr/>
 <span id="ref-c5-i-have-a-windows-shell-what-now-privesc"></span>
-<h2 id="ref-13-privilege-escalation-windows-every-vector">13. PRIVILEGE ESCALATION --- WINDOWS (EVERY VECTOR)</h2>
+<h2 id="ref-13-privilege-escalation-windows-every-vector">13. Privilege Escalation — Windows (every Vector)</h2>
 <p><b>Windows privilege escalation — every vector, in order.</b> Start at 13.1, walk down one vector at a time, and park any branch missing privileged context, a controllable object, or a trigger. Kernel and driver CVEs are last, at 13.14.</p>
 <details id="ref-13-0-v16-windows-post-shell-workflow">
-<summary>➜ 13.1 Windows PrivEsc Situational Awareness --- ALWAYS START HERE</summary>
+<summary>13.1 Windows PrivEsc Situational Awareness — ALWAYS START HERE</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this first on every Windows foothold before choosing a privesc vector.</p><p><b>If it fails:</b> If it fails, confirm shell context and privileges; whoami /priv drives the whole route.</p></div>
 <p><b>Check:</b> identity, privileges, groups, build, patch level, network and listeners. <b>Read:</b> who you are decides which vectors exist. <b>Signal:</b> a privileged group, a sensitive privilege, or a non-default application. Validate before exploiting anything.</p>
 <p><code>[WIN:WORKFLOW] [WIN:TREE] [WIN:SHELL]</code></p>
@@ -1447,7 +1447,7 @@ Get-ItemProperty HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uni
 <p>Last resort after the higher-signal configuration paths. Confirm exact build, architecture, patch level, driver/component, exploit prerequisites and crash/recovery plan before testing.</p>
 </details>
 <details id="ref-13-1-automated-tools-run-these-first">
-<summary>⚙ 13.2 Automated Enumeration --- Run, Then Manually Validate</summary>
+<summary>13.2 Automated Enumeration — Run, Then Manually Validate</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this after manual Windows awareness to catch missed vectors.</p></div>
 <p><b>Check:</b> WinPEAS, PrivescCheck, Seatbelt, SharpUp and Watson, output saved to files. <b>Read:</b> credentials first, then privileges, services, tasks and registry. <b>Signal:</b> a finding you can manually prove — a red line alone is a lead, not proof.</p>
 <pre class="ref-code"><code class="language-powershell"># ARCH CHECK FIRST — before running any binary (a 32-bit target gets the wrong
@@ -1528,7 +1528,7 @@ searchsploit "CVE-2021-1675"  # by CVE/MS number, not by marketing version — E
 </code></pre>
 </details>
 <details id="ref-13-2-services-acl-binary-registry-path">
-<summary>🛠️ 13.3 Services --- ACL, Binary, Unquoted Path &amp; Registry</summary>
+<summary>13.3 Services — ACL, Binary, Unquoted Path &amp; Registry</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when services run as SYSTEM and their binary, path, or ACL looks writable.</p><p><b>If it fails:</b> If it fails, check restart rights and binary path quoting; both gate the exploit.</p></div>
 <p><b>Check:</b> service account, binary path, quoting, binary and directory ACLs, service ACL and registry values. <b>Read:</b> privileged context plus a controllable object plus a trigger. <b>Signal:</b> all three together — an unquoted path alone proves nothing.</p>
 <blockquote>
@@ -1640,7 +1640,7 @@ SERVICE_NAME: VulnSvc
 <p><strong>Signal reading:</strong> <code>SERVICE_START_NAME : LocalSystem</code> plus a binary or directory writable by you, or an unquoted path with a writable earlier segment, is a privesc path. Runs as a low-privilege account means lateral movement at best, whatever the ACLs say. Validate the ACLs with <code>icacls</code> on the binary and its directory (13.11) before replacing anything, and back up the original.</p>
 </details>
 <details id="ref-13-3-scheduled-tasks-autoruns">
-<summary>📋 13.4 Scheduled Tasks &amp; Autoruns</summary>
+<summary>13.4 Scheduled Tasks &amp; Autoruns</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when scheduled tasks or autoruns execute writable files as a privileged user.</p><p><b>Needs:</b> task owner, trigger, and action path permissions.</p><p><b>If it fails:</b> If it fails, the task may run as your user; verify owner before planting anything.</p></div>
 <p><b>Check:</b> tasks and autoruns running as SYSTEM or another privileged account. <b>Read:</b> executable, script, arguments and working directory. <b>Signal:</b> a privileged trigger pointing at something you can write.</p>
 <blockquote>
@@ -1702,7 +1702,7 @@ Days:                                 Every 1 day(s)</code></pre>
 <p><strong>Signal reading:</strong> <code>Run As User: SYSTEM</code> plus a task binary, script or directory writable by you is a privesc path — prove the write with <code>icacls</code> (13.11), back up the original, replace or plant, then trigger with <code>schtasks /run</code> or wait for the schedule. Runs as your own user, or the binary and directory are locked down, means keep enumerating.</p>
 </details>
 <details id="ref-13-18-registry-alwaysinstallelevated">
-<summary>📋 13.5 Registry &amp; AlwaysInstallElevated</summary>
+<summary>13.5 Registry &amp; AlwaysInstallElevated</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when AlwaysInstallElevated is set in both user and machine policy.</p><p><b>Needs:</b> both registry values confirmed and an MSI you can build or transfer.</p><p><b>Expected output:</b> Look for the installer running as SYSTEM and your payload executing elevated.</p><p><b>If it fails:</b> If it fails, only one hive is set, which is not exploitable; move on.</p></div>
 <p><b>Check:</b> installer policy in both hives, autorun and Winlogon values, and writable registry keys a privileged process consumes. <b>Read:</b> AlwaysInstallElevated needs HKCU <b>and</b> HKLM set to 1. <b>Signal:</b> a value you can change that a privileged process will act on.</p>
 <pre class="ref-code"><code class="language-cmd">REM ── ALWAYSINSTALLELEVATED ──────────────────────────────────────
@@ -1737,7 +1737,7 @@ REM   DefaultPassword    REG_SZ    &lt;value&gt; = a stored autologon password (
 </code></pre>
 </details>
 <details id="ref-13-4-token-impersonation-potato-decision-tree">
-<summary>POTATO 13.6 Token Impersonation / Potato Attacks</summary>
+<summary>13.6 Token Impersonation / Potato Attacks</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when whoami /priv shows SeImpersonatePrivilege, typically service accounts.</p><p><b>Expected output:</b> Look for a SYSTEM shell from the potato variant matching the OS build.</p><p><b>If it fails:</b> If it fails, match the variant to the Windows build and check CLSID availability.</p></div>
 <p><b>Check:</b> SeImpersonatePrivilege or SeAssignPrimaryTokenPrivilege, exact build, and the service or RPC prerequisite. <b>Read:</b> privilege plus build decides the family. <b>Signal:</b> validate with whoami before anything else.</p>
 <blockquote>
@@ -1824,7 +1824,7 @@ dir C:\Users\Public\nc.exe  # must exist — transfer it first (§15.2), or the 
 <p><strong>Reference:</strong> <a data-pre-exam-only href="https://hacktricks.wiki/windows-hardening/windows-local-privilege-escalation/juicypotato.html" target="_blank" rel="noopener noreferrer">HackTricks — JuicyPotato (Windows local privilege escalation) ↗</a></p>
 </details>
 <details id="ref-13-7-windows-privileges-don-t-stop-at-seimpersonate">
-<summary>💾 13.7 Windows Privileges --- Don't Stop at SeImpersonate</summary>
+<summary>13.7 Windows Privileges — Don't Stop at SeImpersonate</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when whoami /priv shows any privilege beyond the ordinary set.</p><p><b>Expected output:</b> Look for the privilege-to-technique match: backup, restore, debug, load driver, and similar.</p><p><b>If it fails:</b> If it fails, the privilege may be disabled in the token; check state, not just presence.</p></div>
 <p><b>Check:</b> every privilege in whoami /priv, not only SeImpersonate. <b>Read:</b> what exact protected operation each privilege permits in this context. <b>Signal:</b> a privilege with a validated minimal primitive — the name alone is not an exploit.</p>
 <blockquote>
@@ -1939,7 +1939,7 @@ icacls C:\Windows
 </code></pre>
 </details>
 <details id="ref-13-6-dpapi-credential-stores">
-<summary>🔑 13.8 DPAPI / Credential Stores / SAM &amp; LSA Secrets</summary>
+<summary>13.8 DPAPI / Credential Stores / SAM &amp; LSA Secrets</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when user profiles, vaults, or DPAPI blobs are readable.</p><p><b>Expected output:</b> Look for decrypted credentials or master keys you can reuse on other hosts.</p></div>
 <p><b>Check:</b> Credential Manager, DPAPI blobs and masterkeys, browser and application secrets, saved RDP credentials. <b>Read:</b> a blob is only useful with its masterkey and user or machine context. <b>Signal:</b> a recovered credential for a more privileged identity, validated on one in-scope service.</p>
 <blockquote>
@@ -2034,7 +2034,7 @@ runas /user:DOMAIN\user /savecred "cmd.exe /c whoami"
 <h3>SAM, SYSTEM, SECURITY and LSA secrets</h3><p>The local SAM, SYSTEM and SECURITY hives and LSA secrets are readable only as SYSTEM or through a backup-style privilege — the commands and gates live in 13.7 and 13.12, and dumping them from Kali is covered in the AD phase. Do not chase NTDS.dit on a member host; it exists only on a domain controller. A recovered local hash is a credential: validate it on one service, record it in the credential ledger, and re-enumerate as the new identity.</p>
 </details>
 <details id="ref-13-8-laps-local-administrator-credential-discovery">
-<summary>🗄️ 13.9 LAPS / Local Administrator Credential Discovery</summary>
+<summary>13.9 LAPS / Local Administrator Credential Discovery</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when LAPS is deployed and your account might read the password attribute.</p><p><b>Needs:</b> domain credential and LDAP read access to ms-Mcs-AdmPwd or the new LAPS attribute.</p><p><b>Expected output:</b> Look for a local admin password you can prove on that one host first.</p><p><b>If it fails:</b> If it fails, your account lacks read rights; check ACLs on the computer object.</p></div>
 <p><b>Check:</b> whether LAPS is deployed and whether your principal can read a computer object's password attribute. <b>Read:</b> read permission on a relevant computer is the finding, not LAPS existing. <b>Signal:</b> a current local-admin password for a machine you can reach.</p>
 <p><code>[WIN:LAPS]</code></p>
@@ -2063,7 +2063,7 @@ impacket-GetLAPSPassword "$DOMAIN/$AUTH_USER" -dc-ip "$DC_IP" -computer 'HOSTNAM
 <p><b>gMSA:</b> a group managed service account password is the AD-side cousin of this check — if your principal can read a gMSA password, the retrieval and validation commands live in the AD phase (LAPS / gMSA / DCSync), not here. Confirm the exact gMSA and one host or service relationship that makes it useful before using the hash.</p>
 </details>
 <details id="ref-13-9-dll-exe-path-hijacking">
-<summary>📂 13.10 DLL / EXE / PATH &amp; COM Hijacking</summary>
+<summary>13.10 DLL / EXE / PATH &amp; COM Hijacking</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a privileged program loads DLLs or executables from writable locations.</p><p><b>Needs:</b> load-order evidence and write access to a searched directory.</p><p><b>If it fails:</b> If it fails, the app uses absolute paths or KnownDLLs; verify with process monitor style evidence.</p></div>
 <p><b>Check:</b> DLL search order, missing DLLs, writable application and PATH directories, and COM registrations a privileged process loads. <b>Read:</b> Procmon NAME NOT FOUND rows in a directory you can write. <b>Signal:</b> a privileged process that loads from your location before the trusted one, with a reliable trigger.</p>
 <p><code>[WIN:DLL]</code></p>
@@ -2156,7 +2156,7 @@ reg query "HKLM\SOFTWARE\Classes\CLSID\&lt;CLSID&gt;\InprocServer32"
 reg query "HKLM\SOFTWARE\Classes\CLSID\&lt;CLSID&gt;\LocalServer32"</code></pre><p><b>Signal:</b> a CLSID a privileged process activates, with no HKCU override yet and a writable DLL path you control. <b>Validate:</b> register a harmless test DLL first and prove the privileged process loads it, record the original registration, and remove your HKCU key afterwards. No privileged consumer, no path — a writable CLSID alone proves nothing.</p>
 </details>
 <details id="ref-13-10-registry-acl-file-permission-methodology">
-<summary>↔ 13.11 ACL, Writable Files &amp; icacls Output — How to Read It</summary>
+<summary>13.11 ACL, Writable Files &amp; icacls Output — How to Read It</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when icacls or registry ACLs look permissive and you must read them correctly.</p><p><b>Needs:</b> exact ACL output and the identity it grants rights to.</p><p><b>If it fails:</b> If it fails, you misread inheritance or group membership; re-check effective access.</p></div>
 <p><b>Check:</b> ACLs on every binary, script, config and directory a privileged process touches, plus writable PATH and startup locations. <b>Read:</b> the rights bracket decides — (F), (M) and (W) for Users, Everyone or Authenticated Users are the signal. <b>Signal:</b> replaceable object plus privileged consumer plus trigger.</p>
 <p><code>[WIN:REGISTRY]</code></p>
@@ -2220,7 +2220,7 @@ icacls "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
 dir "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp"</code></pre><p>For each PATH directory and startup folder, the question is the same as for a service binary: can a low-privilege user write there, and does a privileged process execute from there? Back up anything you replace and restore it when done.</p>
 </details>
 <details id="ref-13-11-sebackup-serestore-sensitive-file-access">
-<summary>🔐 13.12 SeBackup / SeRestore / Sensitive File Access</summary>
+<summary>13.12 SeBackup / SeRestore / Sensitive File Access</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when SeBackupPrivilege or SeRestorePrivilege is enabled in your token.</p><p><b>Needs:</b> the privilege enabled and a target file such as SAM, SYSTEM, or ntds.dit copy.</p><p><b>Expected output:</b> Look for copied hive files you can parse offline for hashes.</p><p><b>If it fails:</b> If it fails, enable the privilege in the token first; presence is not enablement.</p></div>
 <p><b>Check:</b> SeBackupPrivilege or SeRestorePrivilege present and usable in the current token. <b>Read:</b> what protected material the privilege actually lets this process read or write. <b>Signal:</b> SAM, SYSTEM, SECURITY or shadow-copy content reachable — validate non-destructively first.</p>
 <p><code>[WIN:BACKUP]</code></p>
@@ -2251,7 +2251,7 @@ reg save HKLM\SECURITY C:\Windows\Temp\SECURITY
 # SeDebug — see 13.7 (privilege::debug inside Mimikatz, non-LSASS test first).</code></pre>
 </details>
 <details id="ref-13-5-named-pipes-ipc">
-<summary>🔌 13.13 Named Pipes / IPC</summary>
+<summary>13.13 Named Pipes / IPC</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when privileged services expose named pipes with weak ACLs.</p><p><b>Needs:</b> pipe list with owners and ACLs, plus a client you can run.</p><p><b>Expected output:</b> Look for impersonation or command execution through the pipe service.</p><p><b>If it fails:</b> If it fails, the pipe ACL is correct; enumerate services and tasks instead.</p></div>
 <p><b>Check:</b> pipe name, owning process, its account, security descriptor and client or server role. <b>Read:</b> a pipe name alone proves nothing. <b>Signal:</b> a privileged process accepting client-controlled interaction with impersonation behaviour you can trigger.</p>
 <p><code>[WIN:PIPE]</code></p>
@@ -2281,7 +2281,7 @@ Get-Process | Select-Object Id,ProcessName,Path | Sort-Object ProcessName
 # security descriptor + client/server role + impersonation behaviour.</code></pre>
 </details>
 <details id="ref-13-12-kernel-driver-cve-triage">
-<summary>💣 13.14 Kernel / Driver CVE Triage &amp; 2026 CVE Reference</summary>
+<summary>13.14 Kernel / Driver CVE Triage &amp; 2026 CVE Reference</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only after configuration privesc fails and exact build/driver versions are known.</p><p><b>Expected output:</b> Look for a CVE matching build, driver, and preconditions with an understandable PoC.</p><p><b>If it fails:</b> If it fails triage, park it; kernel exploits on wrong builds blue-screen exam boxes.</p></div>
 <p><b>Check:</b> exact build, patch level, architecture and installed third-party drivers, last. <b>Read:</b> a CVE title does not tell you LOCAL versus REMOTE — fill the context card. <b>Signal:</b> exact affected build plus reachable component plus a stable reproducer, after configuration paths are exhausted.</p>
 <blockquote>
@@ -2391,7 +2391,7 @@ title.</p>
 </blockquote>
 </details>
 <details id="ref-13-14-windows-privesc-decision-tree">
-<summary>★ 13.15 Windows PrivEsc Decision Tree --- 60-Second Triage Pass</summary>
+<summary>13.15 Windows PrivEsc Decision Tree — 60-Second Triage Pass</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this for a 60-second triage pass on any Windows foothold.</p><p><b>Needs:</b> whoami /priv, service list, and writable-path quick checks.</p><p><b>Expected output:</b> Look for the ranked vector list with the first proof to collect.</p><p><b>If it fails:</b> If it fails to rank, run automated enumeration and validate manually.</p></div>
 <p><b>Use:</b> after the baseline, walk the vectors in order and park any branch missing privileged context, control or trigger. Re-run the tree after every identity change.</p>
 <p><code>[WIN:TREE]</code></p>
@@ -2424,7 +2424,7 @@ Drivers / Kernel CVE
 </code></pre>
 </details>
 <details id="ref-13-15-windows-practical-attack-trees-finding-validation-path">
-<summary>➜ 13.16 Windows Practical Attack Trees --- Finding → Validation → Path</summary>
+<summary>13.16 Windows Practical Attack Trees — Finding → Validation → Path</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have a Windows finding and need validation steps to SYSTEM.</p><p><b>If it fails:</b> If it fails validation, record why and rotate; do not force the vector.</p></div>
 <p><b>Use:</b> one tree per finding type. Prioritise only where privileged context, controllable object and trigger are all present, and validate identity after every step.</p>
 <p><code>[WIN:TREE]</code></p>
