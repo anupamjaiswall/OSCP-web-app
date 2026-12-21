@@ -182,6 +182,10 @@ function expandReferenceAncestors(el){
  const details=[];let cur=el;
  while(cur){if(cur.tagName==='DETAILS')details.push(cur);cur=cur.parentElement}
  details.reverse().forEach(d=>{d.open=true});
+ /* 21 Dec 2026: h2 chapter jump opens its subsection details (user:
+    "20. Online Resources" landed closed). Siblings until next h2. */
+ if(el&&el.tagName==='H2'){let sib=el.nextElementSibling;
+  while(sib&&sib.tagName!=='H2'){if(sib.tagName==='DETAILS'&&!sib.open){sib.open=true;details.push(sib)}sib=sib.nextElementSibling}}
  return details.length;
 }
 function openRef(anchor){

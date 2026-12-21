@@ -220,6 +220,9 @@
     if(!el)return null;
     let d=el.matches?.('details')?el:el.closest?.('details');
     while(d){d.open=true;d=d.parentElement?.closest?.('details')||null;}
+    /* 21 Dec 2026: h2 jump opens chapter subsections (mirrors core). */
+    if(el.tagName==='H2'){let sib=el.nextElementSibling;
+      while(sib&&sib.tagName!=='H2'){if(sib.tagName==='DETAILS')sib.open=true;sib=sib.nextElementSibling}}
     return el;
   }
   async function openReferenceAnchor(anchor,restoreScroll){

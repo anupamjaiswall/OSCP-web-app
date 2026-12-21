@@ -1,5 +1,10 @@
 # Changelog
 
+## Chapter-heading jumps open the chapter (21 Dec 2026)
+
+- User report: in Full Reference, clicking "20. Online Resources" did not open it properly. The click landed on the chapter heading (verified: index button, section selector and search result all land at the heading), but every subsection (20.1-20.9) stayed closed, so the chapter looked unopened. Different class from the AD iframe fragment-link defect fixed the same night.
+- Jumping to any chapter heading (h2) now opens that chapter's top-level subsection details (45 chapter headings in the reference, 24 with subsections, 187 top-level subsections; Online Resources opens its 9). Anchors unchanged.
+
 ## AD reference fragment links scroll again (21 Dec 2026)
 
 - User report: in AD Commands, the run-through checklist "1 · Get users" click did nothing. Root cause: both AD references are inlined as iframe srcdoc, whose base URL is the parent app, so every native href="#..." click navigated the frame to the parent page instead of scrolling to the section.
