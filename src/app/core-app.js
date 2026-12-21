@@ -18,12 +18,17 @@ function buildSearchItems(){
      command preview, read from the same live DOM nodes. */
   const pathParts=[];for(let p=node.parentElement;p&&p.id!=='referenceRoot';p=p.parentElement){if(p.tagName==='DETAILS'&&p.id){const s=p.querySelector(':scope > summary')?.textContent?.replace(/\s+/g,' ').trim();if(s)pathParts.unshift(s)}}
   let firstCmd='';for(const c of context){const pre=c.matches?.('pre')?c:c.querySelector?.('pre');if(pre){firstCmd=(pre.textContent||'').split('\n').map(x=>x.trim()).find(x=>x&&!x.startsWith('#'))||'';if(firstCmd)break}}
+  /* 21 Dec 2026 (user: dono search combine karo, result ke side me label
+     dikhao ki kahan se aaya): every item carries a short source label. */
+  const source=/^(ref-22|res-)/.test(node.id)?'Online Resources':'Full Reference';
+  const phase=window.OSCP_REF_ORDER?.PHASES?.[window.OSCP_REF_ORDER.phaseOf(node.id)]||'';
   items.push({
    title:(summary?.textContent||node.textContent||node.id).trim(),
    anchor:node.id,
    tags:[...new Set([...text.matchAll(/\[[A-Z0-9:_.-]+\]/g)].map(x=>x[0]))],
    text,
-   path:pathParts.join(' › '),
+   source,
+   path:[source,phase,...pathParts].filter(Boolean).join(' › '),
    cmd:firstCmd.slice(0,160),
    kind:'detail'
   });
@@ -32,32 +37,54 @@ function buildSearchItems(){
    #referenceRoot, never indexed; add one search item per section + heading,
    routed by view (not by reference anchor). */
  const viewSections=[
-  ['methodologyView','Best OSCP Methodology'],
-  ['privescUnifiedView','Privilege Escalation — One Place'],
-  ['adHubView','Active Directory — One Place'],
-  ['serviceRouterView','Service Router'],
-  ['bloodhoundAclView','BloodHound ACL abuse edges WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword'],
-  ['adCommandsQuickRefView','AD Commands quick reference'],
-  ['toolArsenalView','Best Tools'],['workspaceView','Workspace per-target'],
-  ['reportsView','Evidence and Report'],['credentialsView','Credentials Matrix'],
-  ['debtView','Credentials untested debt'],['vaultView','Evidence Vault'],
-  ['clockView','Exam Clock'],['settingsView','Settings placeholders'],
-  ['sessionView','Session backup export import'],['journalView','Command Journal'],
-  ['intakeView','Scan Intake'],['analyzerView','Output Analyzer'],
-  ['guardView','Scope and Rule Guard'],['submissionView','Submission Gate'],
-  ['revertView','Revert and Incidents'],['searchView','Search']
+  ['methodologyView','Best OSCP Methodology','Methodology'],
+  ['privescUnifiedView','Privilege Escalation — One Place','Privilege Escalation'],
+  ['adHubView','Active Directory — One Place','AD Hub'],
+  ['serviceRouterView','Service Router','Service Router'],
+  ['bloodhoundAclView','BloodHound ACL abuse edges WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword','BloodHound ACL'],
+  ['adCommandsQuickRefView','AD Commands quick reference','AD Commands'],
+  ['toolArsenalView','Best Tools','Best Tools'],['workspaceView','Workspace per-target','Workspace'],
+  ['reportsView','Evidence and Report','Evidence & Report'],['credentialsView','Credentials Matrix','Credentials'],
+  ['debtView','Credentials untested debt','Credentials'],['vaultView','Evidence Vault','Evidence Vault'],
+  ['clockView','Exam Clock','Exam Clock'],['settingsView','Settings placeholders','Settings'],
+  ['sessionView','Session backup export import','Session'],['journalView','Command Journal','Journal'],
+  ['intakeView','Scan Intake','Scan Intake'],['analyzerView','Output Analyzer','Output Analyzer'],
+  ['guardView','Scope and Rule Guard','Rule Guard'],['submissionView','Submission Gate','Submission'],
+  ['revertView','Revert and Incidents','Revert'],['searchView','Search','Search']
  ];
  const tagOf=txt=>[...new Set([...(txt||'').matchAll(/\[[A-Z0-9:_.-]+\]/g)].map(x=>x[0]))];
- for(const [viewId,label] of viewSections){
+ for(const [viewId,label,source] of viewSections){
   const sec=document.getElementById(viewId);if(!sec)continue;
   const full=(sec.textContent||'').replace(/\s+/g,' ').trim();
-  if(full)items.push({title:label,anchor:viewId,view:viewId,tags:[...tagOf(full),...label.toLowerCase().split(/\s+/)],text:full,kind:'view'});
+  if(full)items.push({title:label,anchor:viewId,view:viewId,tags:[...tagOf(full),...label.toLowerCase().split(/\s+/)],text:full,source:source||label,path:source||label,kind:'view'});
   for(const h of sec.querySelectorAll('h2,h3')){
+   if(h.closest('#toolGrid'))continue; /* tool cards get dedicated items below */
    const t=(h.textContent||'').trim();if(!t)continue;
    const ctx=(h.closest('div,section,article,details')?.textContent||t).replace(/\s+/g,' ').trim().slice(0,2000);
-   items.push({title:t+' — '+label,anchor:h.id||viewId,view:viewId,tags:tagOf(ctx),text:ctx,kind:'view'});
+   items.push({title:t,anchor:h.id||viewId,view:viewId,tags:tagOf(ctx),text:ctx,source:source||label,path:source||label,kind:'view'});
   }
  }
+ /* 21 Dec 2026 (user: exam time par tool ka naam yaad nahi rahega):
+    one global-search item per Best Tools card, situation aliases as tags,
+    so "share passwords" / "ipv6 relay" finds the tool without its name.
+    Conditional cards are not in the rendered grid by default, so index
+    from the data (base arsenal + 2026 additions), not the DOM. */
+ try{
+  const tools=new Map();
+  if(typeof TOOL_ARSENAL!=='undefined')for(const x of TOOL_ARSENAL)tools.set(x.id,x);
+  for(const x of (window.OSCP_TOOLING_2026_CORE?.ADDITIONS||[]))if(!tools.has(x.id))tools.set(x.id,x);
+  for(const x of tools.values())items.push({
+   title:x.name,
+   anchor:'tool-'+x.id,
+   view:'toolArsenalView',
+   tags:[...(x.find||[]),x.category],
+   text:[x.trigger,(x.find||[]).join(' '),x.fallback,x.category,x.tier].join(' '),
+   source:'Best Tools',
+   path:'Best Tools › '+x.category,
+   cmd:String(x.command||'').split('\n')[0].slice(0,160),
+   kind:'tool'
+  });
+ }catch(_){}
  return items;
 }
 let SEARCH_ITEMS=[];
@@ -68,6 +95,34 @@ function ensureSearchItems(){
  return SEARCH_ITEMS;
 }
 window.OSCP_SEARCH_INDEX={ensure:ensureSearchItems,ready:()=>SEARCH_ITEMS_READY,count:()=>SEARCH_ITEMS.length};
+/* 21 Dec 2026 (user: "dono search ko combine kar do, ek hi search ke andar
+   sab kuch search ho jana chahiye, result ke side me label dikhao"):
+   ONE combined index — Full Reference sections, Best Tools cards, Online
+   Resources and the other views — shared by the top search and the
+   Full Reference index filter. Each item carries `source`. */
+function openSearchItem(anchor,view){
+ if(String(anchor).startsWith('tool-')){
+  const id=String(anchor).slice(5);
+  const t=[...(typeof TOOL_ARSENAL!=='undefined'?TOOL_ARSENAL:[]),...(window.OSCP_TOOLING_2026_CORE?.ADDITIONS||[])].find(x=>x.id===id);
+  switchView('toolArsenalView');
+  const sc=$('#toolScope'),ts=$('#toolSearch');
+  if(sc)sc.value='all';if(ts&&t)ts.value=t.name;
+  if(typeof renderToolArsenal==='function')renderToolArsenal();
+  document.getElementById('toolCard-'+id)?.scrollIntoView({block:'start'});
+  return;
+ }
+ if(view){switchView(view);const el=document.getElementById(anchor);if(el&&anchor!==view)el.scrollIntoView({block:'start'});return}
+ openRef(anchor);
+}
+window.OSCP_COMBINED_SEARCH={
+ search(q,limit){
+  const clean=String(q||'').trim();if(!clean)return[];
+  const ql=clean.toLowerCase();
+  return ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+(x.kind==='tool'?((x.tags||[]).includes(ql)?300:(x.tags||[]).some(a=>String(a).includes(ql))?150:0):0)})).filter(x=>x.score>0)
+   .sort((a,b)=>b.score-a.score||a.title.length-b.title.length).slice(0,limit||8);
+ },
+ open:openSearchItem
+};
 /* R2-442: the reference hydrates in chunks; rebuild the search index once,
    150 ms after the LAST ready event, instead of a full DOM walk per chunk. */
 let __refReadyT=null;
@@ -492,8 +547,8 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
    const tags=[...new Set(ensureSearchItems().flatMap(x=>x.tags||[]))].filter(t=>t.toLowerCase().includes(firstTok)).slice(0,6);
    $('#searchResults').innerHTML=`<div class="card"><b>No results for "${esc(clean)}".</b><div class="muted" style="margin:6px 0">${tags.length?'Closest tags: '+tags.map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join(' '):'Try a shorter term, a port number, or a [TAG:NAME] tag.'}</div><div class="row"><button class="btn zeroGoto" data-goto="serviceRouterView" type="button">Service Router →</button><button class="btn zeroGoto" data-goto="methodTreesView" type="button">Method Trees →</button></div></div>`;
    $$('.zeroGoto').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));bindTags();return}
- $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><div class="resultTitle">${esc(x.title)}</div><div><button class="btn pinRef" data-pin="${esc(x.anchor)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div></div>${x.path?`<div class="resultPath">${esc(x.path)}</div>`:''}${x.cmd?`<code class="resultCmd">${esc(x.cmd)}</code>`:''}<div class="chips">${(x.tags||[]).slice(0,8).map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="resultText">${html}</div><button class="btn" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''}>${x.view?'Open view →':'Open in full reference →'}</button></div>`}).join('');
- $$('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.view){switchView(b.dataset.view);const el=document.getElementById(b.dataset.open);if(el&&b.dataset.open!==b.dataset.view)el.scrollIntoView({block:'start'});return}openRef(b.dataset.open)});
+ $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><div class="resultTitle">${esc(x.title)}${x.source?` <span class="resultSource">${esc(x.source)}</span>`:""}</div><div><button class="btn pinRef" data-pin="${esc(x.anchor)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div></div>${x.path?`<div class="resultPath">${esc(x.path)}</div>`:''}${x.cmd?`<code class="resultCmd">${esc(x.cmd)}</code>`:''}<div class="chips">${(x.tags||[]).slice(0,8).map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="resultText">${html}</div><button class="btn" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''}>${x.source?'Open in '+esc(x.source)+' →':'Open →'}</button></div>`}).join('');
+ $$('[data-open]').forEach(b=>b.onclick=()=>openSearchItem(b.dataset.open,b.dataset.view));
  bindTags();$$('[data-pin]').forEach(b=>b.onclick=()=>toggleFavorite(b.dataset.pin))}
 
 
@@ -1845,6 +1900,107 @@ const TOOL_ARSENAL=[
  ta('listeners','rlwrap / nc / ncat','Shell Handling','core','Receive a basic callback with predictable logging/line editing.','rlwrap -cAr nc -lvnp $LPORT\nrlwrap -cAr ncat -lvnp $LPORT --keep-open','socat or an allowed multi/handler without Meterpreter on non-selected targets.')
 ];
 
+/* Situation aliases (21 Dec 2026, user: exam time par tool ka naam yaad
+   nahi rahega) — Best Tools search matches the problem in the
+   candidate's head, not only the tool name. Keep 3-6 specific
+   phrases per card; generic words that match half the arsenal
+   do not belong here. Additions carry their own `find` list in
+   src/data/tooling-2026.json. */
+const TOOL_FIND={
+ 'nmap':['port scan','open ports','which ports','service scan','scan target','udp scan'],
+ 'autorecon':['auto scan','automatic enumeration','scan everything','background scan'],
+ 'tcpdump':['packets not reaching','traffic capture','callback not coming','sniff traffic','no response debug'],
+ 'wireshark':['packet analysis','protocol debug','capture traffic gui','dns smb kerberos packets'],
+ 'masscan':['fast port scan','many hosts scan','range scan','65535 ports fast'],
+ 'curl':['raw http request','headers check','redirect check','api request','http response'],
+ 'openssl':['tls certificate','ssl cert names','sni check','certificate hostname'],
+ 'whatweb':['technology fingerprint','what cms','framework detect','web stack'],
+ 'feroxbuster':['directory brute force','hidden folders','recursive directories','web paths','find pages'],
+ 'ffuf':['fuzz parameter','vhost fuzz','hidden parameter value','directory fuzz','subdomain fuzz'],
+ 'gobuster':['directory enumeration','dns brute','vhost brute','find folders simple'],
+ 'arjun':['unknown parameter','parameter names','hidden params','endpoint parameters'],
+ 'nikto':['web server misconfiguration','default files','server sweep','old cgi files'],
+ 'wpscan':['wordpress users','wordpress plugins','wp version','wordpress theme'],
+ 'burp':['intercept request','edit request','replay request','proxy browser','session test'],
+ 'git-dumper':['exposed git','git folder download','source code leak','git objects'],
+ 'davtest':['webdav upload','dav methods','put file webdav','cadaver'],
+ 'cewl':['custom wordlist','words from website','target wordlist','password list from site'],
+ 'jwt-tool':['jwt token','token claims','alg none','jwt crack','bearer token'],
+ 'nxc':['validate credentials','password works where','smb login check','spray check','auth test'],
+ 'smbclient':['browse share','download share file','list shares','smb files','anonymous share'],
+ 'smbclient-ng':['big share browse','share tree','fast share download','recursive share'],
+ 'smbmap':['share permissions','which share readable','share access map','writable share'],
+ 'enum4linux-ng':['smb rpc enum','null session enum','users groups shares','anonymous smb'],
+ 'rpcclient':['rpc users','domain users list','password policy','sid lookup','groups rpc'],
+ 'manspider':['search shares secrets','share keyword search','files in shares','spider shares'],
+ 'ldapsearch':['ldap query','domain users ldap','naming context','ldap attributes','base dn'],
+ 'ldeep':['ldap enum readable','domain users groups ldap','focused ldap'],
+ 'username-anarchy':['username format','employee names to usernames','first last username','guess username'],
+ 'kerbrute':['valid usernames','user enumeration kerberos','spray one password','check users exist'],
+ 'bloodhound':['attack path graph','who can reach domain admin','acl path','shortest path','ad graph'],
+ 'certipy':['certificate template','esc1','adcs abuse','cert enrollment','ca template'],
+ 'impacket-kerberos':['kerberoast','asrep roast','spn ticket','getuserspns','preauth disabled'],
+ 'impacket-remote':['remote shell admin','wmiexec','psexec shell','admin credential shell'],
+ 'impacket-secretsdump':['dump hashes','sam system hive','ntds dump','dcsync','local hashes'],
+ 'impacket-smbclient':['smb kerberos','dfs share','recursive get share','smbclient failing'],
+ 'impacket-dpapidump':['dpapi master key','sccm secrets','remote dpapi admin'],
+ 'bloodyad':['acl abuse ldap','genericall','write dacl','reset password ldap','add group member'],
+ 'targetedkerberoast':['write spn','set spn roast','targeted kerberoast','spn write'],
+ 'pywhisker':['shadow credentials','keycredentiallink','write credential link','pkinit'],
+ 'powerview':['domain users windows','group members','sessions acl','get domain user','who logged in'],
+ 'rubeus':['kerberos ticket windows','tgt request','ticket injection','roast windows','delegation ticket'],
+ 'responder':['llmnr poison','nbns capture','ntlm capture listen','name resolution'],
+ 'coercer':['force authentication','petitpotam','coerce dc','relay coercion'],
+ 'evil-winrm':['winrm shell','5985 shell','powershell remote shell','windows remote login'],
+ 'freerdp':['rdp login','3389 desktop','remote desktop gui','rdp check'],
+ 'ssh':['ssh login','key login','22 shell','ssh key'],
+ 'dns':['zone transfer','axfr','dns records','subdomain records','53 open'],
+ 'snmp':['161 udp','community string','snmpwalk','device info snmp'],
+ 'nfs':['nfs share','mount share','no root squash','2049','export list'],
+ 'smtp':['mail users','vrfy user','send mail test','25 open','relay mail'],
+ 'ftp':['anonymous ftp','21 open','ftp files','upload ftp'],
+ 'redis':['6379','redis no auth','redis keys','cache server'],
+ 'mysql':['3306','database login mysql','mariadb shell'],
+ 'postgres':['5432','postgresql login','psql shell'],
+ 'mssql':['1433','sql server login','xp cmdshell','mssql shell'],
+ 'mongo':['27017','mongodb no auth','mongo collections'],
+ 'oracle':['1521','oracle sid','tns listener','oracle database'],
+ 'grpcurl':['grpc methods','http2 api','protobuf service','reflection grpc'],
+ 'searchsploit':['exploit search','known vulnerability','cve poc','version exploit','exploit db'],
+ 'msfvenom':['generate payload','reverse shell exe','shellcode','payload format'],
+ 'metasploit':['msfconsole','exploit module','one target metasploit','handler'],
+ 'gdb':['debug binary','crash analysis','checksec','binary protections','reverse binary'],
+ 'hashid':['identify hash','which hash type','hash format','unknown hash'],
+ 'hashcat':['crack hash','gpu crack','rockyou hash','hash mode','password from hash'],
+ 'john':['crack zip','ssh key crack','keepass crack','office crack','pdf password','archive password'],
+ 'hydra':['online brute force','login brute','password guessing','ssh brute'],
+ 'linpeas':['linux privesc enum','root path linux','sudo suid check all','linux enumeration script'],
+ 'pspy':['cron process watch','scheduled job linux','process monitoring no root','watch cron'],
+ 'lse':['linux privesc quiet','second opinion privesc','smart enumeration linux'],
+ 'les':['kernel exploit suggest','linux cve list','old kernel','exploit suggester'],
+ 'gtfobins':['sudo binary escape','suid binary','capabilities escape','sudo l abuse'],
+ 'privesccheck':['windows privesc enum','first windows check','services tasks registry','windows enumeration'],
+ 'winpeas':['windows privesc all','winpeas output','windows loot enum'],
+ 'seatbelt':['windows config collect','host user info','credential locations windows'],
+ 'sharpup':['unquoted service path','always install elevated','service permission windows','powerup checks'],
+ 'accesschk':['exact permission check','service acl','file permission confirm','who can write'],
+ 'sysinternals':['procmon','process explorer','file access monitor','dll load watch','tcpview'],
+ 'watson':['windows patch check','missing kb','kernel cve windows','build exploit check'],
+ 'mimikatz':['lsass passwords','logon passwords','sekurlsa','memory credentials','ntlm hash memory'],
+ 'sharpdpapi':['dpapi blobs','masterkey decrypt','browser dpapi','vault decrypt'],
+ 'ligolo':['internal subnet','pivot tunnel','route internal','reach internal network','tun pivot'],
+ 'chisel':['socks tunnel','reverse tunnel','port forward socks','pivot http'],
+ 'ssh-forward':['ssh tunnel','proxyjump','local forward','dynamic forward','jump host'],
+ 'proxychains':['through socks','proxy nmap','socks client','scan internal through pivot'],
+ 'socat':['port relay','tcp forward one','pty shell','udp relay','listener relay'],
+ 'http-transfer':['serve file','download tool target','upload server python','host file http'],
+ 'smbserver':['smb share attacker','windows download smb','serve file smb'],
+ 'native-transfer':['certutil download','wget file','invoke webrequest','download without tool','bitsadmin'],
+ 'scp':['copy file ssh','upload via ssh','sftp transfer','secure copy'],
+ 'shell-upgrade':['tty upgrade','pty spawn','shell no job control','ctrl c shell','interactive shell fix'],
+ 'listeners':['nc listener','receive shell','netcat listen','callback wait','rlwrap'],
+};
+for(const x of TOOL_ARSENAL)if(!x.find)x.find=TOOL_FIND[x.id]||[];
 const BEST_TOOL_IDS=new Set([
  'nmap','curl','feroxbuster','ffuf','burp','nxc','smbclient','rpcclient',
  'ldapsearch','bloodhound','certipy','impacket-kerberos','impacket-remote','evil-winrm',
@@ -1856,9 +2012,17 @@ function toolTierClass(t){return t==='core'?'v16Core':t==='conditional'?'v16Cond
 function renderToolArsenal(){
  const grid=$('#toolGrid'),count=$('#toolCount');if(!grid||!count)return;
  const q=String($('#toolSearch')?.value||'').trim().toLowerCase(),scope=$('#toolScope')?.value||'best',cat=$('#toolCategory')?.value||'all',tier=$('#toolTier')?.value||'all';
- const rows=TOOL_ARSENAL.filter(x=>(scope==='all'||BEST_TOOL_IDS.has(x.id))&&(cat==='all'||x.category===cat)&&(tier==='all'||x.tier===tier)&&(!q||[x.name,x.category,x.tier,x.trigger,x.command,x.fallback,x.rule].join(' ').toLowerCase().includes(q)));
- count.textContent=`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
- grid.innerHTML=rows.map(x=>`<article class="toolCard"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}</article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
+ /* 21 Dec 2026: search by situation, not name. A typed query ranks every
+    tool (not only the recommended scope) by name + find aliases + card
+    text through the shared fuzzy scorer; Hinglish filler words are dropped
+    so "share me password" still lands on the share-secret tools. */
+ const stop=new Set(['me','in','on','the','a','an','to','for','ka','ki','ke','hai','se','par','wala','wali','chahiye','need','want','how','kya','kuch']);
+ const qt=q.split(/\s+/).filter(t=>t&&!stop.has(t)).join(' ')||q;
+ const pool=TOOL_ARSENAL.filter(x=>(cat==='all'||x.category===cat)&&(tier==='all'||x.tier===tier));
+ const rows=q?pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.x.name.length-b.x.name.length).map(r=>r.x)
+  :pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id));
+ count.textContent=q?`${rows.length} shown · searched all ${TOOL_ARSENAL.length} tools by problem`:`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
+ grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
  $$('.toolCopy').forEach(b=>b.onclick=async()=>{const x=TOOL_ARSENAL.find(y=>y.id===b.dataset.tool);if(!x)return;await guardedCopyText(sanitizeUnicode(x.command),x.name+' command',null,{allowPlaceholders:true,statusEl:b})});
  $$('[data-openref]').forEach(b=>b.onclick=()=>{if(typeof openRef==='function')openRef(b.dataset.openref)});
 }

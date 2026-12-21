@@ -171,6 +171,36 @@
      if(q&&(!group.hidden))group.open=true;
    }
    $('refReaderCount').textContent=q?(toc.querySelectorAll('button:not([hidden])').length+' matches'):entries.length+' sections';
+   renderCombined(q);
+ }
+ /* 21 Dec 2026 (user: "dono search ko combine kar do... result ke side me
+    label dikhao ki kahan se aaya hai"): this index filter is no longer
+    reference-only. The same combined index as the top search (Full
+    Reference + Best Tools + Online Resources + other views) shows its
+    top hits under the filter, each labelled with its source; the TOC
+    filter above still narrows the section list itself. */
+ function renderCombined(q){
+   let box=$('refCombinedResults');
+   if(!box){
+     box=document.createElement('div');box.id='refCombinedResults';box.className='refCombinedResults';
+     box.setAttribute('aria-label','Combined search results from the whole app');
+     filter.closest('.row')?.after(box);
+   }
+   box.replaceChildren();
+   if(!q||q.length<2){box.hidden=true;return}
+   const hits=window.OSCP_COMBINED_SEARCH?.search(q,8)||[];
+   box.hidden=false;
+   const head=document.createElement('div');head.className='refCombinedHead';
+   head.textContent=hits.length?'Everywhere in the app — top results':'Everywhere in the app — no other matches';
+   box.append(head);
+   for(const hit of hits){
+     const b=document.createElement('button');b.type='button';b.className='refCombinedItem';
+     const t=document.createElement('span');t.textContent=hit.title;
+     const lab=document.createElement('span');lab.className='resultSource';lab.textContent=hit.source||'';
+     b.append(t,lab);
+     b.addEventListener('click',()=>window.OSCP_COMBINED_SEARCH.open(hit.anchor,hit.view));
+     box.append(b);
+   }
  }
  async function leave(){
    document.body.classList.remove('referenceReaderMode');

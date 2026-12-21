@@ -6,6 +6,14 @@
 - Hardened both AD reference handlers: every fragment click is now stopped before the target lookup, so even a link whose target is missing stays dead in place instead of loading a nested copy of the app shell.
 - Browser smoke now clicks every unique in-page fragment link in both AD references (30 links) and fails if the app shell (#globalSearch) ever appears inside either frame.
 
+## Best Tools findable by situation, not name (21 Dec 2026)
+
+- User: exam time par tool ka naam yaad nahi rahega, to search situation/problem ke shabdon se tool tak pahunchaye. All 107 Best Tools cards (92 base + 15 net 2026 additions) now carry 3-6 situation aliases each (465 total): Snaffler by "share secrets", mitm6 by "ipv6 relay", DonPAPI by "browser passwords remote", katana by "crawl website", SOAPHound by "ldap blocked", and so on for every older tool too.
+- Best Tools search now ranks every tool by problem words through the shared fuzzy scorer (Hinglish filler like "share me password" is dropped), instead of substring-matching only the 28 recommended cards — conditional tools were unreachable from the default scope. Cards show a "Find by:" line while searching.
+- Global search indexes one item per tool card with the aliases as tags; opening a result lands on that card in Best Tools. Placeholder now teaches problem-first search.
+- Follow-up same night (user: "dono search ko combine kar do... result ke side me label dikhao ki kahan se aaya hai"): the top search and the Full Reference index filter now share ONE combined index — Full Reference sections, Best Tools cards, Online Resources and the other views. Every result shows a source label beside its title (Full Reference / Best Tools / Online Resources / view name) plus its phase/category path, and opens at the right place. Typing in the reference index filter still narrows the section list and also shows the top combined hits underneath, labelled the same way. Both search boxes now say "Search everything".
+- Verification: 30 situation queries tested, 28 rank the intended tool first (the other 2 rank an equally valid tool first, intended tool second); regression tests added in tests/tooling-2026.mjs. `npm run check` 10/10 gates PASS (14 suites, 191 tests, 2,680 assertions); index.html 2,491,937 bytes. Ratchets re-baselined with owner-decision note in quality.json.
+
 ## AD reference fragment links scroll again (21 Dec 2026)
 
 - User report: in AD Commands, the run-through checklist "1 · Get users" click did nothing. Root cause: both AD references are inlined as iframe srcdoc, whose base URL is the parent app, so every native href="#..." click navigated the frame to the parent page instead of scrolling to the section.
