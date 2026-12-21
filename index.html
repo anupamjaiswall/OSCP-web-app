@@ -1710,6 +1710,8 @@ function expandReferenceAncestors(el){
 const details=[];let cur=el;
 while(cur){if(cur.tagName==='DETAILS')details.push(cur);cur=cur.parentElement}
 details.reverse().forEach(d=>{d.open=true});
+if(el&&el.tagName==='H2'){let sib=el.nextElementSibling;
+while(sib&&sib.tagName!=='H2'){if(sib.tagName==='DETAILS'&&!sib.open){sib.open=true;details.push(sib)}sib=sib.nextElementSibling}}
 return details.length;
 }
 function openRef(anchor){
@@ -4722,6 +4724,8 @@ const el=typeof anchorOrEl==='string'?document.getElementById(anchorOrEl):anchor
 if(!el)return null;
 let d=el.matches?.('details')?el:el.closest?.('details');
 while(d){d.open=true;d=d.parentElement?.closest?.('details')||null;}
+if(el.tagName==='H2'){let sib=el.nextElementSibling;
+while(sib&&sib.tagName!=='H2'){if(sib.tagName==='DETAILS')sib.open=true;sib=sib.nextElementSibling}}
 return el;
 }
 async function openReferenceAnchor(anchor,restoreScroll){
