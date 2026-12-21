@@ -1,12 +1,12 @@
 # Generated inventory
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:87d1a186e4112fa25e11296d34ba40cffa73142fc729fdcc800343ccb3a1cb8d by tools/build/generate-inventory.mjs -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:73e16cd4f98ac75a112f3c768c094d7fc33ae69881da17b149d0a7c1eda80079 by tools/build/generate-inventory.mjs -->
 
 > Generated from the tree at build time by `tools/build/generate-inventory.mjs` (Round 2 #600 / #800). Do not hand-edit; every number below is measured from the source files, `build-report.json`, and `build-manifest.json` at generation time. Together with `src/data/build-report.json` this file is the single source of truth for doc numbers — hand-quoted numbers elsewhere rot.
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,477,380 bytes (SHA-256 `be28b83b0fc3261d9a17b0d8cfdf53371d326ce25373400b84f395e4278bb67a`) — status ok.
+- Built artifact: 2,477,380 bytes (SHA-256 `448a9a2f10a7f5efbe3bc29fb87cd9ade57fe9a4119be74f5909bba6b86bce4a`) — status ok.
 - Soft limit 2,700,000 bytes (headroom 222,620); hard limit 3,000,000 bytes (headroom 522,620). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
 - Ratchet cap `maxArtifactBytes` 2,477,380 bytes.
 

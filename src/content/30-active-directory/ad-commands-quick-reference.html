@@ -781,10 +781,15 @@ setspn -Q */* | findstr /i svc</code></pre><button class="copy">COPY</button></d
     var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a) return;
     var id = a.getAttribute('href').slice(1);
+    /* Always stop the native navigation, even when the target is
+       missing (21 Dec 2026, "menu ke andar menu" screenshot): letting
+       one fragment click through loads the whole parent app inside
+       this frame, shell, menu and all. A dead link must stay dead
+       here, never become a nested copy of the app. */
+    e.preventDefault();
     if (!id) return;
     var el = document.getElementById(id);
     if (!el) return;
-    e.preventDefault();
     var d = el.closest ? el.closest('details') : null;
     if (d && !d.open) d.open = true;
     el.scrollIntoView({behavior:'smooth', block:'start'});

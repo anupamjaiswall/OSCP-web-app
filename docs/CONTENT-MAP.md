@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:87d1a186e4112fa25e11296d34ba40cffa73142fc729fdcc800343ccb3a1cb8d -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:73e16cd4f98ac75a112f3c768c094d7fc33ae69881da17b149d0a7c1eda80079 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -23,8 +23,8 @@ These files are **inlined** into the single-file `index.html` download (static i
 
 | File | Scope | Size |
 |---|---|---|
-| `src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html` | BloodHound ACL abuse — all edges (full reference) | 357,841 bytes |
-| `src/content/30-active-directory/ad-commands-quick-reference.html` | AD commands quick reference (full reference) | 142,376 bytes |
+| `src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html` | BloodHound ACL abuse — all edges (full reference) | 358,168 bytes |
+| `src/content/30-active-directory/ad-commands-quick-reference.html` | AD commands quick reference (full reference) | 142,703 bytes |
 
 ## Template-inline content (roast #451)
 
