@@ -763,10 +763,34 @@ setspn -Q */* | findstr /i svc</code></pre><button class="copy">COPY</button></d
     loadChk();
   })();
 
-  // checklist links force their target section into view and stay native-anchor simple (no details to open here)
+  // checklist/jump fragment links scroll via the delegated handler at the end of this file
 </script>
 
 
+<script>
+/* In-page fragment links (21 Dec 2026, user report: run-through checklist
+   "1 · Get users" click did nothing): this page is inlined as an iframe
+   srcdoc, whose base URL is the parent app, so a native href="#s-users"
+   click navigates the frame to the parent page instead of scrolling to
+   the section. Intercept fragment clicks and scroll to the target here;
+   this also stops a checklist link click from toggling its checkbox
+   (the rest of the row still toggles). Standalone, the same handler
+   gives the identical scroll the native anchor would. */
+(function(){
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    var d = el.closest ? el.closest('details') : null;
+    if (d && !d.open) d.open = true;
+    el.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+})();
+</script>
 <script>
 /* Single warm Parchment look (19 Dec 2026): pin this embedded reference. */
 (function(){document.documentElement.setAttribute('data-app-theme','parchment');})();
