@@ -1,9 +1,10 @@
 # Changelog
 
-## Chapter-heading jumps open the chapter (21 Dec 2026)
+## No menu inside the menu: AD fragment clicks can never load the app shell (21 Dec 2026)
 
-- User report: in Full Reference, clicking "20. Online Resources" did not open it properly. The click landed on the chapter heading (verified: index button, section selector and search result all land at the heading), but every subsection (20.1-20.9) stayed closed, so the chapter looked unopened. Different class from the AD iframe fragment-link defect fixed the same night.
-- Jumping to any chapter heading (h2) now opens that chapter's top-level subsection details (45 chapter headings in the reference, 24 with subsections, 187 top-level subsections; Online Resources opens its 9). Anchors unchanged.
+- User screenshot: the whole app (header, phase menu, search) rendered nested inside the AD Commands frame. Same root cause as the fragment-link fix below, seen on a cached pre-fix build: a native href="#..." click inside a srcdoc iframe navigates the frame to the parent page.
+- Hardened both AD reference handlers: every fragment click is now stopped before the target lookup, so even a link whose target is missing stays dead in place instead of loading a nested copy of the app shell.
+- Browser smoke now clicks every unique in-page fragment link in both AD references (30 links) and fails if the app shell (#globalSearch) ever appears inside either frame.
 
 ## AD reference fragment links scroll again (21 Dec 2026)
 

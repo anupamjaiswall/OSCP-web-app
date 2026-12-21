@@ -705,10 +705,10 @@ document.addEventListener(&#39;click&#39;,function(e){
 var a=e.target&amp;&amp;e.target.closest?e.target.closest(&#39;a[href^="#"]&#39;):null;
 if(!a)return;
 var id=a.getAttribute(&#39;href&#39;).slice(1);
+e.preventDefault();
 if(!id)return;
 var el=document.getElementById(id);
 if(!el)return;
-e.preventDefault();
 var d=el.closest?el.closest(&#39;details&#39;):null;
 if(d&amp;&amp;!d.open)d.open=true;
 el.scrollIntoView({behavior:&#39;smooth&#39;,block:&#39;start&#39;});
@@ -928,10 +928,10 @@ document.addEventListener(&#39;click&#39;,function(e){
 var a=e.target&amp;&amp;e.target.closest?e.target.closest(&#39;a[href^="#"]&#39;):null;
 if(!a)return;
 var id=a.getAttribute(&#39;href&#39;).slice(1);
+e.preventDefault();
 if(!id)return;
 var el=document.getElementById(id);
 if(!el)return;
-e.preventDefault();
 var d=el.closest?el.closest(&#39;details&#39;):null;
 if(d&amp;&amp;!d.open)d.open=true;
 el.scrollIntoView({behavior:&#39;smooth&#39;,block:&#39;start&#39;});

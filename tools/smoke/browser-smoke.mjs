@@ -447,6 +447,34 @@ async function main(){
     })()`));
     if(adIframesAgain.some(x=>x.chars<=1000))throw new Error('AD reference iframe lost its document after re-navigation: '+JSON.stringify(adIframesAgain));
 
+    // Menu-inside-menu regression (21 Dec 2026 screenshot): the AD pages
+    // are srcdoc iframes whose base URL is the parent app, so a fragment
+    // link click that escapes interception loads the whole app shell
+    // (header, phase menu, search) inside the frame. Click every unique
+    // in-page fragment link in both AD references and require the frame
+    // to stay on its own document — no #globalSearch may appear inside.
+    for(const viewId of ['adCommandsQuickRefView','bloodhoundAclView']){
+      const nested=JSON.parse(await evalValue(`(async()=>{
+        window.switchView('${viewId}',{history:false});
+        await new Promise(r=>setTimeout(r,400));
+        const frame=document.querySelector('#${viewId} iframe');
+        const doc=frame.contentDocument;
+        const title=doc.title;
+        const links=[...doc.querySelectorAll('a[href^="#"]')];
+        const hrefs=[...new Set(links.map(a=>a.getAttribute('href')))];
+        const bad=[];
+        for(const href of hrefs){
+          links.find(a=>a.getAttribute('href')===href).click();
+          await new Promise(r=>setTimeout(r,80));
+          const d2=frame.contentDocument;
+          if(!d2||d2.title!==title||d2.querySelector('#globalSearch'))bad.push(href);
+        }
+        return JSON.stringify({viewId:'${viewId}',clicked:hrefs.length,bad});
+      })()`));
+      if(nested.bad.length)throw new Error('AD reference fragment click loaded the app shell inside the iframe (menu inside menu): '+JSON.stringify(nested));
+    }
+    await evalValue(`(()=>{window.switchView('simpleExamView',{history:false});return true})()`);
+
     // Real interaction 1: typo-tolerant search must produce results after lazy reference hydration.
     // 6 Dec 2026 (audit finding 1): typing now renders live results, so the
     // input event alone switches to Search; Enter is kept as well (same flow). The stats line

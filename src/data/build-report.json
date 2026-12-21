@@ -6,7 +6,7 @@
   "builtAt": "2026-11-29T00:00:00.000Z",
   "sessionSchema": 19,
   "bytes": 2477380,
-  "sha256": "be28b83b0fc3261d9a17b0d8cfdf53371d326ce25373400b84f395e4278bb67a",
+  "sha256": "448a9a2f10a7f5efbe3bc29fb87cd9ade57fe9a4119be74f5909bba6b86bce4a",
   "softHeadroom": 222620,
   "hardHeadroom": 522620,
   "status": "ok",
@@ -17,7 +17,7 @@
     "templateBytes": 168851,
     "payloadBytes": 769853,
     "templateInlineCssBytes": 4364,
-    "adPayloadBytes": 500217
+    "adPayloadBytes": 500871
   },
   "minified": {
     "jsBytes": 843701,
