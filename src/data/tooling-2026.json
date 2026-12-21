@@ -1,6 +1,6 @@
 {
  "schema": "tooling-2026/v1",
- "note": "Source of truth for the reviewed 2026 tool additions (4 on 3 Oct 2026, plus the 4 ksmtp tools on 20 Dec 2026). src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
+ "note": "Source of truth for the reviewed 2026 tool additions (4 on 3 Oct 2026, the 4 ksmtp tools on 20 Dec 2026, plus 8 established tools reviewed 21 Dec 2026: DonPAPI, Snaffler, SOAPHound, adidnsdump, katana, goshs, mitm6, LaZagne). src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
  "additions": [
   {
    "id": "penelope",
@@ -89,6 +89,94 @@
    "command": "pipx install git+https://github.com/ksmtp/lfihunt\nlfihunt -u 'http://$IP/logs?file=app.log'",
    "fallback": "Manual curl/Burp traversal with baseline comparison; PayloadsAllTheThings for bypass families once a primitive is proven.",
    "rule": "Self-described OSCP-safe (detection + reading files you choose, no auto-shell/log poisoning) — that is the author claim, not OffSec endorsement. New, small repo (github.com/ksmtp/lfihunt, checked 20 Dec 2026): read the code, lab-test first, keep requests targeted, and prove the read manually for the report."
+  },
+  {
+   "id": "donpapi",
+   "reviewed": "2026-12-21",
+   "name": "DonPAPI (remote DPAPI secrets)",
+   "category": "Credentials",
+   "tier": "conditional",
+   "trigger": "You have local-admin-level access to a Windows host (or domain admin) and want DPAPI-protected secrets — browser credentials, vault, Wi-Fi, certificates — collected remotely from Kali instead of running tools on the box.",
+   "command": "pipx install donpapi\ndonpapi collect -u \"$USER\" -p \"$PASS\" -d \"$DOMAIN\" -t $IP -nr",
+   "fallback": "SharpDPAPI / Mimikatz dpapi on the host; Impacket dpapidump for master keys; manual browser/vault file review.",
+   "rule": "Established open-source tool (github.com/login-securite/DonPAPI, checked 21 Dec 2026). -nr skips the noisy LSA-secrets dump; without it collection is louder and EDR may block it. Output is plaintext credentials — handle as loot, validate each one, record where it came from."
+  },
+  {
+   "id": "snaffler",
+   "reviewed": "2026-12-21",
+   "name": "Snaffler (share secret hunting)",
+   "category": "Credentials",
+   "tier": "conditional",
+   "trigger": "You are on a domain-joined Windows foothold and accessible SMB shares may hold passwords, keys or config secrets worth one targeted sweep.",
+   "command": ".\\Snaffler.exe -s -o snaffler.log",
+   "fallback": "MANSPIDER from Kali for keyword share spidering; NetExec --shares plus manual smbclient review of the few shares that matter.",
+   "rule": "Established open-source tool (github.com/SnaffCon/Snaffler, updated Feb 2026, checked 21 Dec 2026). It reads many files across shares — keep scope to the exam machines, expect noise, and read the log instead of downloading everything it flags."
+  },
+  {
+   "id": "soaphound",
+   "reviewed": "2026-12-21",
+   "name": "SOAPHound (ADWS BloodHound collector)",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "LDAP collection is failing or blocked from your Windows foothold and you still need BloodHound/ADCS/DNS data — ADWS (TCP 9389) is the alternate collection path.",
+   "command": "SOAPHound.exe --buildcache -c cache.txt\nSOAPHound.exe -c cache.txt --bhdump -o bloodhound-output",
+   "fallback": "bloodhound-ce-python / RustHound-CE from Kali first; SharpHound from a Windows foothold; validate edges manually with LDAP/PowerView/NetExec.",
+   "rule": "Open-source collector by FalconForce (github.com/FalconForceTeam/SOAPHound, checked 21 Dec 2026); authors call it a proof of concept, so lab-test the import before exam use. Collector output is graph evidence, not proof an edge is exploitable."
+  },
+  {
+   "id": "adidnsdump",
+   "reviewed": "2026-12-21",
+   "name": "adidnsdump (AD-integrated DNS dump)",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "You have any domain user and want the full internal host map: AD-integrated DNS records often list machines your scans have not reached yet.",
+   "command": "pipx install adidnsdump\nadidnsdump -u \"$DOMAIN\\\\$USER\" -p \"$PASS\" ldap://$DC_IP -r",
+   "fallback": "dig/nslookup against the DC for known names; BloodHound computer objects; NetExec LDAP enumeration.",
+   "rule": "Established tool by dirkjanm (github.com/dirkjanm/adidnsdump, release Oct 2026, checked 21 Dec 2026). Read-only enumeration as an authenticated user; a DNS record proves a name existed, not that the host is alive or in scope — verify before attacking."
+  },
+  {
+   "id": "katana",
+   "reviewed": "2026-12-21",
+   "name": "katana (web crawler)",
+   "category": "Web",
+   "tier": "conditional",
+   "trigger": "A web app is JavaScript-heavy and directory brute-forcing is missing real routes/endpoints that only appear in pages and JS files.",
+   "command": "katana -u http://$IP/ -d 3 -jc -rl 20 -o scans/katana.txt",
+   "fallback": "Manual browsing + Burp site map; feroxbuster/ffuf for unlinked paths; view-source and JS file review by hand.",
+   "rule": "Maintained ProjectDiscovery crawler (github.com/projectdiscovery/katana, checked 21 Dec 2026). Keep the rate limit low, stay in scope, and leave AI/form-filling/secret-validation options off — they can submit forms or send found data to third parties. Crawled URLs are leads; test each primitive manually."
+  },
+  {
+   "id": "goshs",
+   "reviewed": "2026-12-21",
+   "name": "goshs (upload/download file server)",
+   "category": "File Transfer",
+   "tier": "conditional",
+   "trigger": "You need files both ways with a foothold — upload a tool, download loot — and plain python http.server only gives you one direction.",
+   "command": "goshs -i 0.0.0.0 -p 8000 -d ./transfer",
+   "fallback": "python3 -m http.server for download-only; Impacket smbserver for Windows; certutil/curl/wget on the target side.",
+   "rule": "Maintained single-binary server (github.com/patrickhener/goshs, checked 21 Dec 2026). Serve only the transfer folder, use its auth/TLS options when the network is shared, and stop it when done — an open upload server is a gift to anyone else on the segment."
+  },
+  {
+   "id": "mitm6",
+   "reviewed": "2026-12-21",
+   "name": "mitm6 (IPv6 DNS poisoning)",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "Responder/LLMNR is getting nothing and you have a relay target ready: Windows prefers IPv6 DNS, so answering DHCPv6 can pull authentications to you.",
+   "command": "sudo mitm6 -d $DOMAIN --ignore-nofqdn",
+   "fallback": "Responder for LLMNR/NBT-NS; Coercer for forced authentication; credential attacks you already have a foothold for.",
+   "rule": "Established tool by dirkjanm/fox-it (github.com/dirkjanm/mitm6, checked 21 Dec 2026). This poisons name resolution for the whole segment — noisy, can break other machines, and only useful paired with a prepared relay (ntlmrelayx). Lab-test the full chain first; never leave it running unattended."
+  },
+  {
+   "id": "lazagne",
+   "reviewed": "2026-12-21",
+   "name": "LaZagne (local stored passwords)",
+   "category": "Credentials",
+   "tier": "conditional",
+   "trigger": "You have a foothold on a workstation and saved application passwords (browser, mail, database tools, Wi-Fi) may give the next credential.",
+   "command": ".\\laZagne.exe all",
+   "fallback": "credhunt plaintext sweep; SharpDPAPI/DonPAPI for DPAPI stores; manual profile/config review.",
+   "rule": "Long-established open-source project (github.com/AlessandroZ/LaZagne, checked 21 Dec 2026). Get it only from the official repo/releases — credential tools are a favourite trojan carrier. Output is plaintext passwords: handle as loot and validate before use."
   }
  ]
 }

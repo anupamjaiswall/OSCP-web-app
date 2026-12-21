@@ -1,5 +1,12 @@
 # Changelog
 
+## Eight established tools added to Best Tools + Online Resources (21 Dec 2026)
+
+- User asked for the good recent tools to be added. Inventory first: 92 base Best Tools cards + 8 reviewed 2026 additions (Penelope, RustHound-CE, smbclient-ng, RustScan, bernese, credhunt, lpehunt, lfihunt) already present; Online Resources held 28 unique links.
+- Added 8 verified, exam-relevant tools to the conditional tier with trigger/command/fallback/rule, plus Online Resources rows (28 -> 36 unique links): DonPAPI (remote DPAPI secrets, -nr quiet mode), Snaffler (share secret hunting), SOAPHound (ADWS BloodHound collector, authors' proof-of-concept caution), adidnsdump (AD-integrated DNS dump), katana (JS-heavy web crawler, low rate limit, AI/form options off), goshs (upload+download transfer server), mitm6 (IPv6 poisoning, segment-wide noise caution), LaZagne (local stored passwords, official-repo-only caution).
+- Rejected after vetting: dploot (overlaps DonPAPI/SharpDPAPI), GoFenrir and ADscan (brand-new/unattended auto-attack frameworks), AD-PathFinder and Adalanche (overlap bernese/BloodHound; SCCM/MSSQL focus), autobloody (auto-exploits BloodHound paths), Villain/hoaxshell (Penelope covers shell handling), Nuclei (mass scanner, already excluded), sqlmap/sshuttle (already covered in the reference).
+- Tooling desk watchdog and review line updated to 21 Dec 2026; search finds each new card by name in Best Tools.
+
 ## Full-audit batch C: weight, timers, ordering (20 Dec 2026)
 
 - Two BloodHound screenshots recompressed PNG -> WebP (same dimensions, quality 82): artifact shrinks ~194 KB.
