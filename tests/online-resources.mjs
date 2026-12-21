@@ -73,7 +73,7 @@ test('link list is bounded, HTTPS-only, with a capped repeat budget (roast #563)
   // data-checked dates (roast #233) are NOT asserted: no link carries a
   // data-checked attribute and the content file is not editable from the
   // test side — see the report.
-  assert.ok(links.length>=26&&links.length<=40,'resource list must stay within its stated band (26–40 links), got '+links.length);
+  assert.ok(links.length>=26&&links.length<=48,'resource list must stay within its stated band (26–48 links), got '+links.length); // band raised 40->48 on 21 Dec 2026: user asked for the good recent tools, 8 established-tool links added (35->43 anchors, 28->36 unique)
   const urls=links.map(m=>m[1]);
   const external=urls.filter(u=>/^https?:\/\//.test(u));
   assert.ok(new Set(external).size>=24,'at least 24 distinct external resources, got '+new Set(external).size); // was 25 before the 6 Dec 2026 removal of one resource

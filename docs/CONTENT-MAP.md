@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:d7c3e65303feb58fab236001187b0e1cfe19871c05269b67ef8f00cf5fa601e6 -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:278a7088d6e27478bc6da08f50ac1d5610474ca103de032d1ca828f4d38d2858 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -15,7 +15,7 @@
 | `40-escalate/06-privilege-escalation.html` | Escalate — privilege escalation | Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index (188,528 bytes) |
 | `50-move/07-pivot-transfer-execution.html` | Move — pivot, transfer, execution | Pivot, transfer and execution — lateral movement (47,825 bytes) |
 | `60-finish/09-reporting-exam-references.html` | Finish — reporting, evidence, online resources | Reporting and documentation, exam references (58,382 bytes) |
-| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (21,827 bytes) |
+| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (25,283 bytes) |
 
 ## Inlined into index.html — AD reference pages
 
