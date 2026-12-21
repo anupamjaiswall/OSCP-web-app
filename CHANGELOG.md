@@ -1,5 +1,10 @@
 # Changelog
 
+## AD reference fragment links scroll again (21 Dec 2026)
+
+- User report: in AD Commands, the run-through checklist "1 · Get users" click did nothing. Root cause: both AD references are inlined as iframe srcdoc, whose base URL is the parent app, so every native href="#..." click navigated the frame to the parent page instead of scrolling to the section.
+- Both AD references (AD Commands quick reference, BloodHound ACL edges) now intercept fragment clicks and scroll to the target section; a checklist link click no longer toggles its checkbox (the rest of the row still does). All 36 fragment links across the two references verified in a browser landing on their sections; main-app fragment links audited (491 in the built DOM, 0 missing targets).
+
 ## Eight established tools added to Best Tools + Online Resources (21 Dec 2026)
 
 - User asked for the good recent tools to be added. Inventory first: 92 base Best Tools cards + 8 reviewed 2026 additions (Penelope, RustHound-CE, smbclient-ng, RustScan, bernese, credhunt, lpehunt, lfihunt) already present; Online Resources held 28 unique links.

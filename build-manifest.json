@@ -68,10 +68,10 @@
     "src/content/50-move/07-pivot-transfer-execution.html": "8b6a0c373ab848b1d2fede4895c22385609b5dff9af9ed627c37323142dcf5bd",
     "src/content/60-finish/09-reporting-exam-references.html": "4e84bf1440fde1148feceaba33a6b2f0c45bc36ae61bec58b9fa62ab62616c0a",
     "src/content/60-finish/12-online-resources.html": "a83205bdc53eabd607b8808d89316ef3c102f54b6c301bfd2f3e9c4421e8abe6",
-    "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "44a4336f6d026a04935bf0e8f0cfb9d1dce9ab3b3a1e7d10a01b13b62944b709",
-    "src/content/30-active-directory/ad-commands-quick-reference.html": "63c748e2e38954fbd314a1f01b8edfa454782ae07f415705140ce4f80edd80f9",
+    "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "f57b6dd63d19c36e86e95010b6345686668d957088e93f202ce67129a87e2cc3",
+    "src/content/30-active-directory/ad-commands-quick-reference.html": "12978fd47fe498489ea9ceca22afd396251c96bc8b03da418a998a389714a899",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "70882295d78d4f6e3cea7464bc2b25ea286afadf6c52f9590f049367e11eb1fb",
+    "src/data/quality.json": "1d42263aa07a0daa12412867f1a815fe7a84baa7b414cb6500cb93494da5e966",
     "src/data/load-order.json": "10dc8c0a0ccf0ce8cc36743825b1b9eb4e7e74dbb35da483a40e1550d987a0d4",
     "src/data/style-order.json": "3533fe36407025e11f1cd763977f9126eb30f64d8d16a0988a3fa08005247942"
   }
