@@ -1,5 +1,14 @@
 # Changelog
 
+## Simplification pass: one More menu, one-line active work (22 Dec 2026)
+
+- User: "application jitna simple ho sake utna simple kar do". Audit of 7 views at desktop + mobile widths, visible controls counted before/after (Start 39 -> 34 desktop, Best Tools 33 -> 28, AD hub 51 -> 46, Methodology 36 -> 31; Full Reference 52 -> 51, its index/find/selector are the working surface).
+- Top bar: secondary controls (Preflight, Aa Read, help, Show all views, build badge) now sit behind one "More" menu; Menu, target, combined search, STUCK and BANK stay visible. History buttons are icon-only and no longer squeezed at 1440px.
+- Active-work strip is one quiet line (target, next test, Edit / Next actions / Services) instead of four boxes plus four buttons on every view; evidence/hypothesis/missing stay one Edit click away. Mobile no longer stacks it into four rows.
+- Start: the three duplicate router cards (Exam phases, I have this, Stuck right now) collapse into details — content kept, state router stays open. Decorative hero chips removed.
+- Sidebar labels shortened so none truncate (Passwords, Post-Shell, Pivot & transfer; full text in titles). Best Tools PRIMARY/FALLBACK/SPECIALIST chips removed (the sentence below already says it). Reference breadcrumb no longer repeats the section-select text; toolbar hint line removed. Backup banner compacted.
+- Nothing deleted except decorative chips and duplicate text; combined situation search with source labels, minimise toggles, copy/raw and variable fill unchanged. Ratchets re-baselined with owner-decision note in quality.json; index.html 2,494,698 bytes.
+
 ## Phase 2 Access menu filled + qwinsta Disc cue (22 Dec 2026)
 
 - Approved-but-stopped items from 21 Dec evening, finished under the standing push rule. Root cause of the empty Phase 2 Access left menu: the label existed in the sidebar with zero entries under it (Phase 3 followed immediately) — not a rendering or cache issue. Audited all 8 left-menu labels (Phases 0-6 + Workspace & Reference): exactly 1 was empty.

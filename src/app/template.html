@@ -41,7 +41,7 @@
    Round 2 #666 (1 Dec 2026): the 900px sidebar rule used to live here — base.css #803 deleted the old
    .side{display:flex}; 2 Dec 2026 (roast #660) the rule itself moved to src/styles/base.css (end of file),
    single-sourced there with the nav-button rules — no exact duplicate exists */
-#oscpStorageBanner,#stuckExpiredBanner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 14px;font-size:13px;line-height:1.45;border-bottom:2px solid #8a6d1a;background:#2a2210;color:#ffe9a8}
+#oscpStorageBanner,#stuckExpiredBanner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 12px;font-size:12px;line-height:1.45;border-bottom:2px solid #8a6d1a;background:#2a2210;color:#ffe9a8}
 #oscpStorageBanner[hidden],#stuckExpiredBanner[hidden]{display:none}
 #stuckExpiredBanner{border-bottom-color:#8a2f2f;background:#2b1414;color:#ffc9c9}
 #oscpCorruptPanel{padding:10px 14px;font-size:13px;background:#1a1410;border-bottom:1px solid #6b4a1f}
@@ -191,10 +191,12 @@ Return trigger:" aria-label="Quick exam note"></textarea>
  </div>
  <div class="topGroup topGroupMeta" role="group" aria-label="App options">
   <span id="goPendingIndicator" class="goPending" hidden aria-live="polite">G → …</span>
+  <details class="topMore" id="topMoreMenu"><summary class="btn topMetaBtn" aria-label="More app options">More</summary><div class="topMoreMenu">
   <button class="btn modeToggle topMetaBtn" id="advancedToggleMenu" type="button" aria-pressed="false" title="Show all views — same toggle as in the sidebar menu">Show all views</button>
   <div class="badge topMetaBadge"><span class="badgeVer" title="Build V34 — app build version from src/data/build.json">__OSCP_VERSION_LABEL__</span><span class="badgeText"> · EXAM ONLY · OFFLINE · NO AI</span></div>
   <button class="btn topMetaBtn" id="readabilityBtn" type="button" title="Reading controls (Alt+Z toggles Focus)" aria-label="Reading controls" aria-haspopup="dialog" aria-expanded="false">Aa Read</button>
   <button class="btn topMetaBtn topIconBtn" id="examHelpBtn" type="button" title="Exam navigation help (?)" aria-label="Exam navigation help" aria-haspopup="dialog">?</button>
+  </div></details>
  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toastIcon" aria-hidden="true"></span><span class="toastText"></span><button class="btn toastAction" id="toastAction" type="button" hidden>Export now</button><button class="btn toastDismiss" id="toastDismiss" type="button" hidden aria-label="Dismiss notification" title="Dismiss">×</button></div>
@@ -212,7 +214,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <div class="navSectionLabel" data-phase="2">Phase 2 · Access</div>
   <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-6-1-web-pentest-methodology-full-checklist" title="Web access — methodology checklist"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="navLabel">Web access</span></button>
   <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-7-1-quick-win-priority-checklist" title="Initial access — first-10-minute checklist"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></span><span class="navLabel">Initial access</span></button>
-  <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-8-password-attacks-credential-abuse" title="Password attacks &amp; credential abuse"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.2 12.3L20 3.5"/><path d="M16 7.5l3 3"/></svg></span><span class="navLabel">Passwords &amp; credentials</span></button>
+  <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-8-password-attacks-credential-abuse" title="Password attacks &amp; credential abuse"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.2 12.3L20 3.5"/><path d="M16 7.5l3 3"/></svg></span><span class="navLabel">Passwords</span></button>
   <div class="navSectionLabel" data-phase="3" title="Phase 3 · AD — start at One Place">Phase 3 · AD</div>
   <button class="navbtn" data-view="adHubView" type="button" title="AD — One Place"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg></span><span class="navLabel">AD — One Place</span></button>
   <button class="navbtn" type="button" data-view="adStrategyView" title="Start at AD — One Place, then use these tools"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="navLabel">AD tools</span></button>
@@ -220,9 +222,9 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <button class="navbtn" data-view="adCommandsQuickRefView" type="button" title="Start at AD — One Place, then use this reference"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 19a1 1 0 0 1 1-1h13"/><path d="M9 8l2.5 2.5L9 13"/></svg></span><span class="navLabel">AD Commands</span></button>
   <div class="navSectionLabel" data-phase="4">Phase 4 · Escalate</div>
   <button class="navbtn" data-view="privescUnifiedView" type="button" title="PrivEsc — One Place"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 17l6-6 4 4 6-7"/><path d="M14.5 8H20v5.5"/></svg></span><span class="navLabel">PrivEsc — One Place</span></button>
-  <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-post-shell-enumeration" title="Post-Shell Enumeration"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></svg></span><span class="navLabel">Post-Shell Enumeration</span></button>
+  <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-post-shell-enumeration" title="Post-Shell Enumeration"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></svg></span><span class="navLabel">Post-Shell</span></button>
   <div class="navSectionLabel" data-phase="5">Phase 5 · Move</div>
-  <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-14-0-setup-once-before-any-pivot" title="Pivot &amp; transfer (Move)"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h11"/><path d="M12 4l3 3-3 3"/><path d="M20 17H9"/><path d="M12 14l-3 3 3 3"/></svg></span><span class="navLabel">Pivot &amp; transfer (Move)</span></button>
+  <button class="navbtn" type="button" data-view="referenceView" data-openref="ref-14-0-setup-once-before-any-pivot" title="Pivot &amp; transfer (Move)"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h11"/><path d="M12 4l3 3-3 3"/><path d="M20 17H9"/><path d="M12 14l-3 3 3 3"/></svg></span><span class="navLabel">Pivot &amp; transfer</span></button>
 
   <div class="navSectionLabel" data-oscp-regrouped="1">Workspace &amp; Reference</div>
   <button class="navbtn" data-view="workspaceView" type="button" title="Workspace (per-target)"><span class="navIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span class="navLabel">Workspace (per-target)</span></button>
@@ -254,7 +256,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
 <main class="main" id="examMain" tabindex="-1">
 <div id="activeWorkStrip" class="activeWorkStrip" aria-live="polite"></div>
 <section id="simpleExamView" class="view active">
- <div class="hero simpleHero"><div><h1>OSCP Exam Flow</h1><div class="muted">One repeatable loop. Collect evidence, test the smallest useful hypothesis, and move when the evidence stops improving. Loop steps 1–4 are not exam phases 0–6.</div></div><div class="chips heroChips" aria-hidden="true"><span class="chip chipDecorative">SIMPLE MODE</span><span class="chip chipDecorative">OFFLINE</span><kbd class="chip chipDecorative">Alt+1</kbd></div></div>
+ <div class="hero simpleHero"><div><h1>OSCP Exam Flow</h1><div class="muted">One repeatable loop. Collect evidence, test the smallest useful hypothesis, and move when the evidence stops improving. Loop steps 1–4 are not exam phases 0–6.</div></div></div>
  <div class="card" style="margin-bottom:12px">
   <div class="simpleFlow">
    <div class="simpleStep"><b><span class="num">1</span>Discover</b>Full TCP scan, focused service scan, then justified UDP. Save raw output.</div>
@@ -278,7 +280,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
     <span id="startBackupBadge" class="chip" role="status" title="Last external backup — click to open Session backup.">Last backup: checking…</span>
    </div>
   </div>
-  <div class="card span12"><h2>Exam phases — everything in one place</h2><div class="muted">Setup → Enumerate → Access → AD → Escalate → Move → Finish. One hub, one reference, one credentials matrix. AD is 40 points and effectively mandatory; standalones max at 60. From 1 Dec 2026 scoring is scaled (400/500 passes), so bank every point and attempt every machine.</div>
+  <details class="card span12 simpleDetails"><summary><h2>Exam phases — everything in one place</h2></summary><div class="muted">Setup → Enumerate → Access → AD → Escalate → Move → Finish. One hub, one reference, one credentials matrix. AD is 40 points and effectively mandatory; standalones max at 60. From 1 Dec 2026 scoring is scaled (400/500 passes), so bank every point and attempt every machine.</div>
    <div class="simpleFlow">
     <div class="simpleStep"><b><span class="num">0</span>Setup</b>Start here, rules lock, clock.<br><button class="btn primary" type="button" data-switchview="methodologyView">Start here →</button></div>
     <div class="simpleStep"><b><span class="num">1</span>Enumerate</b>Full scan, then every service.<br><button class="btn" type="button" data-switchview="serviceRouterView">Service Router →</button></div>
@@ -288,7 +290,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
     <div class="simpleStep"><b><span class="num">5</span>Move</b>Pivot, transfer, execution.<br><button class="btn" type="button" data-view="referenceView" data-openref="ref-14-0-setup-once-before-any-pivot">Pivot &amp; transfer →</button></div>
     <div class="simpleStep"><b><span class="num">6</span>Finish</b>Evidence &amp; Report.<br><button class="btn good" type="button" data-switchview="reportsView">Evidence &amp; Report →</button></div>
    </div>
-  </div>
+  </details>
   <div class="card span12 v25StateRouter">
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>What do I have right now?</h2><div class="muted">Choose the evidence you actually have. The app opens the smallest useful workflow instead of making you remember where it lives.</div></div><div class="row"><button class="btn" id="examIndexOpen" type="button">Index by service / phase</button><span class="chip chipDecorative" aria-hidden="true">V25 · STATE ROUTER</span></div></div>
    <div class="stateRouteGrid">
@@ -318,7 +320,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <details class="startDetails"><summary>Show the 5 bank-the-points steps</summary><div id="simplePointProtectionStatus" class="pointStatus">No active target. Add the current exam target to make this gate state-aware.</div>
    <div class="pointRail"><div><b>1 · Stay interactive</b>Keep the target shell open. A web shell or downloaded/copied flag is not valid proof.</div><div><b>2 · Read in place</b>Use <code>cat</code>/<code>type</code> on the original absolute flag path.</div><div><b>3 · One screenshot</b>Show full flag contents + target IP via <code>ip addr</code>, <code>ifconfig</code>, or <code>ipconfig</code>.</div><div id="proofSubmissionVerifyGuard"><b>4 · Submit + compare</b>Enter the exact value in the control panel before the attack window ends, then compare it character-for-character against the original shell output. <strong>The control panel does not validate whether the submitted proof is correct.</strong></div><div><b>5 · Make reproducible</b>Save a unique screenshot name (<code>TARGET_local_YYYYMMDD-HHMMZ.png</code> / <code>TARGET_proof_YYYYMMDD-HHMMZ.png</code>, UTC), exact commands, path, source URL and exploit changes.</div></div></details>
   </div>
-  <div class="card span12"><h2>I have this — what next?</h2><div class="simpleDecisionGrid">
+  <details class="card span12 simpleDetails"><summary><h2>I have this — what next?</h2></summary><div class="simpleDecisionGrid">
    <div class="decisionRow"><h3>Only an IP</h3><div>Full TCP scan, quick focused scan in parallel, then targeted UDP when the host role justifies it. Save raw output.</div><button class="btn" data-openref="ref-3-1-nmap-workflow-fast-default-adaptive-rate" type="button">Exact scan flow →</button></div>
    <div class="decisionRow"><h3>A port or service</h3><div>Use the native client. Test anonymous/default/known credentials and record access, role, data and the next manual proof.</div><button class="btn" data-openref="ref-4-service-enumeration-every-port" type="button">Service playbooks →</button></div>
    <div class="decisionRow"><h3>A web application</h3><div>Hostname/vhosts, source, headers, cookies, robots, sitemap, JavaScript, network calls, content, backups and exposed <code>.git</code> before exploit hunting.</div><button class="btn" data-openref="ref-6-1-web-pentest-methodology-full-checklist" type="button">Web methodology →</button></div>
@@ -329,16 +331,16 @@ Return trigger:" aria-label="Quick exam note"></textarea>
    <div class="decisionRow"><h3>A domain credential</h3><div>Fix DNS/time, validate SMB/LDAP/WinRM/RDP, enumerate shares and Kerberos, collect BloodHound (RustHound-CE is a collector option), check AD CS, then follow one proven edge.</div><button class="btn primary" data-switchview="adHubView" type="button">AD — One Place →</button></div>
    <div class="decisionRow"><h3>A new network or route</h3><div>Prove pivot-host reachability, create one tunnel/route, enumerate the internal surface, and repeat the same target loop.</div><button class="btn" data-openref="ref-14-0-setup-once-before-any-pivot" type="button">Pivot selector →</button></div>
    <div class="decisionRow"><h3>Root / SYSTEM / Administrator</h3><div>Stop. Capture the flag from its original location in an interactive shell with the target IP visible, submit it, then protect the report evidence.</div><button class="btn" data-openref="ref-18-1-screenshot-requirements-never-fail-on-this" type="button">Proof requirements →</button></div>
-  </div></div>
+  </div></details>
 
-  <div class="card span12"><h2>Stuck right now — reset &amp; rotate</h2><p class="muted">Stop random actions. Preserve the state, name the missing prerequisite, run one decisive check, then continue or rotate.</p><div class="simpleDecisionGrid">
+  <details class="card span12 simpleDetails"><summary><h2>Stuck right now — reset &amp; rotate</h2></summary><p class="muted">Stop random actions. Preserve the state, name the missing prerequisite, run one decisive check, then continue or rotate.</p><div class="simpleDecisionGrid">
    <div class="decisionRow"><h3>No initial access</h3><div>Re-read every service result; revisit vhosts, source/JS, anonymous/default access, files/backups and credential reuse before another CVE.</div><button class="btn" data-openref="ref-4-service-enumeration-every-port" type="button">Service reset →</button></div>
    <div class="decisionRow"><h3>Shell, no escalation</h3><div>Re-check identity and privileges. Rank writable privileged execution, credentials and internal-only services above kernel exploits.</div><button class="btn" data-openref="ref-12-31-linux-practical-attack-trees-finding-validation-path" type="button">Escalation trees →</button></div>
    <div class="decisionRow"><h3>Credential fails</h3><div>Separate authentication from authorization; fix domain/user format, DNS/time and protocol. Check lockout risk before retrying.</div><button class="btn" data-openref="ref-8-password-attacks-credential-abuse" type="button">Credential reset →</button></div>
    <div class="decisionRow"><h3>Pivot is broken</h3><div>Prove reachability from the pivot host, then verify tunnel session, route and connection direction.</div><button class="btn" data-openref="ref-14-0-setup-once-before-any-pivot" type="button">Pivot reset →</button></div>
    <div class="decisionRow"><h3>Tool is failing</h3><div>Read the error and local help, make one native/manual request, then try one alternate implementation only.</div></div>
    <div class="decisionRow"><h3>Root / SYSTEM reached</h3><div>Stop exploitation. Capture proof + IP in the interactive shell, submit the flag, and finish report notes now.</div><button class="btn" data-switchview="reportsView" type="button">Evidence gate →</button></div>
-  </div></div>
+  </div></details>
   <div class="card span12" id="v21RevertGuard" style="padding:12px 16px;border-color:#7a6030">
   <div class="row" style="justify-content:space-between;align-items:center">
     <div><b>⚠️ Before any target revert</b> <span class="muted">Bank earned proof first → save the re-entry path → record what will be lost → click Revert once → treat shells, tunnels, uploads and changes as stale until revalidated.</span></div>
@@ -848,7 +850,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 
 <section id="referenceView" class="view">
 <div class="refReaderToolbar noPrint" id="refReaderToolbar">
- <div><h1>Full Reference</h1><div class="refReaderReaderHint">Pick a section on the left, or find text below.</div></div>
+ <div><h1>Full Reference</h1></div>
  <div class="row">
   <button class="btn refReaderTocToggle" id="refReaderTocToggle" type="button" aria-expanded="false" aria-controls="refReaderTocWrap">☰ Sections</button>
   <button class="btn" id="refToolsToggle" type="button" aria-expanded="false" aria-controls="referenceView" title="Show or hide the extra reference tools (full screen, pin, solo, collapse all…)">More tools</button>
