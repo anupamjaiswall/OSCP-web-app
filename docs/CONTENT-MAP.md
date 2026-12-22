@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:73e16cd4f98ac75a112f3c768c094d7fc33ae69881da17b149d0a7c1eda80079 -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:0a25f9b0cb0a1fc3d717bee28838061004e161faf088ea88f2277518bd979aeb -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,508 bytes) |
 | `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,895 bytes) |
-| `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (144,517 bytes) |
+| `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (144,682 bytes) |
 | `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (116,705 bytes) |
 | `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (93,435 bytes) |
 | `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (15,775 bytes) |
@@ -33,7 +33,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 17,061 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 155,669 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 157,296 bytes |
 
 ## Size notes (roast #43/#44)
 

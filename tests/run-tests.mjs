@@ -149,6 +149,15 @@ test('browser gate covers deployed hash route and full navigation sweep',()=>{co
 
 test('browser Service Router self-tests use real multiline fixtures',()=>{const src=read('src/features/service-router/service-router.js');ok(src.includes("22/tcp open ssh\\n53/udp open domain\\n161/udp open|filtered snmp"));ok(!src.includes("22/tcp open ssh\\\\n53/udp"));});
 test('navigation wrapper preserves openRef result contract',()=>{const src=read('src/features/navigation/navigation-reliability.js');ok(src.includes('const result=baseOpenRef(anchor)'));ok(src.includes('return result;'));});
+test('no phase left-menu is empty and qwinsta Disc cue is present (22 Dec 2026)',()=>{
+ const tpl=read('src/app/template.html'),nav=tpl.slice(tpl.indexOf('<nav class="side"'),tpl.indexOf('</nav>'));
+ const labels=[...nav.matchAll(/<div class="navSectionLabel"[^>]*>([^<]*)<\/div>/g)];
+ ok(labels.length===8,'expected 7 phase labels + Workspace & Reference, got '+labels.length);
+ labels.forEach((m,i)=>{const seg=nav.slice(m.index,(labels[i+1]?.index??nav.length));const n=(seg.match(/class="navbtn/g)||[]).length;ok(n>0,m[1]+' left-menu has no entries')});
+ for(const ref of ['ref-6-1-web-pentest-methodology-full-checklist','ref-7-1-quick-win-priority-checklist','ref-8-password-attacks-credential-abuse'])ok(nav.includes('data-openref="'+ref+'"'),'Phase 2 Access entry missing: '+ref);
+ const en=read('src/content/10-enumerate/02-enumeration.html'),q=en.indexOf('\nqwinsta\n');
+ ok(q>0&&en.slice(q,q+320).includes('Disc = disconnected session')&&en.slice(q,q+320).includes('credential may still be in memory')&&en.slice(q,q+320).includes('Mimikatz'),'qwinsta Disc/Mimikatz cue must sit with the qwinsta command');
+});
 test('exam clock never rewrites in-progress datetime input during each tick',()=>{
  const src=read('src/app/core-app.js'),tpl=read('src/app/template.html');
  const render=src.slice(src.indexOf('function renderClock(){'),src.indexOf('function renderOperatorClock(){'));
