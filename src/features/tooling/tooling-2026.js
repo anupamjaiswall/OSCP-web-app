@@ -148,7 +148,7 @@
   const view=$('toolArsenalView');if(!view||$('tooling2026Desk'))return;
   const card=node('section','card');card.id='tooling2026Desk';card.setAttribute('aria-labelledby','tooling2026Title');
   const head=node('div','tooling2026Head');const hwrap=node('div');const h=node('h2','', 'Best Tools — 2026 exam-time defaults');h.id='tooling2026Title';hwrap.append(h,node('div','muted','Use one primary tool per question. Switch only when an exact error, unsupported feature or conflicting evidence proves a limitation.'));
-  const chips=node('div','row');for(const [t,why] of [['PRIMARY FIRST','Use one primary tool per question.'],['ONE FALLBACK','One alternate implementation for the same hypothesis, then park/rotate.'],['SPECIALIST LAST','Specialist tools only after primary + fallback fail.']]){const c=node('span','chip',t);c.title=why;chips.append(c)}head.append(hwrap,chips);
+  head.append(hwrap); /* 22 Dec 2026 simplification: PRIMARY/FALLBACK/SPECIALIST chips removed, the sentence below already says it */
   /* R2-980: the chips are the desk's thesis — the one-line "why" lives under
      them, not only in hover titles that touch/keyboard users never see. */
   head.append(node('div','muted','Primary answers the question · fallback retries the same hypothesis another way · specialists only after both fail.'));card.append(head);

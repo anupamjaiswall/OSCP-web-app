@@ -1,6 +1,6 @@
 
 /* #739: .skipLink lives only in exam-navigator.css now (one themed definition). */
-.activeWorkStrip{position:sticky;top:calc(var(--topbar-h,56px) + 7px);z-index:31;display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1.1fr) auto;gap:6px;align-items:stretch;margin:-7px 0 12px;background:var(--panel);border:1px solid var(--line-strong,var(--line));border-radius:12px;padding:6px}
+.activeWorkStrip{position:sticky;top:calc(var(--topbar-h,56px) + 7px);z-index:31;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:stretch;margin:-7px 0 12px;background:var(--panel);border:1px solid var(--line-strong,var(--line));border-radius:12px;padding:6px}
 .workStripTarget{display:grid;align-content:center;min-width:125px;padding:5px 8px}.workStripTarget b{font-size:13.5px;font-weight:600}.workStripTarget span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
 .workStripCell{min-width:0;border-left:1px solid var(--line);padding:5px 9px;cursor:pointer;border-radius:8px}.workStripCell:hover{background:var(--panel2)}.workStripCell .k{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;font-weight:700;letter-spacing:.08em}.workStripCell .v{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;margin-top:2px}.workStripCell.empty .v{color:var(--muted)}
 .workStripActions{display:flex;gap:5px;align-items:center}.workStripActions .btn{min-height:32px;padding:6px 10px;font-size:12.5px}
@@ -22,3 +22,11 @@ body.examFocus .activeWorkStrip{top:calc(var(--topbar-h,56px) + 7px)}
 .paletteItem:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:2px}
 .paletteItem:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){.paletteItem:active{transform:none}}
+
+/* 22 Dec 2026 simplification: one quiet line — target, next test, actions.
+   Evidence/hypothesis/missing stay one Edit click away in the dialog. */
+.activeWorkStrip>.workStripCell{display:none}
+.activeWorkStrip>.workStripCell[data-work-cell="nextTest"]{display:block}
+#workStripNext{display:none}
+.workStripTarget span:last-child{display:none}
+@media(max-width:760px){.activeWorkStrip>.workStripCell[data-work-cell="nextTest"]{display:none}}
