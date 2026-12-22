@@ -57,10 +57,10 @@
     "src/features/readability/readability.css": "a34003f924e45862d4ce7d8ec3b4af1f808da69222f26d1507a20771ce61ccd0",
     "src/styles/themes/parchment-system.css": "93cfc64af136415a336281e0f5e9fc86469370145a221568717d965807607f58",
     "src/styles/themes/parchment-palette.css": "acde2e1a06478765c4836df87fee016222c2095317342f81044a9fb1baf3f573",
-    "src/app/template.html": "815e253b470733eaf3c7ee5657746e7441600f2f7f82db94842c94fece372c48",
+    "src/app/template.html": "4dffe488b8bd4abb743b36df46832f2e3543ce32c1e3aa824189361b1bb0e538",
     "src/content/00-start-here/00-preface.html": "54481e92ec2c0cf3bc32041313adf473a6c0eae1576d78309f5d2067d3d7c155",
     "src/content/00-start-here/01-cockpit.html": "d3817e09f955c2d804f9d34e3dfcc74a764ab3f280ad3d042a4f93a2d4c9e440",
-    "src/content/10-enumerate/02-enumeration.html": "51834cde5f76eab1fa03717f559a83adaf6591c165eace555a7e8450c0e0fc40",
+    "src/content/10-enumerate/02-enumeration.html": "03cb407c1e5d2b9b0f08f766a132ef7847d5a5c3c9753644921d6a6becb2034d",
     "src/content/20-access/03-web-access-credentials.html": "762b7dd3a802ef8c384973185389c4a60e4479267e2bf2064aed19961af8848c",
     "src/content/30-active-directory/04-active-directory.html": "c7cb5e510beed42562ad263c3c452170063e940faeb2a7fee5b83c97103b52f0",
     "src/content/40-escalate/05-post-exploitation.html": "e497559140dae2fabaa88dc6ec25ba59298eadc90cc99eed5d5c462424539afc",
@@ -71,7 +71,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "cbcde4a09aff0f5d0470ed73829da5c7693b9f787e54e8a75127855ecf67740f",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "7717f4d30465d0366e6e9a07bb0306bf3cb19dd2352c5b556bf5ebb3b1bc29aa",
     "src/data/build.json": "12f5214e74315d710a95e0f70cc093c2d8c3fc2909ea4f48257322d30ef03d72",
-    "src/data/quality.json": "bd8ba2ffcd220601ff83bff903d7cee504d9739511ac5d91a7476fc1b47d09d1",
+    "src/data/quality.json": "da1d68db555d24a6c02f4ce68a46275222a3a986350670bdde5728043ffa39e5",
     "src/data/load-order.json": "10dc8c0a0ccf0ce8cc36743825b1b9eb4e7e74dbb35da483a40e1550d987a0d4",
     "src/data/style-order.json": "3533fe36407025e11f1cd763977f9126eb30f64d8d16a0988a3fa08005247942"
   }

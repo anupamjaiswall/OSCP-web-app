@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 2 Access menu filled + qwinsta Disc cue (22 Dec 2026)
+
+- Approved-but-stopped items from 21 Dec evening, finished under the standing push rule. Root cause of the empty Phase 2 Access left menu: the label existed in the sidebar with zero entries under it (Phase 3 followed immediately) — not a rendering or cache issue. Audited all 8 left-menu labels (Phases 0-6 + Workspace & Reference): exactly 1 was empty.
+- Phase 2 · Access now has 3 entries, mirroring the Start card (web, credentials, shells): Web access (6.1 checklist), Initial access (7.1 first-10-minute checklist), Passwords & credentials (chapter 8). Each opens Full Reference at that section, same pattern as Post-Shell Enumeration and Pivot & transfer.
+- qwinsta cue added at the existing query user / qwinsta / tscon block in 4.13 RDP — Port 3389: a Disc (disconnected) session means that user logged on and never logged off, so their credential may still be in memory — Mimikatz route (needs local admin/SYSTEM).
+- Regression test added: no phase left-menu may be empty, the 3 Phase 2 entries must exist, and the Disc/Mimikatz cue must sit with the qwinsta command. Ratchets re-baselined with owner-decision note in quality.json; index.html 2,493,722 bytes.
+
 ## No menu inside the menu: AD fragment clicks can never load the app shell (21 Dec 2026)
 
 - User screenshot: the whole app (header, phase menu, search) rendered nested inside the AD Commands frame. Same root cause as the fragment-link fix below, seen on a cached pre-fix build: a native href="#..." click inside a srcdoc iframe navigates the frame to the parent page.
