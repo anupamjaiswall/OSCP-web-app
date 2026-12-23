@@ -20,7 +20,7 @@ function buildSearchItems(){
   let firstCmd='';for(const c of context){const pre=c.matches?.('pre')?c:c.querySelector?.('pre');if(pre){firstCmd=(pre.textContent||'').split('\n').map(x=>x.trim()).find(x=>x&&!x.startsWith('#'))||'';if(firstCmd)break}}
   /* 21 Dec 2026 (user: dono search combine karo, result ke side me label
      dikhao ki kahan se aaya): every item carries a short source label. */
-  const source=/^(ref-22|res-)/.test(node.id)?'Online Resources':'Full Reference';
+  const source=/^(ref-22|res-)/.test(node.id)?'Online Resources':'Reference'; /* 23 Dec 2026 validation: hybrid restructure renamed Full Reference to Reference; search labels must match the sidebar. */
   const phase=window.OSCP_REF_ORDER?.PHASES?.[window.OSCP_REF_ORDER.phaseOf(node.id)]||'';
   items.push({
    title:(summary?.textContent||node.textContent||node.id).trim(),

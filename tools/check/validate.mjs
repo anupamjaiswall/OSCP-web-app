@@ -94,7 +94,14 @@ async function checkLinks(){
         // post 4542861 HEADs 400 but GETs 200 — the URL is correct, the
         // host rejects HEAD). A GET that also fails still fails the gate.
         const headStatus=res.status;
-        res=await fetch(url,{method:'GET',redirect:'follow',signal:ctrl.signal,headers});
+        // 23 Dec 2026 validation: the GET verdict needs a FRESH timeout —
+        // reusing ctrl.signal meant a HEAD that ate the 8s budget aborted
+        // the GET instantly (techcommunity Certighost post failed this way
+        // while live in a browser).
+        const ctrl3=new AbortController();
+        const timer3=setTimeout(()=>ctrl3.abort(),20000);
+        try{res=await fetch(url,{method:'GET',redirect:'follow',signal:ctrl3.signal,headers});}
+        finally{clearTimeout(timer3)}
         if(res.status>=200&&res.status<400)viaGet.push(url+' (HEAD '+headStatus+', GET '+res.status+')');
         try{await res.body?.cancel()}catch(_){}
       }

@@ -1,5 +1,13 @@
 # Changelog
 
+## Whole-app validation: sidebar reachability for every hybrid group (23 Dec 2026)
+
+- Owner screenshot after the hybrid restructure: Enumeration sidebar held only Service Router, chapter 3 Nmap was search-only ("enumeration me 3 kahhi nhi dikh rha", "ek bar proper validate karo puri application ko"). Content existed but was not reachable by obvious navigation — treated as a defect class and audited across every group.
+- Sidebar now reaches each group's reference chapters in one click: Enumeration gains Setup & recon, Nmap & scanning, Service enumeration, Vuln identification; Web gains Web attacks; Windows gains Windows post-shell; Common gains Initial access + Passwords (moved from Web, where their chapters live) and File transfers; Finish gains Reporting, Exam-day checklist, Online Resources. Nothing removed; anchors unchanged.
+- Search source label renamed Full Reference -> Reference to match the sidebar; aliases added for "password spraying" and bloodhound attack-path wording.
+- Link checker fixed: the HEAD-hostile GET verdict reused the HEAD timeout signal, so a slow HEAD aborted the GET instantly (techcommunity Certighost post failed while live).
+- Regression test added: every hybrid sidebar group reaches its reference chapters. Assertions 2,754 -> 2,777; index.html 2507831 bytes. Ratchets re-baselined with owner-decision note in quality.json.
+
 ## Hybrid categorisation: Enumeration / Web / AD / Linux / Windows / Common / Finish (23 Dec 2026)
 
 - Owner: "hybrid wala karo aur dhyan rhe ki kuch miss na ho jaye ye changes karte time" + "aisa app banana ki exam time me jyada dimag na lagana pade" + "application ko jitna simple ho sake utna simple banao". Full Reference phase order replaced as the main categorisation: everything enumeration in one place, then Web, AD, Linux (post-shell + privesc), Windows (post-shell + privesc), Common (access, passwords, shells, pivot, transfer), Finish. Sidebar and Reference index use the same section names; nav entry renamed Full Reference -> Reference.
