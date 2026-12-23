@@ -231,7 +231,7 @@ nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --computers   # Domain computers
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --loggedon-users
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --sam         # Dump SAM — local admin only
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --lsa         # Dump LSA — local admin only
-nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --ntds        # Dump NTDS — DC + DCSync rights only (see AD §9.0A.1 gate)
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --ntds        # Dump NTDS — DC + DCSync rights only (see AD §7.0A.1 gate)
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" -x 'whoami'   # Run cmd command
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" -X 'Get-Process'  # Run PS command
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --local-auth  # Local account auth
@@ -255,7 +255,7 @@ nxc mssql $IP -u "$AUTH_USER" -p "$AUTH_PASS" -x "whoami"  # xp_cmdshell
 # ── RDP ──
 nxc rdp $IP -u "$AUTH_USER" -p "$AUTH_PASS"
 # Validate one justified host first; do not broad-spray RDP
-nxc rdp "$TARGET" -u "$AUTH_USER" -p "$AUTH_PASS"   # evidence-derived account, not Administrator (highest lockout risk — see 03 §8.1)
+nxc rdp "$TARGET" -u "$AUTH_USER" -p "$AUTH_PASS"   # evidence-derived account, not Administrator (highest lockout risk — see §13.1)
 
 # ── OUTPUT INTERPRETATION ──
 # [+] GREEN  = Authentication success
@@ -267,7 +267,7 @@ nxc rdp "$TARGET" -u "$AUTH_USER" -p "$AUTH_PASS"   # evidence-derived account, 
 <details id="ref-19-4-essential-resources">
 <summary>18.4 Essential Resources</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when offline notes end and an allowed online reference is needed.</p><p><b>Needs:</b> the exact question you are answering, to avoid rabbit holes.</p><p><b>Expected output:</b> Look for the one page that answers it, then return to the target.</p><p><b>If it fails:</b> If it fails, park the question and rotate; browsing is not enumeration.</p></div>
-<p><strong>Online resources are permitted per the FAQ (see 12 §20); AI/LLM chatbots are not — do not open <em>those</em> during the exam/reporting window.</strong> Single source of truth for links, with last-checked dates: <button type="button" onclick="openRef('ref-22-online-resources')">12-online-resources.html →</button>. This list is the short exam-day copy (16 of its links are not in that file, so it is kept, not deleted).</p>
+<p><strong>Online resources are permitted per the FAQ (see 9 §20); AI/LLM chatbots are not — do not open <em>those</em> during the exam/reporting window.</strong> Single source of truth for links, with last-checked dates: <button type="button" onclick="openRef('ref-22-online-resources')">12-online-resources.html →</button>. This list is the short exam-day copy (16 of its links are not in that file, so it is kept, not deleted).</p>
 <pre class="ref-code"><code>PRIVILEGE ESCALATION:
   GTFOBins (Linux):     <a data-pre-exam-only href="https://gtfobins.github.io" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io ↗</a>
   LOLBAS (Windows):     <a data-pre-exam-only href="https://lolbas-project.github.io" target="_blank" rel="noopener noreferrer">https://lolbas-project.github.io ↗</a>
@@ -373,7 +373,7 @@ systeminfo
 tasklist
 schtasks /query /fo csv
 reg query HKCU\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated 2&gt;nul
-reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated 2&gt;nul   # one-shot triage, not a baseline — the canonical check is 13.5
+reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated 2&gt;nul   # one-shot triage, not a baseline — the canonical check is 11.5
 
 # Quick cred hunt:
 findstr /si "password" *.txt *.xml *.ini *.config 2&gt;nul
@@ -548,8 +548,8 @@ STEP 4: IF YOU GET STUCK
   ✗ Forgetting to check UDP ports (161 SNMP especially)
   ✗ Not trying anonymous/null session on SMB and FTP
   ✗ Not checking an evidence-based vendor/application default where lockout risk permits
-  ✗ Running Metasploit Auxiliary/Exploit/Post or Meterpreter on more than 1 target (rule: one selected target, chosen before any module use; even `check` locks it — see 02 §5.2)
-  ✗ Using a Metasploit module `check` on multiple targets (even one `check` locks the target — see 02 §5.2)
+  ✗ Running Metasploit Auxiliary/Exploit/Post or Meterpreter on more than 1 target (rule: one selected target, chosen before any module use; even `check` locks it — see §5.2)
+  ✗ Using a Metasploit module `check` on multiple targets (even one `check` locks the target — see §5.2)
   ✗ Using Metasploit for pivoting
   ✗ Using SQLmap/SQLninja on the OSCP+ exam
   ✗ Using Responder LLMNR/NBT-NS poisoning/spoofing

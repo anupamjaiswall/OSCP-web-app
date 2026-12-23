@@ -1348,6 +1348,24 @@ test('complexity pass: search-first Best Tools, one name per thing, aligned side
   ok(tpl.includes('<span class="navLabel">Linux — One Place</span>')&&tpl.includes('<span class="navLabel">Windows — One Place</span>'),'Linux sidebar label must mirror the Windows one');
   ok(base.includes('.side .navbtn:not(:has(.navIcon)) .navLabel{margin-left:30px}'),'icon-less sidebar labels must align with icon labels');
 });
+test('chapter numbers follow hybrid order, cross-refs renumbered, anchors frozen (23 Dec 2026, user: "jo bacha hai vo sahi kar do")',()=>{
+  // Old phase-order numbers (AD 9, Linux 10/12, Windows 11/13, Common 7/8)
+  // renumbered to hybrid order: Enumeration 0-5, Web 6, AD 7, Linux 8/9,
+  // Windows 10/11, Common 12-16, Finish 17-20. Anchor ids keep old numbers
+  // on purpose so saved links/search landings never break.
+  const order=['02-enumeration','03-web','04-active-directory','05-linux-post-shell','08-linux-privesc','06-windows-post-shell','09-windows-privesc','07-access-credentials','10-pivot-transfer','11-reporting','12-online-resources'];
+  const dirs={'02-enumeration':'10-enumerate','03-web':'20-web','04-active-directory':'30-active-directory','05-linux-post-shell':'40-linux','08-linux-privesc':'40-linux','06-windows-post-shell':'50-windows','09-windows-privesc':'50-windows','07-access-credentials':'60-common','10-pivot-transfer':'60-common','11-reporting':'70-finish','12-online-resources':'70-finish'};
+  const chapters=[];
+  for(const name of order){
+    const src=read(`src/content/${dirs[name]}/${name}.html`);
+    for(const m of src.matchAll(/<h2[^>]*>(\d+)\. /g))chapters.push(Number(m[1]));
+  }
+  eq(JSON.stringify(chapters),JSON.stringify([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),'chapter headings must run 0-20 in hybrid display order, got '+chapters.join(','));
+  const all=order.map(n=>read(`src/content/${dirs[n]}/${n}.html`)).join('\n');
+  ok(!/§(9\.9|9\.4|12\.11|13\.7|13\.14)\b/.test(all),'no old AD/Linux/Windows section-symbol refs may remain');
+  ok(all.includes('7.9 ACL / DACL Abuse')&&all.includes('9.11 Linux PrivEsc Situational Awareness')&&all.includes('11.14 Kernel / Driver CVE Triage'),'renumbered subsection headings must be present');
+  ok(all.includes('id="ref-9-active-directory-full-attack-chain"')&&all.includes('id="ref-12-privilege-escalation-linux-every-vector"')&&all.includes('id="ref-13-privilege-escalation-windows-every-vector"'),'anchor ids stay frozen with old numbers so saved links land');
+});
 test('CI status is recorded by the workflow, never by querying the Actions API from the VM (roast #556)',()=>{
   const ci=JSON.parse(read('tools/smoke/ci-status.json'));
   ok(['unknown','pass','fail'].includes(ci.status),'ci-status.json status must be one of unknown/pass/fail, got '+ci.status);
