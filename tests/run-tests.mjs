@@ -1336,6 +1336,18 @@ test('reference jumps land instantly, never smooth-scroll (23 Dec 2026, user: "f
   ok(read('src/app/core-app.js').includes("el.scrollIntoView({behavior:'instant',block:'start'})"),'openRef must jump instantly');
   ok(read('src/styles/base.css').includes('html{scroll-behavior:auto;scroll-padding-top:'),'base CSS must keep scroll-behavior:auto with scroll-padding');
 });
+test('complexity pass: search-first Best Tools, one name per thing, aligned sidebar',()=>{
+  const tpl=read('src/app/template.html');
+  const tooling=read('src/features/tooling/tooling-2026.js');
+  const base=read('src/styles/base.css');
+  ok(tooling.includes("node('details','card');card.id='tooling2026Desk'"),'Best Tools defaults desk must be collapsed so search/cards are first');
+  ok(tpl.includes('<details class="card" style="margin-bottom:12px"><summary><h2 style="display:inline">Rule gate'),'rule gate must collapse behind its summary');
+  ok(tpl.includes('<details class="card span5"><summary><h2 style="display:inline">3 · Raw-points runway'),'points runway must collapse on Service Router');
+  ok(tpl.includes('<h1>Reference</h1>')&&!tpl.includes('<h1>Full Reference</h1>'),'reference heading must match the sidebar name');
+  ok(tpl.includes('placeholder="Filter sections:'),'index filter must say it filters sections, not search everything');
+  ok(tpl.includes('<span class="navLabel">Linux — One Place</span>')&&tpl.includes('<span class="navLabel">Windows — One Place</span>'),'Linux sidebar label must mirror the Windows one');
+  ok(base.includes('.side .navbtn:not(:has(.navIcon)) .navLabel{margin-left:30px}'),'icon-less sidebar labels must align with icon labels');
+});
 test('CI status is recorded by the workflow, never by querying the Actions API from the VM (roast #556)',()=>{
   const ci=JSON.parse(read('tools/smoke/ci-status.json'));
   ok(['unknown','pass','fail'].includes(ci.status),'ci-status.json status must be one of unknown/pass/fail, got '+ci.status);
@@ -1427,11 +1439,16 @@ test('Start page is simplified: no duplicate Start-here card, essentials first, 
   const tpl=read('src/app/template.html');
   ok(!tpl.includes('<h2>Start here</h2>'),'duplicate Start-here card must be gone');
   ok(!tpl.includes('simpleLinks'),'simpleLinks markup must be gone with the duplicate card');
-  ok(tpl.indexOf('<h2>Exam-day essentials')<tpl.indexOf('<h2>Exam phases'),'essentials must come before the phases map');
-  // Every essentials target is still one click from Start.
-  for(const v of ['credentialsView','debtView','clockView','searchView','sessionView'])ok(tpl.includes('data-switchview="'+v+'"'),'essentials target missing: '+v);
-  ok(tpl.includes('data-click="examStuckBtn"'),'stuck button must stay on Start');
-  ok(tpl.includes('data-click="examBankBtn"'),'bank button must stay on Start');
+  // 23 Dec 2026 complexity/duplicates pass (user: application complex,
+  // duplicates, non-organised): the Exam-phases card duplicated the sidebar
+  // and the state router, and the essentials button row duplicated the
+  // sidebar/top bar (STUCK/BANK/search/clock/session) — both removed.
+  // Every target stays reachable from sidebar, top bar or readiness strip.
+  ok(!tpl.includes('<h2>Exam phases'),'duplicate Exam-phases card must be gone');
+  ok(!tpl.includes('Credentials — Debt (untested) →'),'duplicate essentials button row must be gone');
+  ok(tpl.includes('id="startReadinessStrip"'),'readiness strip must stay on Start');
+  ok(tpl.includes('id="startBackupBadge"'),'backup badge must stay on Start');
+  ok(tpl.includes('What do I have right now?'),'state router must stay on Start');
   // Secondary cards are collapsed, not deleted: content + IDs still present.
   ok(tpl.includes('id="ruleLockCount"'),'rules-lock count must stay');
   ok(tpl.includes('class="ruleLockCheck"'),'rules-lock checkboxes must stay');

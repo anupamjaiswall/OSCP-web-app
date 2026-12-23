@@ -1,12 +1,12 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:178f904cb20ea8fbce7a03b65b381b36e99586000ad57982f1b6f52fb7f00c4c -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:972f44bf762b0c9fc3b110686c54114615863b2f52db7292e8030a1e7cf776c0 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
 | File | Phase | Scope |
 |---|---|---|
-| `00-start-here/00-preface.html` | Start here — operating loop | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,508 bytes) |
+| `00-start-here/00-preface.html` | Start here — operating loop | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,503 bytes) |
 | `00-start-here/01-cockpit.html` | Start here — operating loop | Cockpit — the 20-second operating loop and exam-day state (30,895 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumeration — everything enumeration in one place | Enumeration — host discovery, service fingerprinting and scan discipline (144,938 bytes) |
 | `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (94,090 bytes) |
@@ -36,7 +36,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 17,061 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 160,627 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 157,539 bytes |
 
 ## Size notes (roast #43/#44)
 

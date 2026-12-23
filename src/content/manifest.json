@@ -94,8 +94,8 @@
   },
   "sizes": {
     "00-start-here/00-preface.html": {
-      "bytes": 48508,
-      "sha256": "54481e92ec2c0cf3bc32041313adf473a6c0eae1576d78309f5d2067d3d7c155"
+      "bytes": 48503,
+      "sha256": "8d7ec6ed07eb27f09f6c5cf38c63ef7d24523893706f35d1bc49455422afc478"
     },
     "00-start-here/01-cockpit.html": {
       "bytes": 30895,
