@@ -143,12 +143,13 @@
  async function copyInventory(){
   const text=inventoryScript();let ok=false;
   try{if(typeof copyText==='function')ok=await copyText(text);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);ok=true}}catch(_){}
-  if(typeof setCopyStatus==='function')setCopyStatus(document.getElementById('toolingCopyInventory'),ok,'Kali readiness script copied','Copy blocked — select/copy the script from Full Reference or browser devtools');
-  if(typeof toast==='function')toast(ok?'Kali readiness script copied':'Copy blocked — select/copy the script from Full Reference or browser devtools');
+  if(typeof setCopyStatus==='function')setCopyStatus(document.getElementById('toolingCopyInventory'),ok,'Kali readiness script copied','Copy blocked — select/copy the script from the Reference or browser devtools');
+  if(typeof toast==='function')toast(ok?'Kali readiness script copied':'Copy blocked — select/copy the script from the Reference or browser devtools');
  }
  function installDesk(){
   const view=$('toolArsenalView');if(!view||$('tooling2026Desk'))return;
-  const card=node('section','card');card.id='tooling2026Desk';card.setAttribute('aria-labelledby','tooling2026Title');
+  const card=node('details','card');card.id='tooling2026Desk'; /* 23 Dec 2026 complexity pass: defaults/priority guidance collapsed so tool search + cards are the first screen; one click opens it */
+  card.append(node('summary','','Which tool first? — 2026 defaults & priority order'));card.setAttribute('aria-labelledby','tooling2026Title');
   const head=node('div','tooling2026Head');const hwrap=node('div');const h=node('h2','', 'Best Tools — 2026 exam-time defaults');h.id='tooling2026Title';hwrap.append(h,node('div','muted','Use one primary tool per question. Switch only when an exact error, unsupported feature or conflicting evidence proves a limitation.'));
   head.append(hwrap); /* 22 Dec 2026 simplification: PRIMARY/FALLBACK/SPECIALIST chips removed, the sentence below already says it */
   /* R2-980: the chips are the desk's thesis — the one-line "why" lives under

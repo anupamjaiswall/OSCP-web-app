@@ -5,24 +5,24 @@
   "sourceDate": "2026-11-29",
   "builtAt": "2026-11-29T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2507860,
-  "sha256": "8c7d74fb4d7060b0c6f76619b62aa2c78914b457db3afe3c3e106eaf1ea2b458",
-  "softHeadroom": 192140,
-  "hardHeadroom": 492140,
+  "bytes": 2504996,
+  "sha256": "a0f685dddf011411d32756b20c82afe63e64c2c51efddd42756352dcc9c61bcb",
+  "softHeadroom": 195004,
+  "hardHeadroom": 495004,
   "status": "ok",
   "shippable": true,
   "sections": {
-    "jsBytes": 973657,
-    "cssBytes": 236471,
-    "templateBytes": 173930,
-    "payloadBytes": 773347,
+    "jsBytes": 973881,
+    "cssBytes": 236620,
+    "templateBytes": 170842,
+    "payloadBytes": 773342,
     "templateInlineCssBytes": 4364,
     "adPayloadBytes": 500870
   },
   "minified": {
-    "jsBytes": 863509,
-    "cssBytes": 212272,
-    "payloadBytes": 769928,
+    "jsBytes": 863596,
+    "cssBytes": 212333,
+    "payloadBytes": 769923,
     "adPayloadBytes": 492685
   },
   "jsByFile": {
@@ -57,7 +57,7 @@
     "features/recovery/recovery-status.js": 21961,
     "features/reference-find/reference-reader.js": 16868,
     "features/reference-find/reference-find.js": 13024,
-    "features/tooling/tooling-2026.js": 37067,
+    "features/tooling/tooling-2026.js": 37291,
     "features/reliability-preflight/reliability-safety.js": 19682,
     "features/import-safety/import-safety.js": 33491
   }
