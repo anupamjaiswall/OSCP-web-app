@@ -188,5 +188,22 @@ test('GitHub Pages URL agrees across README and REPO-METADATA (roast #699)',()=>
   assert.ok(inReadme.some(u=>inMeta.includes(u)),'README and REPO-METADATA must agree on the GitHub Pages URL (rename guard): README='+inReadme.join(',')+' META='+inMeta.join(','));
 });
 
+// 23 Dec 2026: user asked for the banned tools removed from the graph
+// itself ("Sirf banned wale hatao, Metasploit one-machine note ke saath
+// rakho"). The OSCP-safe edited copy is a local asset; guard that it
+// exists, is linked from 20.9, carries the Metasploit one-machine note
+// and GPLv3 attribution, and contains no banned labels. (NBT/mDNS
+// substrings inside the embedded font base64 are not labels, so the
+// label checks use the full node texts.)
+test('OSCP-safe AD mindmap asset exists, is linked, and has no banned labels',()=>{
+  assert.ok(html.includes('assets/ad-pentest-mindmap-2022-11-oscp-safe.svg'),'OSCP-safe mindmap must be linked from Online Resources 20.9');
+  assert.ok(html.includes('OSCP-safe version (banned items removed)'),'OSCP-safe row label must stay explicit');
+  const svg=fs.readFileSync(new URL('../assets/ad-pentest-mindmap-2022-11-oscp-safe.svg',import.meta.url),'utf8');
+  for(const banned of ['responder','LLMNR','NBTNS','mitm6','bettercap','poisoning','Cobalt','sqlmap','Nessus','OpenVAS','Burp Pro','Metasploit Pro'])
+    assert.ok(!svg.toLowerCase().includes(banned.toLowerCase()),'banned label must not appear in OSCP-safe mindmap: '+banned);
+  assert.ok(svg.includes('OSCP: Metasploit — one machine only'),'Metasploit one-machine note must be on the graph');
+  assert.ok(svg.includes('Orange Cyberdefense')&&svg.includes('GPLv3'),'attribution and licence note must be on the graph');
+});
+
 console.log('online-resources passed: '+passed);
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}
