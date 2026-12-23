@@ -198,7 +198,7 @@
     const userNav=window.__oscpNavClick===true;window.__oscpNavClick=false;
     const active=[...document.querySelectorAll('.navbtn')].find(b=>b.dataset.view===view);
     if(userNav&&active&&active.scrollIntoView){
-      try{active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}catch(e){}
+      try{active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}catch(e){}
     }
     updateHistoryButtons();
   }
@@ -235,8 +235,8 @@
       return null;
     }
     expandReferencePath(el);
-    if(Number.isFinite(restoreScroll))window.scrollTo({top:restoreScroll,behavior:'auto'});
-    else el.scrollIntoView({behavior:'auto',block:'start'});
+    if(Number.isFinite(restoreScroll))window.scrollTo({top:restoreScroll,behavior:'instant'});
+    else el.scrollIntoView({behavior:'instant',block:'start'});
     el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1200);
     return el;
   }
@@ -273,7 +273,7 @@
        scroll handling. Mirrors the popstate restore below. */
     if(!historyReplay&&!same&&!opts.anchor){
       const y=scrolls[id]||0;
-      if(y>0)try{window.scrollTo({top:y,behavior:'auto'})}catch(e){}
+      if(y>0)try{window.scrollTo({top:y,behavior:'instant'})}catch(e){}
     }
     /* #773: AD iframe deep-linking. The AD hub cannot pass a section yet
        (ad-hub.js), but any caller that does switchView('bloodhoundAclView',
@@ -328,7 +328,7 @@
       Promise.resolve(result).then(ok=>{
         if(ok!==false){
           const el=expandReferencePath(anchor);
-          if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:'auto',block:'start'}));
+          if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:'instant',block:'start'}));
         }else{
           /* #794: the failure toast already names the anchor for a missing
              section (core openRef); log it here too so a vanished toast
@@ -361,7 +361,7 @@
     historyReplay=true;
     try{baseSwitch(view);applyLegacyOs(legacyPop);updateViewChrome(view);}finally{historyReplay=false;}
     if(ref)openReferenceAnchor(ref,y||undefined);
-    else try{window.scrollTo({top:y||0,behavior:'auto'})}catch(e){}
+    else try{window.scrollTo({top:y||0,behavior:'instant'})}catch(e){}
   });
 
   window.addEventListener('hashchange',()=>{
@@ -656,7 +656,7 @@
   const initialY=scrolls[initial]||0;
   try{history.replaceState({oscpNav:1,serial:navSerial,view:initial,ref:hp.ref||'',scrollY:initialY},'',navURL(initial,hp.ref||''));}catch(e){}
   if(hp.ref&&validateSavedRef(hp.ref))openReferenceAnchor(hp.ref); /* #905: stale ref fails fast with a closest match */
-  else try{window.scrollTo({top:initialY,behavior:'auto'})}catch(e){}
+  else try{window.scrollTo({top:initialY,behavior:'instant'})}catch(e){}
 
   /* #70/#235: generate the missing help entries from the same GO_KEYS /
      GO_ACTIONS tables the router uses, so help cannot drift from the

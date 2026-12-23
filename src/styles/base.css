@@ -8,7 +8,7 @@
    brass with white ink. */
 ::selection{background:var(--selection);color:var(--text)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h,56px) + 16px)}
+html{scroll-behavior:auto;scroll-padding-top:calc(var(--topbar-h,56px) + 16px)}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--sans);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}
 button:not(:disabled){cursor:pointer}

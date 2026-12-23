@@ -1,5 +1,11 @@
 # Changelog
 
+## Reference jumps land instantly — smooth scroll removed (23 Dec 2026)
+
+- Owner: "fix kar do bad k liye mat baitho" after the validation pass deferred the ~1-2.5 s reference-jump landing latency. Diagnosed in headless Chrome before fixing: warm sidebar jumps (Nmap, Service enumeration, Linux privesc, Reporting, Online Resources) took 1.68-1.78 s to settle. Root cause was not hydration (reference ready ~0.8 s after navigation; 433 code blocks decorate in chunks) — `openRef` used `behavior:'smooth'`, and every `behavior:'auto'` jump inherited `html{scroll-behavior:smooth}`, so each jump glided across the ~128,000 px reference document. A manual instant jump to the same section settled in 0.18 s.
+- Fix, whole class: no smooth scrolling anywhere. Base CSS `scroll-behavior:auto` (scroll-padding-top kept), and `behavior:'instant'` in openRef, navigation jump/restore paths, reference reader, find-in-page, back-to-top, breadcrumb home, guard results, and both AD srcdoc pages (CSS + JS). Regression test guards every one of those files against smooth scrolling returning.
+- Measured after (same probe, headless Chrome, file mode): warm jumps settle 0.20-0.31 s (was 1.68-1.78 s); cold click at page load, before hydration finished, lands on Nmap & scanning in 0.30 s. Assertions 2,777 -> 2,799; index.html 2,507,860 bytes. Ratchets re-baselined with owner-decision note in quality.json.
+
 ## Whole-app validation: sidebar reachability for every hybrid group (23 Dec 2026)
 
 - Owner screenshot after the hybrid restructure: Enumeration sidebar held only Service Router, chapter 3 Nmap was search-only ("enumeration me 3 kahhi nhi dikh rha", "ek bar proper validate karo puri application ko"). Content existed but was not reachable by obvious navigation — treated as a defect class and audited across every group.

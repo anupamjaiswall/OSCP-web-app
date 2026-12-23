@@ -36,7 +36,7 @@
    if(typeof window.openRef==='function')window.openRef(anchor);
    else {
      let p=el.closest('details');while(p){p.open=true;p=p.parentElement?.closest('details')}
-     el.scrollIntoView({block:'start',behavior:'auto'});
+     el.scrollIntoView({block:'start',behavior:'instant'});
    }
    if(window.matchMedia('(max-width:900px)').matches)setToc(false);
  }

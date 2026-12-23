@@ -111,7 +111,7 @@ mark.refFindMark.refFindCurrent{background:#ff9f43;color:#111!important;outline:
   for(const m of marks)m.classList.remove('refFindCurrent');
   current=((Number(index)||0)%marks.length+marks.length)%marks.length;
   const mark=marks[current];mark.classList.add('refFindCurrent');expandPath(mark);
-  if(scroll)mark.scrollIntoView({behavior:'auto',block:'center',inline:'nearest'});
+  if(scroll)mark.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
   updateControls();
   /* #733: announce which section just opened — focus stays in the find bar. */
   try{const sec=mark.closest('details')?.querySelector('summary')?.textContent?.trim();const c=$('refFindCount');if(sec&&c)c.textContent+=' — '+sec.slice(0,60);}catch(_){}

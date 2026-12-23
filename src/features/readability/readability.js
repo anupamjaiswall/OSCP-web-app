@@ -77,7 +77,7 @@
       treeButtons.forEach(b=>{const on=b.dataset.treeTab===kind;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
       if(kind!=='all'){
         const card=cards.find(c=>c.dataset.treeKind===kind);
-        if(card&&view.classList.contains('active'))setTimeout(()=>card.scrollIntoView({block:'start',behavior:'smooth'}),20);
+        if(card&&view.classList.contains('active'))setTimeout(()=>card.scrollIntoView({block:'start',behavior:'instant'}),20);
       }
     }
     tabs.addEventListener('click',e=>{const b=e.target.closest('[data-tree-tab]');if(b)show(b.dataset.treeTab);});
@@ -107,7 +107,7 @@
     $id('focusExitBtn')?.addEventListener('click',()=>toggleFocus(false));
     $id('readerResetBtn')?.addEventListener('click',()=>{state={...defaults};apply();setupTreeTabs();});
     $id('readerSearchBtn')?.addEventListener('click',focusSearch);
-    $id('backTopBtn')?.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+    $id('backTopBtn')?.addEventListener('click',()=>scrollTo({top:0,behavior:'instant'}));
     addEventListener('scroll',updateProgress,{passive:true});
     addEventListener('resize',updateProgress,{passive:true});
 

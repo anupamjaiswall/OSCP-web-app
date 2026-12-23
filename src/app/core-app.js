@@ -271,7 +271,7 @@ function openRef(anchor){
  return resolveReferenceAnchor(anchor).then(el=>{
   if(!el){toast('Reference section could not be loaded: '+anchor);try{window.OSCP_RUNTIME_DIAGNOSTICS?.record?.('openRef failed',anchor)}catch(_){}return false}
   expandReferenceAncestors(el);
-  el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800);
+  el.scrollIntoView({behavior:'instant',block:'start'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800);
   return true;
  }).catch(e=>{console.error('[OSCP] openRef failed',anchor,e);toast('Reference navigation failed: '+anchor);try{window.OSCP_RUNTIME_DIAGNOSTICS?.record?.('openRef failed',anchor)}catch(_){}try{const l=safeStoredArray('oscp_v16_attemptLedger');l.push({at:new Date().toISOString(),action:'openRef failed',target:anchor});safeStoreSet('oscp_v16_attemptLedger',JSON.stringify(l.slice(-50)))}catch(_){}return false});
 }
