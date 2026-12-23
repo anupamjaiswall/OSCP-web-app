@@ -1,5 +1,11 @@
 # Changelog
 
+## OSCP-safe AD mindmap: banned items removed from the graph (23 Dec 2026)
+
+- User asked whether everything on the Orange AD pentest mindmap is allowed in OSCP, then: remove the banned tools from the graph itself, keep Metasploit with a one-machine note ("Sirf banned wale hatao, Metasploit one-machine note ke saath rakho").
+- New local asset `assets/ad-pentest-mindmap-2022-11-oscp-safe.svg`, linked from Online Resources 20.9 as "AD pentest mindmap 2022.11 — OSCP-safe version (banned items removed)"; works offline, original external link kept for comparison. Removed from the graph: the whole poisoning branch (LLMNR/NBTNS/MDNS node, both responder command nodes, IPv6/mitm6, ARP poisoning + bettercap, "Poisoning SMB -> HTTP" summary and its bracket) and the "Arp poisoning" boundary label, with their connector lines. No Cobalt Strike, sqlmap, Nessus/OpenVAS, Burp Pro or Metasploit Pro nodes existed in this graph. Metasploit module nodes kept; on-graph note added: "OSCP: Metasploit — one machine only", plus attribution (based on Orange Cyberdefense AD pentest mindmap 2022.11, edited 2026, GPLv3 — the ocd-mindmaps repo licence).
+- Regression test guards the asset: linked from 20.9, no banned labels, Metasploit note and attribution present. Assertions 2,697 -> 2,715. Ratchets re-baselined with owner-decision note in quality.json; index.html 2,496,139 bytes.
+
 ## Orange AD pentest mindmap 2022.11 added to Online Resources (23 Dec 2026)
 
 - User shared https://orange-cyberdefense.github.io/ocd-mindmaps/img/pentest_ad_dark_2022_11.svg and asked to add it properly. It now sits in Online Resources 20.9 (Workflow Toolkits & Active Directory Mindmap) directly under the existing Orange row, as an external pre-exam link like the others — no embed, so offline exam use is unaffected.
