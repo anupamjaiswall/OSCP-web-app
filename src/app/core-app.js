@@ -33,6 +33,15 @@ function buildSearchItems(){
    kind:'detail'
   });
  }
+ /* 23 Dec 2026 search audit: Online Resources rows (tr[id^=res-]) were not
+    indexed individually — searching "lolbas"/"wadcoms"/"pygpoabuse" landed
+    on the whole 20.x section title, not the row. Index each row. */
+ for(const row of document.querySelectorAll('#referenceRoot tr[id^="res-"]')){
+  if(seen.has(row.id))continue;seen.add(row.id);
+  const name=(row.querySelector('strong')?.textContent||row.id).trim();
+  const text=(row.textContent||'').replace(/\s+/g,' ').trim();
+  items.push({title:name,anchor:row.id,tags:[],text,source:'Online Resources',path:'Online Resources',cmd:'',kind:'detail'});
+ }
  /* #459/#503: methodology/desks are static template sections outside
    #referenceRoot, never indexed; add one search item per section + heading,
    routed by view (not by reference anchor). */
@@ -41,7 +50,7 @@ function buildSearchItems(){
   ['privescUnifiedView','Privilege Escalation — One Place','Privilege Escalation'],
   ['adHubView','Active Directory — One Place','AD Hub'],
   ['serviceRouterView','Service Router','Service Router'],
-  ['bloodhoundAclView','BloodHound ACL abuse edges WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword','BloodHound ACL'],
+  ['bloodhoundAclView','BloodHound ACL abuse edges WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword GPO abuse pyGPOAbuse SharpGPOAbuse group policy scheduled task','BloodHound ACL'],
   ['adCommandsQuickRefView','AD Commands quick reference','AD Commands'],
   ['toolArsenalView','Best Tools','Best Tools'],['workspaceView','Workspace per-target','Workspace'],
   ['reportsView','Evidence and Report','Evidence & Report'],['credentialsView','Credentials Matrix','Credentials'],
@@ -2008,6 +2017,7 @@ const BEST_TOOL_IDS=new Set([
  'seatbelt','ligolo','http-transfer','smbserver','shell-upgrade','listeners'
 ]);
 function toolTierLabel(t){return({core:'CORE',conditional:'CONDITIONAL',sensitive:'RULE-SENSITIVE',last:'LAST RESORT'})[t]||t.toUpperCase()}
+function toolPriority(t){return({core:'Priority 1 — reach for this first',conditional:'Priority 2 — only when the trigger below is present',sensitive:'Priority 3 — rule check first, then the exact action',last:'Priority 4 — last resort, manual paths first'})[t]||''}
 function toolTierClass(t){return t==='core'?'v16Core':t==='conditional'?'v16Conditional':t==='sensitive'?'v16Sensitive':'v16Last'}
 function renderToolArsenal(){
  const grid=$('#toolGrid'),count=$('#toolCount');if(!grid||!count)return;
@@ -2022,7 +2032,7 @@ function renderToolArsenal(){
  const rows=q?pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.x.name.length-b.x.name.length).map(r=>r.x)
   :pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id));
  count.textContent=q?`${rows.length} shown · searched all ${TOOL_ARSENAL.length} tools by problem`:`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
- grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
+ grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>${esc(toolPriority(x.tier))}.</b></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
  $$('.toolCopy').forEach(b=>b.onclick=async()=>{const x=TOOL_ARSENAL.find(y=>y.id===b.dataset.tool);if(!x)return;await guardedCopyText(sanitizeUnicode(x.command),x.name+' command',null,{allowPlaceholders:true,statusEl:b})});
  $$('[data-openref]').forEach(b=>b.onclick=()=>{if(typeof openRef==='function')openRef(b.dataset.openref)});
 }

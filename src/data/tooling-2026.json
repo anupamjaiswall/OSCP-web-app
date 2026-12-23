@@ -284,6 +284,47 @@
     "mail passwords",
     "local passwords"
    ]
+  },
+  {
+   "id": "pygpoabuse",
+   "reviewed": "2026-12-23",
+   "name": "pyGPOAbuse (GPO abuse from Kali)",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "BloodHound shows you control a GPO (GenericAll/GenericWrite/WriteDacl/WriteOwner over the GPO object) and you are working from Kali: push an Immediate Scheduled Task to every computer/user the GPO is linked to.",
+   "command": "pygpoabuse '$DOMAIN/$USER:$PASS' -gpo-id '<GPO-GUID>' -dc-ip $DC_IP -f -powershell -command '<raw powershell>'",
+   "fallback": "SharpGPOAbuse from any domain-joined Windows shell makes the same SYSVOL edit; validate the GPO right and link scope first with BloodHound/PowerView/ldapsearch. Full walkthrough: BloodHound ACL view, TARGET: GPO section.",
+   "rule": "Established tool by Hackndo (github.com/Hackndo/pyGPOAbuse, checked 23 Dec 2026). Target the GPO by GUID (from its Distinguished Name, not Object ID); -hashes needs LM:NT, both halves; -powershell takes RAW PowerShell (pre-encoding double-encodes and silently does nothing). The task fires at the next policy refresh — DCs ~5 min, member computers ~90 min + jitter — so start a listener first and clean up with -cleanup.",
+   "find": [
+    "gpo abuse",
+    "group policy abuse",
+    "control gpo",
+    "edit gpo",
+    "scheduled task gpo",
+    "gpo scheduled task",
+    "genericwrite gpo",
+    "write gpo"
+   ]
+  },
+  {
+   "id": "sharpgpoabuse",
+   "reviewed": "2026-12-23",
+   "name": "SharpGPOAbuse (GPO abuse from Windows)",
+   "category": "Active Directory",
+   "tier": "conditional",
+   "trigger": "You control a GPO and already have a shell on a domain-joined Windows machine: add an Immediate Scheduled Task (or local admin) through that GPO from the Windows side.",
+   "command": ".\\SharpGPOAbuse.exe --AddComputerTask --TaskName 'WindowsUpdate' --Author $USER@$DOMAIN --Command 'cmd.exe' --Arguments '/c net localgroup administrators $USER /add' --GPOName '<GPO display name>'",
+   "fallback": "pyGPOAbuse from Kali makes the same edit remotely; gpupdate /force on a box the GPO applies to pulls it immediately instead of waiting for refresh. Full walkthrough: BloodHound ACL view, TARGET: GPO section (Windows tab).",
+   "rule": "Established tool, originally F-Secure LABS, now ReversecLabs (github.com/ReversecLabs/SharpGPOAbuse, checked 23 Dec 2026 — the old FSecureLABS URL redirects there). --GPOName takes the GPO display name, not its GUID. Fires at next policy refresh (DCs ~5 min, members ~90 min + jitter); remove the task afterwards (--Remove where your build supports it).",
+   "find": [
+    "gpo abuse windows",
+    "group policy abuse windows",
+    "sharp gpo",
+    "add computer task",
+    "gpo local admin",
+    "edit gpo windows",
+    "scheduled task gpo windows"
+   ]
   }
  ]
 }

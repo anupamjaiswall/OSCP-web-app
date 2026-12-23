@@ -17,7 +17,7 @@ function test(name,fn){try{fn();console.log('✓ '+name)}catch(e){failures.push(
 const html=fs.readFileSync(new URL('../src/content/60-finish/12-online-resources.html',import.meta.url),'utf8');
 const manifest=JSON.parse(fs.readFileSync(new URL('../src/content/manifest.json',import.meta.url),'utf8'));
 
-// Round 2 #686: the full list was 25, not 17 (26 since 23 Dec 2026) — the old list missed
+// Round 2 #686: the full list was 25, not 17 (26, then 28, then 27 since 23 Dec 2026 — original external 2022.11 mindmap link removed that evening at the user's request, OSCP-safe local copy kept) — the old list missed
 // the pinned-tree links (the bare PayloadsAllTheThings URL is present
 // as the prefix of its pinned /tree/08ea40e link).
 // (6 Dec 2026: was 26 — one URL was removed at the user's
@@ -42,13 +42,14 @@ const required=[
  'https://aardwolfsecurityltd.github.io/CTF-Toolkit/',
  'https://github.com/aardwolfsecurityltd/CTF-Toolkit/tree/2a3b26c',
  'https://orange-cyberdefense.github.io/ocd-mindmaps/img/mindmap_ad_dark_classic_2025.03.excalidraw.svg',
- 'https://orange-cyberdefense.github.io/ocd-mindmaps/img/pentest_ad_dark_2022_11.svg', // 23 Dec 2026: user asked for the 2022.11 AD pentest mindmap alongside the 2025.03 classic
  'https://github.com/Orange-Cyberdefense/ocd-mindmaps/tree/6d16ca0',
  'https://docs.ligolo.ng/',
  'https://www.revshells.com/',
  'https://www.exploit-db.com/',
  'https://packetstorm.news/',
- 'https://nvd.nist.gov/vuln/search'
+ 'https://nvd.nist.gov/vuln/search',
+ 'https://github.com/Hackndo/pyGPOAbuse', // 23 Dec 2026: user could not find pyGPOAbuse/SharpGPOAbuse in the app (only inside the ACL iframe, invisible to search)
+ 'https://github.com/ReversecLabs/SharpGPOAbuse'
 ];
 // Round 2 #735: strip HTML comments before matching links — a
 // commented-out <a> is not a link and must not count toward the repeat
@@ -61,7 +62,7 @@ test('online resources are part of the generated reference',()=>{
   assert.match(html,/id="ref-22-online-resources"/,'online resource desk anchor must remain stable');
 });
 
-test('all 26 required URLs are present, with no duplicates in the required set',()=>{
+test('all 27 required URLs are present, with no duplicates in the required set',()=>{
   for(const url of required)assert.ok(html.includes(url),'missing required online resource: '+url);
   assert.equal(new Set(required).size,required.length,'required URL list must not contain duplicates');
 });
@@ -74,7 +75,7 @@ test('link list is bounded, HTTPS-only, with a capped repeat budget (roast #563)
   // data-checked dates (roast #233) are NOT asserted: no link carries a
   // data-checked attribute and the content file is not editable from the
   // test side — see the report.
-  assert.ok(links.length>=26&&links.length<=48,'resource list must stay within its stated band (26–48 links), got '+links.length); // band raised 40->48 on 21 Dec 2026: user asked for the good recent tools, 8 established-tool links added (35->43 anchors, 28->36 unique)
+  assert.ok(links.length>=26&&links.length<=50,'resource list must stay within its stated band (26-50 links), got '+links.length); // band raised 40->48 on 21 Dec 2026 (8 established-tool links, 35->43 anchors, 28->36 unique); 48->50 on 23 Dec 2026 (pyGPOAbuse + SharpGPOAbuse rows, 36->38 unique)
   const urls=links.map(m=>m[1]);
   const external=urls.filter(u=>/^https?:\/\//.test(u));
   assert.ok(new Set(external).size>=24,'at least 24 distinct external resources, got '+new Set(external).size); // was 25 before the 6 Dec 2026 removal of one resource
