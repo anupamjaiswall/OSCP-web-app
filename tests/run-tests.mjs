@@ -1479,7 +1479,7 @@ test('Start page is simplified: no duplicate Start-here card, essentials first, 
   ok(tpl.includes('<details class="startDetails"><summary>Show the 5 bank-the-points steps</summary>'),'bank rail must collapse');
   ok(tpl.includes('<details class="card span12 startDetails"><summary><b>Before you change anything</b>'),'before-change checks must collapse into one card');
   // Plain-language nav labels; every renamed button keeps its data-view.
-  for(const [label,view] of [['High-Signal — what matters now','v16HighSignalView'],['Credentials — untested','debtView']]){ok(tpl.includes(label),label+' label missing');ok(tpl.includes('data-view="'+view+'"'),view+' nav target missing')}
+  for(const [label,view] of [['What matters now','v16HighSignalView'],['Credentials — untested','debtView']]){ok(tpl.includes(label),label+' label missing');ok(tpl.includes('data-view="'+view+'"'),view+' nav target missing')}
 });
 
 // 23 Dec 2026 validation (user screenshot: "enumeration me 3 kahhi nhi dikh
@@ -1511,5 +1511,18 @@ test('every hybrid sidebar group reaches its reference chapters (nmap reachable 
   ok(core.includes("?'Online Resources':'Reference'"),'search source label must say Reference, not Full Reference');
   ok(!core.includes(":'Full Reference'"),'stale Full Reference search label must be gone');
 });
+test('deep simplification: router first and routes land, sidebar split coherent',()=>{
+  const tpl=read('src/app/template.html'),cmd=read('src/features/command-layer/command-layer.js'),nav=read('src/features/navigation/navigation-reliability.js');
+  ok(tpl.indexOf('What do I have right now?')<tpl.indexOf('Exam-day essentials'),'state router must come before essentials on Start');
+  ok(!tpl.includes('I have this — what next?'),'duplicate I-have grid must be gone (version row merged into router)');
+  ok(tpl.includes('data-v25-route="version"'),'version banner tile must exist');
+  ok(!cmd.includes('OSCP_TREE_READER'),'router must not call the removed tree reader');
+  ok(cmd.includes("goPrivesc('linux')")&&cmd.includes("goPrivesc('windows')")&&cmd.includes("switchView('adHubView')"),'shell/AD routes must land on privesc/AD One Place');
+  ok(tpl.indexOf('Backup / restore')<tpl.indexOf('id="advancedToggle"'),'backup must be visible above More views toggle');
+  ok(tpl.indexOf('Credentials ledger')<tpl.indexOf('id="advancedToggle"'),'credentials ledger must be visible in Common');
+  ok(tpl.includes('data-privesc-os="linux"')&&tpl.includes('data-privesc-os="windows"'),'privesc sidebar entries must preselect OS');
+  ok(!tpl.includes('V25 · STATE ROUTER')&&!tpl.includes('High-Signal Knowledge Engine'),'version/jargon labels must be gone');
+});
+
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

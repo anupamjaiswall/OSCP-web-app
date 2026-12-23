@@ -6,15 +6,15 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,505,836 bytes (SHA-256 `edc97cb4f9ffcb146254966fb54e9c9131df9a296dbc2b3479217c2a85d32344`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 194,164); hard limit 3,000,000 bytes (headroom 494,164). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Built artifact: 2,502,538 bytes (SHA-256 `6863626e257441daeeab75bebe9116814d193c52361a3ff1265b673bf1418586`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 197,462); hard limit 3,000,000 bytes (headroom 497,462). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
 - Ratchet cap `maxArtifactBytes` 2,505,836 bytes.
 
 ## Load order — single source (roast #573)
 
 - 34 scripts in `src/data/load-order.json` (late tail: last 4, derived from the template markers — see roast #743); 19 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 974,104 bytes (cap 974,104); core-app.js 326,542 bytes (cap 326,542); template 171,206 bytes (cap 173,930); reference payload 773,370 bytes (cap 773,370).
+- Total load-order JS: 974,520 bytes (cap 974,520); core-app.js 326,554 bytes (cap 326,554); template 167,440 bytes (cap 167,523); reference payload 773,370 bytes (cap 773,370).
 
 ### Scripts (load order, bytes)
 
@@ -23,7 +23,7 @@
 - `features/search/search-core.js` — 20,233
 - `app/storage-guard.js` — 9,871
 - `app/state-migration.js` — 8,388
-- `app/core-app.js` — 326,542
+- `app/core-app.js` — 326,554
 - `features/command-layer/command-stability.js` — 14,199
 - `features/strategies/windows-strategy.js` — 10,946
 - `features/strategies/linux-strategy.js` — 10,341
@@ -32,7 +32,7 @@
 - `features/privesc/privesc-unified.js` — 17,959
 - `features/ad-tools/ad-hub.js` — 15,903
 - `features/access-truth/handoff-access-truth.js` — 56,260
-- `features/navigation/navigation-reliability.js` — 78,052
+- `features/navigation/navigation-reliability.js` — 78,329
 - `features/ad-tools/ad-username-generator.js` — 9,126
 - `features/service-router/service-router-core.js` — 20,222
 - `features/service-router/service-router.js` — 9,932
@@ -41,7 +41,7 @@
 - `features/bracket-links/bracket-links.js` — 5,161
 - `features/readability/readability.js` — 8,537
 - `features/exam-navigator/exam-navigator.js` — 16,729
-- `features/command-layer/command-layer.js` — 15,712
+- `features/command-layer/command-layer.js` — 15,839
 - `features/scratch/scratch-architecture.js` — 19,191
 - `features/diagnostics/runtime-diagnostics.js` — 8,578
 - `features/diagnostics/exam-integration.js` — 27,132

@@ -25,19 +25,20 @@
    b.title=full;
    b.setAttribute('aria-label','Current target: '+full); /* #926: full label for screen readers, not the ellipsised text */
  }
- function goTree(kind){
-   if(typeof switchView==='function')switchView('methodologyView');
-   setTimeout(()=>window.OSCP_TREE_READER?.show?.(kind),30);
+ function goPrivesc(os){
+   if(typeof switchView==='function')switchView('privescUnifiedView');
+   setTimeout(()=>window.OSCP_PRIVESC_UNIFIED?.setOs?.(os),30);
  }
  function route(kind){
    switch(kind){
      case'ports':switchView('serviceRouterView');setTimeout(()=>$id('serviceRouterInput')?.focus(),40);break;
-     case'web':window.OSCP_TAG_LINKS?.goToTag?.('[WEB:ENUM]');break;
-     case'linux':goTree('linux');break;
-     case'windows':goTree('windows');break;
-     case'ad':goTree('ad');break;
-     case'credential':switchView('credentialsView');break;
-     case'pivot':window.OSCP_TAG_LINKS?.goToTag?.('[PIVOT:FLOW]');break;
+     case'web':openRef('ref-6-1-web-pentest-methodology-full-checklist');break;
+     case'linux':goPrivesc('linux');break;
+     case'windows':goPrivesc('windows');break;
+     case'ad':switchView('adHubView');break;
+     case'credential':openRef('ref-8-password-attacks-credential-abuse');break;
+     case'pivot':openRef('ref-14-0-setup-once-before-any-pivot');break;
+     case'version':openRef('ref-5-vulnerability-identification');break;
      case'proof':$id('examBankBtn')?.click();break;
    }
  }
@@ -184,7 +185,7 @@
    try{
      if(typeof V16_SELF_TESTS!=='undefined'){
        V16_SELF_TESTS.push(
-        ['Evidence state router',()=>[document.querySelectorAll('[data-v25-route]').length===8,'8 state routes']],
+        ['Evidence state router',()=>[document.querySelectorAll('[data-v25-route]').length===9,'9 state routes']],
         ['Top target context',()=>[!!$id('topTargetContext'),'target context']],
         ['Quick exam note',()=>[!!$id('quickNoteBackdrop')&&!!$id('quickNoteText'),'local scratchpad']],
         ['Solo reference mode',()=>[!!$id('refSoloCurrent'),'solo reference']]
