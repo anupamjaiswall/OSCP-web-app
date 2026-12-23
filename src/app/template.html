@@ -86,14 +86,14 @@
 
 <div id="examIndexBackdrop" class="v26Backdrop" role="dialog" aria-modal="true" aria-labelledby="examIndexTitle">
  <div class="v26Dialog examIndexDialog">
-  <div class="v26DialogHead"><div><h2 id="examIndexTitle">Exam notes index</h2><div class="muted">Generated from the live reference. No duplicate cheatsheet to maintain.</div></div><button class="btn" id="examIndexClose" type="button" aria-label="Close exam notes index">×</button></div>
+  <div class="v26DialogHead"><div><h2 id="examIndexTitle">Exam notes index</h2><div class="muted">Generated from the live reference. No duplicate cheatsheet to maintain.</div></div><button class="btn" id="examIndexClose" type="button" aria-label="Close exam notes index" title="Close exam notes index">×</button></div>
   <div class="examIndexControls"><div class="row examIndexTabs" role="tablist" aria-label="Exam notes index tabs"><button class="btn active" id="examIndexTab-services" data-index-tab="services" type="button" role="tab" aria-selected="true" aria-controls="examIndexResults">Services / ports</button><button class="btn" id="examIndexTab-phases" data-index-tab="phases" type="button" role="tab" aria-selected="false" aria-controls="examIndexResults">Phases</button><button class="btn" id="examIndexTab-recent" data-index-tab="recent" type="button" role="tab" aria-selected="false" aria-controls="examIndexResults">Recent / pinned</button></div><input id="examIndexFilter" autocomplete="off" spellcheck="false" placeholder="Filter: smb, 445, kerberos, sudo, evidence…" aria-label="Filter exam notes index"></div>
   <div id="examIndexStats" class="tiny" aria-live="polite"></div><div id="examIndexResults" class="examIndexResults" role="tabpanel" aria-label="Exam notes index results"></div>
  </div>
 </div>
 <div id="workStateBackdrop" class="v26Backdrop" role="dialog" aria-modal="true" aria-labelledby="workStateTitle">
  <div class="v26Dialog workStateDialog">
-  <div class="v26DialogHead"><div><h2 id="workStateTitle">Active work state</h2><div id="workStateContext" class="muted">No active target.</div></div><button class="btn" id="workStateClose" type="button" aria-label="Close active work state">×</button></div>
+  <div class="v26DialogHead"><div><h2 id="workStateTitle">Active work state</h2><div id="workStateContext" class="muted">No active target.</div></div><button class="btn" id="workStateClose" type="button" aria-label="Close active work state" title="Close active work state">×</button></div>
   <div class="workStateGrid">
    <label><span>Strongest evidence</span><textarea id="workEvidence" placeholder="Concrete observation only — what changed your model?"></textarea></label>
    <label><span>Current hypothesis</span><textarea id="workHypothesis" placeholder="Because I observed X, I may be able to do Y."></textarea></label>
@@ -108,7 +108,7 @@
 
 <div id="commandPaletteBackdrop" class="v26Backdrop commandPaletteBackdrop" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle">
  <div class="v26Dialog commandPaletteDialog">
-  <div class="v26DialogHead"><div><h2 id="commandPaletteTitle">Command palette</h2><div class="muted">Navigate by intent, not by remembering where a feature lives.</div></div><button class="btn" id="commandPaletteClose" type="button" aria-label="Close command palette">×</button></div>
+  <div class="v26DialogHead"><div><h2 id="commandPaletteTitle">Command palette</h2><div class="muted">Navigate by intent, not by remembering where a feature lives.</div></div><button class="btn" id="commandPaletteClose" type="button" aria-label="Close command palette" title="Close command palette">×</button></div>
   <div class="paletteSearch"><span>⌘</span><input id="commandPaletteInput" autocomplete="off" spellcheck="false" placeholder="Try: linux shell, 445, AD CS, proof, credentials, pivot…" aria-label="Command palette search — arrow keys move, Enter opens, Escape closes"><kbd>Ctrl+P</kbd></div>
   <div id="commandPaletteResults" class="commandPaletteResults" role="listbox" aria-label="Commands"></div>
   <div class="paletteFooter"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span><span>Reference results are included</span></div>
@@ -116,7 +116,7 @@
 </div>
 <div id="quickNoteBackdrop" role="dialog" aria-modal="true" aria-labelledby="quickNoteTitle">
  <div class="quickNoteDialog">
-  <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 id="quickNoteTitle" style="margin:0">Quick exam note</h2><div class="muted">Local browser scratchpad for the thought you cannot afford to lose while rotating.</div></div><button class="btn" id="quickNoteClose" type="button" aria-label="Close quick note">×</button></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 id="quickNoteTitle" style="margin:0">Quick exam note</h2><div class="muted">Local browser scratchpad for the thought you cannot afford to lose while rotating.</div></div><button class="btn" id="quickNoteClose" type="button" aria-label="Close quick note" title="Close quick note">×</button></div>
   <textarea id="quickNoteText" spellcheck="false" placeholder="Example:
 Strongest evidence:
 Current hypothesis:
@@ -129,7 +129,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
 </div>
 <div id="examHelpBackdrop" role="dialog" aria-modal="true" aria-labelledby="examHelpTitle">
  <div class="examHelpDialog">
-  <div class="examHelpHead"><div><h2 id="examHelpTitle" style="margin:0">Exam navigation help</h2><div class="muted">Use G → key for browser-safe navigation. Press ? for this guide.</div></div><button class="btn" id="examHelpClose" type="button" aria-label="Close help">×</button></div>
+  <div class="examHelpHead"><div><h2 id="examHelpTitle" style="margin:0">Exam navigation help</h2><div class="muted">Use G → key for browser-safe navigation. Press ? for this guide.</div></div><button class="btn" id="examHelpClose" type="button" aria-label="Close help" title="Close help">×</button></div>
   <p class="muted" style="margin:8px 0 12px"><b>Reliable browser shortcuts:</b> tap <kbd>G</kbd>, release it, then tap the next key within two seconds. Do not hold both keys. They work on the page (not while typing into an input). Alt+letter and G→letter are different maps — the same letter can mean different things. The <kbd>Alt</kbd> shortcuts below may not work — use <kbd>G</kbd>→key instead — because your browser/OS may reserve them.</p>
   <div class="examHelpGrid">
    
@@ -162,7 +162,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
 </div>
 <div id="readProgressTrack" aria-hidden="true" style="z-index:2100"><div id="readProgressBar"></div></div>
 <div id="readabilityPanel" role="region" aria-label="Reading controls" hidden>
-  <div class="readerTitle"><b>Exam reading</b><button class="btn" id="readabilityClose" type="button" aria-label="Close reading controls">×</button></div>
+  <div class="readerTitle"><b>Exam reading</b><button class="btn" id="readabilityClose" type="button" aria-label="Close reading controls" title="Close reading controls">×</button></div>
   <div class="readerGroup"><div class="readerLabel">Text size</div><div class="readerButtons"><button class="btn" data-read-size="0" type="button">Small</button><button class="btn" data-read-size="1" type="button">Normal</button><button class="btn" data-read-size="2" type="button">Large</button></div></div>
   <div class="readerGroup"><div class="readerLabel">Spacing</div><div class="readerButtons"><button class="btn" data-read-density="compact" type="button">Compact</button><button class="btn" data-read-density="comfortable" type="button">Comfortable</button><button class="btn" id="readerGuideToggle" type="button">Tree guides</button></div></div>
   <div class="readerGroup"><div class="readerLabel">Contrast</div><div class="readerButtons readerButtonsSingle"><button class="btn" id="readerContrastToggle" type="button" aria-pressed="false">High contrast</button></div></div>
@@ -280,7 +280,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   </div>
  </div>
  <div class="grid">
-  <div class="card span12"><h2>Exam-day essentials — one place</h2><div class="muted">No hunting. Everything below is one click to open from Start — each tool then needs its own input. Search finds a command or technique in 2-3 letters: press <b>Ctrl+K</b> and type e.g. <code>seimp</code>, <code>445</code>, <code>clock skew</code> or <code>[AD:ADCS]</code>. Stuck on one thing for 20 minutes with no new evidence? Hit STUCK and rotate — the timer says so (20 min park, 90 min hard pivot).</div>
+  <div class="card span12"><h2>Exam-day essentials — one place</h2><p class="muted">Paper backup: <a href="cheat-sheet.html" target="_blank" rel="noopener">printable 1-page cheat sheet</a> (operating loop + port → first action).</p><div class="muted">No hunting. Everything below is one click to open from Start — each tool then needs its own input. Search finds a command or technique in 2-3 letters: press <b>Ctrl+K</b> and type e.g. <code>seimp</code>, <code>445</code>, <code>clock skew</code> or <code>[AD:ADCS]</code>. Stuck on one thing for 20 minutes with no new evidence? Hit STUCK and rotate — the timer says so (20 min park, 90 min hard pivot).</div>
    <div id="startReadinessStrip" aria-live="polite"><b>Exam-day readiness:</b> loading…</div>
    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">
     <span id="startBackupBadge" class="chip" role="status" title="Last external backup — click to open Session backup.">Last backup: checking…</span>
@@ -857,7 +857,7 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 <div class="refReaderCanvas">
  <aside class="refReaderTocWrap" id="refReaderTocWrap" aria-label="Reference left navigation">
   <div class="refReaderTocHeader"><span class="refReaderTocTitle">Index</span><button class="btn refMinimiseGhost" id="refReaderIndexToggle" type="button" aria-expanded="true" aria-controls="refReaderTocWrap" aria-label="Minimise reference index" title="Minimise the left reference index">− Minimise</button><span id="refReaderCount">Loading…</span></div>
-  <div class="row"><input id="refReaderFilter" type="search" autocomplete="off" aria-label="Filter reference sections" placeholder="Filter sections: nmap, kerberoast, sudo…" style="flex:1"><button class="btn" id="refReaderClear" type="button" aria-label="Clear section search">×</button></div>
+  <div class="row"><input id="refReaderFilter" type="search" autocomplete="off" aria-label="Filter reference sections" placeholder="Filter sections: nmap, kerberoast, sudo…" style="flex:1"><button class="btn" id="refReaderClear" type="button" aria-label="Clear section search" title="Clear section search">×</button></div>
   <div class="row refAdvancedOnly" style="margin:6px 0"><button class="btn" id="collapseDetails" type="button" style="flex:1">Collapse all</button><button class="btn" id="expandDetails" type="button" style="flex:1">Expand all</button></div>
   <div class="refReaderQuick refAdvancedOnly"><button class="btn" id="refReaderStart" type="button">Start here</button><button class="btn" id="refReaderPre" type="button">Setup</button><button class="btn" id="refReaderDuring" type="button">During exam</button></div>
   <nav id="refReaderToc" aria-label="Reference section tree"><span class="tiny">The offline reference index loads automatically.</span></nav>

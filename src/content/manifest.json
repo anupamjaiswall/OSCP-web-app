@@ -94,12 +94,12 @@
   },
   "sizes": {
     "00-start-here/00-preface.html": {
-      "bytes": 48502,
-      "sha256": "ecea5855b8f008b946708b1e5e291899544751a48d3015bf615ef6d7c0f4fe36"
+      "bytes": 48317,
+      "sha256": "1ecf6413f6d6264018c5c3674c8c8dbcc32dcb9981e4d312cdec1c0d9b9c449a"
     },
     "00-start-here/01-cockpit.html": {
-      "bytes": 30800,
-      "sha256": "452c991d4272017c2f87abcb2c260a9333e49b053728fe92e43fbed106da1b31"
+      "bytes": 31267,
+      "sha256": "a6d2ceedebce20c54e9ec0a11519a0418d24f9d56d15bf68fe6c87513aeca211"
     },
     "10-enumerate/02-enumeration.html": {
       "bytes": 144918,
@@ -118,8 +118,8 @@
       "sha256": "a5b400b25d2dc150c579ca2d223493b3501023a596a4776a8d60ac0d7e36f292"
     },
     "40-linux/08-linux-privesc.html": {
-      "bytes": 94439,
-      "sha256": "7ad0d16f10087c526cb37eabf114f7d1d87d3095a3d74a7552e26726165cf7ec"
+      "bytes": 94437,
+      "sha256": "0a272d87c9f80659b58281997d1968356ec0faeeb17688cdebfcfdd75761da63"
     },
     "50-windows/06-windows-post-shell.html": {
       "bytes": 7133,
@@ -127,7 +127,7 @@
     },
     "50-windows/09-windows-privesc.html": {
       "bytes": 94388,
-      "sha256": "ade579fdf17a49eefe7e010366d9a2dcd67c8ba8fefda88907169e8672208e09"
+      "sha256": "d9dec3c43003d497dd2ac54b30fa3058b160666bd9760b4ea59dc1d3251552e4"
     },
     "60-common/07-access-credentials.html": {
       "bytes": 22880,

@@ -30,3 +30,6 @@ body.examFocus .activeWorkStrip{top:calc(var(--topbar-h,56px) + 7px)}
 #workStripNext{display:none}
 .workStripTarget span:last-child{display:none}
 @media(max-width:760px){.activeWorkStrip>.workStripCell[data-work-cell="nextTest"]{display:none}}
+.paletteGroup{padding:6px 10px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.paletteGroup-safety{opacity:1;font-weight:700}
+.paletteKind-safety{border-left:4px solid currentColor;font-weight:600}
