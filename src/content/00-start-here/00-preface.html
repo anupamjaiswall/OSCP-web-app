@@ -641,22 +641,18 @@ rusthound-ce -h 2&gt;/dev/null | head
 <details id="ref-table-of-contents">
 <summary>Table OF Contents</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you need to locate which numbered file holds a topic, from 00 Preface and 02 Enumeration through 09 Reporting and 12 Online resources.</p><p><b>Needs:</b> only the topic you are hunting; Most Missed Tricks, the Quick Reference Card, and the Exam Day Checklist live inside the listed files and are found by search tag.</p><p><b>Expected output:</b> Look for the file number and name for your topic, for example 04 for the Active Directory attack chain or 06 for Linux and Windows privilege escalation.</p><p><b>If it fails:</b> If it fails to point you to the right place, search the app for the technique name or tag instead of opening files one by one.</p></div>
-<pre class="ref-code"><code>00.  Preface — read this first (this file)
-01.  Exam Cockpit — Layer 1 (01-cockpit.html)
-02.  Enumeration — host discovery, Nmap, every service (02-enumeration.html)
-03.  Web / access / credentials (03-web-access-credentials.html)
-04.  Active Directory — full attack chain (04-active-directory.html)
-05.  Post-Exploitation — Linux + Windows (05-post-exploitation.html)
-06.  Privilege Escalation — Linux + Windows (06-privilege-escalation.html)
-07.  Pivot / Transfer / Execution — §§14–16, incl. §16 Execution constraints &amp; defensive friction
-     (diagnostic — AV-evasion techniques intentionally excluded) (07-pivot-transfer-execution.html)
-09.  Reporting &amp; exam references (09-reporting-exam-references.html)
-12.  Online resources (12-online-resources.html)
-🔥  Most Missed Tricks, Quick Reference Card and Exam Day Checklist live inside the files above — jump by search tag.
-</code></pre>
+<pre class="ref-code"><code>Start here — Preface (this file) + Exam Cockpit C0-C16 (decision trees)
+Enumeration — chapters 0-5: setup, host discovery, Nmap, every service, vuln ID
+Web — chapter 6: web attacks and access
+Active Directory — chapter 7: full AD attack chain
+Linux — chapters 8-9: post-shell, then privilege escalation
+Windows — chapters 10-11: post-shell, then privilege escalation
+Common — chapters 12-16: initial access, passwords, pivot, transfer, execution
+Finish — chapters 17-20: reporting, checklist, online resources, references
+Chapter numbers follow this order. Or skip browsing: search the technique or tag.</code></pre>
 </details>
 <hr/>
-<h1>🛫 OSCP EXAM COCKPIT</h1>
+<p><b>Next: the Exam Cockpit (C0-C16 decision trees) follows below.</b> Start at C0, then jump to the tree that matches what you have.</p>
 <blockquote>
 <p><strong>Layer 1: use this first.</strong><br/>
 This section is deliberately short compared with the full reference.<br/>

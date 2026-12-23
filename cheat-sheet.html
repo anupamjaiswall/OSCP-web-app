@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>OSCP 1-page cheat sheet</title>
+<style>body{font:12px/1.35 Georgia,serif;background:#f7f0dd;color:#222;max-width:820px;margin:16px auto;padding:0 14px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:2px 5px;text-align:left}pre{white-space:pre-wrap;background:#fff8;border:1px solid #bbb;padding:6px}@media print{body{margin:0}a{color:#222;text-decoration:none}}</style></head><body>
+<h1>OSCP cheat sheet — print me (derived from app Cockpit C0 + C1)</h1>
+<p>Rules: Metasploit one machine only · 400/500 to pass · Bank the points at every flag · Search the tag in the app for full steps.</p>
+<h2 id="ref-c0-the-20-second-operating-loop">C0. THE OPERATING LOOP (decide in ~20 seconds; validate in ≤5 minutes)</h2>
+<pre class="ref-code"><code class="language-text">OBSERVATION
+    ↓
+What does it PROVE?
+    ↓
+What is the highest-signal NEXT CHECK?
+    ↓
+Can I validate it in ≤5 minutes?
+    ├─ YES → validate
+    └─ NO  → park it and enumerate another surface
+    ↓
+New access / credential / route / privilege?
+    ├─ YES → RE-ENUMERATE EVERYTHING RELEVANT
+    └─ NO  → rotate
+</code></pre>
+<h3 id="ref-signal-priority">Signal priority</h3>
+<pre class="ref-code"><code class="language-text">HIGH
+  working credential
+  writable privileged object
+  exploitable AD edge
+  privileged scheduled execution
+  internal service with auth bypass/known creds
+  exact vulnerable configuration
+      → pursue immediately
+
+MEDIUM
+  exact version + plausible PoC
+  backup/config/source disclosure
+  unusual internal listener
+  interesting group/privilege with unclear path
+      → validate quickly
+
+LOW
+  scanner-only CVE hit
+  exploit missing prerequisites
+  generic "old version"
+  repeated fuzzing with no evidence
+  exotic CTF idea unsupported by observations
+      → park
+</code></pre>
+<hr/>
+<h2 id="ref-c1-port-first-action-index">C1. Port → First Action Index</h2>
+<table class="ref-table">
+<thead>
+<tr>
+<th>Port / clue</th>
+<th>Search tag</th>
+<th>First 2–4 actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>21 FTP</td>
+<td><code>[PORT:21]</code></td>
+<td>anonymous → recursive LIST → retrieve only the exact justified file → writable dir → exact version</td>
+</tr>
+<tr>
+<td>22 SSH</td>
+<td><code>[PORT:22]</code></td>
+<td>banner → known creds/key → username reuse → key/config/history</td>
+</tr>
+<tr>
+<td>25/465/587 SMTP</td>
+<td><code>[PORT:25]</code></td>
+<td>banner → user enum → relay → mail/app clues</td>
+</tr>
+<tr>
+<td>53 DNS</td>
+<td><code>[PORT:53]</code></td>
+<td>AXFR → records → hostnames → vhosts → AD DNS</td>
+</tr>
+<tr>
+<td>HTTP/HTTPS on any port (common: 80/443/8000/8080/8443)</td>
+<td><code>[WEB:ENUM]</code></td>
+<td>source/headers → robots/sitemap → dirs/files → vhosts → auth/params/uploads</td>
+</tr>
+<tr>
+<td>88 Kerberos</td>
+<td><code>[AD:KERBEROS]</code></td>
+<td>domain/DC/DNS/time → users → AS-REP/SPNs → graph</td>
+</tr>
+<tr>
+<td>111/2049 RPC/NFS</td>
+<td><code>[LINUX:NFS]</code></td>
+<td>rpcinfo → showmount → mount → permissions → no_root_squash</td>
+</tr>
+<tr>
+<td>135/139/445 SMB/RPC</td>
+<td><code>[PORT:445]</code></td>
+<td>null/guest → shares → users → files → credential validation</td>
+</tr>
+<tr>
+<td>161 UDP SNMP</td>
+<td><code>[PORT:161]</code></td>
+<td>communities → users/processes/software/routes</td>
+</tr>
+<tr>
+<td>389/636/3268/3269 LDAP</td>
+<td><code>[AD:LDAP]</code></td>
+<td>naming context → users/groups/computers → relationships</td>
+</tr>
+<tr>
+<td>1433 MSSQL</td>
+<td><code>[PORT:1433]</code></td>
+<td>creds → DB context → impersonation/linked servers → command context</td>
+</tr>
+<tr>
+<td>1521 Oracle</td>
+<td><code>[PORT:1521]</code></td>
+<td>SID/service enum → creds → DB privilege/context</td>
+</tr>
+<tr>
+<td>3306 MySQL</td>
+<td><code>[PORT:3306]</code></td>
+<td>creds → databases → secrets → local privilege implications</td>
+</tr>
+<tr>
+<td>3389 RDP</td>
+<td><code>[PORT:3389]</code></td>
+<td>validate creds → local/domain context → saved creds/session</td>
+</tr>
+<tr>
+<td>5985/5986 WinRM</td>
+<td><code>[PORT:5985]</code></td>
+<td>validate creds → Evil-WinRM → local enum</td>
+</tr>
+<tr>
+<td>2375/2376 Docker API</td>
+<td><code>[PORT:2375]</code></td>
+<td>unauthenticated Docker API → container escape</td>
+</tr>
+<tr>
+<td>5432 Postgres</td>
+<td><code>[PORT:5432]</code></td>
+<td>creds → databases → <code>COPY TO PROGRAM</code> superuser check</td>
+</tr>
+<tr>
+<td>5900+ VNC</td>
+<td><code>[PORT:5900]</code></td>
+<td>auth/version → known creds → desktop context</td>
+</tr>
+<tr>
+<td>6379 Redis</td>
+<td><code>[PORT:6379]</code></td>
+<td>auth? → keys/data → config/write capability</td>
+</tr>
+<tr>
+<td>8009 AJP</td>
+<td><code>[WEB:AJP]</code></td>
+<td>Ghostcat file read</td>
+</tr>
+<tr>
+<td>27017 MongoDB</td>
+<td><code>[PORT:27017]</code></td>
+<td>auth? → DBs/collections → app secrets</td>
+</tr>
+<tr>
+<td>23/110/143/631/873/6667/9042/9200/6443/11211</td>
+<td><code>[SERVICE:4.19]</code></td>
+<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — not indexed here, see §4.19</td>
+</tr>
+<tr>
+<td>Unknown service</td>
+<td><code>[SERVICE:UNKNOWN]</code></td>
+<td>banner → TLS cert → HTTP probe → manual protocol → exact product/version</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ref-if-windows-like-ports-appear-together">If Windows-like ports appear together</h3>
+<pre class="ref-code"><code class="language-text">88 + 389 + 445 + 53
+       ↓
+Likely AD / possibly DC
+       ↓
+STOP treating each service as unrelated
+       ↓
+[AD:FLOW]
+</code></pre>
+<hr/>
+
+<p>Error? App Cockpit C10 Error Decoder. Exploit? C11 GO/No-go first. Stuck &gt;10 min on privesc? Five questions (Preface). Full app: index.html in this folder.</p>
+</body></html>

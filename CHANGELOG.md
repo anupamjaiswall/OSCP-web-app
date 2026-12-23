@@ -1,5 +1,12 @@
 # Changelog
 
+## Cockpit/preface merge + outside-review valid fixes (23 Dec 2026)
+
+- Second deferred item: cockpit C0-C16 decision trees and preface detail KEPT as canonical (review lists confirm decision trees are the primary mental model — merging them away would hurt). Exact-duplicate audit: preface/cockpit/template paragraph intersections = 0; overlap was topical, so removed only stale framing: preface Table of Contents listed dead files (03-web-access-credentials.html etc.) — replaced with the hybrid chapter map (Start here, Enumeration 0-5, Web 6, AD 7, Linux 8-9, Windows 10-11, Common 12-16, Finish 17-20); duplicate "OSCP EXAM COCKPIT" transition heading became a pointer; "LAYER 2 — FULL REFERENCE" became the chapter-order line. Cockpit gained a quick-jump pointer row (C1 port, C10 error decoder, C11 GO/No-go, rabbit-hole rule, five questions) — pointers to canonical content, no copied duplicates.
+- Three stale renumber refs the first pass missed fixed (9.28/12.29, DirtyPipe §12.2 -> §9.2, kernel CVEs 13.14 -> 11.14).
+- Outside review lists (3, pasted 23 Dec) cross-checked point by point: applied — printable 1-page cheat-sheet.html derived from Cockpit C0+C1 (linked from Start), command palette grouped by kind with safety actions distinct, icon-button tooltips completed. Already done / false premise / conflict / advice-for-owner items reported to owner, not applied: 47 views is really 28 views/46 sidebar entries; hiding views or Online Resources conflicts with the nmap-reachability lesson and owner decisions; 7-phase menu superseded by hybrid; tmux already Appendix A pre-exam-labelled; unverified appendices already bottom; details 201 total, 3 open; passer feedback already near reporting end.
+- Search dry-run: 12 queries (SMB 445, seimp, kerberoast, DPAPI check, LAPS read, pivot via ligolo, gpo abuse, shadow credentials, printnightmare, suid, bloodhound, reverse shell windows) all returned a correct top result in ~0.71 s. Assertions 2,792 -> 2,796; index.html 2,505,836 bytes.
+
 ## Chapter renumbering follows hybrid order (23 Dec 2026)
 
 - Owner: "jo bacha hai vo sahi kar do phir dekhta hoon" — fixing the two items deferred in the complexity pass. This entry is the first: chapter numbers.
