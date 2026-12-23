@@ -2,7 +2,7 @@
   "phases": [
     {
       "phase": "00-start-here",
-      "title": "Setup — Start here",
+      "title": "Start here — operating loop",
       "files": [
         "00-preface.html",
         "01-cockpit.html"
@@ -10,45 +10,54 @@
     },
     {
       "phase": "10-enumerate",
-      "title": "Enumerate",
+      "title": "Enumeration — everything enumeration in one place",
       "files": [
         "02-enumeration.html"
       ]
     },
     {
-      "phase": "20-access",
-      "title": "Access — web, credentials, shells",
+      "phase": "20-web",
+      "title": "Web — web attacks in one place",
       "files": [
-        "03-web-access-credentials.html"
+        "03-web.html"
       ]
     },
     {
       "phase": "30-active-directory",
-      "title": "Active Directory (40 points)",
+      "title": "Active Directory (40 points) — everything AD in one place",
       "files": [
         "04-active-directory.html"
       ]
     },
     {
-      "phase": "40-escalate",
-      "title": "Escalate — privilege escalation",
+      "phase": "40-linux",
+      "title": "Linux — post-shell + privesc in one place",
       "files": [
-        "05-post-exploitation.html",
-        "06-privilege-escalation.html"
+        "05-linux-post-shell.html",
+        "08-linux-privesc.html"
       ]
     },
     {
-      "phase": "50-move",
-      "title": "Move — pivot, transfer, execution",
+      "phase": "50-windows",
+      "title": "Windows — post-shell + privesc in one place",
       "files": [
-        "07-pivot-transfer-execution.html"
+        "06-windows-post-shell.html",
+        "09-windows-privesc.html"
       ]
     },
     {
-      "phase": "60-finish",
-      "title": "Finish — reporting, evidence, online resources",
+      "phase": "60-common",
+      "title": "Common — access, passwords, shells, pivot, transfer",
       "files": [
-        "09-reporting-exam-references.html",
+        "07-access-credentials.html",
+        "10-pivot-transfer.html"
+      ]
+    },
+    {
+      "phase": "70-finish",
+      "title": "Finish — proof, report, online resources",
+      "files": [
+        "11-reporting.html",
         "12-online-resources.html"
       ]
     }
@@ -57,25 +66,31 @@
     "00-start-here/00-preface.html",
     "00-start-here/01-cockpit.html",
     "10-enumerate/02-enumeration.html",
-    "20-access/03-web-access-credentials.html",
+    "20-web/03-web.html",
     "30-active-directory/04-active-directory.html",
-    "40-escalate/05-post-exploitation.html",
-    "40-escalate/06-privilege-escalation.html",
-    "50-move/07-pivot-transfer-execution.html",
-    "60-finish/09-reporting-exam-references.html",
-    "60-finish/12-online-resources.html"
+    "40-linux/05-linux-post-shell.html",
+    "40-linux/08-linux-privesc.html",
+    "50-windows/06-windows-post-shell.html",
+    "50-windows/09-windows-privesc.html",
+    "60-common/07-access-credentials.html",
+    "60-common/10-pivot-transfer.html",
+    "70-finish/11-reporting.html",
+    "70-finish/12-online-resources.html"
   ],
   "scopes": {
     "00-start-here/00-preface.html": "ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop",
     "00-start-here/01-cockpit.html": "Cockpit — the 20-second operating loop and exam-day state",
     "10-enumerate/02-enumeration.html": "Enumeration — host discovery, service fingerprinting and scan discipline",
-    "20-access/03-web-access-credentials.html": "Web application attacks, credentials and shells",
+    "20-web/03-web.html": "Web application attacks in one place",
     "30-active-directory/04-active-directory.html": "Active Directory — full attack chain (40 points)",
-    "40-escalate/05-post-exploitation.html": "Post-shell enumeration — Linux and Windows",
-    "40-escalate/06-privilege-escalation.html": "Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index",
-    "50-move/07-pivot-transfer-execution.html": "Pivot, transfer and execution — lateral movement",
-    "60-finish/09-reporting-exam-references.html": "Reporting and documentation, exam references",
-    "60-finish/12-online-resources.html": "Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links)"
+    "40-linux/05-linux-post-shell.html": "Linux post-shell enumeration",
+    "40-linux/08-linux-privesc.html": "Linux privilege escalation — every vector",
+    "50-windows/06-windows-post-shell.html": "Windows post-shell enumeration",
+    "50-windows/09-windows-privesc.html": "Windows privilege escalation — every vector",
+    "60-common/07-access-credentials.html": "Initial access, shells, password attacks and credential abuse (cross-platform)",
+    "60-common/10-pivot-transfer.html": "Pivot, transfer and execution — lateral movement (cross-platform)",
+    "70-finish/11-reporting.html": "Reporting and documentation, exam references",
+    "70-finish/12-online-resources.html": "Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links)"
   },
   "sizes": {
     "00-start-here/00-preface.html": {
@@ -87,34 +102,46 @@
       "sha256": "d3817e09f955c2d804f9d34e3dfcc74a764ab3f280ad3d042a4f93a2d4c9e440"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 144682,
-      "sha256": "03cb407c1e5d2b9b0f08f766a132ef7847d5a5c3c9753644921d6a6becb2034d"
+      "bytes": 144938,
+      "sha256": "f0c988ff8acbfb2a281974e7c3ecd9f1e92e0181b8ee1721118165a0e8214edf"
     },
-    "20-access/03-web-access-credentials.html": {
-      "bytes": 116705,
-      "sha256": "762b7dd3a802ef8c384973185389c4a60e4479267e2bf2064aed19961af8848c"
+    "20-web/03-web.html": {
+      "bytes": 94090,
+      "sha256": "0b997cfeebef7695149669ddce0741deaa87d408668c2023c30defc234518d4c"
     },
     "30-active-directory/04-active-directory.html": {
       "bytes": 93435,
       "sha256": "c7cb5e510beed42562ad263c3c452170063e940faeb2a7fee5b83c97103b52f0"
     },
-    "40-escalate/05-post-exploitation.html": {
-      "bytes": 15775,
-      "sha256": "e497559140dae2fabaa88dc6ec25ba59298eadc90cc99eed5d5c462424539afc"
+    "40-linux/05-linux-post-shell.html": {
+      "bytes": 8642,
+      "sha256": "c45f1408b08335784962c7b0f89e1f99db3fc888fbdd6cadd4812ca85d173eea"
     },
-    "40-escalate/06-privilege-escalation.html": {
-      "bytes": 188528,
-      "sha256": "f18df7ac875ae78944406bdc28d47884505f9b7a268d21824d3d860abb1be09d"
+    "40-linux/08-linux-privesc.html": {
+      "bytes": 94536,
+      "sha256": "a24ad49f8491b2afbebde1e633c2fd24ba4815034b2dd1e3a84c66e42eaef76a"
     },
-    "50-move/07-pivot-transfer-execution.html": {
+    "50-windows/06-windows-post-shell.html": {
+      "bytes": 7133,
+      "sha256": "7f54722aeb59ef1889aefa145edf3c7f76863b30e9bab3ab2806488ea9f629a4"
+    },
+    "50-windows/09-windows-privesc.html": {
+      "bytes": 94388,
+      "sha256": "a3dcd99f1d487fb9adb3522bad365eef99fb38c4986158e0355b78e0b8e7d2ee"
+    },
+    "60-common/07-access-credentials.html": {
+      "bytes": 22884,
+      "sha256": "dba638dfb633d7d2a72595b9bbb85fc98e6bb7b0c532ba44a355bbe670b44a08"
+    },
+    "60-common/10-pivot-transfer.html": {
       "bytes": 47825,
       "sha256": "8b6a0c373ab848b1d2fede4895c22385609b5dff9af9ed627c37323142dcf5bd"
     },
-    "60-finish/09-reporting-exam-references.html": {
+    "70-finish/11-reporting.html": {
       "bytes": 58382,
       "sha256": "4e84bf1440fde1148feceaba33a6b2f0c45bc36ae61bec58b9fa62ab62616c0a"
     },
-    "60-finish/12-online-resources.html": {
+    "70-finish/12-online-resources.html": {
       "bytes": 27691,
       "sha256": "089ddc474054923284b559d6cd9f6c4bda398b5d70847788addc755eed9c33bc"
     },

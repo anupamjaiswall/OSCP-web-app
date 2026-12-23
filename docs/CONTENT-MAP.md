@@ -1,21 +1,24 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:da080f948403d7be74fe3be8e281d6dca7d55b677adbca50336b01f8969328ff -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:199e8f9e86978fe34937e25f8973c51c5b7fea841d8bebfebb47b78664d49428 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
 | File | Phase | Scope |
 |---|---|---|
-| `00-start-here/00-preface.html` | Setup — Start here | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,508 bytes) |
-| `00-start-here/01-cockpit.html` | Setup — Start here | Cockpit — the 20-second operating loop and exam-day state (30,895 bytes) |
-| `10-enumerate/02-enumeration.html` | Enumerate | Enumeration — host discovery, service fingerprinting and scan discipline (144,682 bytes) |
-| `20-access/03-web-access-credentials.html` | Access — web, credentials, shells | Web application attacks, credentials and shells (116,705 bytes) |
-| `30-active-directory/04-active-directory.html` | Active Directory (40 points) | Active Directory — full attack chain (40 points) (93,435 bytes) |
-| `40-escalate/05-post-exploitation.html` | Escalate — privilege escalation | Post-shell enumeration — Linux and Windows (15,775 bytes) |
-| `40-escalate/06-privilege-escalation.html` | Escalate — privilege escalation | Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index (188,528 bytes) |
-| `50-move/07-pivot-transfer-execution.html` | Move — pivot, transfer, execution | Pivot, transfer and execution — lateral movement (47,825 bytes) |
-| `60-finish/09-reporting-exam-references.html` | Finish — reporting, evidence, online resources | Reporting and documentation, exam references (58,382 bytes) |
-| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (27,691 bytes) |
+| `00-start-here/00-preface.html` | Start here — operating loop | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,508 bytes) |
+| `00-start-here/01-cockpit.html` | Start here — operating loop | Cockpit — the 20-second operating loop and exam-day state (30,895 bytes) |
+| `10-enumerate/02-enumeration.html` | Enumeration — everything enumeration in one place | Enumeration — host discovery, service fingerprinting and scan discipline (144,938 bytes) |
+| `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (94,090 bytes) |
+| `30-active-directory/04-active-directory.html` | Active Directory (40 points) — everything AD in one place | Active Directory — full attack chain (40 points) (93,435 bytes) |
+| `40-linux/05-linux-post-shell.html` | Linux — post-shell + privesc in one place | Linux post-shell enumeration (8,642 bytes) |
+| `40-linux/08-linux-privesc.html` | Linux — post-shell + privesc in one place | Linux privilege escalation — every vector (94,536 bytes) |
+| `50-windows/06-windows-post-shell.html` | Windows — post-shell + privesc in one place | Windows post-shell enumeration (7,133 bytes) |
+| `50-windows/09-windows-privesc.html` | Windows — post-shell + privesc in one place | Windows privilege escalation — every vector (94,388 bytes) |
+| `60-common/07-access-credentials.html` | Common — access, passwords, shells, pivot, transfer | Initial access, shells, password attacks and credential abuse (cross-platform) (22,884 bytes) |
+| `60-common/10-pivot-transfer.html` | Common — access, passwords, shells, pivot, transfer | Pivot, transfer and execution — lateral movement (cross-platform) (47,825 bytes) |
+| `70-finish/11-reporting.html` | Finish — proof, report, online resources | Reporting and documentation, exam references (58,382 bytes) |
+| `70-finish/12-online-resources.html` | Finish — proof, report, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (27,691 bytes) |
 
 ## Inlined into index.html — AD reference pages
 
@@ -33,16 +36,16 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 17,061 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 157,784 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 158,501 bytes |
 
 ## Size notes (roast #43/#44)
 
 - Reference payload (manifest content, source bytes): the largest driver of artifact size — review content by bytes, not by section.
-- Most lopsided fragments: `40-escalate/06-privilege-escalation.html` (188,528 bytes) vs `40-escalate/05-post-exploitation.html` (15,775 bytes), a 12.0× spread. Do not add to `40-escalate/06-privilege-escalation.html` without a size check; splitting it is a content decision (roast #44).
-- `40-escalate/06-privilege-escalation.html` (188,528 bytes) vs `40-escalate/05-post-exploitation.html` (15,775 bytes).
+- Most lopsided fragments: `10-enumerate/02-enumeration.html` (144,938 bytes) vs `50-windows/06-windows-post-shell.html` (7,133 bytes), a 20.3× spread. Do not add to `10-enumerate/02-enumeration.html` without a size check; splitting it is a content decision (roast #44).
+- `40-linux/08-linux-privesc.html` (94,536 bytes) vs `40-linux/05-linux-post-shell.html` (8,642 bytes).
 
 ## The 48 views (roast #50 — the roast said 49, then 50; the true count is 48: two desk views were removed in the 29 Nov size cut, and simpleExamView carries class="view active" so a literal class="view" match undercounts by one)
 
-The 7 phases above are the content order; the app itself has 48 views (see `docs/ARCHITECTURE.md` for the full list with owners). A phase hub is not a view list — do not confuse the two.
+The 8 hybrid sections above are the content order (23 Dec 2026 owner categorisation); the app itself has 48 views (see `docs/ARCHITECTURE.md` for the full list with owners). A phase hub is not a view list — do not confuse the two.
 
 Order is defined in `src/content/manifest.json`. Edit source fragments, then run `npm run check`.

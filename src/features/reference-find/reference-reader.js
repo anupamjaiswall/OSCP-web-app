@@ -49,7 +49,10 @@
  }
  /* 13 Dec 2026: index groups by exam phase (was one group per <h2>, 45 groups);
     entry order inside a phase follows content order; anchors unchanged. */
- const PHASES=['Setup — Start here','Enumerate','Access — web, credentials, shells','Active Directory (40 points)','Escalate — privilege escalation','Move — pivot, transfer, execution','Finish — reporting, evidence, online resources'];
+ /* 23 Dec 2026 hybrid categorisation (owner): everything of one kind in
+   one place — Enumeration / Web / AD / Linux / Windows / Common /
+   Finish, instead of Full Reference phase order. Anchors unchanged. */
+ const PHASES=['Start here','Enumeration — everything enumeration','Web — web attacks','Active Directory (40 points)','Linux — post-shell + privesc','Windows — post-shell + privesc','Common — access, passwords, shells, pivot, transfer','Finish — proof, report, online resources'];
  /* 20 Dec 2026 arrangement audit: ONE canonical phase order drives the
     index, prev/next, section selector and breadcrumb (they disagreed).
     Overrides file each section under the phase where it is used, not the
@@ -60,22 +63,31 @@
     Setup (was Finish; 19.5 pre-submission stays Finish). Anchors and
     content order are unchanged. */
  const PHASE_OVERRIDE={
-   'ref-c1-port-first-action-index':1,'ref-c14-output-recognition-cheat-table':1,
-   'ref-c2-web-5-minute-triage':2,'ref-c3-i-have-a-credential-what-now':2,
-   'ref-c9-shell-stabilization':2,'ref-c11-exploit-go-no-go':2,
-   'ref-c6-i-have-domain-credentials-what-now':3,
-   'ref-c4-post-shell-single-source':4,'ref-c5-i-have-a-windows-shell-what-now':4,
-   'ref-c7-seimpersonate-30-second-branch':4,
-   'ref-c8-pivot-fast-choice':5,
-   'ref-c12-evidence-before-moving-on':6,
-   'ref-5-y-v16-cve-context-card':2,'ref-5-z-v16-package-revision-cheatsheet':2,
-   'ref-5-w-v16-public-exploit-intake':2,'ref-dec-2026-cve-batch':2,
-   'ref-appendix-2026-cve-triage':2,
-   'ref-9-x-standalone-fast-path-foothold-root-without-wandering':4,
-   'ref-20-exam-day-checklist':0,'ref-20-1-before-the-exam-starts':0,
-   'ref-20-2-first-30-minutes-the-blitz':0,'ref-20-3-machine-priority-decision-tree':0,
-   'ref-20-4-common-exam-mistakes-avoid-all-of-these':0,
-   'ref-19-x-stuck-20-30-minutes-reset-procedure':0
+  'ref-c1-port-first-action-index':1,
+  'ref-c14-output-recognition-cheat-table':1,
+  'ref-c2-web-5-minute-triage':2,
+  'ref-c3-i-have-a-credential-what-now':6,
+  'ref-c9-shell-stabilization':6,
+  'ref-c11-exploit-go-no-go':6,
+  'ref-c6-i-have-domain-credentials-what-now':3,
+  'ref-c4-post-shell-single-source':4,
+  'ref-c5-i-have-a-windows-shell-what-now':5,
+  'ref-c7-seimpersonate-30-second-branch':5,
+  'ref-c8-pivot-fast-choice':6,
+  'ref-c12-evidence-before-moving-on':7,
+  'ref-5-y-v16-cve-context-card':6,
+  'ref-5-z-v16-package-revision-cheatsheet':6,
+  'ref-5-w-v16-public-exploit-intake':6,
+  'ref-dec-2026-cve-batch':6,
+  'ref-appendix-2026-cve-triage':6,
+  'ref-9-x-standalone-fast-path-foothold-root-without-wandering':6,
+  'ref-20-exam-day-checklist':0,
+  'ref-20-1-before-the-exam-starts':0,
+  'ref-20-2-first-30-minutes-the-blitz':0,
+  'ref-20-3-machine-priority-decision-tree':0,
+  'ref-20-4-common-exam-mistakes-avoid-all-of-things':0,
+  'ref-20-4-common-exam-mistakes-avoid-all-of-these':0,
+  'ref-19-x-stuck-20-30-minutes-reset-procedure':0
  };
  /* Pure table-of-contents sections duplicate the index inside the index;
     content stays (searchable), navigation entries go. */
@@ -84,11 +96,12 @@
    if(anchor in PHASE_OVERRIDE)return PHASE_OVERRIDE[anchor];
    if(/^ref-(preface|exam-format|v19|read-this|bank-points|technical-incident|mutation|2026-exam-rules|v5-|table-of-contents|variables|c\d|0-|1-|appendix-a|exam-)/.test(anchor))return 0;
    if(/^ref-[2-5]-/.test(anchor))return 1;
-   if(/^ref-[6-8]-/.test(anchor))return 2;
+   if(/^ref-6-/.test(anchor))return 2;
    if(/^ref-9-/.test(anchor))return 3;
-   if(anchor==='ref-post-shell-enumeration'||anchor==='ref-post-shell-windows'||/^ref-1[0-3]-/.test(anchor))return 4;
-   if(/^ref-1[4-6]-/.test(anchor))return 5;
-   return 6;
+   if(anchor==='ref-post-shell-enumeration'||/^ref-(10|12)-/.test(anchor))return 4;
+   if(anchor==='ref-post-shell-windows'||/^ref-(11|13)-/.test(anchor))return 5;
+   if(/^ref-[7-8]-/.test(anchor)||/^ref-1[4-6]-/.test(anchor))return 6;
+   return 7;
  }
  /* Display titles only: strip leading emoji/symbols and --- noise so the
     index reads calmly. Content headings and anchors are untouched. */
