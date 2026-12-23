@@ -1,5 +1,12 @@
 # Changelog
 
+## Hybrid categorisation: Enumeration / Web / AD / Linux / Windows / Common / Finish (23 Dec 2026)
+
+- Owner: "hybrid wala karo aur dhyan rhe ki kuch miss na ho jaye ye changes karte time" + "aisa app banana ki exam time me jyada dimag na lagana pade" + "application ko jitna simple ho sake utna simple banao". Full Reference phase order replaced as the main categorisation: everything enumeration in one place, then Web, AD, Linux (post-shell + privesc), Windows (post-shell + privesc), Common (access, passwords, shells, pivot, transfer), Finish. Sidebar and Reference index use the same section names; nav entry renamed Full Reference -> Reference.
+- Nothing lost, verified against the pre-restructure inventory: 78/78 section ids and 199/199 details ids still present (anchors unchanged), 783 code blocks before and after, 109 tool cards (92 base + 18 additions, 1 overlap), 20 Online Resources rows, 198 search alias keys. Content moved verbatim (fragments split at chapter boundaries); only additions are 4 next-step pointer lines and 3 sidebar entries (Linux privesc reference, Windows privesc One Place + reference). Duplicates audit: 6 exact duplicate code blocks, all inside the AD quick-reference / BloodHound ACL files kept for speed per the earlier owner decision — none removed, flagged here.
+- Search re-audited after the move: 185-query battery, 0 zero-result queries (same as before the restructure).
+- Assertions 2,742 -> 2,754. Ratchets re-baselined with owner-decision note in quality.json; index.html 2,505,616 bytes.
+
 ## Search findability audit + tool prioritisation + mindmap link removal (23 Dec 2026)
 
 - Same sitting, user expanded scope three times: check the rest too, things must be easy to find by searching ("baki cheeze bhi dekh lo search karne par asani se cheeze mil jani chahiye kyuki ye mazedar exam k liye nhi hia"); remove the original external 2022.11 mindmap link ("this can be removed, as you have already added the needful just now"); and fix tool prioritisation ("as there are lot of the things in the application it is very complex to know when to use which tool, and when to prioritize which one, fix it properly").

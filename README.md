@@ -27,8 +27,8 @@ src/features/       one folder per exam job: search, service-router, exam-stuck,
                     chain); strategies/ad-workbench.js = AD fast path, edge
                     planner, credential router, Rubeus router, failure decoder
                     (moved out of the Windows desk)
-src/content/        00-start-here → 10-enumerate → 20-access → 30-active-directory
-                    → 40-escalate → 50-move → 60-finish (manifest.json drives order)
+src/content/        00-start-here → 10-enumerate → 20-web → 30-active-directory
+                    → 40-linux → 50-windows → 60-common → 70-finish (manifest.json drives order)
 src/data/           build.json, quality.json, load-order.json (single load order)
 src/styles/         base.css + themes/ (parchment-system, parchment-palette); reference-reader comfort styles live in src/features/reference-find/reference-comfort.css, not here
 tools/              build/, check/, smoke/

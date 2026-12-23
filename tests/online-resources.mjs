@@ -14,7 +14,7 @@ const assert=new Proxy(assert0,{
 });
 function test(name,fn){try{fn();console.log('✓ '+name)}catch(e){failures.push([name,e.message]);console.log('✗ '+name+' — '+e.message)}}
 
-const html=fs.readFileSync(new URL('../src/content/60-finish/12-online-resources.html',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../src/content/70-finish/12-online-resources.html',import.meta.url),'utf8');
 const manifest=JSON.parse(fs.readFileSync(new URL('../src/content/manifest.json',import.meta.url),'utf8'));
 
 // Round 2 #686: the full list was 25, not 17 (26, then 28, then 27 since 23 Dec 2026 — original external 2022.11 mindmap link removed that evening at the user's request, OSCP-safe local copy kept) — the old list missed

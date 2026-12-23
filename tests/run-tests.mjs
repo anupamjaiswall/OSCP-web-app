@@ -152,9 +152,9 @@ test('navigation wrapper preserves openRef result contract',()=>{const src=read(
 test('no phase left-menu is empty and qwinsta Disc cue is present (22 Dec 2026)',()=>{
  const tpl=read('src/app/template.html'),nav=tpl.slice(tpl.indexOf('<nav class="side"'),tpl.indexOf('</nav>'));
  const labels=[...nav.matchAll(/<div class="navSectionLabel"[^>]*>([^<]*)<\/div>/g)];
- ok(labels.length===8,'expected 7 phase labels + Workspace & Reference, got '+labels.length);
+ ok(labels.length===9,'expected 8 hybrid section labels + Workspace & Reference (23 Dec 2026 owner hybrid categorisation), got '+labels.length);
  labels.forEach((m,i)=>{const seg=nav.slice(m.index,(labels[i+1]?.index??nav.length));const n=(seg.match(/class="navbtn/g)||[]).length;ok(n>0,m[1]+' left-menu has no entries')});
- for(const ref of ['ref-6-1-web-pentest-methodology-full-checklist','ref-7-1-quick-win-priority-checklist','ref-8-password-attacks-credential-abuse'])ok(nav.includes('data-openref="'+ref+'"'),'Phase 2 Access entry missing: '+ref);
+ for(const ref of ['ref-6-1-web-pentest-methodology-full-checklist','ref-7-1-quick-win-priority-checklist','ref-8-password-attacks-credential-abuse'])ok(nav.includes('data-openref="'+ref+'"'),'Web/Common entry missing: '+ref);
  const en=read('src/content/10-enumerate/02-enumeration.html'),q=en.indexOf('\nqwinsta\n');
  ok(q>0&&en.slice(q,q+320).includes('Disc = disconnected session')&&en.slice(q,q+320).includes('credential may still be in memory')&&en.slice(q,q+320).includes('Mimikatz'),'qwinsta Disc/Mimikatz cue must sit with the qwinsta command');
 });
@@ -600,14 +600,14 @@ test('innerHTML counter is string/comment/regex-aware and matches the raw count 
  ok(total===96,'disciplined count across load-order JS must be 96, equal to the ceiling (got '+total+')');
 });
 test('prose URLs are linkified and labelled pre-exam-only; 18.4 points at the single source of truth; badge renders from build.json (roast #775-779/#215/#817/#846)',()=>{
- for(const f of ['src/content/10-enumerate/02-enumeration.html','src/content/40-escalate/06-privilege-escalation.html','src/content/30-active-directory/04-active-directory.html']){
+ for(const f of ['src/content/10-enumerate/02-enumeration.html','src/content/40-linux/08-linux-privesc.html','src/content/30-active-directory/04-active-directory.html']){
    const prose=read(f).replace(/<pre[\s\S]*?<\/pre>/g,'').replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,'');
    ok(!/https?:\/\/[^\s<)"']+/.test(prose),'no bare prose URL may remain in '+f+' (linkify, outside <pre>)');
    const html=read(f).replace(/<pre[\s\S]*?<\/pre>/g,'');
    const links=[...html.matchAll(/<a\s[^>]*href="https?:\/\/[^"]*"[^>]*>/g)].map(m=>m[0]);
    ok(links.length>0&&links.every(l=>l.includes('data-pre-exam-only')),'every external prose link in '+f+' must carry data-pre-exam-only');
  }
- const nine=read('src/content/60-finish/09-reporting-exam-references.html');
+ const nine=read('src/content/70-finish/11-reporting.html');
  ok(nine.includes("Single source of truth for links")&&nine.includes("openRef('ref-22-online-resources')")&&nine.includes('16 of its links are not in that file'),'19.4 must label the 12 file as the single source of truth and justify keeping the short copy');
  const build=read('tools/build/build.mjs');
  ok(build.includes(".replaceAll('__OSCP_VERSION_LABEL__',meta.label)"),'the top-bar badge must render from build.json at build time');
@@ -657,7 +657,7 @@ test('Unified privesc desk: one place, same 12 steps for Linux and Windows',()=>
  ok(!u.includes("STORE+'privesc")&&!u.includes('safeStoreSet'),'unified privesc must reuse the linuxStrategy/windowsStrategy stores, no new storage key');
 });
 test('Unified privesc desk: Windows gets the same treatment, nothing dropped',()=>{
- const u=read('src/features/privesc/privesc-unified.js'),ref=read('src/content/40-escalate/06-privilege-escalation.html');
+ const u=read('src/features/privesc/privesc-unified.js'),ref=read('src/content/40-linux/08-linux-privesc.html')+read('src/content/50-windows/09-windows-privesc.html');
  // Dynamic, not a hand list: the old test hard-coded anchor ids that no
  // longer exist (ref-13-4-token-impersonation-potato-attacks,
  // ref-13-5-sensitive-privilege-abuse, ref-13-3-registry-alwaysinstallelevated,
@@ -677,8 +677,8 @@ test('Unified privesc desk: Windows gets the same treatment, nothing dropped',()
  const idx=ref.slice(ref.indexOf('privescUnifiedIndex'),ref.indexOf('</table>',ref.indexOf('privescUnifiedIndex')));
  const openRefs=[...new Set([...idx.matchAll(/openRef\('([^']+)'\)/g)].map(m=>m[1]))];
  ok(openRefs.length>=20,'unified index should link 20+ refs, got '+openRefs.length);
- const other=read('src/content/20-access/03-web-access-credentials.html');
- const post=read('src/content/40-escalate/05-post-exploitation.html');
+ const other=read('src/content/60-common/07-access-credentials.html');
+ const post=read('src/content/40-linux/05-linux-post-shell.html');
  for(const a of openRefs){
    if(a==='ref-8-3-credential-hunting'){ok(other.includes('id="'+a+'"'),'allowlisted ref-8-3 must resolve in 03-web-access-credentials.html');continue}
    if(a==='ref-10-2-linux-internal-enumeration-advanced'){ok(post.includes('id="'+a+'"'),'allowlisted ref-10-2 must resolve in 05-post-exploitation.html (roast #827: re-enumeration anchor)');continue}
@@ -743,7 +743,7 @@ test('research-backed scan workflow stays two-pass',()=>{
   ok(s.includes('CLEAN FULL-TCP DISCOVERY'));
   ok(!s.includes('Meanwhile, top 1000 with scripts'));
 });
-test('pivot proof ladder stays present',()=>ok(read('src/content/50-move/07-pivot-transfer-execution.html').includes('[PIVOT:PROOF]')));
+test('pivot proof ladder stays present',()=>ok(read('src/content/60-common/10-pivot-transfer.html').includes('[PIVOT:PROOF]')));
 test('output triage stays present',()=>ok(read('src/content/00-start-here/01-cockpit.html').includes('[OUTPUT:TRIAGE]')));
 test('lazy reference exposes anchor wait contract',()=>{
   const h=read('src/features/reference-find/reference-hydrator.js'),c=read('src/app/core-app.js'),n=read('src/features/navigation/navigation-reliability.js');
@@ -1047,7 +1047,7 @@ test('unified privesc index matches the MAP step anchors and extras (roast #949)
   map.push({id,linux:lin,windows:win,linuxExtra:extra('linuxExtra','windowsExtra'),windowsExtra:extra('windowsExtra',null)});
  }
  ok(map.length===12,'MAP must have 12 steps, got '+map.length);
- const html=read('src/content/40-escalate/06-privilege-escalation.html');
+ const html=read('src/content/40-linux/08-linux-privesc.html')+read('src/content/50-windows/09-windows-privesc.html');
  const div=html.slice(html.indexOf('<div class="privescUnifiedIndex">'),html.indexOf('</div>',html.indexOf('<div class="privescUnifiedIndex">')));
  const rows=[...div.matchAll(/<tr><td>([^<]+)<\/td><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)];
  ok(rows.length===12,'unified index must have 12 rows, got '+rows.length);

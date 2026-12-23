@@ -122,15 +122,15 @@ const sized = manifest.files.map(f => {
 });
 const largest = sized.reduce((a, b) => (b.bytes > a.bytes ? b : a));
 const smallest = sized.reduce((a, b) => (b.bytes < a.bytes ? b : a));
-const privesc = sized.find(x => x.file.endsWith('06-privilege-escalation.html'));
-const postexp = sized.find(x => x.file.endsWith('05-post-exploitation.html'));
+const privesc = sized.find(x => x.file.endsWith('08-linux-privesc.html'));
+const postexp = sized.find(x => x.file.endsWith('05-linux-post-shell.html'));
 lines.push(
   `- Most lopsided fragments: \`${largest.file}\` (${largest.bytes.toLocaleString()} bytes) vs \`${smallest.file}\` (${smallest.bytes.toLocaleString()} bytes), a ${(largest.bytes / smallest.bytes).toFixed(1)}× spread. Do not add to \`${largest.file}\` without a size check; splitting it is a content decision (roast #44).`,
   `- \`${privesc.file}\` (${privesc.bytes.toLocaleString()} bytes) vs \`${postexp.file}\` (${postexp.bytes.toLocaleString()} bytes).`,
   '',
   '## The 48 views (roast #50 — the roast said 49, then 50; the true count is 48: two desk views were removed in the 29 Nov size cut, and simpleExamView carries class="view active" so a literal class="view" match undercounts by one)',
   '',
-  'The 7 phases above are the content order; the app itself has 48 views (see `docs/ARCHITECTURE.md` for the full list with owners). A phase hub is not a view list — do not confuse the two.',
+  'The 8 hybrid sections above are the content order (23 Dec 2026 owner categorisation); the app itself has 48 views (see `docs/ARCHITECTURE.md` for the full list with owners). A phase hub is not a view list — do not confuse the two.',
   '',
   'Order is defined in `src/content/manifest.json`. Edit source fragments, then run `npm run check`.',
   '',
