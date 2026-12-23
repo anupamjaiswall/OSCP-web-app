@@ -171,7 +171,7 @@
    setNavMinimised(document.documentElement.dataset.refNavMinimised==='1');
    $id('refNavToggle')?.addEventListener('click',()=>setNavMinimised(document.documentElement.dataset.refNavMinimised!=='1',true));
    window.OSCP_REF_NAV={setMinimised:setNavMinimised,isMinimised:()=>document.documentElement.dataset.refNavMinimised==='1'};
-   $id('refBreadcrumbHome')?.addEventListener('click',()=>{refIndex=0;renderRefSelect();$id('referenceView')?.scrollIntoView({block:'start',behavior:'smooth'})});
+   $id('refBreadcrumbHome')?.addEventListener('click',()=>{refIndex=0;renderRefSelect();$id('referenceView')?.scrollIntoView({block:'start',behavior:'instant'})});
    $id('refPrev')?.addEventListener('click',()=>goRefIndex(refIndex-1));
    $id('refNext')?.addEventListener('click',()=>goRefIndex(refIndex+1));
    $id('refSectionSelect')?.addEventListener('change',e=>{

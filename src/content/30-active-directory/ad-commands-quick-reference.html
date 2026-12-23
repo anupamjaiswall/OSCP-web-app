@@ -21,7 +21,7 @@
     --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:auto}
   body{background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased}
   .wrap{max-width:980px;margin:0 auto;padding-block:36px;padding-left:20px;padding-right:20px}
   .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 8px}
@@ -717,7 +717,7 @@ setspn -Q */* | findstr /i svc</code></pre><button class="copy">COPY</button></d
       obs.observe(cfgPanel);
     }
     fab.addEventListener('click', function(){
-      cfgPanel.scrollIntoView({behavior:'smooth', block:'start'});
+      cfgPanel.scrollIntoView({behavior:'instant', block:'start'});
     });
   })();
 
@@ -792,7 +792,7 @@ setspn -Q */* | findstr /i svc</code></pre><button class="copy">COPY</button></d
     if (!el) return;
     var d = el.closest ? el.closest('details') : null;
     if (d && !d.open) d.open = true;
-    el.scrollIntoView({behavior:'smooth', block:'start'});
+    el.scrollIntoView({behavior:'instant', block:'start'});
   });
 })();
 </script>

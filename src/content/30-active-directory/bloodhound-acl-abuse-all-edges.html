@@ -22,7 +22,7 @@
     --direct:#6ad7d7; --direct-dim:#153232;
   }
   *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
+  html{scroll-behavior:auto;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;font-size:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .wrap{max-width:960px;margin:0 auto;padding:40px 22px 90px;}
   header.doc{border-bottom:2px solid var(--border);padding-bottom:18px;margin-bottom:10px;}
@@ -1848,7 +1848,7 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
     if (!el) return;
     var d = el.closest ? el.closest('details') : null;
     if (d && !d.open) d.open = true;
-    el.scrollIntoView({behavior:'smooth', block:'start'});
+    el.scrollIntoView({behavior:'instant', block:'start'});
   });
 })();
 </script>

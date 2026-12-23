@@ -1320,6 +1320,22 @@ test('AD reference pages are inlined into index.html as static srcdoc (6 Dec 202
     ok(!/\.srcdoc\s*=/.test(read(f)),'no app JS may assign .srcdoc (banned dynamic sink) — the srcdoc value is build-time only: '+f);
   }
 });
+test('reference jumps land instantly, never smooth-scroll (23 Dec 2026, user: "fix kar do bad k liye mat baitho")',()=>{
+  // Measured before the fix: warm sidebar jumps took 1.68-1.78 s to settle
+  // because openRef used behavior:'smooth' (and 'auto' inherits the CSS
+  // scroll-behavior:smooth) across a ~128,000 px reference document.
+  // Hydration was not the cause (ready ~0.8 s after navigation, cold
+  // click-at-load landed in 0.30 s once instant). Guard: no smooth
+  // scrolling anywhere in app JS/CSS or the AD srcdoc pages.
+  const files=['src/styles/base.css','src/app/core-app.js','src/features/navigation/navigation-reliability.js','src/features/reference-find/reference-reader.js','src/features/reference-find/reference-find.js','src/features/command-layer/command-layer.js','src/features/readability/readability.js','src/features/exam-navigator/exam-navigator.js','src/content/30-active-directory/ad-commands-quick-reference.html','src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html'];
+  for(const f of files){
+    const src=read(f);
+    ok(!src.includes("behavior:'smooth'"),'no smooth scrollIntoView may return (1.7 s landing): '+f);
+    ok(!/scroll-behavior:\s*smooth/.test(src),'no CSS smooth scroll-behavior may return: '+f);
+  }
+  ok(read('src/app/core-app.js').includes("el.scrollIntoView({behavior:'instant',block:'start'})"),'openRef must jump instantly');
+  ok(read('src/styles/base.css').includes('html{scroll-behavior:auto;scroll-padding-top:'),'base CSS must keep scroll-behavior:auto with scroll-padding');
+});
 test('CI status is recorded by the workflow, never by querying the Actions API from the VM (roast #556)',()=>{
   const ci=JSON.parse(read('tools/smoke/ci-status.json'));
   ok(['unknown','pass','fail'].includes(ci.status),'ci-status.json status must be one of unknown/pass/fail, got '+ci.status);

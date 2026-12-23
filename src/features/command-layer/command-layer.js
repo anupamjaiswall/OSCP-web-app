@@ -156,7 +156,7 @@
    $id('ovbExpand').addEventListener('click',()=>{
      const r=expand();if(r.missing.length){if(typeof toast==='function')toast('Fill unresolved placeholders first');return}
      command.value=r.out;command.defaultValue=r.out;command.dispatchEvent(new Event('input',{bubbles:true}));command.dispatchEvent(new Event('change',{bubbles:true}));
-     $id('guardResults')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+     $id('guardResults')?.scrollIntoView({block:'nearest',behavior:'instant'});
      if(typeof toast==='function')toast('Expanded into command linter — review before use');
    });
    $id('ovbCopy').addEventListener('click',async()=>{
