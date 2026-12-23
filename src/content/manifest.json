@@ -94,52 +94,52 @@
   },
   "sizes": {
     "00-start-here/00-preface.html": {
-      "bytes": 48503,
-      "sha256": "8d7ec6ed07eb27f09f6c5cf38c63ef7d24523893706f35d1bc49455422afc478"
+      "bytes": 48502,
+      "sha256": "ecea5855b8f008b946708b1e5e291899544751a48d3015bf615ef6d7c0f4fe36"
     },
     "00-start-here/01-cockpit.html": {
-      "bytes": 30895,
-      "sha256": "d3817e09f955c2d804f9d34e3dfcc74a764ab3f280ad3d042a4f93a2d4c9e440"
+      "bytes": 30800,
+      "sha256": "452c991d4272017c2f87abcb2c260a9333e49b053728fe92e43fbed106da1b31"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 144938,
-      "sha256": "f0c988ff8acbfb2a281974e7c3ecd9f1e92e0181b8ee1721118165a0e8214edf"
+      "bytes": 144918,
+      "sha256": "47ed6f702007de0721ad62b33261a9b4c2252c688e01e6c07a8e05a1b917ff13"
     },
     "20-web/03-web.html": {
-      "bytes": 94090,
-      "sha256": "0b997cfeebef7695149669ddce0741deaa87d408668c2023c30defc234518d4c"
+      "bytes": 94068,
+      "sha256": "b0672777e1eb8acaa0f677319be6b89008d04e614c16d3a4e67d77abf447384d"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 93435,
-      "sha256": "c7cb5e510beed42562ad263c3c452170063e940faeb2a7fee5b83c97103b52f0"
+      "bytes": 93434,
+      "sha256": "0a6538cd4df3718058156236800d595436f2f457d4dce8f6bbb5df9819045523"
     },
     "40-linux/05-linux-post-shell.html": {
-      "bytes": 8642,
-      "sha256": "c45f1408b08335784962c7b0f89e1f99db3fc888fbdd6cadd4812ca85d173eea"
+      "bytes": 8639,
+      "sha256": "a5b400b25d2dc150c579ca2d223493b3501023a596a4776a8d60ac0d7e36f292"
     },
     "40-linux/08-linux-privesc.html": {
-      "bytes": 94536,
-      "sha256": "a24ad49f8491b2afbebde1e633c2fd24ba4815034b2dd1e3a84c66e42eaef76a"
+      "bytes": 94439,
+      "sha256": "7ad0d16f10087c526cb37eabf114f7d1d87d3095a3d74a7552e26726165cf7ec"
     },
     "50-windows/06-windows-post-shell.html": {
       "bytes": 7133,
-      "sha256": "7f54722aeb59ef1889aefa145edf3c7f76863b30e9bab3ab2806488ea9f629a4"
+      "sha256": "eb2e407301e1ad6808a33e50d29d0e10eb202edad095bb2b7ef27f0377bf8548"
     },
     "50-windows/09-windows-privesc.html": {
       "bytes": 94388,
-      "sha256": "a3dcd99f1d487fb9adb3522bad365eef99fb38c4986158e0355b78e0b8e7d2ee"
+      "sha256": "ade579fdf17a49eefe7e010366d9a2dcd67c8ba8fefda88907169e8672208e09"
     },
     "60-common/07-access-credentials.html": {
-      "bytes": 22884,
-      "sha256": "dba638dfb633d7d2a72595b9bbb85fc98e6bb7b0c532ba44a355bbe670b44a08"
+      "bytes": 22880,
+      "sha256": "4be7f3b08434274549d2aae5c16479949959eb292036234de71f2d18ef58095d"
     },
     "60-common/10-pivot-transfer.html": {
       "bytes": 47825,
-      "sha256": "8b6a0c373ab848b1d2fede4895c22385609b5dff9af9ed627c37323142dcf5bd"
+      "sha256": "d6ea08b4d39fa77dfef05a696c72d45f882c0bb336fb30b1cd8a83336e89c85c"
     },
     "70-finish/11-reporting.html": {
-      "bytes": 58382,
-      "sha256": "4e84bf1440fde1148feceaba33a6b2f0c45bc36ae61bec58b9fa62ab62616c0a"
+      "bytes": 58373,
+      "sha256": "4e30803170f00f40cc95e40cec0af7a47692ea334fda3cb00de1350d86cf3011"
     },
     "70-finish/12-online-resources.html": {
       "bytes": 27691,
@@ -151,7 +151,7 @@
     },
     "src/content/30-active-directory/ad-commands-quick-reference.html": {
       "bytes": 142703,
-      "sha256": "f4524dbc24fcd8d1c1b198c733f453e8b48e87f8a1488fa204ac870d1abfae47"
+      "sha256": "aa2006c11204a5bdecdf0e6a86b04a7e7b1e5730e399b505708d822b91abce08"
     }
   }
 }

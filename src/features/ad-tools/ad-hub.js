@@ -40,10 +40,10 @@
    win:['context'],cmdFrom:'win',
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'auth',title:'2. Authenticate / validate credential',why:'Issued password, hash, ticket or anonymous access are different starting points. Prove authentication once, do not spray.',
-   win:['initial'],cmdFrom:'win',/* Round 2 #83/#95: Ref now derives from the winning step (9.0A) — override removed */
+   win:['initial'],cmdFrom:'win',/* Round 2 #83/#95: Ref now derives from the winning step (7.0A) — override removed */
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'visibility',title:'3. Visibility / enumerate',why:'Read permissions, shares, users, groups and reachable member hosts before choosing a technique. An authenticated [+] is not admin.',
-   win:['visibility'],cmdFrom:'win',/* Round 2 #83: Ref now derives from the winning step (9.1) — override removed */
+   win:['visibility'],cmdFrom:'win',/* Round 2 #83: Ref now derives from the winning step (7.1) — override removed */
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'kerberos',title:'4. Kerberoast / AS-REP',why:'Request tickets only for discovered SPN/user candidates. PREAUTH_REQUIRED is not a roastable hash; no-preauth is the prerequisite.',
    win:['kerberos'],cmdFrom:'win',
@@ -64,11 +64,11 @@
    win:['edge'],cmdFrom:'win',
    risk:'ForceChangePassword has NO SAFE GENERIC ROLLBACK when the old password is unknown. RBCD: never use flush. Each plan lists its own rollback — open the planner before any write.',
    open:'adStrategyView',openLabel:'Open BloodHound edge planner →'},
-  {id:'rubeus',title:'10. Rubeus route by material you have (READ-ONLY)',why:'Windows foothold only — from Kali use Impacket (9.4). Choose the route from the material actually in hand — session, usernames, SPN, NTLM, AES key, ticket, password or delegation — not from memory. Read-only: checking this entry marks NO winning step done.',
+  {id:'rubeus',title:'10. Rubeus route by material you have (READ-ONLY)',why:'Windows foothold only — from Kali use Impacket (7.4). Choose the route from the material actually in hand — session, usernames, SPN, NTLM, AES key, ticket, password or delegation — not from memory. Read-only: checking this entry marks NO winning step done.',
    win:[],noCheck:true,cmdFrom:'rubeus-session',anchor:'ref-9-4a-rubeus-material-router',
    open:'adStrategyView',openLabel:'Open Rubeus router →'},
   {id:'proveMember',title:'11. Prove — member-host shell / admin access',why:'A successful SMB bind is not a shell and a graph path is not domain compromise. Prove one member-host shell or admin access.',
-   win:['member'],cmdFrom:'win', /* Round 2 #83/#102: Ref derives from the winning step (9.10) — override removed */
+   win:['member'],cmdFrom:'win', /* Round 2 #83/#102: Ref derives from the winning step (7.10) — override removed */
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'pivot',title:'12. New identity / shell → local privesc → re-collect',why:'Every new token, hash, ticket, certificate, route or privileged session may open a different edge. Do Windows local privesc where necessary, then re-collect the graph and rights.',
    win:['pivot'],cmdFrom:'win',
@@ -90,7 +90,7 @@
   if(step.cmdFrom==='rubeus-session'){
    const wb=window.OSCP_AD_WORKBENCH;
    const route=wb&&wb.rubeusRoutes?wb.rubeusRoutes.find(r=>r.id==='session'):null;
-   return route?route.commands:'Rubeus router unavailable — open AD tools. Windows foothold only; from Kali use Impacket (9.4).';
+   return route?route.commands:'Rubeus router unavailable — open AD tools. Windows foothold only; from Kali use Impacket (7.4).';
   }
   const s=findWin(step.win[0]);
   return s?s.cmd:'';

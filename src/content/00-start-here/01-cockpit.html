@@ -187,7 +187,7 @@ NO on 1/2/3/5 → enumerate/validate first
 <tr>
 <td>23/110/143/631/873/6667/9042/9200/6443/11211</td>
 <td><code>[SERVICE:4.19]</code></td>
-<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — not indexed here, see 02 §4.19</td>
+<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — not indexed here, see §4.19</td>
 </tr>
 <tr>
 <td>Unknown service</td>
@@ -331,7 +331,7 @@ ssh user@$IP
 <pre class="ref-code"><code class="language-bash">nxc smb $IP -u Administrator -H NTLM_HASH --local-auth
 nxc winrm $IP -u Administrator -H NTLM_HASH
 # Check first (needs an existing shell/WinRM): reg query "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin — 0 = enabled. If it is off and you have no local admin, PtH RDP will fail.
-xfreerdp /u:Administrator /pth:NTLM_HASH /v:$IP   # PtH RDP — only if RestrictedAdmin is already enabled or you have local admin to enable it (see 02 §4.13)
+xfreerdp /u:Administrator /pth:NTLM_HASH /v:$IP   # PtH RDP — only if RestrictedAdmin is already enabled or you have local admin to enable it (see §4.13)
 </code></pre>
 <h3 id="ref-what-to-record">What to record</h3>
 <pre class="ref-code"><code class="language-text">USER:
@@ -350,11 +350,11 @@ ACCESS GAINED:
 <li><a href="#ref-12-11-linux-privesc-situational-awareness-always-start-here">Linux: unified desk step 1 — situational awareness / baseline → enumerate → validate → privilege escalation</a></li>
 <li><a href="#ref-13-0-v16-windows-post-shell-workflow">Windows: unified desk step 1 — post-shell workflow → baseline → enumerate → validate → privilege escalation</a></li>
 </ul>
-<p>For target-specific step tracking, open the unified <strong>PrivEsc — One Place</strong> desk (06-privilege-escalation.html, §12 — the 12-step index; Linux steps 12.x, Windows steps 13.x). The old separate Linux / Windows desks were removed on 6 Dec 2026; the unified desk is the only privesc desk. After gaining a new user, token or privilege level, repeat the relevant post-shell checks.</p>
+<p>For target-specific step tracking, open the unified <strong>PrivEsc — One Place</strong> desk (§9 — the 12-step index; Linux steps 9.x, Windows steps 11.x). The old separate Linux / Windows desks were removed on 6 Dec 2026; the unified desk is the only privesc desk. After gaining a new user, token or privilege level, repeat the relevant post-shell checks.</p>
 <hr/>
 <h2 id="ref-c5-i-have-a-windows-shell-what-now">C5. I Have A Windows Shell — What NOW?</h2>
 <p>Search: <code>[WIN:SHELL]</code></p>
-<p>A Windows shell is not a privilege escalation — it is the start of the Windows post-shell workflow. Follow <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 13.1 — Windows post-shell workflow</a> in the unified PrivEsc desk (06-privilege-escalation.html, §13.1):</p>
+<p>A Windows shell is not a privilege escalation — it is the start of the Windows post-shell workflow. Follow <a href="#ref-13-0-v16-windows-post-shell-workflow">Windows 11.1 — Windows post-shell workflow</a> in the unified PrivEsc desk (§11.1):</p>
 <pre class="ref-code"><code class="language-text">WINDOWS SHELL
   ↓
 1. Stabilise — confirm whoami / privileges, get a stable session (prefer Evil-WinRM over a raw reverse shell)
@@ -367,7 +367,7 @@ ACCESS GAINED:
   ↓
 5. Escalate — only the validated path, then re-enumerate at the new privilege level
 </code></pre>
-<p>If the shell is a low-privilege CMD session, do not start running exploits. Run the Windows 13.1 baseline first — most Windows privesc paths are found in enumeration, not in exploit selection.</p>
+<p>If the shell is a low-privilege CMD session, do not start running exploits. Run the Windows 11.1 baseline first — most Windows privesc paths are found in enumeration, not in exploit selection.</p>
 <hr/>
 <h2 id="ref-c6-i-have-domain-credentials-what-now">C6. I Have Domain Credentials — What NOW?</h2>
 <p>Search: <code>[AD:FLOW]</code></p>
@@ -611,7 +611,7 @@ RUN
 &lt;host&gt;-05-privesc-validation.png
 &lt;host&gt;-06-root-system.png
 &lt;host&gt;-07-proof.png
-# FLAG screenshots: do NOT use the -01…-07 scheme above — single rule, 09 §17.1: TARGET_local_YYYYMMDD-HHMMZ.png (one file per flag, never overwrite)
+# FLAG screenshots: do NOT use the -01…-07 scheme above — single rule, §17.1: TARGET_local_YYYYMMDD-HHMMZ.png (one file per flag, never overwrite)
 </code></pre>
 <hr/>
 <h2 id="ref-c13-stuck-reset-3-minutes-max">C13. Stuck Reset — 3-minute Exercise, 20-minute Park Rule</h2>
@@ -649,7 +649,7 @@ WRITE ONLY NEXT 3 ACTIONS.
 </code></pre>
 <p>If none of the next three actions can produce <strong>new evidence</strong>, rotate targets/surfaces.</p>
 <hr/>
-<h2 id="ref-c13-5-output-triage-before-switching-tools">C13.5 Output Triage — Before Switching Tools</h2>
+<h2 id="ref-c13-5-output-triage-before-switching-tools">C11.5 Output Triage — Before Switching Tools</h2>
 <p>Search: <code>[OUTPUT:TRIAGE]</code></p>
 <p><strong>2026 passer pattern:</strong> missed information in tool output can cost more time than missing another tool. Classify the failure before changing syntax, frameworks or attack paths.</p>
 <pre class="ref-code"><code class="language-text">TIMEOUT / NO ROUTE
@@ -678,7 +678,7 @@ EMPTY SMB / LDAP / WEB ENUMERATION
   → "empty" is not automatically "nothing exists"
 
 404 ON A FUZZED PATH / 200-FOR-EVERYTHING
-  → path does not exist (not a filter failure); if every path returns 200, do not filter on size — see 02 §4.5
+  → path does not exist (not a filter failure); if every path returns 200, do not filter on size — see §4.5
 
 REDIRECT LOOP / 403 WITH A WAF BODY
   → vhost/scheme problem, or a WAF block — not app auth
@@ -844,10 +844,10 @@ AUTH SUCCESS WITHOUT ADMIN SIGNAL
 [LINUX:CREDS]
 [LINUX:PROCESSES]
 [LINUX:POLKIT]
-[LINUX:SNAP]   # 06 §12.24
+[LINUX:SNAP]   # §9.24
 [LINUX:CONTAINER]
-[LINUX:TOCTOU]   # 06 §12.26
-[LINUX:PLUGIN]   # 06 §12.27
+[LINUX:TOCTOU]   # §9.26
+[LINUX:PLUGIN]   # §9.27
 [LINUX:KERNEL]
 </code></pre>
 <h3 id="ref-windows-2">Windows</h3>
@@ -855,11 +855,11 @@ AUTH SUCCESS WITHOUT ADMIN SIGNAL
 [WIN:SERVICE]
 [WIN:TASK]
 [WIN:SEIMPERSONATE]
-[WIN:PIPE]   # 06 §13.13
+[WIN:PIPE]   # §11.13
 [WIN:DPAPI]
 [WIN:PRIV]
-[WIN:LAPS]   # 06 §13.9
-[WIN:DLL]   # 06 §13.10
+[WIN:LAPS]   # §11.9
+[WIN:DLL]   # §11.10
 [WIN:REGISTRY]
 [WIN:BACKUP]
 [WIN:KERNEL]

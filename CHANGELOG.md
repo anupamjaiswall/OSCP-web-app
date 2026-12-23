@@ -1,5 +1,13 @@
 # Changelog
 
+## Chapter renumbering follows hybrid order (23 Dec 2026)
+
+- Owner: "jo bacha hai vo sahi kar do phir dekhta hoon" — fixing the two items deferred in the complexity pass. This entry is the first: chapter numbers.
+- Old phase-order numbers renumbered to hybrid display order: Enumeration 0-5 and Web 6 unchanged; Active Directory 9 -> 7; Linux post-shell 10 -> 8, Linux privesc 12 -> 9; Windows post-shell 11 -> 10, Windows privesc 13 -> 11; Common initial access 7 -> 12, passwords 8 -> 13; pivot/transfer/execution 14-16 and Finish 17-20 unchanged. Chapter headings now run 0-20 sequentially in the order they appear.
+- 281 display-number replacements across 15 files (headings, subsection summaries, section-symbol refs, chapter/section word refs, bare subsection refs, see-refs, steps-x forms) plus 32 stale old-fragment prefixes stripped ("02 §4.19" -> "§4.19" — fragment numbers mean nothing at exam time) and 1 sentence-end section ref. Transform was single-pass so 9 -> 7 could never re-map 7 -> 12; CVSS scores, versions, IPs, dates, font sizes and SVG coordinates explicitly excluded and dry-diff inspected.
+- Anchor ids deliberately frozen with their old numbers (ref-9-..., ref-12-11-..., ref-13-...) so saved links, pins and search landings keep working; only display numbers changed. Regression test guards sequential chapter order, absence of old section refs (section 9.9/12.11/13.14 forms), and frozen anchors.
+- Historical entries below keep the numbers that were current when written. Assertions 2,788 -> 2,792; index.html 2,504,742 bytes.
+
 ## Complexity / duplicates / organisation pass (23 Dec 2026)
 
 - Owner: "abhi bhi application complex, duplicates, non organaised way me hai" + "khud hi browse karke dekh lo". Browsed every main view in headless Chrome (screenshots + DOM) as a tired exam candidate before changing anything.

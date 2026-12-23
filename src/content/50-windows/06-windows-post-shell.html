@@ -1,6 +1,6 @@
-<h2 id="ref-post-shell-windows">11. Post-shell Enumeration — Windows</h2>
+<h2 id="ref-post-shell-windows">10. Post-shell Enumeration — Windows</h2>
 <details id="ref-11-1-full-windows-situational-awareness">
-<summary>11.1 Windows — Establish identity, OS, network &amp; system baseline</summary>
+<summary>10.1 Windows — Establish identity, OS, network &amp; system baseline</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this immediately after any Windows shell, before tools or exploits.</p><p><b>Needs:</b> a working Windows shell with whoami output captured.</p><p><b>Expected output:</b> Look for user, privileges, OS build, domain state, and network position.</p><p><b>If it fails:</b> If it fails, confirm the shell context; service and user shells give different facts.</p></div>
 <pre class="ref-code"><code class="language-cmd">REM ── RUN IMMEDIATELY AFTER SHELL ──────────────────────────────
 whoami /all
@@ -32,7 +32,7 @@ dir C:\
 </code></pre>
 </details>
 <details id="ref-11-2-windows-credential-extraction">
-<summary>11.2 Windows — Credential stores &amp; sensitive material (only when authorized and applicable)</summary>
+<summary>10.2 Windows — Credential stores &amp; sensitive material (only when authorized and applicable)</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have local admin or SYSTEM and need reusable credentials.</p><p><b>Needs:</b> elevated context proven first; extraction without it wastes time.</p></div>
 <pre class="ref-code"><code class="language-powershell"># ── MIMIKATZ (most powerful) ──
 .\mimikatz.exe
