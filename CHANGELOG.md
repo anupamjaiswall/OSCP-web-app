@@ -1,5 +1,11 @@
 # Changelog
 
+## Orange AD pentest mindmap 2022.11 added to Online Resources (23 Dec 2026)
+
+- User shared https://orange-cyberdefense.github.io/ocd-mindmaps/img/pentest_ad_dark_2022_11.svg and asked to add it properly. It now sits in Online Resources 20.9 (Workflow Toolkits & Active Directory Mindmap) directly under the existing Orange row, as an external pre-exam link like the others — no embed, so offline exam use is unaffected.
+- The two Orange mindmaps are labelled by version so they are not duplicate-looking: "classic 2025.03" (current, prefer for current techniques) vs "AD pentest mindmap, 2022.11 dark" (older pentest-focused layout, second visual view). Link verified HTTP 200 on 23 Dec 2026; required-URL test list 25 -> 26.
+- index.html 2,495,364 bytes.
+
 ## Simplification pass: one More menu, one-line active work (22 Dec 2026)
 
 - User: "application jitna simple ho sake utna simple kar do". Audit of 7 views at desktop + mobile widths, visible controls counted before/after (Start 39 -> 34 desktop, Best Tools 33 -> 28, AD hub 51 -> 46, Methodology 36 -> 31; Full Reference 52 -> 51, its index/find/selector are the working surface).

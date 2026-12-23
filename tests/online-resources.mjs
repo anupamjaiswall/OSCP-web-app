@@ -17,7 +17,7 @@ function test(name,fn){try{fn();console.log('✓ '+name)}catch(e){failures.push(
 const html=fs.readFileSync(new URL('../src/content/60-finish/12-online-resources.html',import.meta.url),'utf8');
 const manifest=JSON.parse(fs.readFileSync(new URL('../src/content/manifest.json',import.meta.url),'utf8'));
 
-// Round 2 #686: the full list is 25, not 17 — the old list missed
+// Round 2 #686: the full list was 25, not 17 (26 since 23 Dec 2026) — the old list missed
 // the pinned-tree links (the bare PayloadsAllTheThings URL is present
 // as the prefix of its pinned /tree/08ea40e link).
 // (6 Dec 2026: was 26 — one URL was removed at the user's
@@ -42,6 +42,7 @@ const required=[
  'https://aardwolfsecurityltd.github.io/CTF-Toolkit/',
  'https://github.com/aardwolfsecurityltd/CTF-Toolkit/tree/2a3b26c',
  'https://orange-cyberdefense.github.io/ocd-mindmaps/img/mindmap_ad_dark_classic_2025.03.excalidraw.svg',
+ 'https://orange-cyberdefense.github.io/ocd-mindmaps/img/pentest_ad_dark_2022_11.svg', // 23 Dec 2026: user asked for the 2022.11 AD pentest mindmap alongside the 2025.03 classic
  'https://github.com/Orange-Cyberdefense/ocd-mindmaps/tree/6d16ca0',
  'https://docs.ligolo.ng/',
  'https://www.revshells.com/',
@@ -60,7 +61,7 @@ test('online resources are part of the generated reference',()=>{
   assert.match(html,/id="ref-22-online-resources"/,'online resource desk anchor must remain stable');
 });
 
-test('all 25 required URLs are present, with no duplicates in the required set',()=>{
+test('all 26 required URLs are present, with no duplicates in the required set',()=>{
   for(const url of required)assert.ok(html.includes(url),'missing required online resource: '+url);
   assert.equal(new Set(required).size,required.length,'required URL list must not contain duplicates');
 });
