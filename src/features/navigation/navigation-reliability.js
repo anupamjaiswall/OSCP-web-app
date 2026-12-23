@@ -140,7 +140,7 @@
      (ledger), Evidence, Report, Submission, Clock, Vault, Cockpit and Board
      are not hidden behind "Show all". This set is CONSULTED by
      setAdvancedMode below (it used to be dead code — point 461). */
-  const SIMPLE_VIEWS=new Set(['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView','credentialsView','submissionView','clockView','vaultView','analyzerView','intakeView','guardView']);
+  const SIMPLE_VIEWS=new Set(['simpleExamView','methodologyView','toolArsenalView','serviceRouterView','privescUnifiedView','adHubView','adStrategyView','workspaceView','reportsView','referenceView','credentialsView','debtView','submissionView','clockView','sessionView','revertView']);
   const baseSwitch=window.switchView || switchView;
   let historyReplay=false;
   let navSerial=Number(history.state?.serial)||0;
@@ -441,6 +441,7 @@
   }catch(e){}
 
   // Keep the exam-facing navigation small. The inherited engine remains one click away.
+  document.querySelectorAll('[data-privesc-os]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>window.OSCP_PRIVESC_UNIFIED?.setOs?.(b.dataset.privescOs),30)));
   document.querySelectorAll('#advancedToggle ~ .navbtn, #advancedToggle ~ .navSectionLabel').forEach(el=>el.classList.add('advancedNav'));
   let advanced=false;
   try{advanced=localStorage.getItem(MODE_STORE)==='1';}catch(e){}
@@ -464,8 +465,8 @@
        text spilled ~50px past the button chrome (.btn is nowrap). The
        visible label is now the short form that fits; the full label
        with the count lives in the title attribute on both toggles. */
-    const label=advanced?'Show simple views':'Show all views';
-    const fullLabel=advanced?('Show simple views only — hides '+n+' views'):('Show all views ('+n+' more)');
+    const label=advanced?'Fewer views':'More views';
+    const fullLabel=advanced?('Fewer views — hides '+n+' rare views'):('More views ('+n+' rare views: what matters now, attack path, search, scan intake, analyzer, evidence list, rule guard, journal, settings)');
     for(const id of ['advancedToggle','advancedToggleMenu']){const b=document.getElementById(id);if(b){b.textContent=label;b.title=fullLabel+(id==='advancedToggleMenu'?' — same toggle as in the sidebar menu':'');b.setAttribute('aria-pressed',String(advanced));}}
     try{localStorage.setItem(MODE_STORE,advanced?'1':'0');}catch(e){}
   }
@@ -1224,7 +1225,7 @@
         ['Reference jumps expand collapsed ancestors',()=>{const outer=document.createElement('details'),inner=document.createElement('details'),leaf=document.createElement('div');inner.appendChild(leaf);outer.appendChild(inner);document.body.appendChild(outer);OSCP_NAV.expandReferencePath(leaf);const ok=outer.open&&inner.open;outer.remove();return[ok,'nested details opened']}],
         ['Shortcut conflicts removed',()=>[!('h' in OSCP_NAV.shortcuts)&&!('i' in OSCP_NAV.shortcuts)&&!('j' in OSCP_NAV.shortcuts)&&!('d' in OSCP_NAV.shortcuts)&&!('f' in OSCP_NAV.shortcuts)&&!('r' in OSCP_NAV.shortcuts)&&OSCP_NAV.goKeys.a==='adHubView'&&OSCP_NAV.goKeys.l==='privescUnifiedView'&&OSCP_NAV.shortcuts.k==='clockView'&&OSCP_NAV.shortcuts.a===OSCP_NAV.goKeys.a&&OSCP_NAV.shortcuts.c===OSCP_NAV.goKeys.c&&OSCP_NAV.shortcuts.e===OSCP_NAV.goKeys.e&&OSCP_NAV.shortcuts.s===OSCP_NAV.goKeys.s&&OSCP_NAV.shortcuts.t===OSCP_NAV.goKeys.t&&OSCP_NAV.shortcuts.w===OSCP_NAV.goKeys.w,'H/I/J/D/F/R reserved; Alt and G-to agree on A/C/E/S/T/W']],
         ['Simple exam mode available',()=>[OSCP_NAV.isView('simpleExamView')&&OSCP_NAV.isView('methodologyView')&&typeof OSCP_NAV.setAdvancedMode==='function','simple+method+toggle']],
-        ['Simple mode keeps exam-critical views visible',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','submissionView','clockView','vaultView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons visible in simple mode']}]
+        ['Simple mode keeps exam-critical views visible',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','debtView','submissionView','clockView','sessionView','revertView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons visible in simple mode']}]
       );
     }
   }catch(e){}

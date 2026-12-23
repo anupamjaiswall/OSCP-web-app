@@ -219,7 +219,7 @@
     '9000':['http','web'], '7000':['http','web'], '8888':['http','web']
   });
   /* #62/#66: one place for the search UI contract. */
-  const SEARCH_RESULT_LIMIT=60;
+  const SEARCH_RESULT_LIMIT=20;
   const SEARCH_INDEX_TIMEOUT_MS=5000;
   function normSearch(value){
     return String(value||'').toLowerCase().replace(/[^a-z0-9:_\-\[\]\.\/ ]+/g,' ').replace(/\s+/g,' ').trim();
