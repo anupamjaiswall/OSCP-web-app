@@ -1430,5 +1430,35 @@ test('Start page is simplified: no duplicate Start-here card, essentials first, 
   // Plain-language nav labels; every renamed button keeps its data-view.
   for(const [label,view] of [['High-Signal — what matters now','v16HighSignalView'],['Credentials — untested','debtView']]){ok(tpl.includes(label),label+' label missing');ok(tpl.includes('data-view="'+view+'"'),view+' nav target missing')}
 });
+
+// 23 Dec 2026 validation (user screenshot: "enumeration me 3 kahhi nhi dikh
+// rha" — Enumeration sidebar held only Service Router, so chapter 3 Nmap
+// was search-only): every hybrid group's reference chapters must be
+// reachable from that group's sidebar entries, not only via search.
+test('every hybrid sidebar group reaches its reference chapters (nmap reachable from Enumeration)',()=>{
+  const tpl=read('src/app/template.html');
+  const nav=tpl.slice(tpl.indexOf('<nav class="side"'),tpl.indexOf('</nav>'));
+  const groups={};let group='';
+  for(const m of nav.matchAll(/navSectionLabel"[^>]*>([^<]+)<|data-openref="([^"]+)"[^>]*>[\s\S]*?navLabel">([^<]+)</g)){
+    if(m[1]){group=m[1];groups[group]=groups[group]||[]}
+    else if(group)groups[group].push([m[3],m[2]]);
+  }
+  const need={
+    'Enumeration':['ref-1-pre-engagement-setup','ref-3-nmap-port-scanning','ref-4-service-enumeration-every-port','ref-5-vulnerability-identification'],
+    'Web':['ref-6-1-web-pentest-methodology-full-checklist','ref-6-web-application-attacks'],
+    'Linux':['ref-post-shell-enumeration','ref-12-privilege-escalation-linux-every-vector'],
+    'Windows':['ref-post-shell-windows','ref-13-privilege-escalation-windows-every-vector'],
+    'Common':['ref-7-1-quick-win-priority-checklist','ref-8-password-attacks-credential-abuse','ref-14-0-setup-once-before-any-pivot','ref-15-file-transfers-every-method'],
+    'Finish':['ref-18-reporting-documentation','ref-20-exam-day-checklist','ref-22-online-resources'],
+  };
+  for(const [g,refs] of Object.entries(need)){
+    const have=(groups[g]||[]).map(x=>x[1]);
+    for(const r of refs)ok(have.includes(r),g+' sidebar must reach '+r+' (has: '+have.join(',')+')');
+  }
+  // Search source label matches the renamed Reference view.
+  const core=read('src/app/core-app.js');
+  ok(core.includes("?'Online Resources':'Reference'"),'search source label must say Reference, not Full Reference');
+  ok(!core.includes(":'Full Reference'"),'stale Full Reference search label must be gone');
+});
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

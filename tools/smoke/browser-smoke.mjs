@@ -184,10 +184,17 @@ async function main(){
     }
 
     // Reliability audit: every nav destination must exist, become active, and occupy real layout space.
+    // 23 Dec 2026 validation: sidebar gained reference-chapter entries
+    // (46 nav buttons, 17 of them reference jumps that hydrate/scroll);
+    // one evaluate for the whole sweep exceeds the 9s RPC timeout, so
+    // sweep in chunks of 10 buttons per evaluate. Same assertions.
+    const navCount=Number(await evalValue(`document.querySelectorAll('#nav .navbtn[data-view]').length`))||0;
+    const navSweep={count:0,failures:[],active:''};
+    for(let navStart=0;navStart<navCount;navStart+=10){
     const navSweepRaw=await evalValue(`(async()=>{
       window.OSCP_NAV?.setAdvancedMode?.(true);
       const failures=[],visited=[];
-      const buttons=[...document.querySelectorAll('#nav .navbtn[data-view]')];
+      const buttons=[...document.querySelectorAll('#nav .navbtn[data-view]')].slice(${navStart},${navStart+10});
       for(const b of buttons){
         const id=b.dataset.view||'';
         b.click();
@@ -203,11 +210,13 @@ async function main(){
         visited.push(id);
         if(!ok)failures.push({id,active:!!v?.classList.contains('active'),display:cs?.display||'',textLen,rect:r?{w:r.width,h:r.height,left:r.left,top:r.top}:null});
       }
-      window.switchView('simpleExamView',{history:false});
-      return JSON.stringify({count:visited.length,failures,active:document.querySelector('.view.active')?.id||''});
+      return JSON.stringify({count:visited.length,failures});
     })()`);
-    const navSweep=JSON.parse(navSweepRaw||'{}');
-    if(!navSweep.count||navSweep.failures?.length||navSweep.active!=='simpleExamView')throw new Error('navigation sweep failed: '+navSweepRaw);
+    const chunk=JSON.parse(navSweepRaw||'{}');
+    navSweep.count+=chunk.count||0;navSweep.failures.push(...(chunk.failures||[]));
+    }
+    navSweep.active=await evalValue(`(()=>{window.switchView('simpleExamView',{history:false});return document.querySelector('.view.active')?.id||''})()`);
+    if(!navSweep.count||navSweep.failures?.length||navSweep.active!=='simpleExamView')throw new Error('navigation sweep failed: '+JSON.stringify(navSweep));
 
 
     // Reliability audit: run the app's own deterministic self-test suite in the real browser.

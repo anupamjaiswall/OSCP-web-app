@@ -164,7 +164,7 @@ test('combined search labels every result with its source',()=>{
  const reader=fs.readFileSync(new URL('../src/features/reference-find/reference-reader.js',import.meta.url),'utf8');
  const tpl=fs.readFileSync(new URL('../src/app/template.html',import.meta.url),'utf8');
  assert.ok(app.includes("source:'Best Tools'"),'tool items must be labelled Best Tools');
- assert.ok(app.includes("'Online Resources':'Full Reference'"),'reference items must be labelled Full Reference / Online Resources');
+ assert.ok(app.includes("'Online Resources':'Reference'"),'reference items must be labelled Reference / Online Resources');
  assert.ok(app.includes('class="resultSource"'),'result cards must show the source label beside the title');
  assert.ok(app.includes('window.OSCP_COMBINED_SEARCH'),'one combined search API must exist');
  assert.ok(reader.includes('OSCP_COMBINED_SEARCH?.search'),'reference index filter must use the combined search');
