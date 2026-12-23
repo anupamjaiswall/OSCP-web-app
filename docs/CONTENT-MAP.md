@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:2bdb067733b75d7561a5c339d37e9cdfa9f0807b08f99e5692e66233fa53f22d -->
+<!-- generated: V34.80.1 2026-11-29 manifest-sha:da080f948403d7be74fe3be8e281d6dca7d55b677adbca50336b01f8969328ff -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -15,7 +15,7 @@
 | `40-escalate/06-privilege-escalation.html` | Escalate — privilege escalation | Privilege escalation — Linux (every vector) then Windows, plus the unified 12-step index (188,528 bytes) |
 | `50-move/07-pivot-transfer-execution.html` | Move — pivot, transfer, execution | Pivot, transfer and execution — lateral movement (47,825 bytes) |
 | `60-finish/09-reporting-exam-references.html` | Finish — reporting, evidence, online resources | Reporting and documentation, exam references (58,382 bytes) |
-| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (26,726 bytes) |
+| `60-finish/12-online-resources.html` | Finish — reporting, evidence, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (27,691 bytes) |
 
 ## Inlined into index.html — AD reference pages
 
@@ -33,7 +33,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 17,061 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 157,263 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 157,784 bytes |
 
 ## Size notes (roast #43/#44)
 

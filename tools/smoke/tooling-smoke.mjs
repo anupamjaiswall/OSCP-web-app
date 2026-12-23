@@ -56,6 +56,15 @@ async function main(){
     const combined=JSON.parse(await ev(`(()=>{const hits=window.OSCP_COMBINED_SEARCH.search('share passwords',8);return JSON.stringify(hits.map(h=>({title:h.title,source:h.source,anchor:h.anchor})))})()`));
     if(!combined.length||combined[0].source!=='Best Tools'||!/Snaffler/.test(combined[0].title)) throw new Error('Combined search top hit wrong: '+JSON.stringify(combined));
     if(combined.some(h=>!h.source)) throw new Error('Combined result without source label: '+JSON.stringify(combined));
+    // 23 Dec 2026: user could not find pyGPOAbuse/SharpGPOAbuse — they lived
+    // only inside the BloodHound ACL srcdoc iframe, whose text search cannot
+    // see, so name queries returned []. Cards + aliases must fix that.
+    for(const [q,want] of [['pygpoabuse','pyGPOAbuse'],['SharpGPOAbuse','SharpGPOAbuse'],['gpo abuse','pyGPOAbuse']]){
+      const hits=JSON.parse(await ev(`JSON.stringify(window.OSCP_COMBINED_SEARCH.search(${JSON.stringify(q)},8).map(h=>({title:h.title,source:h.source})))`));
+      // The BloodHound ACL deep walkthrough may rank first (its search label
+      // now carries both tool names); the card must be in the top 3, labelled.
+      if(!hits.slice(0,3).some(h=>h.source==='Best Tools'&&h.title.includes(want))) throw new Error('Combined search "'+q+'" must surface '+want+' (Best Tools) in top 3: '+JSON.stringify(hits));
+    }
     const refCombined=JSON.parse(await ev(`(()=>{switchView('referenceView');const f=document.getElementById('refReaderFilter');f.value='ipv6 relay';f.dispatchEvent(new Event('input',{bubbles:true}));return new Promise(r=>setTimeout(()=>r(JSON.stringify({box:document.getElementById('refCombinedResults')?.textContent||''})),250))})()`));
     if(!/mitm6/.test(refCombined.box)||!/Best Tools/.test(refCombined.box)) throw new Error('Reference filter combined results missing mitm6/Best Tools label: '+JSON.stringify(refCombined));
     const exceptions=rpc.events.filter(e=>e.method==='Runtime.exceptionThrown');

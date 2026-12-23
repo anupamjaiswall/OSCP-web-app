@@ -1,5 +1,22 @@
 # Changelog
 
+## Search findability audit + tool prioritisation + mindmap link removal (23 Dec 2026)
+
+- Same sitting, user expanded scope three times: check the rest too, things must be easy to find by searching ("baki cheeze bhi dekh lo search karne par asani se cheeze mil jani chahiye kyuki ye mazedar exam k liye nhi hia"); remove the original external 2022.11 mindmap link ("this can be removed, as you have already added the needful just now"); and fix tool prioritisation ("as there are lot of the things in the application it is very complex to know when to use which tool, and when to prioritize which one, fix it properly").
+- Search audit: 185 realistic queries run against the combined search in headless Chrome (exact tool names, technique names, situation words). Before the GPO fix, pygpoabuse/SharpGPOAbuse returned zero results. After all fixes: 0 zero-result queries. Genuinely weak results fixed: ouned, powermad, dsinternals, certify, runascs, sqlmap (now lands on manual SQLi), dacledit/owneredit, sharphound, getuserspns, pass the ticket (was LaZagne first, now Rubeus), pass the hash (was Hashcat first, now Mimikatz), printnightmare (was lpehunt first, now 13.14). The rest of the weak-title list was already landing on the right section/card.
+- Root-cause class fixed: Online Resources rows (tr[id^=res-]) are now indexed individually in combined search — lolbas/wadcoms/hacktricks/pygpoabuse now land on their row, not the whole 20.x section.
+- Original external 2022.11 mindmap row removed from Online Resources 20.9 at the user's request; the OSCP-safe local copy is the only 2022.11 entry, classic 2025.03 kept. Required-URL list 28 -> 27, unique links 38 -> 37.
+- Tool prioritisation: Best Tools hero now states the priority order (CORE first, CONDITIONAL only when trigger present, RULE-SENSITIVE rule-check first, LAST RESORT last); rule-gate card spells out each tier; every card carries a Priority 1-4 line above Use when; Best Tools desk gained a "Which tool first — by exam phase" strip (Setup → Enumerate → Access → AD → Escalate → Move → Finish, first tool + then). Existing ladders/tiers/situation search kept — labelling and ordering, no new view.
+- Assertions 2,746 -> 2,742 (mindmap link removal). Ratchets re-baselined with owner-decision note in quality.json; index.html 2,503,819 bytes.
+
+## pyGPOAbuse + SharpGPOAbuse findability fix (23 Dec 2026)
+
+- User: "SharpGPOAbuse pygpoabuse didn't find both in application". Diagnosis: both tools existed, but only inside the BloodHound ACL srcdoc iframe — combined search indexes view text from the DOM and cannot see inside the iframe, so searching either name returned zero results; Best Tools had no card and Online Resources no row for either. Present but unfindable.
+- Fix, whole class: pyGPOAbuse (Kali) and SharpGPOAbuse (Windows) added as conditional Best Tools cards with when-to-use triggers, exact commands (GUID vs display-name targeting, raw-PowerShell and LM:NT hash gotchas, policy-refresh timing), fallback/validation and cautions, plus situation aliases ("gpo abuse", "scheduled task gpo", "group policy abuse", ...). Cards 107 -> 109.
+- Online Resources 20.3 rows added with verified links (36 -> 38 unique): github.com/Hackndo/pyGPOAbuse (200) and github.com/ReversecLabs/SharpGPOAbuse (repo moved from FSecureLABS; old URL redirects, checked 23 Dec 2026).
+- Search aliases added (gpo, gpo abuse, pygpoabuse, sharpgpoabuse, group policy) and both tool names added to the BloodHound ACL search label, so the deep walkthrough (TARGET: GPO sections, both tabs) is reachable by name too.
+- Regression coverage: situation-query assertions (name queries rank the right card first), required-URL list 26 -> 28, tooling smoke asserts combined search ranks each tool first labelled Best Tools. Assertions 2,715 -> 2,746 at that point (see entry above for the same-sitting follow-ups).
+
 ## OSCP-safe AD mindmap: banned items removed from the graph (23 Dec 2026)
 
 - User asked whether everything on the Orange AD pentest mindmap is allowed in OSCP, then: remove the banned tools from the graph itself, keep Metasploit with a one-machine note ("Sirf banned wale hatao, Metasploit one-machine note ke saath rakho").

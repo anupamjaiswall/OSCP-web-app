@@ -144,7 +144,7 @@ test('situation queries rank the right tool first',()=>{
  const appCtx={};vm.runInNewContext(seg+';globalThis.__tools=TOOL_ARSENAL;',appCtx);
  const tools=[...appCtx.__tools];const seen=new Set(tools.map(x=>x.id));
  for(const a of core.ADDITIONS)if(!seen.has(a.id))tools.push(a);
- assert.equal(tools.length,107,'tool card total drifted: '+tools.length);
+ assert.equal(tools.length,109,'tool card total drifted: '+tools.length); // 107 -> 109 on 23 Dec 2026: pyGPOAbuse + SharpGPOAbuse cards (user could not find either tool)
  const stop=new Set(['me','in','on','the','a','an','to','for','ka','ki','ke','hai','se','par','wala','wali','chahiye','need','want','how','kya','kuch']);
  const top=q=>{const qt=q.split(/\s+/).filter(t=>t&&!stop.has(t)).join(' ')||q;
   return tools.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)}))
@@ -153,7 +153,9 @@ test('situation queries rank the right tool first',()=>{
   ['file transfer','goshs'],['crawl','katana'],['ldap blocked','soaphound'],['port scan','nmap'],
   ['valid usernames','kerbrute'],['certificate template','certipy'],['crack hash','hashcat'],
   ['lsass passwords','mimikatz'],['internal subnet','ligolo'],['stable shell','penelope'],
-  ['zone transfer','dns'],['dpapi remote','donpapi'],['share permissions','smbmap']])
+  ['zone transfer','dns'],['dpapi remote','donpapi'],['share permissions','smbmap'],
+  ['pygpoabuse','pygpoabuse'],['sharpgpoabuse','sharpgpoabuse'],['gpo abuse','pygpoabuse'],
+  ['scheduled task gpo','pygpoabuse'],['gpo abuse windows','sharpgpoabuse']])
   assert.equal(top(q),want,'query "'+q+'" should rank '+want+' first, got '+top(q));
 });
 
