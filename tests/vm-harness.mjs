@@ -191,10 +191,10 @@ test('AD edge planner executes in vm with fixtures',()=>{
 test('unified privesc toggle writes the shared Linux/Windows strategy state',()=>{
   const unified=sandbox.window.OSCP_PRIVESC_UNIFIED.steps;
   eq(unified.length,12,'unified steps');
-  const step8=unified[7],step9=unified[8];
+  const step8=unified[6],step9=unified[7]; // chronology order: 7 processes, 8 writable
   eq(step8.id,'processes');eq(step8.linux,'processes');eq(step8.windows,'listeners');
   eq(step9.id,'writable');eq(step9.linux,'writable');eq(step9.windows,'registry');
-  // Simulate checking unified step 9 (Linux side) and step 8 (Windows side).
+  // Simulate checking unified step 8 (Linux side) and step 7 (Windows side).
   sandbox.window.OSCP_LINUX_STRATEGY.setStep('t1',step9.linux,true);
   sandbox.window.OSCP_WINDOWS_STRATEGY.setStep('t1',step8.windows,true);
   ok(sandbox.window.OSCP_LINUX_STRATEGY.getState()['t1']['writable']===true,'Linux strategy state must show writable done');

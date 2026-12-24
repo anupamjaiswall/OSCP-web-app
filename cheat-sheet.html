@@ -52,8 +52,7 @@ LOW
 <th>First 2–4 actions</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>21 FTP</td>
 <td><code>[PORT:21]</code></td>
 <td>anonymous → recursive LIST → retrieve only the exact justified file → writable dir → exact version</td>
@@ -64,6 +63,11 @@ LOW
 <td>banner → known creds/key → username reuse → key/config/history</td>
 </tr>
 <tr>
+<td>23/110/143/631/873/6667/9042/9200/6443/11211</td>
+<td><code>[SERVICE:4.19]</code></td>
+<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — not indexed here, see §4.19</td>
+</tr>
+<tr>
 <td>25/465/587 SMTP</td>
 <td><code>[PORT:25]</code></td>
 <td>banner → user enum → relay → mail/app clues</td>
@@ -72,11 +76,6 @@ LOW
 <td>53 DNS</td>
 <td><code>[PORT:53]</code></td>
 <td>AXFR → records → hostnames → vhosts → AD DNS</td>
-</tr>
-<tr>
-<td>HTTP/HTTPS on any port (common: 80/443/8000/8080/8443)</td>
-<td><code>[WEB:ENUM]</code></td>
-<td>source/headers → robots/sitemap → dirs/files → vhosts → auth/params/uploads</td>
 </tr>
 <tr>
 <td>88 Kerberos</td>
@@ -114,6 +113,11 @@ LOW
 <td>SID/service enum → creds → DB privilege/context</td>
 </tr>
 <tr>
+<td>2375/2376 Docker API</td>
+<td><code>[PORT:2375]</code></td>
+<td>unauthenticated Docker API → container escape</td>
+</tr>
+<tr>
 <td>3306 MySQL</td>
 <td><code>[PORT:3306]</code></td>
 <td>creds → databases → secrets → local privilege implications</td>
@@ -124,16 +128,6 @@ LOW
 <td>validate creds → local/domain context → saved creds/session</td>
 </tr>
 <tr>
-<td>5985/5986 WinRM</td>
-<td><code>[PORT:5985]</code></td>
-<td>validate creds → Evil-WinRM → local enum</td>
-</tr>
-<tr>
-<td>2375/2376 Docker API</td>
-<td><code>[PORT:2375]</code></td>
-<td>unauthenticated Docker API → container escape</td>
-</tr>
-<tr>
 <td>5432 Postgres</td>
 <td><code>[PORT:5432]</code></td>
 <td>creds → databases → <code>COPY TO PROGRAM</code> superuser check</td>
@@ -142,6 +136,11 @@ LOW
 <td>5900+ VNC</td>
 <td><code>[PORT:5900]</code></td>
 <td>auth/version → known creds → desktop context</td>
+</tr>
+<tr>
+<td>5985/5986 WinRM</td>
+<td><code>[PORT:5985]</code></td>
+<td>validate creds → Evil-WinRM → local enum</td>
 </tr>
 <tr>
 <td>6379 Redis</td>
@@ -159,16 +158,15 @@ LOW
 <td>auth? → DBs/collections → app secrets</td>
 </tr>
 <tr>
-<td>23/110/143/631/873/6667/9042/9200/6443/11211</td>
-<td><code>[SERVICE:4.19]</code></td>
-<td>Telnet/POP3/IMAP/CUPS/Rsync/IRC/Cassandra/Elasticsearch/Kubernetes/Memcached — not indexed here, see §4.19</td>
+<td>HTTP/HTTPS on any port (common: 80/443/8000/8080/8443)</td>
+<td><code>[WEB:ENUM]</code></td>
+<td>source/headers → robots/sitemap → dirs/files → vhosts → auth/params/uploads</td>
 </tr>
 <tr>
 <td>Unknown service</td>
 <td><code>[SERVICE:UNKNOWN]</code></td>
 <td>banner → TLS cert → HTTP probe → manual protocol → exact product/version</td>
-</tr>
-</tbody>
+</tr></tbody>
 </table>
 <h3 id="ref-if-windows-like-ports-appear-together">If Windows-like ports appear together</h3>
 <pre class="ref-code"><code class="language-text">88 + 389 + 445 + 53
@@ -181,5 +179,5 @@ STOP treating each service as unrelated
 </code></pre>
 <hr/>
 
-<p>Error? App Cockpit C10 Error Decoder. Exploit? C11 GO/No-go first. Stuck &gt;10 min on privesc? Five questions (Preface). Full app: index.html in this folder.</p>
+<p>Error? App Exploit? Cockpit C9 GO/No-go first. Error? C10 Error Decoder. Output triage? C11. first. Stuck &gt;10 min on privesc? Five questions (Preface). Full app: index.html in this folder.</p>
 </body></html>

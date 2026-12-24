@@ -152,7 +152,7 @@ test('navigation wrapper preserves openRef result contract',()=>{const src=read(
 test('no phase left-menu is empty and qwinsta Disc cue is present (22 Dec 2026)',()=>{
  const tpl=read('src/app/template.html'),nav=tpl.slice(tpl.indexOf('<nav class="side"'),tpl.indexOf('</nav>'));
  const labels=[...nav.matchAll(/<div class="navSectionLabel"[^>]*>([^<]*)<\/div>/g)];
- ok(labels.length===9,'expected 8 hybrid section labels + Workspace & Reference (23 Dec 2026 owner hybrid categorisation), got '+labels.length);
+ ok(labels.length===8,'expected 8 hybrid section labels (Workspace/Reference moved into Start here, 24 Dec 2026 chronology), got '+labels.length);
  labels.forEach((m,i)=>{const seg=nav.slice(m.index,(labels[i+1]?.index??nav.length));const n=(seg.match(/class="navbtn/g)||[]).length;ok(n>0,m[1]+' left-menu has no entries')});
  for(const ref of ['ref-6-1-web-pentest-methodology-full-checklist','ref-7-1-quick-win-priority-checklist','ref-8-password-attacks-credential-abuse'])ok(nav.includes('data-openref="'+ref+'"'),'Web/Common entry missing: '+ref);
  const en=read('src/content/10-enumerate/02-enumeration.html'),q=en.indexOf('\nqwinsta\n');
@@ -1363,7 +1363,7 @@ test('chapter numbers follow hybrid order, cross-refs renumbered, anchors frozen
   eq(JSON.stringify(chapters),JSON.stringify([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),'chapter headings must run 0-20 in hybrid display order, got '+chapters.join(','));
   const all=order.map(n=>read(`src/content/${dirs[n]}/${n}.html`)).join('\n');
   ok(!/§(9\.9|9\.4|12\.11|13\.7|13\.14)\b/.test(all),'no old AD/Linux/Windows section-symbol refs may remain');
-  ok(all.includes('7.9 ACL / DACL Abuse')&&all.includes('9.11 Linux PrivEsc Situational Awareness')&&all.includes('11.14 Kernel / Driver CVE Triage'),'renumbered subsection headings must be present');
+  ok(all.includes('7.9 ACL / DACL Abuse')&&all.includes('9.1 Linux PrivEsc Situational Awareness')&&all.includes('11.14 Kernel / Driver CVE Triage'),'renumbered subsection headings must be present');
   ok(all.includes('id="ref-9-active-directory-full-attack-chain"')&&all.includes('id="ref-12-privilege-escalation-linux-every-vector"')&&all.includes('id="ref-13-privilege-escalation-windows-every-vector"'),'anchor ids stay frozen with old numbers so saved links land');
 });
 test('CI status is recorded by the workflow, never by querying the Actions API from the VM (roast #556)',()=>{
@@ -1573,6 +1573,26 @@ test('broken: exam index wired, minimise restore, search chips/ranking, empty-st
   ok(core.includes('Paste tool output first'),'empty analyzer must give feedback');
   ok(!core.includes(String.raw`/\bPASSWORD\b/g`),'bare PASSWORD word must not false-positive copy guard');
   ok(tpl.includes('companion files'),'sidebar footer must not claim no external assets');
+});
+// 24 Dec 2026 chronological-order audit.
+test('chronology: chapters, cockpit, sidebar and step orders follow exam flow',()=>{
+  const linux=read('src/content/40-linux/08-linux-privesc.html');
+  const web=read('src/content/20-web/03-web.html');
+  const en=read('src/content/10-enumerate/02-enumeration.html');
+  const cock=read('src/content/00-start-here/01-cockpit.html');
+  const tpl=read('src/app/template.html');
+  ok(linux.indexOf('<summary>9.1 Linux PrivEsc Situational Awareness')<linux.indexOf('<summary>9.5 Sudo'),'linux privesc starts with situational awareness');
+  ok(linux.indexOf('<summary>9.32 Kernel Exploit Decision Rule')>linux.indexOf('<summary>9.22 Copy Fail'),'kernel/CVE material last in linux privesc');
+  ok(web.indexOf('6.1 Web Pentest Methodology')<web.indexOf('6.2 SQL Injection')&&!web.includes('5.4 CVE Context Card'),'web chapter starts at methodology, 5.x leftovers moved out');
+  ok(en.includes('5.4 CVE Context Card')&&en.indexOf('DURING EXAM')<en.indexOf('APPENDIX A'),'enumeration holds 5.4-5.6; during-exam before pre-exam appendix');
+  ok(cock.indexOf('C5.5 Shell Stabilization')<cock.indexOf('C6. I Have Domain'),'stabilise right after shell');
+  ok(cock.indexOf('C9. Exploit GO')<cock.indexOf('C10. Common Error')&&cock.indexOf('C11. Output Triage')<cock.indexOf('C12. Evidence'),'cockpit go/no-go before error decoder, output triage before evidence');
+  ok(tpl.indexOf('Workspace (per-target)')<tpl.indexOf('>Enumeration<'),'workspace in Start here');
+  ok(tpl.indexOf('Exam-day checklist')<tpl.indexOf('Submit report'),'finish group chronological, submit last');
+  const priv=read('src/features/privesc/privesc-unified.js');
+  ok(priv.indexOf("id:'privilege'")<priv.indexOf("id:'tools'"),'manual privilege check before automated pass');
+  const online=read('src/content/70-finish/12-online-resources.html');
+  ok(online.indexOf('20.2 If You Only Remember Five Sites')<online.indexOf('20.3 Web Application'),'five sites early in online resources');
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}
