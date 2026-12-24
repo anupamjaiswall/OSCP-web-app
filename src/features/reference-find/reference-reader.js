@@ -59,9 +59,12 @@
     legacy chapter number in its anchor: Cockpit routers C1-C16 sit in the
     phase they route to (Setup held 43 entries), the Dec 2026 CVE batch
     and CVE cards 5.4-5.6 are Access (were Finish/Enumerate), the
-    standalone fast path is Escalate (was AD), exam-day checklist is
-    Setup (was Finish; 19.5 pre-submission stays Finish). Anchors and
-    content order are unchanged. */
+    standalone fast path is Escalate (was AD). Anchors and
+    content order are unchanged.
+    24 Dec 2026 recovery audit (D7): chapter 19 Exam Day Checklist sat
+    in Start here here while the sidebar put it in Finish, splitting
+    19.5 (Finish) from 19-19.4. The whole chapter is Finish now,
+    matching the sidebar and its chapter number. */
  const PHASE_OVERRIDE={
   'ref-c1-port-first-action-index':1,
   'ref-c14-output-recognition-cheat-table':1,
@@ -81,12 +84,6 @@
   'ref-dec-2026-cve-batch':6,
   'ref-appendix-2026-cve-triage':6,
   'ref-9-x-standalone-fast-path-foothold-root-without-wandering':6,
-  'ref-20-exam-day-checklist':0,
-  'ref-20-1-before-the-exam-starts':0,
-  'ref-20-2-first-30-minutes-the-blitz':0,
-  'ref-20-3-machine-priority-decision-tree':0,
-  'ref-20-4-common-exam-mistakes-avoid-all-of-things':0,
-  'ref-20-4-common-exam-mistakes-avoid-all-of-these':0,
   'ref-19-x-stuck-20-30-minutes-reset-procedure':0
  };
  /* Pure table-of-contents sections duplicate the index inside the index;
@@ -154,7 +151,15 @@
      const group=groups[phaseOf(node.id)];
      const btn=makeButton(node.id,title,isHeading?'refReaderHeadingLink':'');
      group.append(btn);
-     entries.push({anchor:node.id,group,button:btn,top:isHeading,text:(PHASES[phaseOf(node.id)]+' '+title+' '+raw).toLowerCase()});
+     /* 24 Dec 2026 recovery audit (D3): the filter placeholder promised
+        "kerberoast" but title-only matching returned 0 sections (the
+        section is titled "7.4 Kerberos Attacks"). Keep title matching
+        primary and fast; store heading/tag keywords and body text for
+        the fallback tiers in applyFilter. */
+     const body=(node.textContent||'').toLowerCase();
+     const nested=[...node.querySelectorAll('h3,h4,details > summary')].map(x=>x.textContent||'').join(' ');
+     const tags=[...body.matchAll(/\[[a-z0-9:_.-]+\]/g)].map(x=>x[0]).join(' ');
+     entries.push({anchor:node.id,group,button:btn,top:isHeading,text:(PHASES[phaseOf(node.id)]+' '+title+' '+raw).toLowerCase(),keywords:(node.id.replace(/-/g,' ')+' '+nested+' '+tags).toLowerCase(),body});
    }
    groups.forEach((group,i)=>{
      const n=group.querySelectorAll('button[data-ref-id]').length;
@@ -167,10 +172,21 @@
  }
  function applyFilter(){
    const q=(filter?.value||'').trim().toLowerCase();
+   /* D3 tiers: title first (nmap -> its 3 sections, not 48 mentions).
+      Only when no title matches, widen to alias/heading/tag keywords
+      (kerberoast -> 7.4 Kerberos Attacks via the kerberos alias), then
+      to body text (mimikatz, printnightmare). */
+   let match=e=>!q||e.text.includes(q);
+   if(q&&!entries.some(match)){
+     const terms=[q,...(window.OSCP_SEARCH_CORE?.aliasesFor?.(q)||[])].filter(t=>t.length>=3);
+     const byKeyword=e=>terms.some(t=>e.keywords?.includes(t));
+     if(entries.some(byKeyword))match=byKeyword;
+     else match=e=>e.body?.includes(q);
+   }
    let visible=0;
    for(const e of entries){
      if(e.button){
-       const hit=!q||e.text.includes(q);
+       const hit=match(e);
        e.button.hidden=!hit;
        if(hit)visible++;
      }

@@ -141,9 +141,15 @@
  function syncRefPosition(){
    raf=0;
    const view=$id('referenceView');if(!view?.classList.contains('active')||!refEntries.length)return;
-   /* #854: the cutoff uses the navigator's own height, not a hardcoded 62. */
+   /* #854: the cutoff uses the navigator's own height, not a hardcoded 62.
+      24 Dec 2026 recovery audit (D2): a landed section's top sits at
+      html scroll-padding (72px) + the section scroll-margin (188px) =
+      260px, well below the old cutoff (topbar 56 + navigator 108 =
+      164px), so the bar kept naming the previous section until the
+      user scrolled ~120px. The cutoff must cover the landing offset. */
    const navH=$id('refNavigator')?.getBoundingClientRect().height||62;
-   const cutoff=(document.querySelector('.top')?.getBoundingClientRect().bottom||62)+navH;
+   const landingOffset=(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)+(refEntries[0]?.el?parseFloat(getComputedStyle(refEntries[0].el).scrollMarginTop)||0:0);
+   const cutoff=Math.max((document.querySelector('.top')?.getBoundingClientRect().bottom||62)+navH,landingOffset+4);
    /* Entries are in canonical phase order, not DOM order, so pick the
       section whose top is closest above the cutoff instead of breaking
       at the first section below it. */
@@ -195,7 +201,18 @@
    try{
      if(typeof openRef==='function'){
        baseOpenRef=openRef;
-       openRef=function(anchor){addRecentAnchor(anchor);return baseOpenRef(anchor)};
+       openRef=function(anchor){
+         addRecentAnchor(anchor);
+         const done=baseOpenRef(anchor);
+         /* D2: name the landed section in the bar immediately, even if
+            the scroll-sync cutoff geometry shifts again. */
+         Promise.resolve(done).then(ok=>{
+           if(ok===false)return;
+           const i=refEntries.findIndex(x=>x.anchor===anchor);
+           if(i>=0&&i!==refIndex){refIndex=i;renderRefSelect();}
+         }).catch(()=>{});
+         return done;
+       };
      }
    }catch(_){}
    document.addEventListener('click',e=>{

@@ -61,9 +61,22 @@ async function main(){
     // see, so name queries returned []. Cards + aliases must fix that.
     for(const [q,want] of [['pygpoabuse','pyGPOAbuse'],['SharpGPOAbuse','SharpGPOAbuse'],['gpo abuse','pyGPOAbuse']]){
       const hits=JSON.parse(await ev(`JSON.stringify(window.OSCP_COMBINED_SEARCH.search(${JSON.stringify(q)},8).map(h=>({title:h.title,source:h.source})))`));
-      // The BloodHound ACL deep walkthrough may rank first (its search label
-      // now carries both tool names); the card must be in the top 3, labelled.
-      if(!hits.slice(0,3).some(h=>h.source==='Best Tools'&&h.title.includes(want))) throw new Error('Combined search "'+q+'" must surface '+want+' (Best Tools) in top 3: '+JSON.stringify(hits));
+      // 24 Dec 2026 recovery audit (D1): the exact Best Tools card is the
+      // top hit; the BloodHound ACL walkthrough stays reachable below it.
+      if(!(hits[0]?.source==='Best Tools'&&hits[0].title.includes(want))) throw new Error('Combined search "'+q+'" top hit must be '+want+' (Best Tools): '+JSON.stringify(hits));
+      if(!hits.some(h=>h.source==='BloodHound ACL')) throw new Error('Combined search "'+q+'" must keep the BloodHound ACL walkthrough reachable: '+JSON.stringify(hits));
+    }
+    // D1: bloodhound -> BloodHound CE card; print nightmare -> 11.14.
+    for(const [q,wantTitle,wantSource] of [['bloodhound','BloodHound CE','Best Tools'],['print nightmare','11.14','Reference'],['john','John','Best Tools'],['nmap','Nmap','Best Tools']]){
+      const hits=JSON.parse(await ev(`JSON.stringify(window.OSCP_COMBINED_SEARCH.search(${JSON.stringify(q)},8).map(h=>({title:h.title,source:h.source})))`));
+      if(!(hits[0]?.source===wantSource&&hits[0].title.includes(wantTitle))) throw new Error('Combined search "'+q+'" top hit must be '+wantTitle+' ('+wantSource+'): '+JSON.stringify(hits));
+    }
+    // D5: exact tool-name search in Best Tools narrows and auto-opens.
+    const exactTools=JSON.parse(await ev(`(()=>{switchView('toolArsenalView');const out={};for(const q of ['feroxbuster','evil-winrm','penelope','gpo abuse']){const s=document.getElementById('toolSearch');s.value=q;s.dispatchEvent(new Event('input',{bubbles:true}));const cards=[...document.querySelectorAll('#toolGrid .toolCard')];out[q]={n:cards.length,first:cards[0]?.querySelector('h3')?.textContent||'',open:cards.filter(c=>c.querySelector('details.cardDetail')?.open).map(c=>c.querySelector('h3')?.textContent||'')}}return JSON.stringify(out)})()`));
+    for(const [q,want] of [['feroxbuster','Feroxbuster'],['evil-winrm','Evil-WinRM'],['penelope','Penelope'],['gpo abuse','pyGPOAbuse']]){
+      const r=exactTools[q];
+      if(!r||!r.first.includes(want)||!r.open.some(t=>t.includes(want))) throw new Error('Best Tools exact search "'+q+'" must rank and auto-open '+want+': '+JSON.stringify(r));
+      if(q!=='gpo abuse'&&r.n>3) throw new Error('Best Tools exact search "'+q+'" must narrow to <=3 cards: '+JSON.stringify(r));
     }
     const refCombined=JSON.parse(await ev(`(()=>{switchView('referenceView');const f=document.getElementById('refReaderFilter');f.value='ipv6 relay';f.dispatchEvent(new Event('input',{bubbles:true}));return new Promise(r=>setTimeout(()=>r(JSON.stringify({box:document.getElementById('refCombinedResults')?.textContent||''})),250))})()`));
     if(!/mitm6/.test(refCombined.box)||!/Best Tools/.test(refCombined.box)) throw new Error('Reference filter combined results missing mitm6/Best Tools label: '+JSON.stringify(refCombined));

@@ -1,5 +1,15 @@
 # Changelog
 
+## Recovery-verification defect fixes (24 Dec 2026)
+
+- D1 search ranking: BloodHound ACL search label de-stuffed (edge/tool keywords moved to the item body, walkthrough still findable by edge name); an exact tool name now lands on its Best Tools card first (pygpoabuse, sharpgpoabuse, bloodhound → BloodHound CE card, feroxbuster, evil-winrm, penelope); "gpo abuse" → pyGPOAbuse card in both search paths (tool-tag bonus unified into one ranking); "print nightmare"/"printnightmare" pinned to 11.14 instead of tying with every mentioning section. Previously-correct top hits re-verified (john, smb, reverse shell, upload bypass, sharphound, kerberoast, sedebug, nmap, shadow credentials, unconstrained delegation); 331-query sweep (every tool id/name + alias key) with zero zero-result queries.
+- D2 reference section bar named the previous section on landing (landed top 260px = scroll-padding 72 + scroll-margin 188, cutoff was 164px). Cutoff now covers the landing offset and openRef names the landed section immediately; verified on Nmap ch.3, 7.5/7.6B, 9.5 Sudo and ch.19 landings.
+- D3 reference filter: title matching stays primary (nmap → 3 sections), but a query with no title match widens to alias/heading/tag keywords, then body text — "kerberoast" now finds 4 sections including 7.4 Kerberos Attacks (was 0, despite the placeholder promising it).
+- D4 AD hub: all 14 steps now carry risk/rollback text in the expand (was steps 9 and 14 only, while the label and the earlier changelog entry claimed it for every step).
+- D5 Best Tools exact-name search narrows and auto-opens: feroxbuster 56 → 1 card, evil-winrm 76 → 1, penelope 45 → 1, pygpoabuse 31 → 2 (SharpGPOAbuse kept as the real alternative); "gpo abuse" keeps its 37-card situation list but auto-opens the pyGPOAbuse card. Situation search unchanged (share passwords → Snaffler first, directory enumeration → Gobuster first).
+- D7 grouping: chapter 19 Exam Day Checklist (19–19.5) sits in the Finish reference-index group, matching the sidebar (was split Start here/Finish); More views + the 10 rare views moved above Finish with a "Rare views" label, so Submit report is the last sidebar entry in both simple and expanded states.
+- Assertions 2,848 → 2,860 (1 regression test; smoke gates gained D1/D2/D3/D5/D7 assertions). Artifact 2,517,295 bytes; ratchets re-baselined to measured values for this batch (see quality.json).
+
 ## Friction-walk fixes (24 Dec 2026)
 
 - 390px Start: router tiles two-column, hero/router intro text hidden on small screens — first tiles now above the fold (741px vs 909px at 390x844).

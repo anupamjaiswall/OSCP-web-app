@@ -368,6 +368,34 @@ async function main(){
     if(!(readerState.count>30&&readerState.pre&&readerState.during&&readerState.filtered>0&&readerState.immersive&&readerState.exited))
       throw new Error('reference reader fullscreen/sidebar failure: '+readerStateRaw);
 
+    // 24 Dec 2026 recovery audit D2/D3/D7: section bar names the landed
+    // section immediately; filter "kerberoast" finds sections; ch.19 is
+    // in the Finish index group; Submit report is the last sidebar entry.
+    const recoveryNav=JSON.parse(await evalValue(`(async()=>{
+      const landings=[];
+      for(const anchor of ['ref-3-nmap-port-scanning','ref-9-5-bloodhound-complete-workflow','ref-20-exam-day-checklist']){
+        await window.openRef(anchor);
+        await new Promise(r=>setTimeout(r,350));
+        landings.push({anchor,sel:document.getElementById('refSectionSelect')?.value||''});
+      }
+      const filter=document.getElementById('refReaderFilter');
+      filter.value='kerberoast';filter.dispatchEvent(new Event('input',{bubbles:true}));
+      const kerb=[...document.querySelectorAll('#refReaderToc button[data-ref-id]:not([hidden])')].map(b=>b.dataset.refId);
+      filter.value='';filter.dispatchEvent(new Event('input',{bubbles:true}));
+      const groups=[...document.querySelectorAll('#refReaderToc .refReaderGroup')].map(g=>({sum:g.querySelector('summary')?.textContent||'',exam:!!g.querySelector('[data-ref-id="ref-20-exam-day-checklist"]')}));
+      const sideBtns=[...document.querySelectorAll('.side .navbtn')].map(b=>b.textContent.replace(/\\s+/g,' ').trim());
+      return JSON.stringify({landings,kerb,groups,lastSide:sideBtns[sideBtns.length-1]||''});
+    })()`));
+    for(const l of recoveryNav.landings)
+      if(l.sel!==l.anchor)throw new Error('section bar must name landed section '+l.anchor+', got '+l.sel);
+    if(!recoveryNav.kerb.includes('ref-9-4-kerberos-attacks'))
+      throw new Error('reference filter "kerberoast" must find 7.4 Kerberos Attacks: '+JSON.stringify(recoveryNav.kerb));
+    const examGroup=recoveryNav.groups.find(g=>g.exam);
+    if(!examGroup||!/^Finish/.test(examGroup.sum))
+      throw new Error('chapter 19 must sit in the Finish index group: '+JSON.stringify(recoveryNav.groups));
+    if(!/Submit report/.test(recoveryNav.lastSide))
+      throw new Error('Submit report must be the last sidebar entry: '+recoveryNav.lastSide);
+
     // Layout regression: prevent one-character-per-line reader/sidebar rendering.
     // 20 Dec 2026: Full Reference is simple by default; quick-jump buttons
     // live behind "More tools", so open advanced before measuring them.
