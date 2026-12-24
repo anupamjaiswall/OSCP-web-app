@@ -1558,5 +1558,21 @@ test('backlog: derived views tabbed into data homes, reference search labelled',
   ok(core.includes("id==='debtView'||id==='vaultView'"),'old view ids must alias to host + tab');
   ok(tpl.includes('placeholder="Filter sections:'),'reference index filter keeps its honest filter label');
 });
+// 24 Dec 2026 broken-things audit fixes.
+test('broken: exam index wired, minimise restore, search chips/ranking, empty-state feedback',()=>{
+  const tpl=read('src/app/template.html'),core=read('src/app/core-app.js');
+  const reader=read('src/features/reference-find/reference-reader.css');
+  ok(core.includes("$('#examIndexOpen')")&&core.includes("$('#serviceIndexOpen')"),'exam index open buttons must be wired');
+  ok(core.includes('dataset.indexAnchor'),'exam index rows must open sections');
+  ok(reader.includes('.refBreadcrumb{display:contents}'),'section-bar minimise must keep restore toggle visible');
+  ok(reader.includes('scroll-margin-top:calc(var(--topbar-h,56px) + 132px)'),'reference landings must clear sticky toolbar');
+  ok(core.includes('openSearchItem(hits[0].anchor,hits[0].view)'),'tag chip single hit must open tool/view-aware');
+  ok(core.includes('function searchBoost'),'search alias ranking must exist');
+  ok(core.includes("'print nightmare'")&&core.includes("'reverse shell'"),'alias targets for audited bad top hits');
+  ok(core.includes('No target yet — add a target first'),'empty-state export must give feedback');
+  ok(core.includes('Paste tool output first'),'empty analyzer must give feedback');
+  ok(!core.includes(String.raw`/\bPASSWORD\b/g`),'bare PASSWORD word must not false-positive copy guard');
+  ok(tpl.includes('companion files'),'sidebar footer must not claim no external assets');
+});
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

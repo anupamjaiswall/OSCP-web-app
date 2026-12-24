@@ -1,5 +1,15 @@
 # Changelog
 
+## Broken-things audit fixes (24 Dec 2026)
+
+- Exam notes index wired (both entry buttons were dead): Services/ports, Phases and Recent/pinned tabs generated from the live search index, filter + click-to-section.
+- Reference section-bar minimise restore toggle visible again (was hidden inside its own breadcrumb, persisted one-way).
+- Search: tag chips open tool/view-aware instead of bogus reference jumps; result cards clickable; alias ranking fixes audited bad top hits (print nightmare, john, smb, reverse shell, upload bypass, bloodhound, sharphound, kerberoast, sedebug) with source weighting.
+- Reference section landings clear the sticky toolbar (scroll-margin).
+- Empty-state buttons (report/journal export, intake parse, analyzer, journal extract, attack-path seed) now explain what is missing instead of silent no-op.
+- Copy guard no longer flags bare English PASSWORD/USERNAME/DOMAIN/USER words; fullscreen rejection falls back to a new tab; sidebar footer and More-views tooltip corrected; cheat sheet links back to the app.
+- Artifact 2,512,520 bytes.
+
 ## Backlog derived-view tabs (24 Dec 2026)
 
 - Owner backlog items 3-4. Untested credentials is now the "Untested" tab inside Credentials (Matrix | Untested); Evidence list is now the "Evidence list" tab inside Evidence & Report (Report | Evidence list). Views 28 -> 26. Sidebar entries unchanged and still land in one click; old view ids (debtView/vaultView) alias to host + tab, so search items and deep links keep working. Exam-bank "register screenshot" now opens the Evidence list tab. Content, ids and storage keys preserved.
