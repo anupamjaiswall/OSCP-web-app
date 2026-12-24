@@ -45,7 +45,7 @@
   {id:'visibility',title:'3. Visibility / enumerate',why:'Read permissions, shares, users, groups and reachable member hosts before choosing a technique. An authenticated [+] is not admin.',
    win:['visibility'],cmdFrom:'win',/* Round 2 #83: Ref now derives from the winning step (7.1) — override removed */
    open:'adStrategyView',openLabel:'AD tools →'},
-  {id:'kerberos',title:'4. Kerberoast / AS-REP',why:'Request tickets only for discovered SPN/user candidates. PREAUTH_REQUIRED is not a roastable hash; no-preauth is the prerequisite.',
+  {id:'kerberos',title:'4. Kerberoast / AS-REP',why:'Request tickets only for discovered SPN/user candidates, then CRACK offline (hashcat -m 13100 Kerberoast / -m 18200 AS-REP) before reusing any material. PREAUTH_REQUIRED is not a roastable hash; no-preauth is the prerequisite.',
    win:['kerberos'],cmdFrom:'win',
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'graph',title:'5. Graph / BloodHound attack path',why:'Collect the graph under your real identity, start at your controlled principal, then validate each promising outgoing edge manually.',

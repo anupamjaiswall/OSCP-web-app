@@ -128,7 +128,7 @@
      for(const [label,rx] of FORMAT_PARTS){
        const present=rx?rx.test(text):true;
        const chip=document.createElement('span');chip.className='refFormatChip'+(present?'':' missing');chip.setAttribute('role','listitem');
-       chip.dataset.label=present?label:label+' · missing';chip.title=chip.dataset.label;
+       chip.dataset.label=present?label:label+' · missing';chip.title=chip.dataset.label;chip.setAttribute('aria-label',chip.dataset.label);
        strip.append(chip);
      }
      const sum=d.querySelector(':scope > summary');

@@ -1,5 +1,14 @@
 # Changelog
 
+## Friction-walk fixes (24 Dec 2026)
+
+- 390px Start: router tiles two-column, hero/router intro text hidden on small screens — first tiles now above the fold (741px vs 909px at 390x844).
+- Top target label refreshes on any input/change instead of staying "unnamed target" until reload/10s tick.
+- Reference format chips carry aria-labels (were CSS-only text).
+- Best Tools within-category order explicit (Burp/curl first in Web, PowerView/Rubeus early in AD, Mimikatz/GTFOBins/Hashcat first in their categories).
+- AD hub Kerberoast/AS-REP card now states the offline crack step (hashcat -m 13100 / 18200) before material reuse.
+- Artifact 2,513,034 bytes.
+
 ## Chronological-order pass (24 Dec 2026)
 
 - Linux privesc chapter reordered + renumbered 9.1-9.32: situational awareness, decision/attack trees, automated, sudo, SUID, writable, cron, PATH, caps, systemd, NFS, creds, processes, D-Bus, Snap, containers, wildcards, app hijack, LPE pack, exotic CVEs, kernel last. Anchors frozen; cross-refs remapped; unified index table reordered to match.
