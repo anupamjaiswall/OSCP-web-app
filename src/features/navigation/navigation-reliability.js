@@ -446,7 +446,12 @@
 
   // Keep the exam-facing navigation small. The inherited engine remains one click away.
   document.querySelectorAll('[data-privesc-os]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>window.OSCP_PRIVESC_UNIFIED?.setOs?.(b.dataset.privescOs),30)));
-  document.querySelectorAll('#advancedToggle ~ .navbtn, #advancedToggle ~ .navSectionLabel').forEach(el=>el.classList.add('advancedNav'));
+  /* 24 Dec 2026 recovery audit (D7): More views + rare views sit above
+     Finish so Submit report is last even expanded. Only buttons get
+     advancedNav here (Finish buttons are SIMPLE_VIEWS and lose it
+     below); the Rare views label carries advancedNav in the template,
+     and the Finish label must stay visible in simple mode. */
+  document.querySelectorAll('#advancedToggle ~ .navbtn').forEach(el=>el.classList.add('advancedNav'));
   let advanced=false;
   try{advanced=localStorage.getItem(MODE_STORE)==='1';}catch(e){}
   function setAdvancedMode(on){
@@ -774,7 +779,10 @@
     const core=window.OSCP_SEARCH_CORE;
     const scorer=core?.fuzzyScore||(typeof fuzzyScore==='function'?fuzzyScore:null);
     if(!scorer)return [];
-    const out=__searchItems().map(x=>({...x,score:scorer(x,q)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+    /* 24 Dec 2026 recovery audit (D1): show-more ranking must match the
+       main search ranking, including the exact-name/alias boost. */
+    const boost=(typeof searchBoost==='function')?searchBoost:()=>0;
+    const out=__searchItems().map(x=>({...x,score:scorer(x,q)+boost(x,q)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.title.length-b.title.length);
     if(!core){
       const s=document.getElementById('searchStats');
       if(s&&!s.__oscpCoreWarned){s.__oscpCoreWarned=true;s.textContent+=' (search core failed to load — local scoring only)';}

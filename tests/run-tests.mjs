@@ -1518,7 +1518,7 @@ test('deep simplification: router first and routes land, sidebar split coherent'
   ok(tpl.includes('data-v25-route="version"'),'version banner tile must exist');
   ok(!cmd.includes('OSCP_TREE_READER'),'router must not call the removed tree reader');
   ok(cmd.includes("goPrivesc('linux')")&&cmd.includes("goPrivesc('windows')")&&cmd.includes("switchView('adHubView')"),'shell/AD routes must land on privesc/AD One Place');
-  ok(tpl.indexOf('Backup / restore')<tpl.indexOf('id="advancedToggle"'),'backup must be visible above More views toggle');
+  ok(tpl.indexOf('Backup / restore')<tpl.indexOf('Submit report'),'backup must be visible in Finish, before Submit report');
   ok(tpl.indexOf('Credentials ledger')<tpl.indexOf('id="advancedToggle"'),'credentials ledger must be visible in Common');
   ok(tpl.includes('data-privesc-os="linux"')&&tpl.includes('data-privesc-os="windows"'),'privesc sidebar entries must preselect OS');
   ok(!tpl.includes('V25 · STATE ROUTER')&&!tpl.includes('High-Signal Knowledge Engine'),'version/jargon labels must be gone');
@@ -1604,6 +1604,33 @@ test('friction: mobile router, target label refresh, chip labels, tool name rank
   ok(read('src/features/reference-find/reference-reader.js').includes("chip.setAttribute('aria-label'"),'format chips labelled for screen readers');
   ok(core.includes('nameRank'),'within-category tool order explicit');
   ok(read('src/features/ad-tools/ad-hub.js').includes('CRACK offline'),'AD hub crack step explicit after roasting');
+});
+// 24 Dec 2026 recovery-verification defects D1-D5/D7.
+test('recovery: exact-name search, section bar, filter aliases, AD risk, tool narrowing, grouping',()=>{
+  const core=read('src/app/core-app.js'),tpl=read('src/app/template.html');
+  const reader=read('src/features/reference-find/reference-reader.js');
+  const nav=read('src/features/exam-navigator/exam-navigator.js');
+  const hub=read('src/features/ad-tools/ad-hub.js');
+  // D1: ACL label de-stuffed, keywords in body; exact tool name boost;
+  // print-nightmare pinned to 11.14; one ranking for UI + combined.
+  ok(core.includes("'BloodHound ACL abuse — every edge'")&&!core.includes('BloodHound ACL abuse edges WriteDacl'),'ACL search label must not be keyword-stuffed');
+  ok(core.includes("a==='tool-'+q"),'exact tool id must boost its Best Tools card');
+  ok(core.includes("'print nightmare':()=>a==='ref-13-12-kernel-driver-cve-triage'"),'print nightmare must pin to 11.14, not any mentioning section');
+  ok(core.includes("'bloodhound':()=>a==='tool-bloodhound'"),'bloodhound must land on the BloodHound CE card');
+  // D2: cutoff covers scroll-padding + scroll-margin landing offset.
+  ok(nav.includes('landingOffset')&&nav.includes('scrollPaddingTop')&&nav.includes('scrollMarginTop'),'section-bar cutoff must cover the landing offset');
+  ok(nav.includes('refEntries.findIndex(x=>x.anchor===anchor)'),'openRef landing must name the landed section immediately');
+  // D3: filter falls back to alias/keyword/body tiers.
+  ok(reader.includes('aliasesFor')&&reader.includes('byKeyword'),'reference filter must widen beyond titles when no title matches');
+  // D4: every AD hub step carries risk/rollback text.
+  eq((hub.match(/risk:'/g)||[]).length,14,'all 14 AD hub steps must carry risk/rollback');
+  // D5: exact tool-name narrowing + auto-open in Best Tools.
+  ok(core.includes('nameExact')&&core.includes('exactIds'),'Best Tools exact-name search must narrow and auto-open');
+  // D7: ch.19 in Finish in the index too; rare views above Finish so
+  // Submit report is the last sidebar entry even when expanded.
+  ok(!reader.includes("'ref-20-exam-day-checklist':0"),'exam-day checklist must not be overridden to Start here');
+  ok(tpl.indexOf('id="advancedToggle"')<tpl.indexOf('data-phase="7">Finish')&&tpl.indexOf('Settings')<tpl.indexOf('Submit report'),'rare views must sit above Finish, Submit report last');
+  ok(tpl.includes('navSectionLabel advancedNav">Rare views'),'expanded rare views must be labelled');
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

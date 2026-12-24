@@ -50,7 +50,12 @@ function buildSearchItems(){
   ['privescUnifiedView','Privilege Escalation — One Place','Privilege Escalation'],
   ['adHubView','Active Directory — One Place','AD Hub'],
   ['serviceRouterView','Service Router','Service Router'],
-  ['bloodhoundAclView','BloodHound ACL abuse edges WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword GPO abuse pyGPOAbuse SharpGPOAbuse group policy scheduled task','BloodHound ACL'],
+  /* 24 Dec 2026 recovery audit (D1): the ACL walkthrough label was
+     keyword-stuffed, so it outranked the exact Best Tools card for
+     pygpoabuse/sharpgpoabuse/bloodhound. Clean title; the edge/tool
+     keywords move to the item body (4th field) so the walkthrough
+     stays findable by edge name without winning exact-name queries. */
+  ['bloodhoundAclView','BloodHound ACL abuse — every edge','BloodHound ACL','WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword GPO abuse pyGPOAbuse SharpGPOAbuse group policy scheduled task'],
   ['adCommandsQuickRefView','AD Commands quick reference','AD Commands'],
   ['toolArsenalView','Best Tools','Best Tools'],['workspaceView','Workspace per-target','Workspace'],
   ['reportsView','Evidence and Report','Evidence & Report'],['credentialsView','Credentials Matrix','Credentials'],
@@ -62,9 +67,9 @@ function buildSearchItems(){
   ['revertView','Revert and Incidents','Revert'],['searchView','Search','Search']
  ];
  const tagOf=txt=>[...new Set([...(txt||'').matchAll(/\[[A-Z0-9:_.-]+\]/g)].map(x=>x[0]))];
- for(const [viewId,label,source] of viewSections){
+ for(const [viewId,label,source,keywords] of viewSections){
   const sec=document.getElementById(viewId);if(!sec)continue;
-  const full=(sec.textContent||'').replace(/\s+/g,' ').trim();
+  const full=((sec.textContent||'').replace(/\s+/g,' ').trim()+' '+(keywords||'')).trim();
   if(full)items.push({title:label,anchor:viewId,view:viewId,tags:[...tagOf(full),...label.toLowerCase().split(/\s+/)],text:full,source:source||label,path:source||label,kind:'view'});
   for(const h of sec.querySelectorAll('h2,h3')){
    if(h.closest('#toolGrid'))continue; /* tool cards get dedicated items below */
@@ -127,22 +132,37 @@ function openSearchItem(anchor,view){
 /* 24 Dec 2026 broken-things audit: exam-critical queries led with the
    wrong hit (print nightmare -> WhatWeb, john -> Hashcat, smb -> error
    card). Alias targets + source weight fix the top hit; relevance still
-   decides everything else. */
+   decides everything else.
+   24 Dec 2026 recovery audit (D1): alias predicates that matched any
+   section mentioning the term tied at +500 and the shortest title won
+   (print nightmare -> 4.9 RPC, not 11.14). Pin those to the canonical
+   section anchor. An exact tool name now lands on its Best Tools card
+   first (pygpoabuse/sharpgpoabuse/bloodhound/feroxbuster/...), and the
+   tool situation-tag bonus lives here so the global search UI and the
+   combined search rank identically (they diverged: gpo abuse). */
 function searchBoost(x,clean){
  const q=String(clean||'').toLowerCase().trim(),t=String(x.title||'').toLowerCase(),a=String(x.anchor||''),body=String(x.text||'').toLowerCase(),ref=x.source==='Reference';
  let b=0;
  if(x.source==='Online Resources')b-=15;
  if(x.kind==='view')b-=10;
+ if(x.kind==='tool'){
+  const tags=(x.tags||[]).map(s=>String(s).toLowerCase());
+  if(tags.includes(q))b+=300;else if(tags.some(s=>s.includes(q)))b+=150;
+  /* Exact tool name: id match, or title starts with the query at a word
+     boundary ("pyGPOAbuse (GPO abuse...)", "BloodHound CE + collector",
+     "John + *2john") — never a prefix of a longer name (smb != smbclient). */
+  if(a==='tool-'+q||(t.startsWith(q)&&/[\s(+]/.test(t.charAt(q.length))))b+=400;
+ }
  const alias={
-  'printnightmare':()=>ref&&/printnightmare/.test(t+body),'print nightmare':()=>ref&&/printnightmare/.test(t+body),
+  'printnightmare':()=>a==='ref-13-12-kernel-driver-cve-triage','print nightmare':()=>a==='ref-13-12-kernel-driver-cve-triage',
   'john':()=>a==='tool-john','smb':()=>/^4\.6 smb/.test(t),
   'reverse shell':()=>/reverse shell/.test(t)&&x.source==='Reference',
   'upload bypass':()=>/^6\.4 file upload/.test(t),
-  'bloodhound':()=>a==='bloodhoundAclView'||t==='bloodhound ce',
-  'sharphound':()=>ref&&/sharphound/.test(t+body),
-  'kerberoast':()=>ref&&/kerberoast/.test(t+body),
-  'sedebug':()=>ref&&/sedebugprivilege/.test(body),'seimpersonate':()=>/seimpersonate/.test(t),
-  'gpo abuse':()=>/gpo abuse|pygpoabuse|sharpgpoabuse/.test(t+a),
+  'bloodhound':()=>a==='tool-bloodhound',
+  'sharphound':()=>a==='ref-9-5-bloodhound-complete-workflow',
+  'kerberoast':()=>a==='ref-9-4-kerberos-attacks',
+  'sedebug':()=>a==='ref-13-7-windows-privileges-don-t-stop-at-seimpersonate','seimpersonate':()=>/seimpersonate/.test(t),
+  'gpo abuse':()=>a==='tool-pygpoabuse',
   'shadow credentials':()=>/shadow credential/.test(t),
   'dcsync':()=>/dcsync/.test(t),'laps':()=>/laps/.test(t),
   'privesc':()=>/decision tree|attack trees|one place/.test(t)
@@ -154,8 +174,7 @@ function searchBoost(x,clean){
 window.OSCP_COMBINED_SEARCH={
  search(q,limit){
   const clean=String(q||'').trim();if(!clean)return[];
-  const ql=clean.toLowerCase();
-  return ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+searchBoost(x,clean)+(x.kind==='tool'?((x.tags||[]).includes(ql)?300:(x.tags||[]).some(a=>String(a).includes(ql))?150:0):0)})).filter(x=>x.score>0)
+  return ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+searchBoost(x,clean)})).filter(x=>x.score>0)
    .sort((a,b)=>b.score-a.score||a.title.length-b.title.length).slice(0,limit||8);
  },
  open:openSearchItem
@@ -2128,15 +2147,38 @@ function renderToolArsenal(){
  const phaseRank={'Discovery':1,'Web':2,'SMB and Auth':3,'SMB':3,'Services':4,'Active Directory':5,'Shell Handling':6,'Exploit Research':7,'Credentials':8,'Linux PrivEsc':9,'Windows PrivEsc':10,'File Transfer':11,'Pivoting':12};
  const tierRank={core:1,conditional:2,sensitive:3,last:4};
  const nameRank={burp:1,curl:1,feroxbuster:2,ffuf:3,powerview:1,rubeus:2,bloodhound:1,mimikatz:1,gtfobins:1,linpeas:2,hashcat:1,john:2};
- const rows=q?pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||(tierRank[a.x.tier]||9)-(tierRank[b.x.tier]||9)||a.x.name.length-b.x.name.length).map(r=>r.x)
-  :pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id)).slice().sort((a,b)=>((phaseRank[a.category]||99)-(phaseRank[b.category]||99))||((tierRank[a.tier]||9)-(tierRank[b.tier]||9))||((nameRank[a.id]||50)-(nameRank[b.id]||50)));
+ /* 24 Dec 2026 recovery audit (D5): an exact tool-name query was as
+    fuzzy as a situation query (feroxbuster -> 56 cards, evil-winrm ->
+    76, penelope -> 45, none auto-opened; nmap/john/bloodhound did not
+    even rank their own card first here). Exact id/name-head matches
+    get a decisive boost, the list narrows to strong matches only
+    (>=25% of the top score, so real alternatives like SharpGPOAbuse
+    next to pyGPOAbuse stay), and the exact card auto-opens. A
+    situation phrase that exactly matches a find alias ("gpo abuse")
+    auto-opens that card without narrowing the situation list. */
+ const nameExact=x=>{const head=String(x.name||'').toLowerCase().split(/[\s(+]/)[0];return qt.length>=3&&(x.id===qt||head===qt||(qt.length>=4&&head.startsWith(qt)))};
+ const findExact=x=>(x.find||[]).includes(qt);
+ let rows,exactIds=new Set();
+ if(q){
+  let scored=pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)+(nameExact(x)?500:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||(tierRank[a.x.tier]||9)-(tierRank[b.x.tier]||9)||a.x.name.length-b.x.name.length);
+  const exact=scored.filter(r=>nameExact(r.x));
+  if(exact.length&&scored.length){
+   const floor=scored[0].score*0.25;
+   scored=scored.filter(r=>nameExact(r.x)||r.score>=floor);
+  }
+  exactIds=new Set(scored.filter(r=>nameExact(r.x)||findExact(r.x)).map(r=>r.x.id));
+  rows=scored.map(r=>r.x);
+ }else{
+  rows=pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id)).slice().sort((a,b)=>((phaseRank[a.category]||99)-(phaseRank[b.category]||99))||((tierRank[a.tier]||9)-(tierRank[b.tier]||9))||((nameRank[a.id]||50)-(nameRank[b.id]||50)));
+ }
  count.textContent=q?`${rows.length} shown · searched all ${TOOL_ARSENAL.length} tools by problem`:`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
  /* 24 Dec 2026 backlog: cards collapse to a scannable summary (name,
     priority, use-when trigger, Copy). Command/fallback/rule expand on
     demand; a narrow search (<=3 hits) opens its cards so the answer is
     already visible, and search landing opens the target card. */
  const openCards=q&&rows.length<=3;
- grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>${esc(toolPriority(x.tier))}.</b></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><details class="cardDetail"${openCards?' open':''}><summary>Command, fallback &amp; rule</summary><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</details></article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
+ const cardOpen=x=>openCards||exactIds.has(x.id);
+ grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>${esc(toolPriority(x.tier))}.</b></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><details class="cardDetail"${cardOpen(x)?' open':''}><summary>Command, fallback &amp; rule</summary><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</details></article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
  $$('.toolCopy').forEach(b=>b.onclick=async()=>{const x=TOOL_ARSENAL.find(y=>y.id===b.dataset.tool);if(!x)return;await guardedCopyText(sanitizeUnicode(x.command),x.name+' command',null,{allowPlaceholders:true,statusEl:b})});
  $$('[data-openref]').forEach(b=>b.onclick=()=>{if(typeof openRef==='function')openRef(b.dataset.openref)});
 }
