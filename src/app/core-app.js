@@ -78,6 +78,40 @@ function buildSearchItems(){
    items.push({title:t,anchor:h.id||viewId,view:viewId,tags:tagOf(ctx),text:ctx,source:source||label,path:source||label,kind:'view'});
   }
  }
+ /* 24 Dec 2026 batch 2: the two AD references live in srcdoc iframes, so
+    their sections were invisible to search (one whole-view item each) —
+    AllExtendedRights / ReadGMSAPassword / faketime returned nothing
+    useful. Index leaf sections only from the live iframe document
+    (DOMParser over the srcdoc as fallback before first load), wrappers
+    skipped. Typed cfg values are scrubbed to placeholders first: a
+    password typed into the AD page must never surface in a snippet. */
+ for(const [viewId,source,leafSel] of [
+  ['bloodhoundAclView','BloodHound ACL','#whatnow,.edge[id],section.objsec.direct[id],#gotchas,#findeverything'],
+  ['adCommandsQuickRefView','AD Commands','section[id^="s-"]']
+ ]){
+  try{
+   const frame=document.getElementById(viewId)?.querySelector('iframe');if(!frame)continue;
+   let doc=null;
+   try{doc=frame.contentDocument;if(doc&&!doc.querySelector(leafSel))doc=null}catch(_){doc=null}
+   if(!doc&&frame.getAttribute('srcdoc'))doc=new DOMParser().parseFromString(frame.getAttribute('srcdoc'),'text/html');
+   if(!doc)continue;
+   const scrubs=[...doc.querySelectorAll('input')].map(i=>[String(i.value||''),i.dataset?.var?'$'+i.dataset.var:'$CFG'])
+    .filter(([v])=>v.trim().length>=3).sort((a,b)=>b[0].length-a[0].length);
+   const scrub=txt=>{let out=String(txt||'');for(const [v,ph] of scrubs)out=out.split(v).join(ph);return out};
+   for(const el of doc.querySelectorAll(leafSel)){
+    if(!el.id||seen.has(viewId+':'+el.id))continue;seen.add(viewId+':'+el.id);
+    const clone=el.cloneNode(true);clone.querySelectorAll('script,style').forEach(n=>n.remove());
+    let text=clone.textContent||'';
+    if(/^H[1-3]$/.test(el.tagName)){let cur=el.nextElementSibling;while(cur&&!/^H[1-2]$/.test(cur.tagName)){const c=cur.cloneNode(true);c.querySelectorAll?.('script,style').forEach(n=>n.remove());text+='\n'+(c.textContent||'');cur=cur.nextElementSibling}}
+    text=scrub(text).replace(/\s+/g,' ').trim().slice(0,8000);
+    const heading=scrub((el.matches('h1,h2,h3')?el.textContent:el.querySelector('h2,h3,.h')?.textContent)||el.id).replace(/\s+/g,' ').trim();
+    const tab=el.closest('#tab-windows')?'Windows · ':el.closest('#tab-kali')?'Kali · ':'';
+    const pre=clone.querySelector('pre');
+    const cmd=pre?scrub(pre.textContent||'').split('\n').map(x=>x.trim()).find(x=>x&&!x.startsWith('#'))||'':'';
+    items.push({title:tab+heading,anchor:el.id,view:viewId,tags:tagOf(text),text,source,path:source,cmd:cmd.slice(0,160),kind:'ad-section'});
+   }
+  }catch(_){}
+ }
  /* 21 Dec 2026 (user: exam time par tool ka naam yaad nahi rahega):
     one global-search item per Best Tools card, situation aliases as tags,
     so "share passwords" / "ipv6 relay" finds the tool without its name.
@@ -109,6 +143,10 @@ function ensureSearchItems(){
  return SEARCH_ITEMS;
 }
 window.OSCP_SEARCH_INDEX={ensure:ensureSearchItems,ready:()=>SEARCH_ITEMS_READY,count:()=>SEARCH_ITEMS.length};
+/* Batch 2: a lazy AD iframe that loads after the index was built (from
+   the srcdoc fallback) invalidates it, so the next search re-reads the
+   live document with its generated commands. */
+document.querySelectorAll('#bloodhoundAclView iframe,#adCommandsQuickRefView iframe').forEach(f=>f.addEventListener('load',()=>{SEARCH_ITEMS_READY=false;window.OSCP_SEARCH_INDEX_READY=false}));
 /* 21 Dec 2026 (user: "dono search ko combine kar do, ek hi search ke andar
    sab kuch search ho jana chahiye, result ke side me label dikhao"):
    ONE combined index — Full Reference sections, Best Tools cards, Online
@@ -126,6 +164,7 @@ function openSearchItem(anchor,view){
   if(card){const d=card.querySelector('details.cardDetail');if(d)d.open=true;card.classList.add('searchLanded','highlight');setTimeout(()=>card.classList.remove('highlight'),1800);card.scrollIntoView({block:'start'});setTimeout(()=>card.scrollIntoView({block:'start'}),120)}
   return;
  }
+ if(view&&(view==='bloodhoundAclView'||view==='adCommandsQuickRefView')&&anchor&&anchor!==view){switchView(view,{anchor});return}
  if(view){switchView(view);const el=document.getElementById(anchor);if(el&&anchor!==view){el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800);el.scrollIntoView({block:'start'});setTimeout(()=>el.scrollIntoView({block:'start'}),120)}return}
  openRef(anchor);
 }
@@ -2521,7 +2560,67 @@ function simpleRiskSummary(){
  const staleTargets=targets.filter(t=>v15StaleItems(t).length>0);
  return{total:targets.length,points:targets.reduce((n,t)=>n+(+t.pointsAwarded||0),0),planningTarget:rawPlanningTarget(),atRiskTargets,staleTargets,credentialDebt:credentialDebts().length,lastSnapshot:autosnapshots[0]?.at||0};
 }
+/* 24 Dec 2026 batch 2: resume-after-break summary on Start, derived only
+   from existing state (resume packet, work-state, bank records,
+   credentials ledger, stuck timer, timeline/notes) — no new storage.
+   Quiet block between hero and router; hidden when there is nothing to
+   resume (a blank unnamed target alone never triggers it). Built with
+   textContent only, so no new innerHTML assignment and no secret can
+   render: credentials show user/type/scope, never the secret. */
+function renderStartResume(){
+ const root=$('#startResumeSummary');if(!root)return;
+ const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
+ const t=activeTarget()||targets[0]||null;
+ const packet=(t&&plainRecord(t.resumePacket))?t.resumePacket:{};
+ const packetText=['access','evidence','hypothesis','prerequisite','nextCommand','reentry'].map(k=>clean(packet[k])).filter(Boolean);
+ let work={};try{const all=JSON.parse(localStorage.getItem('oscp:work-state:v26')||'{}');work=plainRecord(all?.[t?.id||'__global__'])?all[t?.id||'__global__']:plainRecord(all?.__global__)?all.__global__:{}}catch(_){}
+ const next=clean(packet.nextCommand)||clean(work.nextTest)||clean((t?.next||[]).find(x=>clean(x)));
+ const claimed=['foothold','local','privesc','proof'].filter(k=>t?.status?.[k]);
+ const targetSignal=!!t&&(!!clean(t.ip)||!!clean(t.host)||packetText.length>0||!!packet.parked||claimed.length>0||!!next);
+ const bankRecs=Object.values(safeStoredRecord(STORE+'bankChecklist',{})).filter(r=>plainRecord(r)&&r.complete);
+ const bankPts=bankRecs.reduce((n,r)=>n+(+r.points||0),0);
+ const closureMiss=t?closureItems(t).filter(x=>!x.ok):[];
+ let stuckLine='';try{const st=window.OSCP_STUCK_RESET?.state?.()||{};const mmss=ms=>{const sec=Math.max(0,Math.round(ms/1000));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
+  if(!st.expired&&+st.pausedRemainingMs>0)stuckLine='Stuck timer paused at '+mmss(+st.pausedRemainingMs)+' left';
+  else if(!st.expired&&+st.deadline>Date.now())stuckLine='Stuck timer '+mmss(+st.deadline-Date.now())+' left';}catch(_){}
+ const lastTl=t?.timeline?.at?.(-1);
+ let quick='';try{quick=clean((localStorage.getItem('oscp:quick-note:v25')||'').split('\n').filter(x=>clean(x)).at(-1))}catch(_){}
+ const lastNote=clean(lastTl?.text)||clean(String(t?.notes||'').split('\n').filter(x=>clean(x)).at(-1))||quick;
+ if(!targetSignal&&!bankRecs.length&&!stuckLine&&!lastNote){root.hidden=true;root.replaceChildren();return}
+ const lines=[];
+ if(targetSignal){
+  const when=packet.parked?(+packet.parkedAt||+packet.savedAt):0;
+  lines.push(['Back to '+targetLabel(t)+' · '+clean(t.role||'unknown')+' · '+clean(t.stage||phaseFor(t))+
+   (when?' · PARKED '+new Date(when).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):clean(packet.access)?' · '+clean(packet.access):claimed.length?' · '+claimed.join(' + ')+' claimed':''),true]);
+ }else lines.push(['Back to where you left off',true]);
+ if(next)lines.push(['Next: '+next]);
+ const reentry=clean(packet.reentry)||clean(work.returnWhen);
+ if(reentry)lines.push(['Re-entry: '+reentry]);
+ let stale=false;try{stale=packetText.length>0&&typeof resumePacketStale==='function'&&resumePacketStale(t)}catch(_){}
+ if(stale)lines.push(['⚠ Resume packet is stale after a revert — re-establish access before trusting it.']);
+ if(bankRecs.length||closureMiss.length)lines.push(['Banked '+bankRecs.length+' flag'+(bankRecs.length===1?'':'s')+' · '+bankPts+' pts'+(closureMiss.length?' · ⚠ unbanked: '+closureMiss[0].l:'')]);
+ if(credentials.length){
+  const shown=credentials.slice(0,4).map(c=>clean(c.user)+' · '+clean(c.type||'credential')+' · '+clean(c.scope||'domain')).join('  |  ');
+  lines.push(['Creds '+credentials.length+': '+shown+(credentials.length>4?' (+'+(credentials.length-4)+' more)':'')+' · '+credentialDebts().length+' untested']);
+ }
+ if(stuckLine)lines.push([stuckLine]);
+ if(lastNote)lines.push(['Last: '+lastNote]);
+ root.replaceChildren();
+ for(const [text,head] of lines){
+  const d=document.createElement('div');
+  if(head){const b=document.createElement('b');b.textContent=text;d.append(b)}else{d.className='tiny';d.textContent=text}
+  root.append(d);
+ }
+ const btn=document.createElement('button');btn.className='btn';btn.type='button';btn.textContent='Open target →';
+ btn.style.marginTop='8px';
+ btn.onclick=()=>{if(t)setActiveTarget(t.id);switchView('workspaceView')};
+ root.append(btn);
+ root.hidden=false;
+}
+window.OSCP_START_RESUME={render:renderStartResume};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderStartResume()});
 function renderSimpleRiskStrip(){
+ renderStartResume();
  const root=$('#simpleRiskStrip'),open=$('#simpleRiskOpen');if(!root)return;const r=simpleRiskSummary(),snap=r.lastSnapshot?new Date(r.lastSnapshot).toLocaleString():'none yet';
  root.innerHTML=`<div class="riskMetric"><b>${r.points}</b>recorded raw point estimate (planning only)</div><div class="riskMetric ${r.total?'':'warn'}"><b>${r.total}</b>target${r.total===1?'':'s'} tracked</div><div class="riskMetric ${r.atRiskTargets.length?'bad':'good'}"><b>${r.atRiskTargets.length}</b>with access but incomplete closure</div><div class="riskMetric ${r.staleTargets.length?'warn':'good'}"><b>${r.staleTargets.length}</b>stale after revert</div><div class="riskMetric ${r.credentialDebt?'warn':'good'}"><b>${r.credentialDebt}</b>untested credential/service pair${r.credentialDebt===1?'':'s'}</div><div class="riskMetric ${r.lastSnapshot?'good':'warn'}"><b>${r.lastSnapshot?'✓':'○'}</b>secret-field-free recovery point<div class="tiny">${esc(snap)}</div></div>`;
  if(open){const next=r.atRiskTargets[0]||r.staleTargets[0]||targets[0];open.disabled=!next;open.textContent=r.atRiskTargets.length?'Open unbanked target →':r.staleTargets.length?'Open stale target →':r.total?'Open current target →':'Add target →'}
@@ -2610,5 +2709,5 @@ const v15RestoreBase=restoreV9Payload;restoreV9Payload=function(o){v15RestoreBas
 
 /* Switch/render integration. */
 let __initialHeavyDone=false;function scheduleInitialHeavyRenders(){if(__initialHeavyDone)return;__initialHeavyDone=true;const run=()=>setTimeout(()=>{renderAllV14();renderV16Disaster();renderV16();window.OSCP_INITIAL_RENDER_READY=true},120);if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true})}
-const v15SwitchBase=switchView;switchView=function(id){v15SwitchBase(id);if(id==='v15ChainView')renderV16Chain();if(id==='v15DisasterView')renderV16Disaster();scheduleInitialHeavyRenders()};
+const v15SwitchBase=switchView;switchView=function(id){v15SwitchBase(id);if(id==='simpleExamView')renderStartResume();if(id==='v15ChainView')renderV16Chain();if(id==='v15DisasterView')renderV16Disaster();scheduleInitialHeavyRenders()};
 window.__OSCP_CORE_STAGE__='complete';

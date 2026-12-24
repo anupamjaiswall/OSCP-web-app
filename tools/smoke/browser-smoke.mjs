@@ -487,6 +487,64 @@ async function main(){
     })()`));
     if(adIframesAgain.some(x=>x.chars<=1000))throw new Error('AD reference iframe lost its document after re-navigation: '+JSON.stringify(adIframesAgain));
 
+    // 24 Dec 2026 batch 2: AD iframe leaf sections are searchable,
+    // typed cfg secrets are scrubbed from the index, a Windows-tab
+    // result lands on the right tab at the section, and the Start
+    // resume summary shows seeded state (never the credential secret)
+    // and hides again when cleared.
+    const batch2=JSON.parse(await evalValue(`(async()=>{
+      const out={};
+      window.switchView('adCommandsQuickRefView',{history:false});
+      await new Promise(r=>setTimeout(r,500));
+      const frame=document.querySelector('#adCommandsQuickRefView iframe');
+      const inp=frame.contentDocument.getElementById('cfg-PASS');
+      inp.value='TypedSecret99!';inp.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+      await new Promise(r=>setTimeout(r,300));
+      frame.dispatchEvent(new Event('load')); /* index invalidation -> rebuild from live doc */
+      const items=window.OSCP_SEARCH_INDEX.ensure();
+      out.count=items.length;
+      out.ad=items.filter(x=>x.kind==='ad-section').length;
+      out.secretInIndex=items.some(x=>(x.text+x.title+(x.cmd||'')).includes('TypedSecret99'));
+      out.top={};
+      for(const q of ['AllExtendedRights','sdprop','ReadGMSAPassword','faketime','owns','genericwrite','rbcd','pygpoabuse','kerberoast','printerbug','pre2k','shadowcoerce','writegplink','skeleton key','dnsadmins'])
+        out.top[q]=window.OSCP_COMBINED_SEARCH.search(q,1)[0]?.anchor||'';
+      window.OSCP_COMBINED_SEARCH.open('w-u-gw','bloodhoundAclView');
+      await new Promise(r=>setTimeout(r,700));
+      const bf=document.querySelector('#bloodhoundAclView iframe'),bd=bf.contentDocument;
+      out.landing={view:document.querySelector('.view.active')?.id,win:bd.getElementById('tab-windows').classList.contains('active'),top:bd.getElementById('w-u-gw').getBoundingClientRect().top};
+      window.switchView('simpleExamView',{history:false});
+      const root=document.getElementById('startResumeSummary');
+      out.freshHidden=root.hidden;
+      const now=Date.now();
+      targets.push({id:'smoke-t1',ip:'10.10.10.25',host:'dc01.corp.local',role:'dc',stage:'privesc',status:{tcp:true,foothold:true,local:true},signals:[],ports:[],next:[],notes:'',timeline:[{id:'e1',at:now,type:'finding',text:'GenericWrite over svc_sql confirmed'}],evidence:{},findings:[],path:[],report:{},resumePacket:{access:'CORP\\\\alice via WinRM',evidence:'e',hypothesis:'h',prerequisite:'p',nextCommand:'pywhisker --target svc_sql --action add',reentry:'evil-winrm as alice',parked:true,parkedAt:now,savedAt:now,epoch:0}});
+      activeTargetId='smoke-t1';
+      credentials.push({id:'smoke-c1',user:'alice',type:'password',scope:'domain',sourceTarget:'smoke-t1',secret:'TopSecret99',checks:{}});
+      localStorage.setItem('oscp_v16_bankChecklist',JSON.stringify({k:{targetId:'smoke-t1',flagType:'ad-local',points:10,complete:true}}));
+      window.OSCP_STUCK_RESET?.start?.();
+      window.OSCP_START_RESUME.render();
+      out.seeded={hidden:root.hidden,text:root.innerText,secret:root.textContent.includes('TopSecret99')};
+      root.querySelector('button')?.click();
+      out.openView=document.querySelector('.view.active')?.id;
+      targets.length=0;credentials.length=0;activeTargetId='';saveTargets();saveOps();
+      localStorage.removeItem('oscp_v16_bankChecklist');
+      window.OSCP_STUCK_RESET?.reset?.();
+      window.switchView('simpleExamView',{history:false});
+      window.OSCP_START_RESUME.render();
+      out.clearedHidden=root.hidden;
+      return JSON.stringify(out);
+    })()`));
+    if(batch2.ad!==38)throw new Error('batch2: expected 38 AD leaf sections indexed, got '+batch2.ad+' of '+batch2.count);
+    if(batch2.secretInIndex)throw new Error('batch2: typed cfg password leaked into search index');
+    const batch2Top={AllExtendedRights:/^(w-)?[cu]-/,sdprop:/^gotchas$/,ReadGMSAPassword:/^(w-)?direct-main$/,faketime:/^s-kerb$/,owns:/^(w-)?[gc]-wo$/,genericwrite:/^ref-9-10-acl-dacl-abuse$/,rbcd:/^ref-9-8-acl-delegation/,pygpoabuse:/^tool-pygpoabuse$/,kerberoast:/^ref-9-4-kerberos-attacks$/,printerbug:/^tool-coercer$/,pre2k:/^ref-9-8-acl-delegation/,shadowcoerce:/^tool-coercer$/,writegplink:/^tool-pygpoabuse$/,'skeleton key':/^tool-mimikatz$/,dnsadmins:/.+/};
+    for(const [q,re] of Object.entries(batch2Top))
+      if(!re.test(batch2.top[q]||''))throw new Error('batch2: search "'+q+'" top hit wrong: '+JSON.stringify(batch2.top));
+    if(!(batch2.landing.view==='bloodhoundAclView'&&batch2.landing.win&&Math.abs(batch2.landing.top)<2))
+      throw new Error('batch2: Windows-tab landing failed: '+JSON.stringify(batch2.landing));
+    if(!batch2.freshHidden||batch2.seeded.hidden||batch2.seeded.secret||batch2.openView!=='workspaceView'||!batch2.clearedHidden)
+      throw new Error('batch2: resume summary visibility/open failed: '+JSON.stringify(batch2));
+    for(const frag of ['Back to 10.10.10.25','PARKED','Next: pywhisker','Re-entry: evil-winrm','Banked 1 flag','10 pts','unbanked','Creds 1: alice','Stuck timer','Last: GenericWrite'])
+      if(!batch2.seeded.text.includes(frag))throw new Error('batch2: resume fragment missing "'+frag+'": '+batch2.seeded.text);
+
     // Menu-inside-menu regression (21 Dec 2026 screenshot): the AD pages
     // are srcdoc iframes whose base URL is the parent app, so a fragment
     // link click that escapes interception loads the whole app shell

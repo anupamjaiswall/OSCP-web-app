@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.1 2026-11-29 manifest-sha:a9c13e9b384277eeff37da3d66bddce73eb10fdf5e7f0b18d1274f99d22cbdbc -->
+<!-- generated: V34.80.2 2026-11-29 manifest-sha:a9c13e9b384277eeff37da3d66bddce73eb10fdf5e7f0b18d1274f99d22cbdbc -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -36,7 +36,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 17,061 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 155,568 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 155,675 bytes |
 
 ## Size notes (roast #43/#44)
 
