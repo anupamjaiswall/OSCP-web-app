@@ -159,7 +159,9 @@
    const ids=[...document.querySelectorAll('[id]')].map(x=>x.id),seen=new Set(),dupes=[];
    ids.forEach(id=>{if(seen.has(id)&&!dupes.includes(id))dupes.push(id);seen.add(id)});
    let missingViews=[];
-   document.querySelectorAll('[data-view]').forEach(b=>{const v=b.dataset.view;if(v&&!$id(v)&&!missingViews.includes(v))missingViews.push(v)});
+   /* 24 Dec 2026: debtView/vaultView alias to host view + tab panel. */
+   const VIEW_ALIASES={debtView:'credUntestedPanel',vaultView:'reportEvidencePanel'};
+   document.querySelectorAll('[data-view]').forEach(b=>{const v=b.dataset.view;if(v&&!$id(v)&&!$id(VIEW_ALIASES[v]||'')&&!missingViews.includes(v))missingViews.push(v)});
    const ok=!missing.length&&!dupes.length&&!missingViews.length&&typeof switchView==='function'&&typeof openRef==='function';
    const result={ok,missing,dupes,missingViews,checkedAt:new Date().toISOString()};
    window.OSCP_BOOT_HEALTH=result;

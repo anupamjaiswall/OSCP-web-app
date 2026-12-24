@@ -159,8 +159,12 @@
      that OS. There was no separate old AD desk view id — the AD winning
      steps lived inside adStrategyView, which still exists as the AD tools
      view — so only these two ids need mapping. */
-  const LEGACY_VIEW_MAP={linuxStrategyView:{view:'privescUnifiedView',os:'linux'},windowsStrategyView:{view:'privescUnifiedView',os:'windows'},coverageView:{view:'workspaceView'},hypothesisView:{view:'workspaceView'},correlationView:{view:'workspaceView'},auditView:{view:'reportsView'},sanityView:{view:'workspaceView'},regressionView:{view:'simpleExamView'},freshnessView:{view:'simpleExamView'},operatorView:{view:'workspaceView'},v15ReliabilityView:{view:'sessionView'},v15SelfTestView:{view:'simpleExamView'},compatView:{view:'toolArsenalView'},graphView:{view:'workspaceView'},decoderView:{view:'analyzerView'},commandsView:{view:'toolArsenalView'},methodTreesView:{view:'methodologyView'},playbooksView:{view:'methodologyView'},dashboardView:{view:'simpleExamView'},boardView:{view:'workspaceView'},targetsView:{view:'workspaceView'},evidenceView:{view:'reportsView'}};
-  function applyLegacyOs(legacy){if(legacy&&legacy.os){try{window.OSCP_PRIVESC_UNIFIED?.setOs?.(legacy.os)}catch(_){}}}
+  const LEGACY_VIEW_MAP={linuxStrategyView:{view:'privescUnifiedView',os:'linux'},windowsStrategyView:{view:'privescUnifiedView',os:'windows'},coverageView:{view:'workspaceView'},hypothesisView:{view:'workspaceView'},correlationView:{view:'workspaceView'},auditView:{view:'reportsView'},sanityView:{view:'workspaceView'},regressionView:{view:'simpleExamView'},freshnessView:{view:'simpleExamView'},operatorView:{view:'workspaceView'},v15ReliabilityView:{view:'sessionView'},v15SelfTestView:{view:'simpleExamView'},compatView:{view:'toolArsenalView'},graphView:{view:'workspaceView'},decoderView:{view:'analyzerView'},commandsView:{view:'toolArsenalView'},methodTreesView:{view:'methodologyView'},playbooksView:{view:'methodologyView'},dashboardView:{view:'simpleExamView'},boardView:{view:'workspaceView'},targetsView:{view:'workspaceView'},evidenceView:{view:'reportsView'},debtView:{view:'credentialsView',tab:'credUntestedPanel'},vaultView:{view:'reportsView',tab:'reportEvidencePanel'}};
+  function applyLegacyOs(legacy){
+    if(legacy&&legacy.os){try{window.OSCP_PRIVESC_UNIFIED?.setOs?.(legacy.os)}catch(_){}}
+    /* 24 Dec 2026: derived-view tabs — alias lands on host + tab. */
+    if(legacy&&legacy.tab){try{document.querySelector('[data-derived-tab="'+legacy.tab+'"]')?.click()}catch(_){}}
+  }
   function safeView(id){const leg=LEGACY_VIEW_MAP[id];if(leg)id=leg.view;return isView(id)?id:'simpleExamView';}
   function hashParts(){
     const raw=(location.hash||'').replace(/^#/,'');

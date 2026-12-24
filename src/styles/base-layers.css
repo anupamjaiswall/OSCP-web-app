@@ -276,6 +276,9 @@
 /* 24 Dec 2026 backlog: collapsed card detail (Best Tools + AD hub share
    one anatomy). Summary is the only extra control; opened detail is full
    height, page scrolls — no inner-scroll box. */
+/* 24 Dec 2026 backlog: derived-view tabs inside data-home views. */
+.viewTabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.viewTab[aria-selected="true"]{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:700}
 .cardDetail{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
 .cardDetail>summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent);min-height:32px;display:flex;align-items:center}
 .toolCard.searchLanded{outline:2px solid var(--accent);outline-offset:2px}
