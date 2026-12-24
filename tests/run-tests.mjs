@@ -1594,5 +1594,16 @@ test('chronology: chapters, cockpit, sidebar and step orders follow exam flow',(
   const online=read('src/content/70-finish/12-online-resources.html');
   ok(online.indexOf('20.2 If You Only Remember Five Sites')<online.indexOf('20.3 Web Application'),'five sites early in online resources');
 });
+// 24 Dec 2026 friction walk fixes.
+test('friction: mobile router, target label refresh, chip labels, tool name rank, AD crack step',()=>{
+  const css=read('src/features/command-layer/command-layer.css');
+  const cl=read('src/features/command-layer/command-layer.js');
+  const core=read('src/app/core-app.js');
+  ok(css.includes('.stateRouteGrid{grid-template-columns:repeat(2'),'mobile router tiles two-column');
+  ok(cl.includes("document.addEventListener('input',renderTopContext"),'target label refreshes on edit');
+  ok(read('src/features/reference-find/reference-reader.js').includes("chip.setAttribute('aria-label'"),'format chips labelled for screen readers');
+  ok(core.includes('nameRank'),'within-category tool order explicit');
+  ok(read('src/features/ad-tools/ad-hub.js').includes('CRACK offline'),'AD hub crack step explicit after roasting');
+});
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

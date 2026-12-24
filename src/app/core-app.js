@@ -2127,8 +2127,9 @@ function renderToolArsenal(){
     insertion order put Penelope last and Certipy among CORE cards. */
  const phaseRank={'Discovery':1,'Web':2,'SMB and Auth':3,'SMB':3,'Services':4,'Active Directory':5,'Shell Handling':6,'Exploit Research':7,'Credentials':8,'Linux PrivEsc':9,'Windows PrivEsc':10,'File Transfer':11,'Pivoting':12};
  const tierRank={core:1,conditional:2,sensitive:3,last:4};
+ const nameRank={burp:1,curl:1,feroxbuster:2,ffuf:3,powerview:1,rubeus:2,bloodhound:1,mimikatz:1,gtfobins:1,linpeas:2,hashcat:1,john:2};
  const rows=q?pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||(tierRank[a.x.tier]||9)-(tierRank[b.x.tier]||9)||a.x.name.length-b.x.name.length).map(r=>r.x)
-  :pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id)).slice().sort((a,b)=>((phaseRank[a.category]||99)-(phaseRank[b.category]||99))||((tierRank[a.tier]||9)-(tierRank[b.tier]||9)));
+  :pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id)).slice().sort((a,b)=>((phaseRank[a.category]||99)-(phaseRank[b.category]||99))||((tierRank[a.tier]||9)-(tierRank[b.tier]||9))||((nameRank[a.id]||50)-(nameRank[b.id]||50)));
  count.textContent=q?`${rows.length} shown · searched all ${TOOL_ARSENAL.length} tools by problem`:`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
  /* 24 Dec 2026 backlog: cards collapse to a scannable summary (name,
     priority, use-when trigger, Copy). Command/fallback/rule expand on

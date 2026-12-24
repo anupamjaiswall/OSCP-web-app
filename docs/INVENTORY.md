@@ -6,15 +6,15 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,512,462 bytes (SHA-256 `752fd32651c9c84551c93a75640f597dd8cd2c93910aa5e6468db59a53def67e`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 187,538); hard limit 3,000,000 bytes (headroom 487,538). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,512,462 bytes.
+- Built artifact: 2,513,034 bytes (SHA-256 `1799bb03263e3ca7e2e016b64625f84b15238217d7425e6a344e91e272ba25ce`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 186,966); hard limit 3,000,000 bytes (headroom 486,966). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,513,034 bytes.
 
 ## Load order — single source (roast #573)
 
 - 34 scripts in `src/data/load-order.json` (late tail: last 4, derived from the template markers — see roast #743); 19 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 984,851 bytes (cap 984,852); core-app.js 335,325 bytes (cap 335,325); template 168,388 bytes (cap 168,447); reference payload 773,346 bytes (cap 773,370).
+- Total load-order JS: 985,303 bytes (cap 985,303); core-app.js 335,507 bytes (cap 335,507); template 168,388 bytes (cap 168,447); reference payload 773,346 bytes (cap 773,370).
 
 ### Scripts (load order, bytes)
 
@@ -23,14 +23,14 @@
 - `features/search/search-core.js` — 20,233
 - `app/storage-guard.js` — 9,871
 - `app/state-migration.js` — 8,388
-- `app/core-app.js` — 335,325
+- `app/core-app.js` — 335,507
 - `features/command-layer/command-stability.js` — 14,201
 - `features/strategies/windows-strategy.js` — 10,946
 - `features/strategies/linux-strategy.js` — 10,340
 - `features/strategies/ad-workbench.js` — 50,974
 - `features/strategies/ad-strategy.js` — 10,536
 - `features/privesc/privesc-unified.js` — 17,994
-- `features/ad-tools/ad-hub.js` — 16,497
+- `features/ad-tools/ad-hub.js` — 16,593
 - `features/access-truth/handoff-access-truth.js` — 56,260
 - `features/navigation/navigation-reliability.js` — 78,818
 - `features/ad-tools/ad-username-generator.js` — 9,126
@@ -41,13 +41,13 @@
 - `features/bracket-links/bracket-links.js` — 5,161
 - `features/readability/readability.js` — 8,537
 - `features/exam-navigator/exam-navigator.js` — 16,729
-- `features/command-layer/command-layer.js` — 15,839
+- `features/command-layer/command-layer.js` — 15,962
 - `features/scratch/scratch-architecture.js` — 19,377
 - `features/diagnostics/runtime-diagnostics.js` — 8,578
 - `features/diagnostics/exam-integration.js` — 27,132
 - `features/reference-find/reference-hydrator.js` — 4,135
 - `features/recovery/recovery-status.js` — 21,961
-- `features/reference-find/reference-reader.js` — 16,868
+- `features/reference-find/reference-reader.js` — 16,919
 - `features/reference-find/reference-find.js` — 13,024
 - `features/tooling/tooling-2026.js` — 37,468
 - `features/reliability-preflight/reliability-safety.js` — 19,682
@@ -64,7 +64,7 @@
 - `src/features/command-layer/method-tree.css` — 1,027
 - `src/features/bracket-links/bracket-links.css` — 689
 - `src/features/exam-navigator/exam-navigator.css` — 6,542
-- `src/features/command-layer/command-layer.css` — 3,552
+- `src/features/command-layer/command-layer.css` — 3,679
 - `src/features/scratch/scratch-architecture.css` — 6,873
 - `src/features/diagnostics/runtime-diagnostics.css` — 1,797
 - `src/features/diagnostics/exam-integration.css` — 5,704
@@ -96,7 +96,7 @@
 
 ## CSS audit
 
-- Total CSS 238,130 bytes (cap 238,130, headroom 0); base.css 47,290 bytes + base-layers.css 43,187 bytes (caps 47,290 + 43,187, headroom 0); themes (comfort + paper-dusk + vintage) 87,697 bytes (cap 87,697, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 238,257 bytes (cap 238,257, headroom 0); base.css 47,290 bytes + base-layers.css 43,187 bytes (caps 47,290 + 43,187, headroom 0); themes (comfort + paper-dusk + vintage) 87,697 bytes (cap 87,697, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 31 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 7, `src/styles/base-layers.css` 3, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/parchment-system.css` 4, `src/styles/themes/parchment-palette.css` 2.
 - Theme mechanism (single warm Parchment look since 19 Dec 2026; Paper/Dusk modes and picker removed): html[data-theme="parchment"] pinned pre-paint and by reference-reader.js, stale saved values dropped; comfort.css uses `html[data-theme]` 161×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); parchment-system.css uses `data-theme` 312×; parchment-palette.css uses `data-theme` 127×.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.

@@ -181,6 +181,8 @@
    window.addEventListener('focus',renderTopContext);
    window.addEventListener('storage',renderTopContext);
    window.addEventListener('oscp:target-change',renderTopContext);
+   document.addEventListener('input',renderTopContext,true);
+   document.addEventListener('change',renderTopContext,true);
    setInterval(()=>{if(!document.hidden)renderTopContext()},10000);
    try{
      if(typeof V16_SELF_TESTS!=='undefined'){
