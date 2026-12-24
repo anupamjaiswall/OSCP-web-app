@@ -395,39 +395,6 @@ impacket-secretsdump -just-dc-user "$DCSYNC_USER" -dc-ip "$DC_IP" -outputfile "d
 </code></pre>
 </details>
 <hr/>
-<details id="ref-19-x-stuck-20-30-minutes-reset-procedure">
-<summary>18.6 Stuck over 20–30 minutes — reset procedure</summary>
-<div class="refFormatNotes"><p><b>When to use:</b> Use this when 20 minutes pass with no new evidence on a machine.</p><p><b>Expected output:</b> Look for a written blocker, a parked lead with return condition, and a rotation decision.</p><p><b>If it fails:</b> If it fails to unstick you, take the break and switch machines; fresh eyes beat force.</p></div>
-<p><code>[STUCK:RESET]</code></p>
-<pre class="ref-code"><code class="language-text">STOP EXPLOITING
-      ↓
-FULL TCP PORTS?
-      ↓
-UDP?
-      ↓
-HOSTNAME / VHOST?
-      ↓
-MANUAL SERVICE ENUM?
-      ↓
-EXACT VERSION / BUILD?
-      ↓
-SOURCE / CONFIG / BACKUP?
-      ↓
-CREDENTIAL REUSE?
-      ↓
-INTERNAL-ONLY SERVICE?
-      ↓
-AUTOMATED PRIVESC?
-      ↓
-ACL / SUID / SERVICE / TASK?
-      ↓
-CVE PREREQUISITES?
-      ↓
-NEW HYPOTHESIS
-</code></pre>
-<p>If you have been repeating the same exploit path for 30 minutes, stop
-and enumerate a different layer.</p>
-</details>
 <h2 id="ref-20-exam-day-checklist">19. Exam DAY Checklist</h2>
 <details id="ref-20-1-before-the-exam-starts">
 <summary>19.1 Before the Exam Starts</summary>

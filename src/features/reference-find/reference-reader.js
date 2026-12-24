@@ -57,10 +57,13 @@
     index, prev/next, section selector and breadcrumb (they disagreed).
     Overrides file each section under the phase where it is used, not the
     legacy chapter number in its anchor: Cockpit routers C1-C16 sit in the
-    phase they route to (Setup held 43 entries), the Dec 2026 CVE batch
-    and CVE cards 5.4-5.6 are Access (were Finish/Enumerate), the
-    standalone fast path is Escalate (was AD). Anchors and
-    content order are unchanged.
+    phase they route to (Setup held 43 entries), the standalone fast
+    path (16.5) is Common (was AD), the stuck reset (C13.5) is Start
+    here. Anchors and content order are unchanged.
+    24 Dec 2026 batch 1: CVE cards 5.4-5.6, Appendix B and the Dec 2026
+    CVE batch sit in the Enumeration index with chapter 5 (they were
+    filed under Common); 5.4-5.6 reach Enumeration by their ref-5-
+    anchor prefix, Appendix B / Dec batch by explicit override.
     24 Dec 2026 recovery audit (D7): chapter 19 Exam Day Checklist sat
     in Start here here while the sidebar put it in Finish, splitting
     19.5 (Finish) from 19-19.4. The whole chapter is Finish now,
@@ -78,11 +81,8 @@
   'ref-c7-seimpersonate-30-second-branch':5,
   'ref-c8-pivot-fast-choice':6,
   'ref-c12-evidence-before-moving-on':7,
-  'ref-5-y-v16-cve-context-card':6,
-  'ref-5-z-v16-package-revision-cheatsheet':6,
-  'ref-5-w-v16-public-exploit-intake':6,
-  'ref-dec-2026-cve-batch':6,
-  'ref-appendix-2026-cve-triage':6,
+  'ref-dec-2026-cve-batch':1,
+  'ref-appendix-2026-cve-triage':1,
   'ref-9-x-standalone-fast-path-foothold-root-without-wandering':6,
   'ref-19-x-stuck-20-30-minutes-reset-procedure':0
  };
