@@ -185,7 +185,7 @@
     this data. */
  const WINNING_LINES={
   unified:{steps:['Get shell','Baseline','SAVE + READ','Secrets / privilege / services','Prove one controllable primitive','root / SYSTEM','BANK'],gate:'privileged context + controllable object + reliable trigger'},
-  ad:{steps:['DNS / time / issued context','Prove auth','LDAP / SMB / Kerberos','BloodHound / AD CS','One proven edge','Usable access','BANK'],gate:'authentication, authorization, execution and domain compromise are four different things'},
+  ad:{steps:['DNS / time / issued context','Prove auth','Visibility + Kerberoast','BloodHound / AD CS','Prove one edge','Execute + usable access','Re-collect','BANK','Rollback'],gate:'authentication, authorization, execution and domain compromise are four different things'},
  };
  window.OSCP_WINNING_LINES=WINNING_LINES;
  window.OSCP_PRIVESC_UNIFIED={steps:MAP,render:renderPrivescUnified,setOs:setMode,setMode,winningLines:WINNING_LINES};
