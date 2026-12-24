@@ -254,7 +254,7 @@
    "reviewed": "2026-12-21",
    "name": "mitm6 (IPv6 DNS poisoning)",
    "category": "Active Directory",
-   "tier": "conditional",
+   "tier": "sensitive",
    "trigger": "Responder/LLMNR is getting nothing and you have a relay target ready: Windows prefers IPv6 DNS, so answering DHCPv6 can pull authentications to you.",
    "command": "sudo mitm6 -d $DOMAIN --ignore-nofqdn",
    "fallback": "Responder for LLMNR/NBT-NS; Coercer for forced authentication; credential attacks you already have a foothold for.",

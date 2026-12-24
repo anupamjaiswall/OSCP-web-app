@@ -115,6 +115,8 @@
   const wbOk=!!(window.OSCP_AD_WORKBENCH&&window.OSCP_AD_WORKBENCH.edgePlans&&window.OSCP_AD_WORKBENCH.rubeusRoutes);
   setText('#adHubEdgeCount',wbOk?(window.OSCP_AD_WORKBENCH.edgePlans.length+' edge plans · '+window.OSCP_AD_WORKBENCH.rubeusRoutes.length+' Rubeus routes in the AD tools view'):'Planners unavailable — AD tools failed to load');
 
+  const firstOpen=(HUB.find(h=>!h.noCheck&&!state[h.win[0]])||{}).id;
+  const firstOpenId=firstOpen;
   const cards=HUB.map(h=>{
    const checked=!h.noCheck&&!!state[h.win[0]];
    const card=el('div','winStrategyStep'+(checked?' done':''));
@@ -132,8 +134,16 @@
    const open=el('button','btn adHubOpen',h.openLabel);open.type='button';open.dataset.view=h.open;
    actions.append(copy,ref,open);head.append(label,actions);card.append(head);
    card.append(el('div','winStrategyWhy',h.why));
-   card.append(el('pre','winStrategyCmd',hubCmd(h)));
-   if(h.risk)card.append(el('div','winStrategyWhy','Risk / rollback: '+h.risk));
+   /* 24 Dec 2026 backlog: same card anatomy as Best Tools — summary
+      (title + why + Copy/Ref/Open) always visible, command and risk
+      expand on demand. The first unchecked step opens by default: it
+      is the next step, so its command is already on screen. */
+   const detail=el('details','cardDetail');
+   if(!h.noCheck&&!checked&&h.id===firstOpenId)detail.open=true;
+   detail.append(el('summary',null,h.risk?'Command, risk & rollback':'Command'));
+   detail.append(el('pre','winStrategyCmd',hubCmd(h)));
+   if(h.risk)detail.append(el('div','winStrategyWhy','Risk / rollback: '+h.risk));
+   card.append(detail);
    return card;
   });
   body.replaceChildren(...cards);

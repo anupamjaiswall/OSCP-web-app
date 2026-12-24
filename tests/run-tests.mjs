@@ -1524,5 +1524,28 @@ test('deep simplification: router first and routes land, sidebar split coherent'
   ok(!tpl.includes('V25 · STATE ROUTER')&&!tpl.includes('High-Signal Knowledge Engine'),'version/jargon labels must be gone');
 });
 
+// 24 Dec 2026 backlog (owner: "Backlog bhi abhi kar do"): Best Tools and
+// AD hub cards collapse to scannable summaries; detail expands on demand;
+// search landing opens the target card; guidance desk sits below the hero.
+test('backlog: tool/AD cards collapse to summaries, search landing opens card',()=>{
+  const core=read('src/app/core-app.js'),hub=read('src/features/ad-tools/ad-hub.js'),tooling=read('src/features/tooling/tooling-2026.js'),tpl=read('src/app/template.html');
+  ok(core.includes('<details class="cardDetail"'),'tool cards must collapse detail into details.cardDetail');
+  ok(core.includes('Command, fallback &amp; rule'),'tool card summary must name what expands');
+  ok(core.includes("card.querySelector('details.cardDetail')"),'search landing must open the target tool card');
+  ok(core.includes('toolExpandAll'),'expand/collapse all must be wired');
+  ok(tpl.includes('id="toolExpandAll"'),'expand all button must exist');
+  ok(hub.includes("el('details','cardDetail')"),'AD hub cards must collapse command/risk');
+  ok(hub.includes('firstOpenId'),'first unchecked AD step must open by default');
+  ok(tooling.includes("querySelector('.toolFilters')"),'tooling desk must sit before search/filter card, not above hero');
+  // Chronology: tools render phase-then-priority, sidebar/router in exam order.
+  ok(core.includes('phaseRank')&&core.includes('tierRank'),'tool render must sort phase then priority');
+  ok(tpl.indexOf('Vuln identification')<tpl.indexOf('data-view="serviceRouterView"'),'Service Router must follow enumeration chapters');
+  ok(tpl.indexOf('>Linux post-shell<')<tpl.indexOf('Linux — One Place'),'Linux post-shell before privesc One Place');
+  ok(tpl.indexOf('>Windows post-shell<')<tpl.indexOf('Windows — One Place'),'Windows post-shell before privesc One Place');
+  ok(tpl.indexOf('>File transfers<')<tpl.indexOf('>Pivot &amp; transfer<'),'file transfers before pivot');
+  const tiles=[...tpl.matchAll(/data-v25-route="(\w+)"/g)].map(m=>m[1]);
+  ok(JSON.stringify(tiles)===JSON.stringify(['ports','version','web','credential','ad','linux','windows','pivot','proof']),'router tiles in exam chronology: '+tiles.join(','));
+  ok(tpl.includes('29 RECOMMENDED')&&tpl.includes('id="adHubDone" class="winStrategyMetric">0/12'),'stale counts fixed (29 recommended, AD 0/12)');
+});
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

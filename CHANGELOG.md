@@ -1,5 +1,13 @@
 # Changelog
 
+## Backlog card collapse + chronology pass (24 Dec 2026)
+
+- Owner: "Backlog bhi abhi kar do" + "check and see broken things as well. see for chronological orders".
+- Best Tools: 29 recommended cards collapse to scannable summaries (name, category, tier, Priority 1-4, use-when trigger, Copy); command/fallback/rule/reviewed/reference expand on demand. Narrow searches (<=3 hits) open their cards; combined-search landing opens and highlights the target card. Expand/collapse-all toggle added. First screen: 3 -> 6 cards visible; view height 4301 -> 2840 px (1440x900 probe). Guidance desk moved below the hero (it rendered above the Best Tools title).
+- AD hub: 14 step cards, same anatomy — title/why/Copy/Ref/Open visible, command + risk/rollback expand on demand; first unchecked step opens by default (it is the next step). View height 3063 -> 2218 px.
+- Chronology: Best Tools render in exam order (phase: discovery -> web -> SMB/services -> AD -> shell -> exploit -> credentials -> privesc -> transfer -> pivot; Priority 1-4 within phase) instead of insertion order (Penelope was last, Certipy sat among CORE cards); category dropdown in exam order, not alphabetical; mitm6 re-tiered RULE-SENSITIVE (segment-wide poisoning, like Responder). Sidebar within-group order: Service Router after enumeration chapters, post-shell before privesc One Place (Linux + Windows), file transfers before pivot. Start router tiles in exam sequence: ports -> version banner -> web -> credential material -> domain credentials -> Linux shell -> Windows shell -> pivot -> flag. AD hero + winning line now match hub step order (Kerberoast before graph, rollback last); stale counts fixed (29 RECOMMENDED, AD counter 0/12).
+- Nothing unique lost; anchors/ids/storage keys unchanged. Assertions 2,802 -> 2,817 (1 regression test). Artifact 2,504,833 bytes; ratchets re-baselined with owner-decision note in quality.json.
+
 ## Deep simplification — 10000-pass perspective (23 Dec 2026)
 
 - Owner: "there is still lot can be done to make app simple and less complex, think like it a phd project... think like you have already passed using this app 10000 times". Two evidence audits first (15 task flows walked in headless Chrome; content/naming audit), then fixes ranked by impact x frequency.

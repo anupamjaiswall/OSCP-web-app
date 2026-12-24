@@ -117,7 +117,8 @@ function openSearchItem(anchor,view){
   const sc=$('#toolScope'),ts=$('#toolSearch');
   if(sc)sc.value='all';if(ts&&t)ts.value=t.name;
   if(typeof renderToolArsenal==='function')renderToolArsenal();
-  document.getElementById('toolCard-'+id)?.scrollIntoView({block:'start'});
+  const card=document.getElementById('toolCard-'+id);
+  if(card){const d=card.querySelector('details.cardDetail');if(d)d.open=true;card.classList.add('searchLanded');card.scrollIntoView({block:'start'})}
   return;
  }
  if(view){switchView(view);const el=document.getElementById(anchor);if(el&&anchor!==view)el.scrollIntoView({block:'start'});return}
@@ -2029,18 +2030,33 @@ function renderToolArsenal(){
  const stop=new Set(['me','in','on','the','a','an','to','for','ka','ki','ke','hai','se','par','wala','wali','chahiye','need','want','how','kya','kuch']);
  const qt=q.split(/\s+/).filter(t=>t&&!stop.has(t)).join(' ')||q;
  const pool=TOOL_ARSENAL.filter(x=>(cat==='all'||x.category===cat)&&(tier==='all'||x.tier===tier));
- const rows=q?pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.x.name.length-b.x.name.length).map(r=>r.x)
-  :pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id));
+ /* 24 Dec 2026 chronology audit: render in exam order — phase first
+    (discovery -> web -> services -> AD -> shell -> exploit -> creds ->
+    privesc -> transfer -> pivot), Priority 1-4 within the phase. Raw
+    insertion order put Penelope last and Certipy among CORE cards. */
+ const phaseRank={'Discovery':1,'Web':2,'SMB and Auth':3,'SMB':3,'Services':4,'Active Directory':5,'Shell Handling':6,'Exploit Research':7,'Credentials':8,'Linux PrivEsc':9,'Windows PrivEsc':10,'File Transfer':11,'Pivoting':12};
+ const tierRank={core:1,conditional:2,sensitive:3,last:4};
+ const rows=q?pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||(tierRank[a.x.tier]||9)-(tierRank[b.x.tier]||9)||a.x.name.length-b.x.name.length).map(r=>r.x)
+  :pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id)).slice().sort((a,b)=>((phaseRank[a.category]||99)-(phaseRank[b.category]||99))||((tierRank[a.tier]||9)-(tierRank[b.tier]||9)));
  count.textContent=q?`${rows.length} shown · searched all ${TOOL_ARSENAL.length} tools by problem`:`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
- grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>${esc(toolPriority(x.tier))}.</b></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
+ /* 24 Dec 2026 backlog: cards collapse to a scannable summary (name,
+    priority, use-when trigger, Copy). Command/fallback/rule expand on
+    demand; a narrow search (<=3 hits) opens its cards so the answer is
+    already visible, and search landing opens the target card. */
+ const openCards=q&&rows.length<=3;
+ grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>${esc(toolPriority(x.tier))}.</b></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><details class="cardDetail"${openCards?' open':''}><summary>Command, fallback &amp; rule</summary><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</details></article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
  $$('.toolCopy').forEach(b=>b.onclick=async()=>{const x=TOOL_ARSENAL.find(y=>y.id===b.dataset.tool);if(!x)return;await guardedCopyText(sanitizeUnicode(x.command),x.name+' command',null,{allowPlaceholders:true,statusEl:b})});
  $$('[data-openref]').forEach(b=>b.onclick=()=>{if(typeof openRef==='function')openRef(b.dataset.openref)});
 }
 function initToolArsenal(){
  const c=$('#toolCategory');if(!c)return;
- const old=c.value||'all';c.innerHTML='<option value="all">All categories</option>'+[...new Set(TOOL_ARSENAL.map(x=>x.category))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');c.value=old;
+ const old=c.value||'all';const phaseOrder=['Discovery','Web','SMB and Auth','SMB','Services','Active Directory','Shell Handling','Exploit Research','Credentials','Linux PrivEsc','Windows PrivEsc','File Transfer','Pivoting'];
+ const cats=[...new Set(TOOL_ARSENAL.map(x=>x.category))].sort((a,b)=>((phaseOrder.indexOf(a)+1||99)-(phaseOrder.indexOf(b)+1||99))||a.localeCompare(b));
+ c.innerHTML='<option value="all">All categories</option>'+cats.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');c.value=old;
  ['toolSearch','toolScope','toolCategory','toolTier'].forEach(id=>{const e=$('#'+id);if(e)e.addEventListener(id==='toolSearch'?'input':'change',renderToolArsenal)});
  $('#toolReset').onclick=()=>{$('#toolSearch').value='';$('#toolScope').value='best';$('#toolCategory').value='all';$('#toolTier').value='all';renderToolArsenal()};
+ const expandBtn=$('#toolExpandAll');
+ if(expandBtn)expandBtn.onclick=()=>{const ds=$$('#toolGrid details.cardDetail');const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open);expandBtn.textContent=open?'Collapse all cards':'Expand all cards'};
  renderToolArsenal();
 }
 

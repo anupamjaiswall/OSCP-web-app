@@ -713,7 +713,7 @@
       '3':['Credential Matrix','Credential × service matrix.'],
       '4':['Evidence & Report','Validate + export the report.'],
       '5':['Reference','Searchable offline reference.'],
-      '6':['Best Tools','28 recommended tools first.'],
+      '6':['Best Tools','29 recommended tools first.'],
       '7':['Scan Intake','Import Nmap output.'],
       '8':['Workspace','Per-target workspace and points.'],
       '9':['Best Tools','Recommended tools first.']
