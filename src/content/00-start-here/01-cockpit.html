@@ -1,4 +1,4 @@
-<p><b>Quick jump:</b> <a href="#ref-c1-port-first-action-index">C1 Port → first action</a> · <a href="#ref-c10-common-error-decoder">C10 Error decoder</a> · <a href="#ref-c11-exploit-go-no-go">C9 Exploit GO/No-go</a> · <a href="#ref-8-x-target-progress-ledger-prevent-rabbit-holes">Rabbit-hole rule (§13.4)</a> · Five questions before &gt;10 min on privesc: search "five questions".</p>
+<p><b>Quick jump:</b> <a href="#ref-c1-port-first-action-index">C1 Port → first action</a> · <a href="#ref-c11-exploit-go-no-go">C9 Exploit GO/No-go</a> · <a href="#ref-c10-common-error-decoder">C10 Error decoder</a> · <a href="#ref-8-x-target-progress-ledger-prevent-rabbit-holes">Rabbit-hole rule (§13.4)</a> · Five questions before &gt;10 min on privesc: search "five questions".</p>
 <h2 id="ref-variables-used-in-this-cockpit">Variables used in this cockpit</h2>
 <p>Replace these placeholders before running any command:</p>
 <ul>
@@ -49,7 +49,7 @@ LOW
       → park
 </code></pre>
 <hr/>
-<h2 id="ref-c0-5-v5-reliability-filter">C0.5 Reliability Filter</h2>
+<h2 id="ref-c0-5-v5-reliability-filter">C0.1 Reliability Filter</h2>
 <pre class="ref-code"><code class="language-text">BEFORE RUNNING A TECHNIQUE:
   1. prerequisite proven?
   2. exact build/config known?
@@ -370,7 +370,7 @@ ACCESS GAINED:
 </code></pre>
 <p>If the shell is a low-privilege CMD session, do not start running exploits. Run the Windows 11.1 baseline first — most Windows privesc paths are found in enumeration, not in exploit selection.</p>
 <hr/>
-<h2 id="ref-c9-shell-stabilization">C5.5 Shell Stabilization</h2>
+<h2 id="ref-c9-shell-stabilization">C5.1 Shell Stabilization</h2>
 <p>Search: <code>[SHELL:STABLE]</code></p>
 <p>Raw listener works but the session is unstable? <button class="btn" type="button" onclick="openRef('ref-c9-shell-stabilization')">Penelope (OSCP-safe) →</button></p>
 <h3 id="ref-linux">Linux</h3>
@@ -529,7 +529,7 @@ acceptable disruption risk?
 RUN
 </code></pre>
 <h3 id="ref-park-the-exploit-if">Park the exploit if:</h3>
-<pre class="ref-code"><code class="language-text">2+ critical prerequisites are still UNKNOWN   # critical = product/version, LOCAL vs REMOTE, auth/privilege required, required module/config (C0.5 Q1–Q3)
+<pre class="ref-code"><code class="language-text">2+ critical prerequisites are still UNKNOWN   # critical = product/version, LOCAL vs REMOTE, auth/privilege required, required module/config (C0.1 Q1–Q3)
 </code></pre>
 <p>Especially for kernel/driver exploits.</p>
 <hr/>
@@ -697,7 +697,7 @@ WRITE ONLY NEXT 3 ACTIONS.
 <p>If none of the next three actions can produce <strong>new evidence</strong>, rotate targets/surfaces.</p>
 <hr/>
 <details id="ref-19-x-stuck-20-30-minutes-reset-procedure">
-<summary>C13.5 Stuck over 20–30 minutes — reset procedure</summary>
+<summary>C13.1 Stuck over 20–30 minutes — reset procedure</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when 20 minutes pass with no new evidence on a machine.</p><p><b>Expected output:</b> Look for a written blocker, a parked lead with return condition, and a rotation decision.</p><p><b>If it fails:</b> If it fails to unstick you, take the break and switch machines; fresh eyes beat force.</p></div>
 <p><code>[STUCK:RESET]</code></p>
 <pre class="ref-code"><code class="language-text">STOP EXPLOITING

@@ -99,59 +99,59 @@
     },
     "00-start-here/01-cockpit.html": {
       "bytes": 32349,
-      "sha256": "fe3bf2e6bd4ca91817cef57374ffbf5e15b04ad4cc3d2272fe5712f97d7b788c"
+      "sha256": "7fe668e70cb5f3acb67fb0367b0948ea04ce0eca3c29b2fc74b357152d2eeeb9"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 168553,
-      "sha256": "585ab3964eb60d4fc666f9e98ac3cb348bb6540f29871b5beeaf664976b01fde"
+      "bytes": 111059,
+      "sha256": "41cf8b7bc542d7520eb5d8d43b194676706976d82e04cba378d7999a38a89359"
     },
     "20-web/03-web.html": {
-      "bytes": 70462,
-      "sha256": "e87e897fa79af492a316d6333bcde46f80b4db03e12d9e68195d58f108e7ba7e"
+      "bytes": 70937,
+      "sha256": "e0f20bac962489dc06b0365c71708e852f082356d59f9d94dd90cdacbd9972a4"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 91433,
-      "sha256": "1cbe1e507b2a02afd195570fc16977ecf636d30a57d84b1889be243816d86eb9"
+      "bytes": 91639,
+      "sha256": "11e116d8237463f1c50ab62c8c6298dab0dee3b5f41e8ae086d6eea41846c9a8"
     },
     "40-linux/05-linux-post-shell.html": {
-      "bytes": 8639,
-      "sha256": "a5b400b25d2dc150c579ca2d223493b3501023a596a4776a8d60ac0d7e36f292"
+      "bytes": 8640,
+      "sha256": "10bba4f9e9335fba67786778a38b3019306d353933cc05a6af42b3000dbcf8a2"
     },
     "40-linux/08-linux-privesc.html": {
-      "bytes": 94436,
-      "sha256": "b3c7fc6791a47b02863e60396050c135babc2062163c7dd4877ed08fdb07d360"
+      "bytes": 94427,
+      "sha256": "2dea3e27c8727446b817749298daff12746b96b8bd88ece5b03293814d6baa4d"
     },
     "50-windows/06-windows-post-shell.html": {
       "bytes": 7133,
       "sha256": "eb2e407301e1ad6808a33e50d29d0e10eb202edad095bb2b7ef27f0377bf8548"
     },
     "50-windows/09-windows-privesc.html": {
-      "bytes": 94388,
-      "sha256": "d744b7aa5ad38faa36f8d18c1aac13e9ebd88142e95a61aebcce493583ecc907"
+      "bytes": 94390,
+      "sha256": "2479400631d8e5fbdcaacb6daff265dc4148a3213794fb20fb90fe051716c28e"
     },
     "60-common/07-access-credentials.html": {
       "bytes": 22878,
       "sha256": "f2ef17e01b68a70e47baeb706ee2877246f7c5842ef762428971577bde0d3740"
     },
     "60-common/10-pivot-transfer.html": {
-      "bytes": 50340,
-      "sha256": "44606d0bf7b157c873b09715d9e7fd03da41bfb7ae349d4f6fc7fe923b795c7d"
+      "bytes": 50477,
+      "sha256": "b034989a4f61bd511663090d67db2fdb6c1306b14ab971c29b4d7daa5d954d5e"
     },
     "70-finish/11-reporting.html": {
-      "bytes": 57294,
-      "sha256": "6fb7a877321b2f36c3b56556d154e20a18d729d6850520c434757e862f9dbd52"
+      "bytes": 114853,
+      "sha256": "c1b27bdf1c22bae24f0f196ce713b86de9300009fb20861b19c0c6360cc41797"
     },
     "70-finish/12-online-resources.html": {
-      "bytes": 27831,
-      "sha256": "bcf48198fce02a66de9fca449365845e84eadb800f14d10371795bbbe68189a5"
+      "bytes": 27832,
+      "sha256": "4d80a18145c130209257e0115d0aec8bff1cc653988edee4a68c1c666cff122b"
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 358167,
       "sha256": "e20361479d0fbd2fa88c183d4a478f33b81b8d239b5972f4d45a5f4469ddc596"
     },
     "src/content/30-active-directory/ad-commands-quick-reference.html": {
-      "bytes": 142872,
-      "sha256": "b7f21a07c9e026180a3d937303d651662e1f8bf7cc6f09defc3bf22e12462a85"
+      "bytes": 142899,
+      "sha256": "9a875265d13512648be2f70abcde67c2adf9f1a2e8743a2b395e0594d60f07e3"
     }
   }
 }

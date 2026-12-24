@@ -2,6 +2,15 @@
 
 ## V34.80.2 — 2026-11-29
 
+### Batch 4: backlog tails, plain names, header strip, search pins, numbering audit (24 Dec 2026)
+
+- Numbering audit (owner: "numbering nhi shi"): every chapter's sections now sequential from 1 with no gaps (1.3 gap closed: Wordlists 1.4→1.3, Tool Verification 1.5→1.4, Pre-Exam 1.6→1.5; AD Commands 1.3–1.16→1.2–1.15), no letter suffixes (6.1A/B→6.1.1/6.1.2, 6.9A/B/C→6.9.1/2/3, 7.2A/B→7.2.1/2, 7.3A→7.3.1, 7.4A/B→7.4.1/2, 7.6A–D→7.6.1–4, 7.7A/B→7.7.1/2, 14.2A→14.2.1, 15.2A→15.2.1), no x.0 sections (AD start/sanity and pivot setup are unnumbered intro sections before 7.1/14.1), cockpit C0.5/C5.5/C13.5→C0.1/C5.1/C13.1 with C0–C16 sequential and quick-jump in numeric order. Anchors/ids frozen; cross-references updated; regression test asserts sequential sections per chapter, no letter/.0 numbers, C0–C16 order.
+- Chapter tails: Appendices A (tmux) and B (2026 CVE triage) moved from mid-Enumeration to the reference tail in Finish, in A→B order (was B before A); Enumeration now ends at chapter 5. Linux privesc tail: unverified-research heading inside 9.31 renamed (no stray appendix before 9.32), stale order note fixed. Web 6.11 split: 6.11 XXE, 6.12 Deserialization, 6.13 XSS and IDOR.
+- Workspace plain names: rotation packet→resume summary, signals→observations, vault entries→evidence entries, deterministic next-action engine→next actions (from your notes); old words kept as search aliases (vault/packet/signals). Storage keys unchanged.
+- Header state strip: quiet line beside the target button — stage · identity (if set) · backup age · elapsed exam time, from existing state only, hidden under 900px and when no target.
+- Search pins: rsync 873 / kubernetes 6443 / telnet (and bare rsync/kubernetes/6443/873/telnet 23) land on 4.19 Other Notable Services.
+- Assertions 3,016 → 3,060 (1 numbering regression test; 211 tests). Ratchets re-baselined to measured values for this batch (see quality.json).
+
 ### Batch 3: fresh-eyes deep pass — Start declutter, Finish order, AD dedup (24 Dec 2026)
 
 - Start: one-line loop in the hero (loop details card removed; expanded detail stays in Methodology, whose sidebar-duplicate Fast links card was removed); Exam rules lock + app preflight moved to Finish → Exam Clock with a one-line pointer on Start (state/ids unchanged); essentials merged into the cheat-sheet card (+ AD mindmap link). Start controls: 21 buttons (rules Reset swapped for the pointer; runtime preflight button also leaves Start) and 19 → 10 inputs.

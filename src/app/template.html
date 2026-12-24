@@ -71,7 +71,9 @@
 /* R2-994: the STUCK/BANK shortcuts are visible in the buttons at wide widths
    (not only in hover titles). Hidden at <=900px with the other top-bar hints. */
 .topBarKey{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid var(--line);border-radius:5px;padding:2px 5px;color:var(--muted)}
+.headerStateStrip{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
 @media(max-width:900px){.topBarKey{display:none}}
+@media(max-width:900px){.headerStateStrip{display:none}}
 </style>
 </head>
 <body>
@@ -102,7 +104,7 @@
    <label class="workWide"><span>Return trigger</span><textarea id="workReturn" placeholder="Come back only when this exact evidence/prerequisite appears."></textarea></label>
   </div>
   
-  <div class="workStateFooter"><div class="tiny" id="workStateSaved">Saved locally per target.</div><div class="row"><button class="btn" id="workCopyPacket" type="button">Copy rotation packet</button><button class="btn" id="workClearState" type="button">Clear state</button><button class="btn primary" id="workSaveClose" type="button">Save & close</button></div></div>
+  <div class="workStateFooter"><div class="tiny" id="workStateSaved">Saved locally per target.</div><div class="row"><button class="btn" id="workCopyPacket" type="button">Copy resume summary</button><button class="btn" id="workClearState" type="button">Clear state</button><button class="btn primary" id="workSaveClose" type="button">Save & close</button></div></div>
  </div>
 </div>
 
@@ -182,7 +184,7 @@ Return trigger:" aria-label="Quick exam note"></textarea>
   <button class="btn topMenuBtn" id="navMenuBtn" type="button" aria-expanded="true" aria-controls="nav" aria-label="Menu — minimise sidebar" title="Menu — minimise sidebar"><span aria-hidden="true">☰</span> Menu</button>
  </div>
  <div class="topGroup topGroupTargetSearch" role="group" aria-label="Target and search">
-  <button class="topTargetContext" id="topTargetContext" type="button" title="Open current target" aria-label="No active target — open Current target">No target</button>
+  <button class="topTargetContext" id="topTargetContext" type="button" title="Open current target" aria-label="No active target — open Current target">No target</button><span id="headerStateStrip" class="headerStateStrip" aria-live="off"></span>
   <div class="searchbar"><span class="searchIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7"/></svg></span><input id="globalSearch" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search OSCP methodology and reference — Enter opens the top-ranked result" placeholder="Search everything — reference, tools, resources…"><button class="searchClearBtn" id="globalSearchClear" type="button" hidden aria-label="Clear search" title="Clear search">×</button><span class="kbd" aria-hidden="true">Ctrl+K / /</span></div>
  </div>
  <div class="topGroup topGroupHistory" id="historyNavControls" role="group" aria-label="View history">
@@ -687,7 +689,7 @@ smbclient -L "//$DC_IP/" -U "$DOMAIN/$AUTH_USER"
   </div>
   <div class="card opsSpan5"><h2>Import behavior</h2>
    <label class="check"><input id="scanMerge" type="checkbox" checked> Merge with existing targets by IP</label>
-   <label class="check"><input id="scanAutoSignals" type="checkbox" checked> Infer role/signals from open ports</label>
+   <label class="check"><input id="scanAutoSignals" type="checkbox" checked> Infer role/observations from open ports</label>
    <label class="check"><input id="scanAddTimeline" type="checkbox" checked> Add scan-import timeline entry</label>
    <p class="muted">Nothing is executed. The app only parses files you explicitly select.</p>
    <div id="scanStats" class="intakeStats"></div>
@@ -702,10 +704,10 @@ smbclient -L "//$DC_IP/" -U "$DOMAIN/$AUTH_USER"
 
 
 <section id="analyzerView" class="view">
- <div class="hero"><div><h1>Output Analyzer</h1><div class="muted">Paste terminal/tool output. The analyzer recognizes explicit patterns and previews findings/signals before applying anything. No AI and no command execution.</div></div><div class="row"><select id="analyzerTarget" aria-label="Active target for output analyzer"></select><button class="btn primary" id="applyAllDetections" disabled type="button">Apply selected detections</button></div></div>
+ <div class="hero"><div><h1>Output Analyzer</h1><div class="muted">Paste terminal/tool output. The analyzer recognizes explicit patterns and previews findings/observations before applying anything. No AI and no command execution.</div></div><div class="row"><select id="analyzerTarget" aria-label="Active target for output analyzer"></select><button class="btn primary" id="applyAllDetections" disabled type="button">Apply selected detections</button></div></div>
  <div class="analyzerGrid">
   <div class="card"><div class="outputToolbar"><select id="analyzerHint" aria-label="Analyzer hint — auto-detect or platform"><option value="auto">Auto-detect</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="ad">AD / auth</option><option value="web">Web</option></select><button class="btn" id="analyzeOutput" type="button">Analyze</button><button class="btn" id="clearAnalyzer" type="button">Clear</button></div><div class="field"><label>Paste output</label><textarea id="analyzerInput" style="min-height:520px" spellcheck="false" placeholder="Examples: whoami /priv, sudo -l, id, getcap output, NetExec output, Kerberos errors, HTTP response…" aria-label="Paste tool output to analyze"></textarea></div><div class="tiny">For Nmap output, use Scan Intake so ports/services are imported structurally.</div></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h2>Detected signals</h2><span id="analyzerStats" class="ruleCount">Nothing analyzed.</span></div><div id="analyzerResults" class="muted">Paste output and click Analyze.</div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Detected observations</h2><span id="analyzerStats" class="ruleCount">Nothing analyzed.</span></div><div id="analyzerResults" class="muted">Paste output and click Analyze.</div></div>
  </div>
 </section>
 
@@ -734,18 +736,18 @@ smbclient -L "//$DC_IP/" -U "$DOMAIN/$AUTH_USER"
 
 <script>window.__OSCP_PARSE_STAGE__='workspace';</script>
 <section id="workspaceView" class="view">
- <div class="hero"><div><h1>Per-Target Workspace</h1><div class="muted">One target, one state: signals → findings → attack path → evidence → next actions.</div></div>
+ <div class="hero"><div><h1>Per-Target Workspace</h1><div class="muted">One target, one state: observations → findings → attack path → evidence → next actions.</div></div>
  <div class="row"><select id="workspaceTarget" aria-label="Active workspace target"></select><button class="btn primary" id="workspaceAddTarget" type="button">+ Target</button><button class="btn bad" id="workspaceDeleteTarget" type="button">Delete target</button></div></div>
  <div id="workspaceTabs" class="opsTabs"></div><div id="workspaceEmpty" class="card muted">Add a target to begin.</div>
  <div id="workspaceBody" style="display:none"><div class="opsGrid">
    <div class="card opsSpan4"><h2>Target state</h2><div class="row"><select id="wsRole" aria-label="Target role"><option>unknown</option><option>linux</option><option>windows</option><option>web</option><option>ad-member</option><option>dc</option><option>pivot</option></select><select id="wsStage" aria-label="Target stage"><option>enumeration</option><option>validation</option><option>foothold</option><option>privesc</option><option>lateral</option><option>evidence</option><option>complete</option></select></div><div class="row" style="margin-top:8px"><input id="wsIP" placeholder="IP" aria-label="Workspace target IP"><input id="wsHost" placeholder="hostname" aria-label="Workspace target hostname"></div><div class="field"><label>Overall technique confidence</label><select id="wsConfidence" aria-label="Overall technique confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select></div><div class="row" style="margin-top:8px"><input id="wsPointsPossible" type="number" min="0" step="1" placeholder="Points possible" aria-label="Points possible"><input id="wsPointsAwarded" type="number" min="0" step="1" placeholder="Points awarded" aria-label="Points awarded"></div><div id="wsMetrics" class="row" style="justify-content:space-around;margin-top:12px"></div></div>
    
-   <div class="card opsSpan8"><h2>↩ Resume / Park Packet</h2><div id="workspaceResume" class="resumeCard"></div></div>
+   <div class="card opsSpan8"><h2>↩ Resume summary</h2><div id="workspaceResume" class="resumeCard"></div></div>
    <div class="card opsSpan4"><h2>Open services</h2><div class="tableScroll"><div id="workspaceServices" class="muted">No imported service data.</div></div></div>
    <div class="card opsSpan12"><h2>✅ Expert coverage / closure</h2><div id="workspaceExpertBar" class="muted"></div></div>
 
-<div class="card opsSpan8"><h2>Deterministic next-action engine</h2><div class="muted">Generated only from the state/signals you mark below. No AI.</div><div id="nextActionEngine"></div></div>
-   <div class="card opsSpan12"><h2>Signals / observations</h2><div class="signalGrid" id="signalGrid"></div></div>
+<div class="card opsSpan8"><h2>Next actions (from your notes)</h2><div class="muted">Generated only from the state/observations you mark below. No AI.</div><div id="nextActionEngine"></div></div>
+   <div class="card opsSpan12"><h2>Observations</h2><div class="signalGrid" id="signalGrid"></div></div>
    <div class="card opsSpan7"><h2>Findings & confidence</h2><div class="row"><input id="findingTitle" placeholder="e.g. SeImpersonate Enabled / custom SUID" aria-label="Finding title"><input id="findingTag" placeholder="[WIN:SEIMPERSONATE]" aria-label="Finding tag"><select id="findingConfidence" aria-label="Finding confidence"><option value="unconfirmed">UNCONFIRMED</option><option value="prereq">PREREQ MET</option><option value="high">HIGH SIGNAL</option><option value="exploited">EXPLOITED</option><option value="dead">DEAD END</option></select><button class="btn primary" id="addFinding" type="button">Add</button></div><div id="findingsList" style="margin-top:8px"></div></div>
    <div class="card opsSpan5"><h2>Next 3 actions</h2><input class="wsNext" data-i="0" placeholder="1." aria-label="Next action 1"><input class="wsNext" data-i="1" placeholder="2." aria-label="Next action 2"><input class="wsNext" data-i="2" placeholder="3." aria-label="Next action 3"><div class="field"><label>Workspace notes</label><textarea id="wsNotes" aria-label="Workspace notes" placeholder="Interesting ports, files, groups, internal listeners, hypotheses…"></textarea></div></div>
    <div class="card opsSpan7"><h2>Attack path steps</h2><div class="row"><select id="pathType" aria-label="Attack path step type"><option>enum</option><option>credential</option><option>foothold</option><option>privesc</option><option>lateral</option><option>proof</option><option>dead-end</option></select><input id="pathLabel" placeholder="e.g. backup.zip → reused SSH credential" aria-label="Attack path step label"><button class="btn primary" id="addPath" type="button">Add step</button></div><div id="pathList" style="margin-top:8px"></div></div>
@@ -789,7 +791,7 @@ smbclient -L "//$DC_IP/" -U "$DOMAIN/$AUTH_USER"
  <div class="card opsSpan12"><h2>📜 Command Journal Appendix</h2><div id="reportJournalSummary" class="muted">No journal commands for this target.</div></div>
  <div class="card opsSpan7"><h2>Evidence gate</h2><div id="reportGate" class="gate"></div><div id="reportGateSummary" style="margin:10px 0"></div><h2>Generated Markdown</h2><textarea id="reportPreview" class="reportBox" spellcheck="false" aria-label="Generated report Markdown preview"></textarea><div class="row"><button class="btn primary" id="generateReport" type="button">Regenerate</button><button class="btn" id="copyReport" type="button">Copy</button></div></div></div>
 </div>
- <div id="reportEvidencePanel" hidden> <div class="hero"><div><h2>Evidence list</h2><div class="muted">Register screenshots/logs locally. The app stores filename, metadata and SHA-256 only — never the file bytes.</div></div><div class="row"><select id="vaultTarget" aria-label="Active target for evidence vault"></select><button class="btn" id="exportVaultManifest" type="button">Export manifest</button></div></div>
+ <div id="reportEvidencePanel" hidden> <div class="hero"><div><h2>Evidence list</h2><div class="muted">Register screenshots/logs locally. The app stores filename, metadata and SHA-256 only — never the file bytes.</div></div><div class="row"><select id="vaultTarget" aria-label="Active target for evidence list"></select><button class="btn" id="exportVaultManifest" type="button">Export manifest</button></div></div>
  <div class="opsGrid">
   <div class="card opsSpan7"><h2>Add evidence</h2><div id="vaultDrop" class="vaultDrop"><b>Drop evidence files here</b><br><span class="muted">or</span><br><br><label class="btn primary">Choose files<input type="file" id="vaultFiles" multiple hidden></label></div><div class="row" style="margin-top:10px"><select id="vaultKind" aria-label="Evidence kind"><option>enumeration</option><option>foothold</option><option>local-proof</option><option>privesc</option><option>proof</option><option>pivot</option><option>report</option><option>other</option></select><input id="vaultNote" placeholder="Optional note applied to newly added files" aria-label="Optional note for newly added evidence files"></div></div>
   <div class="card opsSpan5"><h2>Manifest rules</h2><p class="muted">Hashing uses browser WebCrypto SHA-256. Files remain wherever you saved them on disk; the app cannot reopen them later unless you choose them again.</p><div id="vaultStats"></div></div>

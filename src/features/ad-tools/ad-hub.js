@@ -41,7 +41,7 @@
    risk:'Read-only context checks — nothing on the target changes, so there is nothing to roll back. The risk is acting on a wrong DC, route or clock and misreading every Kerberos/LDAP error after it.',
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'auth',title:'2. Authenticate / validate credential',why:'Issued password, hash, ticket or anonymous access are different starting points. Prove authentication once, do not spray.',
-   win:['initial'],cmdFrom:'win',/* Round 2 #83/#95: Ref now derives from the winning step (7.0A) — override removed */
+   win:['initial'],cmdFrom:'win',/* Round 2 #83/#95: Ref now derives from the winning step (the AD start section) — override removed */
    risk:'One validation attempt with the material in hand — repeated guesses risk account lockout. No target change to roll back; stop and re-check the credential source if authentication fails.',
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'visibility',title:'3. Visibility / enumerate',why:'Read permissions, shares, users, groups and reachable member hosts before choosing a technique. An authenticated [+] is not admin.',

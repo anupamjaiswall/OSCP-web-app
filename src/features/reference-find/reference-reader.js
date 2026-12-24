@@ -58,12 +58,11 @@
     Overrides file each section under the phase where it is used, not the
     legacy chapter number in its anchor: Cockpit routers C1-C16 sit in the
     phase they route to (Setup held 43 entries), the standalone fast
-    path (16.5) is Common (was AD), the stuck reset (C13.5) is Start
+    path (16.5) is Common (was AD), the stuck reset (C13.1) is Start
     here. Anchors and content order are unchanged.
-    24 Dec 2026 batch 1: CVE cards 5.4-5.6, Appendix B and the Dec 2026
-    CVE batch sit in the Enumeration index with chapter 5 (they were
-    filed under Common); 5.4-5.6 reach Enumeration by their ref-5-
-    anchor prefix, Appendix B / Dec batch by explicit override.
+    24 Dec 2026 batch 1: CVE cards 5.4-5.6, Dec 2026 CVE batch sits in the Enumeration index with chapter 5;
+    Appendices A (tmux) and B (CVE triage) moved to the reference tail
+    (Finish) 24 Dec 2026 so Enumeration ends at chapter 5.
     24 Dec 2026 recovery audit (D7): chapter 19 Exam Day Checklist sat
     in Start here here while the sidebar put it in Finish, splitting
     19.5 (Finish) from 19-19.4. The whole chapter is Finish now,
@@ -82,7 +81,7 @@
   'ref-c8-pivot-fast-choice':6,
   'ref-c12-evidence-before-moving-on':7,
   'ref-dec-2026-cve-batch':1,
-  'ref-appendix-2026-cve-triage':1,
+  'ref-appendix-2026-cve-triage':7,'ref-appendix-a-tmux':7,
   'ref-9-x-standalone-fast-path-foothold-root-without-wandering':6,
   'ref-19-x-stuck-20-30-minutes-reset-procedure':0
  };
@@ -91,7 +90,7 @@
  const NAV_EXCLUDE=new Set(['ref-table-of-contents','ref-0-table-of-contents']);
  function phaseOf(anchor){
    if(anchor in PHASE_OVERRIDE)return PHASE_OVERRIDE[anchor];
-   if(/^ref-(preface|exam-format|v19|read-this|bank-points|technical-incident|mutation|2026-exam-rules|v5-|table-of-contents|variables|c\d|0-|1-|appendix-a|exam-)/.test(anchor))return 0;
+   if(/^ref-(preface|exam-format|v19|read-this|bank-points|technical-incident|mutation|2026-exam-rules|v5-|table-of-contents|variables|c\d|0-|1-|exam-)/.test(anchor))return 0;
    if(/^ref-[2-5]-/.test(anchor))return 1;
    if(/^ref-6-/.test(anchor))return 2;
    if(/^ref-9-/.test(anchor))return 3;

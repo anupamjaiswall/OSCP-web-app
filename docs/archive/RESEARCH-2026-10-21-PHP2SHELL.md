@@ -14,4 +14,4 @@ Triage order:
 
 References: https://www.php.net/archive/2026.php | https://github.com/ikow/php2shell-poc | https://github.com/ikow/php2shell-poc/blob/main/docs/ANALYSIS.md
 
-App sections: 6.9A (dedicated gate), 6.3 LFI, 6.4 uploads, 6.9 CMS, 4.5 HTTP enumeration, 22.4 online references.
+App sections: 6.9.1 (dedicated gate), 6.3 LFI, 6.4 uploads, 6.9 CMS, 4.5 HTTP enumeration, 22.4 online references.
