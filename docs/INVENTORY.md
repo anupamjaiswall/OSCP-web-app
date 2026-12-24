@@ -6,9 +6,9 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,523,088 bytes (SHA-256 `c037f515ff0883e09461eb520b87ab1477e392f4315c0211c432421f1079c638`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 176,912); hard limit 3,000,000 bytes (headroom 476,912). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,523,088 bytes.
+- Built artifact: 2,523,380 bytes (SHA-256 `8812dd2c374c492166477dc11e6511c2fb023efe3ea30147f47580882d2e2274`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 176,620); hard limit 3,000,000 bytes (headroom 476,620). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,523,380 bytes.
 
 ## Load order — single source (roast #573)
 
@@ -68,7 +68,7 @@
 - `src/features/scratch/scratch-architecture.css` — 6,873
 - `src/features/diagnostics/runtime-diagnostics.css` — 1,797
 - `src/features/diagnostics/exam-integration.css` — 5,704
-- `src/features/reference-find/reference-reader.css` — 17,603
+- `src/features/reference-find/reference-reader.css` — 18,032
 - `src/features/reference-find/reference-comfort.css` — 9,471
 - `src/features/reference-find/reference-comfort-light.css` — 18,006
 - `src/features/readability/readability.css` — 6,652
@@ -96,7 +96,7 @@
 
 ## CSS audit
 
-- Total CSS 239,056 bytes (cap 239,056, headroom 0); base.css 47,503 bytes + base-layers.css 43,331 bytes (caps 47,503 + 43,331, headroom 0); themes (comfort + paper-dusk + vintage) 88,139 bytes (cap 88,139, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 239,485 bytes (cap 239,485, headroom 0); base.css 47,503 bytes + base-layers.css 43,331 bytes (caps 47,503 + 43,331, headroom 0); themes (comfort + paper-dusk + vintage) 88,139 bytes (cap 88,139, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 31 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 7, `src/styles/base-layers.css` 3, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/parchment-system.css` 4, `src/styles/themes/parchment-palette.css` 2.
 - Theme mechanism (single warm Parchment look since 19 Dec 2026; Paper/Dusk modes and picker removed): html[data-theme="parchment"] pinned pre-paint and by reference-reader.js, stale saved values dropped; comfort.css uses `html[data-theme]` 161×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); parchment-system.css uses `data-theme` 316×; parchment-palette.css uses `data-theme` 127×.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.
