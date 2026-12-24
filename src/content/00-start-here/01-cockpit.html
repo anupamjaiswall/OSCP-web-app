@@ -370,6 +370,41 @@ ACCESS GAINED:
 </code></pre>
 <p>If the shell is a low-privilege CMD session, do not start running exploits. Run the Windows 11.1 baseline first — most Windows privesc paths are found in enumeration, not in exploit selection.</p>
 <hr/>
+<h2 id="ref-c9-shell-stabilization">C5.5 Shell Stabilization</h2>
+<p>Search: <code>[SHELL:STABLE]</code></p>
+<p>Raw listener works but the session is unstable? <button class="btn" type="button" onclick="openRef('ref-c9-shell-stabilization')">Penelope (OSCP-safe) →</button></p>
+<h3 id="ref-linux">Linux</h3>
+<pre class="ref-code"><code class="language-bash">python3 -c 'import pty; pty.spawn("/bin/bash")'
+</code></pre>
+<p>Then for a classic netcat shell:</p>
+<pre class="ref-code"><code class="language-text">Ctrl+Z
+# ON KALI, BEFORE fg: stty size   # note the rows/cols numbers
+stty raw -echo; fg
+Enter
+export TERM=xterm
+stty rows &lt;rows-from-stty-size&gt; cols &lt;cols-from-stty-size&gt;   # ON TARGET, AFTER fg — tput on the target reads the target's terminal, not Kali's
+</code></pre>
+<p>Fallbacks:</p>
+<pre class="ref-code"><code class="language-bash">python -c 'import pty; pty.spawn("/bin/bash")'
+script -qc /bin/bash /dev/null
+/bin/bash -i
+</code></pre>
+<p>Recovery:</p>
+<pre class="ref-code"><code class="language-bash">reset
+stty sane
+</code></pre>
+<h3 id="ref-windows">Windows</h3>
+<pre class="ref-code"><code class="language-text">basic cmd
+  ↓
+PowerShell available?
+  ↓
+better transfer/enum
+  ↓
+WinRM creds?
+  ↓
+prefer stable Evil-WinRM session
+</code></pre>
+<hr/>
 <h2 id="ref-c6-i-have-domain-credentials-what-now">C6. I Have Domain Credentials — What NOW?</h2>
 <p>Search: <code>[AD:FLOW]</code></p>
 <pre class="ref-code"><code class="language-text">DOMAIN CREDS
@@ -473,40 +508,30 @@ single quick TCP relay
 6. Tool using expected proxy/interface/path?
 </code></pre>
 <hr/>
-<h2 id="ref-c9-shell-stabilization">C9. Shell Stabilization</h2>
-<p>Search: <code>[SHELL:STABLE]</code></p>
-<p>Raw listener works but the session is unstable? <button class="btn" type="button" onclick="openRef('ref-c9-shell-stabilization')">Penelope (OSCP-safe) →</button></p>
-<h3 id="ref-linux">Linux</h3>
-<pre class="ref-code"><code class="language-bash">python3 -c 'import pty; pty.spawn("/bin/bash")'
+<h2 id="ref-c11-exploit-go-no-go">C9. Exploit GO / No-go</h2>
+<p>Search: <code>[EXPLOIT:GATE]</code></p>
+<pre class="ref-code"><code class="language-text">exact product/version?
+      ↓
+exact OS/build/arch?
+      ↓
+affected component/config present?
+      ↓
+required privilege/access present?
+      ↓
+required service/module/feature present?
+      ↓
+PoC matches this variant?
+      ↓
+expected success/failure signal known?
+      ↓
+acceptable disruption risk?
+      ↓
+RUN
 </code></pre>
-<p>Then for a classic netcat shell:</p>
-<pre class="ref-code"><code class="language-text">Ctrl+Z
-# ON KALI, BEFORE fg: stty size   # note the rows/cols numbers
-stty raw -echo; fg
-Enter
-export TERM=xterm
-stty rows &lt;rows-from-stty-size&gt; cols &lt;cols-from-stty-size&gt;   # ON TARGET, AFTER fg — tput on the target reads the target's terminal, not Kali's
+<h3 id="ref-park-the-exploit-if">Park the exploit if:</h3>
+<pre class="ref-code"><code class="language-text">2+ critical prerequisites are still UNKNOWN   # critical = product/version, LOCAL vs REMOTE, auth/privilege required, required module/config (C0.5 Q1–Q3)
 </code></pre>
-<p>Fallbacks:</p>
-<pre class="ref-code"><code class="language-bash">python -c 'import pty; pty.spawn("/bin/bash")'
-script -qc /bin/bash /dev/null
-/bin/bash -i
-</code></pre>
-<p>Recovery:</p>
-<pre class="ref-code"><code class="language-bash">reset
-stty sane
-</code></pre>
-<h3 id="ref-windows">Windows</h3>
-<pre class="ref-code"><code class="language-text">basic cmd
-  ↓
-PowerShell available?
-  ↓
-better transfer/enum
-  ↓
-WinRM creds?
-  ↓
-prefer stable Evil-WinRM session
-</code></pre>
+<p>Especially for kernel/driver exploits.</p>
 <hr/>
 <h2 id="ref-c10-common-error-decoder">C10. Common Error Decoder</h2>
 <h3 id="kerberos-heading">Kerberos</h3>
@@ -559,30 +584,51 @@ weird terminal
   → stabilize before changing exploit
 </code></pre>
 <hr/>
-<h2 id="ref-c11-exploit-go-no-go">C11. Exploit GO / No-go</h2>
-<p>Search: <code>[EXPLOIT:GATE]</code></p>
-<pre class="ref-code"><code class="language-text">exact product/version?
-      ↓
-exact OS/build/arch?
-      ↓
-affected component/config present?
-      ↓
-required privilege/access present?
-      ↓
-required service/module/feature present?
-      ↓
-PoC matches this variant?
-      ↓
-expected success/failure signal known?
-      ↓
-acceptable disruption risk?
-      ↓
-RUN
+<h2 id="ref-c13-5-output-triage-before-switching-tools">C11. Output Triage — Before Switching Tools</h2>
+<p>Search: <code>[OUTPUT:TRIAGE]</code></p>
+<p><strong>2026 passer pattern:</strong> missed information in tool output can cost more time than missing another tool. Classify the failure before changing syntax, frameworks or attack paths.</p>
+<pre class="ref-code"><code class="language-text">TIMEOUT / NO ROUTE
+  → reachability, VPN, pivot, route or firewall path
+  → says nothing about credential validity
+
+CONNECTION REFUSED
+  → host/path answered but nothing is listening on that port
+
+TLS / CERT / REDIRECT / WRONG HOST
+  → hostname, SNI, vhost, scheme or certificate-name problem
+
+401 / LOGON_FAILURE / PREAUTH_FAILED
+  → presented identity/secret was rejected
+  → check local-vs-domain form and secret provenance once
+
+403 / ACCESS_DENIED / LOGON-TYPE DENIED
+  → authentication may be valid; authorization/right is missing
+
+UNKNOWN OPTION / IMPORT / USAGE ERROR
+  → local tool/build problem
+  → read installed --help before abandoning the hypothesis
+
+EMPTY SMB / LDAP / WEB ENUMERATION
+  → first verify share/base DN/filter/Host header/path/scope
+  → "empty" is not automatically "nothing exists"
+
+404 ON A FUZZED PATH / 200-FOR-EVERYTHING
+  → path does not exist (not a filter failure); if every path returns 200, do not filter on size — see §4.5
+
+REDIRECT LOOP / 403 WITH A WAF BODY
+  → vhost/scheme problem, or a WAF block — not app auth
+
+AUTH SUCCESS WITHOUT ADMIN SIGNAL
+  → authentication only
+  → prove share access / WinRM / RDP / admin execution separately
 </code></pre>
-<h3 id="ref-park-the-exploit-if">Park the exploit if:</h3>
-<pre class="ref-code"><code class="language-text">2+ critical prerequisites are still UNKNOWN   # critical = product/version, LOCAL vs REMOTE, auth/privilege required, required module/config (C0.5 Q1–Q3)
+<h3 id="ref-output-triage-micro-loop">30-second output micro-loop</h3>
+<pre class="ref-code"><code class="language-text">1. Copy the exact error/status.
+2. Name the failing layer: network → name/TLS → authentication → authorization → parser/tool.
+3. Use one native/manual truth check.
+4. Correct the proved cause and retry the SAME hypothesis once.
+5. New evidence? continue. Same result? record it and rotate.
 </code></pre>
-<p>Especially for kernel/driver exploits.</p>
 <hr/>
 <h2 id="ref-c12-evidence-before-moving-on">C12. Evidence — Before Moving ON</h2>
 <p>Search: <code>[EVIDENCE:PACKET]</code></p>
@@ -649,52 +695,6 @@ WHAT DID I MISS?
 WRITE ONLY NEXT 3 ACTIONS.
 </code></pre>
 <p>If none of the next three actions can produce <strong>new evidence</strong>, rotate targets/surfaces.</p>
-<hr/>
-<h2 id="ref-c13-5-output-triage-before-switching-tools">C11.5 Output Triage — Before Switching Tools</h2>
-<p>Search: <code>[OUTPUT:TRIAGE]</code></p>
-<p><strong>2026 passer pattern:</strong> missed information in tool output can cost more time than missing another tool. Classify the failure before changing syntax, frameworks or attack paths.</p>
-<pre class="ref-code"><code class="language-text">TIMEOUT / NO ROUTE
-  → reachability, VPN, pivot, route or firewall path
-  → says nothing about credential validity
-
-CONNECTION REFUSED
-  → host/path answered but nothing is listening on that port
-
-TLS / CERT / REDIRECT / WRONG HOST
-  → hostname, SNI, vhost, scheme or certificate-name problem
-
-401 / LOGON_FAILURE / PREAUTH_FAILED
-  → presented identity/secret was rejected
-  → check local-vs-domain form and secret provenance once
-
-403 / ACCESS_DENIED / LOGON-TYPE DENIED
-  → authentication may be valid; authorization/right is missing
-
-UNKNOWN OPTION / IMPORT / USAGE ERROR
-  → local tool/build problem
-  → read installed --help before abandoning the hypothesis
-
-EMPTY SMB / LDAP / WEB ENUMERATION
-  → first verify share/base DN/filter/Host header/path/scope
-  → "empty" is not automatically "nothing exists"
-
-404 ON A FUZZED PATH / 200-FOR-EVERYTHING
-  → path does not exist (not a filter failure); if every path returns 200, do not filter on size — see §4.5
-
-REDIRECT LOOP / 403 WITH A WAF BODY
-  → vhost/scheme problem, or a WAF block — not app auth
-
-AUTH SUCCESS WITHOUT ADMIN SIGNAL
-  → authentication only
-  → prove share access / WinRM / RDP / admin execution separately
-</code></pre>
-<h3 id="ref-output-triage-micro-loop">30-second output micro-loop</h3>
-<pre class="ref-code"><code class="language-text">1. Copy the exact error/status.
-2. Name the failing layer: network → name/TLS → authentication → authorization → parser/tool.
-3. Use one native/manual truth check.
-4. Correct the proved cause and retry the SAME hypothesis once.
-5. New evidence? continue. Same result? record it and rotate.
-</code></pre>
 <hr/>
 <h2 id="ref-c14-output-recognition-cheat-table">C14. Output Recognition Cheat Table</h2>
 <table class="ref-table">
@@ -845,10 +845,10 @@ AUTH SUCCESS WITHOUT ADMIN SIGNAL
 [LINUX:CREDS]
 [LINUX:PROCESSES]
 [LINUX:POLKIT]
-[LINUX:SNAP]   # §9.24
+[LINUX:SNAP]   # §9.17
 [LINUX:CONTAINER]
-[LINUX:TOCTOU]   # §9.26
-[LINUX:PLUGIN]   # §9.27
+[LINUX:TOCTOU]   # §9.19
+[LINUX:PLUGIN]   # §9.20
 [LINUX:KERNEL]
 </code></pre>
 <h3 id="ref-windows-2">Windows</h3>

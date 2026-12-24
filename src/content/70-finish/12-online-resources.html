@@ -15,25 +15,35 @@
 </tbody></table>
 <p><strong>Rule:</strong> if this app disagrees with OffSec or your Control Panel, follow OffSec / Control Panel.</p>
 </details>
-
-<details id="ref-22-2-linux-windows-privesc">
-<summary>20.2 Linux / Windows Privilege Escalation References</summary>
-<p><strong>Last checked: 29 Nov 2026 (original 3 links, all 200); lpehunt and credhunt added and checked 20 Dec 2026 (both 200) · Pre-exam only.</strong></p>
-<p><code>[ONLINE:PRIVESC] [LINUX:SUDO] [LINUX:SUID] [WIN:LOLBAS] [LINUX:LPE-CVE] [CRED:HUNT]</code></p>
-<table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
-<tr id="res-gtfobins"><td><strong>GTFOBins</strong></td><td>Known Unix binary → check sudo/SUID/capability/shell/file-read/write behavior. Validate the exact context before using an entry.</td><td><a data-pre-exam-only href="https://gtfobins.org/" target="_blank" rel="noopener noreferrer">GTFOBins ↗</a></td></tr>
-<tr id="res-lolbas"><td><strong>LOLBAS</strong></td><td>Windows-native binary/script/library → understand legitimate features that may cross a security boundary.</td><td><a data-pre-exam-only href="https://lolbas-project.github.io/" target="_blank" rel="noopener noreferrer">LOLBAS ↗</a></td></tr>
-<tr id="res-hacktricks"><td><strong>HackTricks</strong></td><td>Broader Linux/Windows privilege-escalation checklists and technique background when this reference needs more depth.</td><td><a data-pre-exam-only href="https://book.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks ↗</a></td></tr>
-<tr id="res-lpehunt"><td><strong>lpehunt</strong> (ksmtp, added 20 Dec 2026)</td><td>Detection-only second opinion when LinPEAS flags a Linux LPE CVE: NVD ranges, distro backports and preconditions decide confirmed vs false positive. No exploit code. New, small repo — read it and lab-test first; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/lpehunt" target="_blank" rel="noopener noreferrer">lpehunt ↗</a></td></tr>
-<tr id="res-credhunt"><td><strong>credhunt</strong> (ksmtp, added 20 Dec 2026)</td><td>Read-only plaintext credential sweep after a foothold (Linux <code>credhunt.sh</code> / Windows <code>credhunt.ps1</code>): config files, histories, registry, saved sessions. New, small repo — read the script before running it; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/credhunt" target="_blank" rel="noopener noreferrer">credhunt ↗</a></td></tr>
-<tr id="res-donpapi"><td><strong>DonPAPI</strong> (added 21 Dec 2026)</td><td>Remote DPAPI secret collection from Kali (browser, vault, Wi-Fi, certificates) once you have local-admin-level access. Use <code>-nr</code> to skip the noisy LSA dump; output is plaintext credentials — handle as loot. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/login-securite/DonPAPI" target="_blank" rel="noopener noreferrer">DonPAPI ↗</a></td></tr>
-<tr id="res-lazagne"><td><strong>LaZagne</strong> (added 21 Dec 2026)</td><td>Local stored-password recovery on a foothold (browser, mail, database tools, Wi-Fi). Official repo/releases only — credential tools are a favourite trojan carrier. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/AlessandroZ/LaZagne" target="_blank" rel="noopener noreferrer">LaZagne ↗</a></td></tr>
-<tr id="res-snaffler"><td><strong>Snaffler</strong> (added 21 Dec 2026)</td><td>Share secret hunting from a domain-joined Windows foothold: passwords, keys and config secrets across accessible SMB shares. Keep scope to the exam machines; read the log. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/SnaffCon/Snaffler" target="_blank" rel="noopener noreferrer">Snaffler ↗</a></td></tr>
-</tbody></table>
+<details id="ref-22-8-five-resource-emergency-shortlist">
+<summary>20.2 If You Only Remember Five Sites (+ Four Tool Docs for AD/Pivot Work)</summary>
+<p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All 5 links returned 200.</strong></p>
+<p><code>[ONLINE:TOP5]</code></p>
+<ol>
+<li><a href="#res-gtfobins" target="_blank" rel="noopener noreferrer"><strong>GTFOBins</strong></a> — Linux binary/sudo/SUID/capability context.</li>
+<li><a href="#res-lolbas" target="_blank" rel="noopener noreferrer"><strong>LOLBAS</strong></a> — Windows living-off-the-land behavior.</li>
+<li><a href="#res-wadcoms" target="_blank" rel="noopener noreferrer"><strong>WADComs</strong></a> — AD command/action lookup.</li>
+<li><a href="#res-portswigger" target="_blank" rel="noopener noreferrer"><strong>PortSwigger Web Security Academy</strong></a> — web technique reference.</li>
+<li><a href="#res-hacktricks" target="_blank" rel="noopener noreferrer"><strong>HackTricks</strong></a> — broad second-reference / unfamiliar-service lookup.</li>
+</ol>
+<p>Then use the tool-specific docs: NetExec, Certipy, BloodHound and Ligolo-ng.</p>
 </details>
-
+<details id="ref-22-4-web-application">
+<summary>20.3 Web Application References</summary>
+<p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All links returned 200; lfihunt added and checked 20 Dec 2026 (200). PHP2Shell PoC pinned to commit <code>caffb96</code> (HEAD checked 29 Nov 2026).</strong></p>
+<p><code>[ONLINE:WEB] [WEB:ENUM] [WEB:API]</code></p>
+<table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
+<tr id="res-portswigger"><td><strong>PortSwigger Web Security Academy</strong></td><td>High-quality explanations and cheat sheets for SQLi, XSS, SSRF, XXE, request smuggling, access control, authentication, API testing and more.</td><td><a data-pre-exam-only href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">Web Security Academy ↗</a></td></tr>
+<tr id="res-payloadsallthethings"><td><strong>PayloadsAllTheThings</strong> (pinned reference commit <code>08ea40e</code>, HEAD checked 29 Nov 2026)</td><td>Payload families, bypass ideas and methodology references after you have identified a concrete web primitive.</td><td><a data-pre-exam-only href="https://github.com/swisskyrepo/PayloadsAllTheThings/tree/08ea40e" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings ↗</a></td></tr>
+<tr><td><strong>PHP2Shell (2026) research / official PHP advisory</strong></td><td>For WordPress, Joomla, Drupal or PHP apps: check the actual PHP runtime plus session-upload/LFI/deserialization prerequisites. Fixed 21 Oct 2026 (8.2.35 / 8.3.36 / 8.4.27 / 8.5.12); chain still conditional — see §6.9A.</td><td><a data-pre-exam-only href="https://github.com/ikow/php2shell-poc/tree/caffb96" target="_blank" rel="noopener noreferrer">Research PoC ↗</a> · <a data-pre-exam-only href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener noreferrer">PHP vendor ↗</a></td></tr>
+<tr><td><strong>HackTricks Web</strong></td><td>Service/web technique background when you need a second reference for an unfamiliar stack or behavior.</td><td><a data-pre-exam-only href="https://book.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks ↗</a></td></tr>
+<tr id="res-lfihunt"><td><strong>lfihunt</strong> (ksmtp, added 20 Dec 2026)</td><td>LFI / path-traversal finder and file reader for Linux and Windows targets. Self-described OSCP-safe (detection + reading only, no auto-shell) — author claim, not OffSec endorsement. New, small repo — read the code and lab-test first; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/lfihunt" target="_blank" rel="noopener noreferrer">lfihunt ↗</a></td></tr>
+<tr id="res-katana"><td><strong>katana</strong> (added 21 Dec 2026)</td><td>Web crawler for JavaScript-heavy apps: real routes/endpoints from pages and JS files when brute-forcing misses them. Low rate limit; AI/form-filling/secret-validation options stay off. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/projectdiscovery/katana" target="_blank" rel="noopener noreferrer">katana ↗</a></td></tr>
+</tbody></table>
+<p><strong>Exam habit:</strong> identify the primitive first; use online references to validate it. Do not replace manual reasoning with prohibited automated exploitation.</p>
+</details>
 <details id="ref-22-3-active-directory">
-<summary>20.3 Active Directory / Windows Domain References</summary>
+<summary>20.4 Active Directory / Windows Domain References</summary>
 <p><strong>Last checked: 29 Nov 2026 (original 4 links, all 200); bernese added and checked 20 Dec 2026 (200); pyGPOAbuse + SharpGPOAbuse added and checked 23 Dec 2026 · Pre-exam only.</strong></p>
 <p><code>[ONLINE:AD] [AD:FLOW] [AD:ADCS] [AD:BLOODHOUND]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
@@ -49,24 +59,23 @@
 <tr id="res-sharpgpoabuse"><td><strong>SharpGPOAbuse</strong> (added 23 Dec 2026)</td><td>GPO abuse from a domain-joined Windows shell: the Windows-native tool pyGPOAbuse is a port of. <code>--GPOName</code> takes the GPO display name, not its GUID. Repo moved from FSecureLABS to ReversecLabs (old URL redirects). Full walkthrough in the BloodHound ACL view, TARGET: GPO section (Windows tab). See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ReversecLabs/SharpGPOAbuse" target="_blank" rel="noopener noreferrer">SharpGPOAbuse ↗</a></td></tr>
 </tbody></table>
 </details>
-
-<details id="ref-22-4-web-application">
-<summary>20.4 Web Application References</summary>
-<p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All links returned 200; lfihunt added and checked 20 Dec 2026 (200). PHP2Shell PoC pinned to commit <code>caffb96</code> (HEAD checked 29 Nov 2026).</strong></p>
-<p><code>[ONLINE:WEB] [WEB:ENUM] [WEB:API]</code></p>
+<details id="ref-22-2-linux-windows-privesc">
+<summary>20.5 Linux / Windows Privilege Escalation References</summary>
+<p><strong>Last checked: 29 Nov 2026 (original 3 links, all 200); lpehunt and credhunt added and checked 20 Dec 2026 (both 200) · Pre-exam only.</strong></p>
+<p><code>[ONLINE:PRIVESC] [LINUX:SUDO] [LINUX:SUID] [WIN:LOLBAS] [LINUX:LPE-CVE] [CRED:HUNT]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
-<tr id="res-portswigger"><td><strong>PortSwigger Web Security Academy</strong></td><td>High-quality explanations and cheat sheets for SQLi, XSS, SSRF, XXE, request smuggling, access control, authentication, API testing and more.</td><td><a data-pre-exam-only href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">Web Security Academy ↗</a></td></tr>
-<tr id="res-payloadsallthethings"><td><strong>PayloadsAllTheThings</strong> (pinned reference commit <code>08ea40e</code>, HEAD checked 29 Nov 2026)</td><td>Payload families, bypass ideas and methodology references after you have identified a concrete web primitive.</td><td><a data-pre-exam-only href="https://github.com/swisskyrepo/PayloadsAllTheThings/tree/08ea40e" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings ↗</a></td></tr>
-<tr><td><strong>PHP2Shell (2026) research / official PHP advisory</strong></td><td>For WordPress, Joomla, Drupal or PHP apps: check the actual PHP runtime plus session-upload/LFI/deserialization prerequisites. Fixed 21 Oct 2026 (8.2.35 / 8.3.36 / 8.4.27 / 8.5.12); chain still conditional — see §6.9A.</td><td><a data-pre-exam-only href="https://github.com/ikow/php2shell-poc/tree/caffb96" target="_blank" rel="noopener noreferrer">Research PoC ↗</a> · <a data-pre-exam-only href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener noreferrer">PHP vendor ↗</a></td></tr>
-<tr><td><strong>HackTricks Web</strong></td><td>Service/web technique background when you need a second reference for an unfamiliar stack or behavior.</td><td><a data-pre-exam-only href="https://book.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks ↗</a></td></tr>
-<tr id="res-lfihunt"><td><strong>lfihunt</strong> (ksmtp, added 20 Dec 2026)</td><td>LFI / path-traversal finder and file reader for Linux and Windows targets. Self-described OSCP-safe (detection + reading only, no auto-shell) — author claim, not OffSec endorsement. New, small repo — read the code and lab-test first; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/lfihunt" target="_blank" rel="noopener noreferrer">lfihunt ↗</a></td></tr>
-<tr id="res-katana"><td><strong>katana</strong> (added 21 Dec 2026)</td><td>Web crawler for JavaScript-heavy apps: real routes/endpoints from pages and JS files when brute-forcing misses them. Low rate limit; AI/form-filling/secret-validation options stay off. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/projectdiscovery/katana" target="_blank" rel="noopener noreferrer">katana ↗</a></td></tr>
+<tr id="res-gtfobins"><td><strong>GTFOBins</strong></td><td>Known Unix binary → check sudo/SUID/capability/shell/file-read/write behavior. Validate the exact context before using an entry.</td><td><a data-pre-exam-only href="https://gtfobins.org/" target="_blank" rel="noopener noreferrer">GTFOBins ↗</a></td></tr>
+<tr id="res-lolbas"><td><strong>LOLBAS</strong></td><td>Windows-native binary/script/library → understand legitimate features that may cross a security boundary.</td><td><a data-pre-exam-only href="https://lolbas-project.github.io/" target="_blank" rel="noopener noreferrer">LOLBAS ↗</a></td></tr>
+<tr id="res-hacktricks"><td><strong>HackTricks</strong></td><td>Broader Linux/Windows privilege-escalation checklists and technique background when this reference needs more depth.</td><td><a data-pre-exam-only href="https://book.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks ↗</a></td></tr>
+<tr id="res-lpehunt"><td><strong>lpehunt</strong> (ksmtp, added 20 Dec 2026)</td><td>Detection-only second opinion when LinPEAS flags a Linux LPE CVE: NVD ranges, distro backports and preconditions decide confirmed vs false positive. No exploit code. New, small repo — read it and lab-test first; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/lpehunt" target="_blank" rel="noopener noreferrer">lpehunt ↗</a></td></tr>
+<tr id="res-credhunt"><td><strong>credhunt</strong> (ksmtp, added 20 Dec 2026)</td><td>Read-only plaintext credential sweep after a foothold (Linux <code>credhunt.sh</code> / Windows <code>credhunt.ps1</code>): config files, histories, registry, saved sessions. New, small repo — read the script before running it; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/credhunt" target="_blank" rel="noopener noreferrer">credhunt ↗</a></td></tr>
+<tr id="res-donpapi"><td><strong>DonPAPI</strong> (added 21 Dec 2026)</td><td>Remote DPAPI secret collection from Kali (browser, vault, Wi-Fi, certificates) once you have local-admin-level access. Use <code>-nr</code> to skip the noisy LSA dump; output is plaintext credentials — handle as loot. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/login-securite/DonPAPI" target="_blank" rel="noopener noreferrer">DonPAPI ↗</a></td></tr>
+<tr id="res-lazagne"><td><strong>LaZagne</strong> (added 21 Dec 2026)</td><td>Local stored-password recovery on a foothold (browser, mail, database tools, Wi-Fi). Official repo/releases only — credential tools are a favourite trojan carrier. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/AlessandroZ/LaZagne" target="_blank" rel="noopener noreferrer">LaZagne ↗</a></td></tr>
+<tr id="res-snaffler"><td><strong>Snaffler</strong> (added 21 Dec 2026)</td><td>Share secret hunting from a domain-joined Windows foothold: passwords, keys and config secrets across accessible SMB shares. Keep scope to the exam machines; read the log. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/SnaffCon/Snaffler" target="_blank" rel="noopener noreferrer">Snaffler ↗</a></td></tr>
 </tbody></table>
-<p><strong>Exam habit:</strong> identify the primitive first; use online references to validate it. Do not replace manual reasoning with prohibited automated exploitation.</p>
 </details>
-
 <details id="ref-22-5-pivot-shell-transfer">
-<summary>20.5 Pivoting, Shells &amp; Transfer</summary>
+<summary>20.6 Pivoting, Shells &amp; Transfer</summary>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All links returned 200. PayloadsAllTheThings pinned to commit <code>08ea40e</code> (HEAD checked 29 Nov 2026).</strong></p>
 <p><code>[ONLINE:PIVOT] [PIVOT:LIGOLO] [SHELL:REVERSE]</code></p>
 <table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
@@ -76,9 +85,8 @@
 <tr><td><strong>PayloadsAllTheThings — Reverse Shells</strong> (pinned reference commit <code>08ea40e</code>, HEAD checked 29 Nov 2026)</td><td>Alternative shell and transfer patterns when the first payload family is incompatible with the target environment.</td><td><a data-pre-exam-only href="https://github.com/swisskyrepo/PayloadsAllTheThings/tree/08ea40e" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings ↗</a></td></tr>
 </tbody></table>
 </details>
-
 <details id="ref-22-6-exploit-verification">
-<summary>20.6 Exploit / CVE Verification</summary>
+<summary>20.7 Exploit / CVE Verification</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this before running any public exploit found online.</p><p><b>Expected output:</b> Look for exact version match, understood code, and a revert plan.</p><p><b>If it fails:</b> If it fails verification, do not run it; find another source or exploit manually.</p></div>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All 3 links returned 200.</strong></p>
 <p><code>[ONLINE:CVE] [EXPLOIT:GATE]</code></p>
@@ -93,9 +101,8 @@ POC SOURCE → required arguments / architecture / authentication / module
 TARGET EVIDENCE → prove every prerequisite
 THEN test the smallest reversible path</code></pre>
 </details>
-
 <details id="ref-22-7-local-first-lookup">
-<summary>20.7 Local-First Lookup — Prefer This for Sensitive Material</summary>
+<summary>20.8 Local-First Lookup — Prefer This for Sensitive Material</summary>
 <p><strong>Last checked: 29 Nov 2026 · Pre-exam only. Local-first guidance — no external links in this group.</strong></p>
 <p><code>[ONLINE:SAFE-USE] [HASH:LOCAL]</code></p>
 <ul>
@@ -105,22 +112,6 @@ THEN test the smallest reversible path</code></pre>
 <li><strong>Error research:</strong> search the exact error plus the tool/protocol name; do not include target IPs, usernames, flags, credentials or other exam-specific identifiers.</li>
 </ul>
 </details>
-
-<details id="ref-22-8-five-resource-emergency-shortlist">
-<summary>20.8 If You Only Remember Five Sites (+ Four Tool Docs for AD/Pivot Work)</summary>
-<p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All 5 links returned 200.</strong></p>
-<p><code>[ONLINE:TOP5]</code></p>
-<ol>
-<li><a href="#res-gtfobins" target="_blank" rel="noopener noreferrer"><strong>GTFOBins</strong></a> — Linux binary/sudo/SUID/capability context.</li>
-<li><a href="#res-lolbas" target="_blank" rel="noopener noreferrer"><strong>LOLBAS</strong></a> — Windows living-off-the-land behavior.</li>
-<li><a href="#res-wadcoms" target="_blank" rel="noopener noreferrer"><strong>WADComs</strong></a> — AD command/action lookup.</li>
-<li><a href="#res-portswigger" target="_blank" rel="noopener noreferrer"><strong>PortSwigger Web Security Academy</strong></a> — web technique reference.</li>
-<li><a href="#res-hacktricks" target="_blank" rel="noopener noreferrer"><strong>HackTricks</strong></a> — broad second-reference / unfamiliar-service lookup.</li>
-</ol>
-<p>Then use the tool-specific docs: NetExec, Certipy, BloodHound and Ligolo-ng.</p>
-</details>
-
-
 <details id="ref-22-10-workflow-toolkits-ad-mindmap">
 <summary>20.9 Workflow Toolkits &amp; Active Directory Mindmap</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when AD enumeration needs a visual workflow reference.</p><p><b>If it fails:</b> If it fails to match your state, trust BloodHound evidence over any mindmap.</p></div>

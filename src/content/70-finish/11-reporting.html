@@ -255,7 +255,7 @@ nxc mssql $IP -u "$AUTH_USER" -p "$AUTH_PASS" -x "whoami"  # xp_cmdshell
 # ── RDP ──
 nxc rdp $IP -u "$AUTH_USER" -p "$AUTH_PASS"
 # Validate one justified host first; do not broad-spray RDP
-nxc rdp "$TARGET" -u "$AUTH_USER" -p "$AUTH_PASS"   # evidence-derived account, not Administrator (highest lockout risk — see §13.1)
+nxc rdp "$TARGET" -u "$AUTH_USER" -p "$AUTH_PASS"   # evidence-derived account, not Administrator (highest lockout risk — see §13.3)
 
 # ── OUTPUT INTERPRETATION ──
 # [+] GREEN  = Authentication success

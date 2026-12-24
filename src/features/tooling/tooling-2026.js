@@ -28,16 +28,16 @@
   Object.freeze({phase:'Discovery',primary:'Nmap',fallback:'tcpdump / tshark',specialist:'RustScan only as an optional port-discovery accelerator',why:'One authoritative map beats multiple overlapping scanners.',find:['stored passwords','browser passwords local','saved app passwords','mail passwords','local passwords']}),
   Object.freeze({phase:'Web',primary:'curl + Burp Community + feroxbuster',fallback:'ffuf',specialist:'Gobuster / WhatWeb / WPScan only when the stack justifies them',why:'Use ffuf for vhosts/parameters; use recursive content discovery for paths; keep manual requests visible.'}),
   Object.freeze({phase:'SMB',primary:'NetExec + smbclient',fallback:'smbclient-ng',specialist:'rpcclient / Impacket smbclient',why:'Separate authentication, authorization and file access instead of swapping clients blindly.'}),
+  Object.freeze({phase:'Exploit research',primary:'SearchSploit + source/advisory review',fallback:'browser/GitHub/vendor advisory',specialist:'Metasploit only under the current one-target restriction',why:'Version strings create candidates; target evidence and prerequisites decide exploitability.'}),
+  Object.freeze({phase:'Shell handling',primary:'Penelope -O or rlwrap/nc',fallback:'socat',specialist:'Evil-WinRM / native remoting when WinRM is the proven access path',why:'A stable interactive shell is the goal; the handler is not the exploit.'}),
+  Object.freeze({phase:'Cracking',primary:'Hashcat',fallback:'John',specialist:'custom local rules/wordlists',why:'Keep captured credential material local; do not upload exam hashes to third-party services.'}),
   Object.freeze({phase:'AD graph',primary:'BloodHound CE + bloodhound-ce-python',fallback:'RustHound-CE',specialist:'SharpHound from Windows',why:'Re-collect after new identities, then validate the specific edge manually.'}),
   Object.freeze({phase:'AD actions',primary:'NetExec + Impacket',fallback:'PowerView / LDAP',specialist:'BloodyAD / Certipy only for a proven ACL or AD CS path',why:'Read first; use the smallest modifying action only after rights/prerequisites are proven.'}),
   Object.freeze({phase:'Linux privesc',primary:'manual checks + LinPEAS',fallback:'pspy',specialist:'strace / ltrace for custom binaries',why:'Automation finds leads; ownership, writability, trigger and execution context prove the path.'}),
   Object.freeze({phase:'Windows privesc',primary:'manual checks + PrivescCheck',fallback:'WinPEAS',specialist:'Seatbelt / exact token technique only when context fits',why:'PrivescCheck remains actively maintained; combine tools, but read their output instead of collecting more output.'}),
-  Object.freeze({phase:'Shell handling',primary:'Penelope -O or rlwrap/nc',fallback:'socat',specialist:'Evil-WinRM / native remoting when WinRM is the proven access path',why:'A stable interactive shell is the goal; the handler is not the exploit.'}),
-  Object.freeze({phase:'Pivoting',primary:'Ligolo-ng',fallback:'SSH forwarding',specialist:'Chisel / proxychains when topology or protocol support demands it',why:'Prefer a real route; prove IP reachability before debugging DNS or application tools.'}),
-  Object.freeze({phase:'Cracking',primary:'Hashcat',fallback:'John',specialist:'custom local rules/wordlists',why:'Keep captured credential material local; do not upload exam hashes to third-party services.'}),
-  Object.freeze({phase:'Exploit research',primary:'SearchSploit + source/advisory review',fallback:'browser/GitHub/vendor advisory',specialist:'Metasploit only under the current one-target restriction',why:'Version strings create candidates; target evidence and prerequisites decide exploitability.'})
+  Object.freeze({phase:'Pivoting',primary:'Ligolo-ng',fallback:'SSH forwarding',specialist:'Chisel / proxychains when topology or protocol support demands it',why:'Prefer a real route; prove IP reachability before debugging DNS or application tools.'})
  ]);
- const DEFAULT_IDS=Object.freeze(['nmap','curl','feroxbuster','ffuf','burp','nxc','smbclient','ldapsearch','bloodhound','impacket-kerberos','impacket-remote','evil-winrm','hashcat','linpeas','privesccheck','ligolo','penelope','listeners']);
+ const DEFAULT_IDS=Object.freeze(['nmap','curl','feroxbuster','ffuf','burp','nxc','smbclient','ldapsearch','impacket-kerberos','evil-winrm','listeners','penelope','hashcat','bloodhound','impacket-remote','linpeas','privesccheck','ligolo']);
  const READINESS_GROUPS=Object.freeze([
   Object.freeze({job:'Port discovery',level:'must',any:Object.freeze(['nmap']),why:'Authoritative TCP/UDP mapping must work before the exam.'}),
   Object.freeze({job:'HTTP baseline',level:'must',any:Object.freeze(['curl']),why:'Manual request/response inspection without depending on a browser.'}),
@@ -47,10 +47,10 @@
   Object.freeze({job:'SMB browsing',level:'must',any:Object.freeze(['smbclient','smbclientng','smbclient-ng']),why:'You need a predictable way to list/read shares after auth succeeds.'}),
   Object.freeze({job:'LDAP query',level:'must',any:Object.freeze(['ldapsearch']),why:'Manual RootDSE/object validation is the fallback when wrappers disagree.'}),
   Object.freeze({job:'Kerberos helpers',level:'must',any:Object.freeze(['impacket-GetNPUsers','GetNPUsers.py']),why:'AS-REP/user validation path should not depend on installing tooling mid-exam.'}),
-  Object.freeze({job:'Remote Windows shell',level:'must',any:Object.freeze(['evil-winrm','impacket-wmiexec','wmiexec.py']),why:'Have one known-good remote shell path for proven rights.'}),
-  Object.freeze({job:'Offline cracking',level:'must',any:Object.freeze(['hashcat','john']),why:'Keep hashes local; at least one cracker must be ready.'}),
   Object.freeze({job:'Exploit lookup',level:'must',any:Object.freeze(['searchsploit']),why:'Fast local PoC/source discovery reduces browser dependency.'}),
   Object.freeze({job:'Shell listener',level:'must',any:Object.freeze(['penelope','rlwrap','nc','ncat']),why:'A stable callback handler must be available before exploitation.'}),
+  Object.freeze({job:'Remote Windows shell',level:'must',any:Object.freeze(['evil-winrm','impacket-wmiexec','wmiexec.py']),why:'Have one known-good remote shell path for proven rights.'}),
+  Object.freeze({job:'Offline cracking',level:'must',any:Object.freeze(['hashcat','john']),why:'Keep hashes local; at least one cracker must be ready.'}),
   Object.freeze({job:'AD graph collection',level:'recommended',any:Object.freeze(['bloodhound-ce-python','rusthound-ce']),why:'Pre-stage a CE-compatible collector; SharpHound can remain the Windows-side fallback.'}),
   Object.freeze({job:'AD CS',level:'recommended',any:Object.freeze(['certipy','certipy-ad']),why:'Useful only when AD CS exists, but install/verify it before exam day.'}),
   Object.freeze({job:'Pivot fallback',level:'recommended',any:Object.freeze(['ligolo-proxy','chisel','ssh']),why:'Have at least one route/forward implementation you have already practiced.'})

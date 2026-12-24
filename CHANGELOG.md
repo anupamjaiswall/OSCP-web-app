@@ -1,5 +1,17 @@
 # Changelog
 
+## Chronological-order pass (24 Dec 2026)
+
+- Linux privesc chapter reordered + renumbered 9.1-9.32: situational awareness, decision/attack trees, automated, sudo, SUID, writable, cron, PATH, caps, systemd, NFS, creds, processes, D-Bus, Snap, containers, wildcards, app hijack, LPE pack, exotic CVEs, kernel last. Anchors frozen; cross-refs remapped; unified index table reordered to match.
+- Web chapter starts at 6.1 methodology; 5.4-5.6 + Appendix B + Dec-2026 CVE batch moved to end of Enumeration ch. 5. Enumeration: DURING EXAM runbooks before pre-exam Appendix A; tmux summary renumbered Appendix A.1.
+- Cockpit: shell stabilisation C5.5 right after shell; exploit GO/no-go C9 before error decoder C10; output triage C11 before evidence C12.
+- Passwords: hunting 13.1, offline 13.2, online guessing last 13.3, ledger 13.4.
+- Online Resources: five-sites 20.2, then Web, AD, PrivEsc, pivot, exploit, local-first, mindmap 20.9.
+- Sidebar: Workspace + Reference into Start here (Workspace & Reference group removed); Finish chronological with Submit report last.
+- Privesc One Place steps: manual privilege check before automated pass; Windows strategy listeners/registry numbering fixed.
+- Tooling ladders/readiness/default stack in exam chronology; cheat sheet ports sorted, AD/privesc/bank strips added.
+- Artifact 2,512,462 bytes.
+
 ## Broken-things audit fixes (24 Dec 2026)
 
 - Exam notes index wired (both entry buttons were dead): Services/ports, Phases and Recent/pinned tabs generated from the live search index, filter + click-to-section.
