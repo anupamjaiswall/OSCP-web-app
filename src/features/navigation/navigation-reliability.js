@@ -770,7 +770,7 @@
        to live in exam-integration / passer-loop); the keys are unchanged. */
     const altLabels={
       'c':['Exam Clock','Countdown + deadlines.'],
-      'e':['Evidence Vault','Register screenshots/logs + hashes.'],
+      'e':['Evidence list','Register screenshots/logs + hashes.'],
       'g':['Scope & Rule Guard','Lint a command before running it.'],
       'k':['Exam Clock','Countdown + deadlines.'],
       'o':['Output Analyzer','Paste output, get findings.'],

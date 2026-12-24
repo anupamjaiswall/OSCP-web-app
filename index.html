@@ -1648,7 +1648,7 @@ const viewSections=[
 ['adCommandsQuickRefView','AD Commands quick reference','AD Commands'],
 ['toolArsenalView','Best Tools','Best Tools'],['workspaceView','Workspace per-target','Workspace'],
 ['reportsView','Evidence and Report','Evidence & Report'],['credentialsView','Credentials Matrix','Credentials'],
-['debtView','Credentials untested debt','Credentials'],['vaultView','Evidence Vault','Evidence Vault'],
+['debtView','Credentials untested debt','Credentials'],['vaultView','Evidence list','Evidence list'],
 ['clockView','Exam Clock','Exam Clock'],['settingsView','Settings placeholders','Settings'],
 ['sessionView','Session backup export import','Session'],['journalView','Command Journal','Journal'],
 ['intakeView','Scan Intake','Scan Intake'],['analyzerView','Output Analyzer','Output Analyzer'],
@@ -1781,7 +1781,7 @@ const alias={
 'spring4shell':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
 'proxylogon':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
 'hivenightmare':()=>a==='ref-13-6-dpapi-credential-stores','serioussam':()=>a==='ref-13-6-dpapi-credential-stores',
-'pickle':()=>a==='ref-6-11-xxe-idor-xss-deserialization',
+'pickle':()=>a==='ref-6-12-deserialization',
 'svn':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
 'rsync 873':()=>a==='ref-4-19-other-notable-services','rsync':()=>a==='ref-4-19-other-notable-services','873':()=>a==='ref-4-19-other-notable-services',
 'kubernetes 6443':()=>a==='ref-4-19-other-notable-services','kubernetes':()=>a==='ref-4-19-other-notable-services','6443':()=>a==='ref-4-19-other-notable-services',
@@ -3120,10 +3120,10 @@ if(!t.report?.commands)add(1,'Reproduction command section is empty','Do not rel
 const placeholders=(corpus.match(/\b(?:TODO|TARGET|LHOST|LPORT|RHOST|PASSWORD|USERNAME|DC_IP)\b|<[^>\n]+>|\$[A-Z_]+/g)||[]);
 if(placeholders.length)add(1,'Unresolved placeholder/TODO remains in report material',[...new Set(placeholders)].slice(0,12).join(', '));
 const proofItems=evidenceVault.filter(e=>e.targetId===t.id&&(e.kind==='proof'||e.kind==='local-proof'));
-if((t.status.local||t.status.foothold)&&!proofItems.some(e=>e.kind==='local-proof'))add(1,'No local-proof file registered in Evidence Vault','Register/hash the local evidence file/screenshot so the manifest matches the closure state.');
-if((t.status.privesc||t.status.proof)&&!proofItems.some(e=>e.kind==='proof'))add(0,'No proof-class evidence file registered','Root/SYSTEM is recorded but Evidence Vault has no proof-class entry.');
-if(proofItems.some(e=>!e.ipVisible))add(1,'Proof-class evidence has unconfirmed target IP visibility','Evidence Vault contains proof/local-proof entries where IP-visible is not confirmed.');
-if(proofItems.some(e=>!e.proofVisible))add(1,'Proof-class evidence has unconfirmed proof visibility','Evidence Vault contains proof/local-proof entries where proof-visible is not confirmed.');
+if((t.status.local||t.status.foothold)&&!proofItems.some(e=>e.kind==='local-proof'))add(1,'No local-proof file registered in Evidence list','Register/hash the local evidence file/screenshot so the manifest matches the closure state.');
+if((t.status.privesc||t.status.proof)&&!proofItems.some(e=>e.kind==='proof'))add(0,'No proof-class evidence file registered','Root/SYSTEM is recorded but Evidence list has no proof-class entry.');
+if(proofItems.some(e=>!e.ipVisible))add(1,'Proof-class evidence has unconfirmed target IP visibility','Evidence list contains proof/local-proof entries where IP-visible is not confirmed.');
+if(proofItems.some(e=>!e.proofVisible))add(1,'Proof-class evidence has unconfirmed proof visibility','Evidence list contains proof/local-proof entries where proof-visible is not confirmed.');
 if((t.journal||[]).length===0)add(2,'Command Journal is empty','Import transcript/history so reporting does not depend on memory.');
 const cov=coverageStats(t);if(cov.total&&cov.pct<60&&t.stage!=='complete')add(2,'Service coverage is still thin',`Minimum service coverage is ${cov.pct}%. This may be fine if a strong validated path exists; otherwise obvious enumeration may still be missing.`);
 if(!a.length)add(9,'No deterministic consistency problem detected','Still manually verify screenshots, flag submissions, control-panel state and the official reporting requirements.');
@@ -3784,7 +3784,7 @@ if(next)lines.push(['Next: '+next]);
 const reentry=clean(packet.reentry)||clean(work.returnWhen);
 if(reentry)lines.push(['Re-entry: '+reentry]);
 let stale=false;try{stale=packetText.length>0&&typeof resumePacketStale==='function'&&resumePacketStale(t)}catch(_){}
-if(stale)lines.push(['⚠ Resume packet is stale after a revert — re-establish access before trusting it.']);
+if(stale)lines.push(['⚠ Resume notes are stale after a revert — re-establish access before trusting it.']);
 if(bankRecs.length||closureMiss.length)lines.push(['Banked '+bankRecs.length+' flag'+(bankRecs.length===1?'':'s')+' · '+bankPts+' pts'+(closureMiss.length?' · ⚠ unbanked: '+closureMiss[0].l:'')]);
 if(credentials.length){
 const shown=credentials.slice(0,4).map(c=>clean(c.user)+' · '+clean(c.type||'credential')+' · '+clean(c.scope||'domain')).join('  |  ');
@@ -4785,7 +4785,7 @@ function commitResumePacket(t,{park=false,log=false}={}){
 const root=$('#workspaceResume');if(!root||!t)return false;const data=readResumePacketForm(root),risks=resumePacketSecretRisks(data);if(risks.length){updateResumePacketFormState(t);return false}
 const p=upgradeV19Target(t).resumePacket;Object.assign(p,data);p.savedAt=Date.now();p.epoch=+t.revertEpoch||0;
 if(park){p.parked=true;p.parkedAt=Date.now();pauseEvidenceTimer()}
-if(log)logEvent(t,park?'park':'handoff',park?'Target parked with a complete 6-line resume packet':`Resume packet saved (${resumePacketCompleteness(p).done}/${V19_RESUME_FIELDS.length})`);
+if(log)logEvent(t,park?'park':'handoff',park?'Target parked with a complete 6-line resume notes':`Resume notes saved (${resumePacketCompleteness(p).done}/${V19_RESUME_FIELDS.length})`);
 saveTargets();updateResumePacketFormState(t);return true;
 }
 const v19ResumeHTMLBase=resumeHTML;
@@ -4798,7 +4798,7 @@ const root=$('#workspaceResume'),t=activeTarget();if(!root)return;if(!t){root.in
 const p=upgradeV19Target(t).resumePacket,c=resumePacketCompleteness(p);
 root.innerHTML=`<div class="resumePacketShell"><div class="resumePacketTop"><div><b>${esc(targetLabel(t))}</b><div class="tiny">Six lines are enough to resume without reconstructing the target from memory. Never paste a raw password, hash, ticket or key.</div></div><span id="resumePacketState" class="resumePacketState">${c.done}/${c.total} READY</span></div><div class="resumePacketGrid">${V19_RESUME_FIELDS.map(([key,label,placeholder])=>`<div class="field"><label for="resumePacket-${key}">${esc(label)}</label><textarea id="resumePacket-${key}" class="resumePacketInput" data-field="${key}" maxlength="500" spellcheck="false" placeholder="${esc(placeholder)}">${esc(p[key])}</textarea></div>`).join('')}</div><div id="resumePacketNotice" class="resumePacketNotice"></div><div class="row"><button class="btn" id="resumePacketSave" type="button">Save now</button><button class="btn primary" id="resumePacketPark" type="button">Park + pause timer</button><button class="btn good" id="resumePacketResume" type="button">Resume target</button><button class="btn" id="resumePacketCopy" type="button">Copy packet</button></div><details class="resumePacketAuto"><summary>Automatic target context</summary><div style="margin-top:8px">${v19ResumeHTMLBase(t)}</div></details></div>`;
 const inputs=$$('.resumePacketInput',root);inputs.forEach(el=>el.oninput=()=>{updateResumePacketFormState(t);clearTimeout(v19ResumeSaveTimer);const data=readResumePacketForm(root);if(!resumePacketSecretRisks(data).length)v19ResumeSaveTimer=setTimeout(()=>{if(commitResumePacket(t))inputs.forEach(el=>el.defaultValue=el.value)},350)});
-$('#resumePacketSave').onclick=()=>{clearTimeout(v19ResumeSaveTimer);if(commitResumePacket(t,{log:true})){renderV19ResumeWorkspace();toast('Resume packet saved')}};
+$('#resumePacketSave').onclick=()=>{clearTimeout(v19ResumeSaveTimer);if(commitResumePacket(t,{log:true})){renderV19ResumeWorkspace();toast('Resume notes saved')}};
 $('#resumePacketPark').onclick=()=>{clearTimeout(v19ResumeSaveTimer);if(commitResumePacket(t,{park:true,log:true})){renderV19ResumeWorkspace();toast('Target parked; evidence timer paused')}};
 $('#resumePacketResume').onclick=()=>{const packet=upgradeV19Target(t).resumePacket,stale=resumePacketStale(t);packet.parked=false;packet.resumedAt=Date.now();logEvent(t,'resume',stale?'Target resumed — live access still requires revalidation after revert':'Target resumed from saved handoff packet');saveTargets();renderV19ResumeWorkspace();toast(stale?'Resumed: revalidate live access first':'Target resumed')};
 $('#resumePacketCopy').onclick=async()=>{const data=readResumePacketForm(root);if(resumePacketCompleteness(data).complete&&!resumePacketSecretRisks(data).length){commitResumePacket(t);const ok=await copyText(resumePacketText(t));if(typeof setCopyStatus==='function')setCopyStatus($('#resumePacketCopy'),ok,'Resume packet copied','Copy blocked');toast(ok?'Resume packet copied':'Copy blocked')}};
@@ -5517,7 +5517,7 @@ cell.append(note);
 });
 const altLabels={
 'c':['Exam Clock','Countdown + deadlines.'],
-'e':['Evidence Vault','Register screenshots/logs + hashes.'],
+'e':['Evidence list','Register screenshots/logs + hashes.'],
 'g':['Scope & Rule Guard','Lint a command before running it.'],
 'k':['Exam Clock','Countdown + deadlines.'],
 'o':['Output Analyzer','Paste output, get findings.'],
@@ -6522,7 +6522,7 @@ const mismatch=fields?.diffResult?.dataset?.match==='mismatch';
 const path=fields?.proofPath?.value?.trim()||'';
 const pathOk=!!path&&path!==PLACEHOLDER_PATH;
 const shot=fields?.screenshot?.value?.trim()||'';
-const blocked=!pathOk?'proof path is the placeholder — paste the exact original path':!shot?'screenshot filename is empty':!screenshotTaken(shot)?'screenshot “'+shot+'” is not in the Evidence Vault':mismatch?'submitted value does not match shell output':'';
+const blocked=!pathOk?'proof path is the placeholder — paste the exact original path':!shot?'screenshot filename is empty':!screenshotTaken(shot)?'screenshot “'+shot+'” is not in the Evidence list':mismatch?'submitted value does not match shell output':'';
 const complete=state.complete&&!blocked;
 statusNode.className='examBankClosureStatus '+(complete?'complete':'pending');
 statusNode.textContent=complete
@@ -6583,7 +6583,7 @@ const entry=vaultEntryFor(name);
 const note=document.getElementById('examBankVaultNote');
 if(!entry){
 if(note)note.textContent=name
-?'No Evidence Vault file named “'+name+'” — add the screenshot in Evidence Vault and the flags will flip when checklist items 2 and 3 are ticked.'
+?'No Evidence list file named “'+name+'” — add the screenshot in Evidence list and the flags will flip when checklist items 2 and 3 are ticked.'
 :'No screenshot filename entered — vault flags cannot flip until one is.';
 return;
 }
@@ -6602,7 +6602,7 @@ if(note)note.textContent=have.length
 return;
 }
 storeSet('oscp_v16_evidenceVault',vault);
-if(note)note.textContent='Evidence Vault updated for “'+entry.name+'”: '+newly.join(', ')+' marked true. Flags stay set even if a checklist item is unticked later — re-check them in the vault if the screenshot changes.';
+if(note)note.textContent='Evidence list updated for “'+entry.name+'”: '+newly.join(', ')+' marked true. Flags stay set even if a checklist item is unticked later — re-check them in the vault if the screenshot changes.';
 try{if(typeof renderVault==='function')renderVault()}catch(e){}
 }catch(e){}
 }
@@ -12042,7 +12042,7 @@ env | sort
 systemctl list-units --type=service --state=running
 systemctl list-timers --all
 # No systemd? (container / SysV / OpenRC — every systemctl line above errors.)
-# Fallback baseline instead, then skip to the 9.16 cron checks:
+# Fallback baseline instead, then skip to the 9.9 cron checks:
 ps -ef | head -n 40
 ls /etc/init.d/ 2&gt;/dev/null; ls /etc/rc.d/ 2&gt;/dev/null
 command -v systemctl || echo "no systemctl on this host — use the ps/init.d fallback above"
@@ -12517,7 +12517,7 @@ find /etc/systemd /lib/systemd /usr/lib/systemd /run/systemd/system /etc/systemd
 systemctl list-unit-files --state=enabled
 systemctl cat &lt;unit-from-list-timers&gt;  # unit name comes from list-timers — never hard-code cron.service
 systemctl status &lt;unit-from-list-timers&gt;
-# Trigger validation — same commands as in 9.16; keep them together:
+# Trigger validation — same commands as in 9.12; keep them together:
 systemctl show &lt;unit-from-list-timers&gt; -p User,ExecStart
 ls -l /tmp/pspy* 2&gt;/dev/null &amp;&amp; /tmp/pspy -pf -i 1000
 </code></pre><p>Check:</p><ul><li>[ ] Writable unit file</li><li>[ ] Writable <code>ExecStart</code> target</li><li>[ ] Writable <code>EnvironmentFile</code></li><li>[ ] Writable <code>WorkingDirectory</code></li><li>[ ] Relative executable</li><li>[ ] Writable script/binary</li><li>[ ] Writable parent directory</li><li>[ ] Timer executes attacker-controlled content</li><li>[ ] Service restart/start permissions</li></ul><p>Writable-unit search (including user units and runtime units) is at the top of this section — <code>find /etc/systemd /lib/systemd /usr/lib/systemd /run/systemd/system /etc/systemd/user ~/.config/systemd/user -writable</code>. User units (<code>/root/.config/systemd/user/</code>, <code>/etc/systemd/user/</code>) and runtime units (<code>/run/systemd/system/</code>) are searched there too; a writable unit in YOUR OWN <code>~/.config/systemd/user/</code> is not a privesc.</p></details><details id="ref-12-20-nfs-rpc-network-filesystems"><summary>9.13 NFS / RPC / Network Filesystems</summary><div class="refFormatNotes"><p><b>When to use:</b> Use this when NFS exports or RPC services are reachable and exports look permissive.</p><p><b>Needs:</b> export list and no_root_squash or writable share evidence.</p></div><p><code>[LINUX:NFS]</code></p><pre class="ref-code"><code class="language-bash"># $TARGET_HOST = the NFS server IP (from the enumeration notes — the host that
@@ -12658,7 +12658,7 @@ find /tmp /var/tmp -maxdepth 2 -type l -ls 2&gt;/dev/null | head -n 50
 # TOCTOU / cadence: watch what the privileged job actually runs and when:
 ls -l /tmp/pspy* 2&gt;/dev/null &amp;&amp; /tmp/pspy -pf -i 1000
 # Then match each finding to the privileged command that consumes it (cron in
-# 9.16, systemd in 9.19) before assuming a wildcard/symlink/TOCTOU path.</code></pre><h3>Symlink</h3><pre class="ref-code"><code class="language-text">Privileged process
+# 9.9, systemd in 9.12) before assuming a wildcard/symlink/TOCTOU path.</code></pre><h3>Symlink</h3><pre class="ref-code"><code class="language-text">Privileged process
       ↓
 Predictable path
       ↓
@@ -12734,7 +12734,7 @@ loginctl show-session "$SID" 2&gt;/dev/null | grep -E 'Active|Remote|State'
 # result with an unset XDG_SESSION_ID proves NOTHING — do not read it as "no session".
 dpkg-query -W -f='${Package} ${Version}\n' udisks2 'libblockdev*' 2&gt;/dev/null
 rpm -q udisks2 libblockdev 2&gt;/dev/null
-systemctl status udisks2 --no-pager 2&gt;/dev/null</code></pre><p>Primary: <a data-pre-exam-only href="https://blog.qualys.com/vulnerabilities-threat-research/2025/06/17/qualys-tru-uncovers-chained-lpe-suse-15-pam-to-full-root-via-libblockdev-udisks" target="_blank" rel="noopener noreferrer">https://blog.qualys.com/vulnerabilities-threat-research/2025/06/17/qualys-tru-uncovers-chained-lpe-suse-15-pam-to-full-root-via-libblockdev-udisks ↗</a></p><p><b>regreSSHion (CVE-2024-6387) moved to enumeration §4.2.</b> Remote unauthenticated OpenSSH RCE (race) — not Linux LPE. Full card in <code>02-enumeration.html</code> §4.2 (SSH, port 22); do not burn privesc time on it.</p></details><p><strong>Unverified kernel-research cards (9.3–9.9) live at the end of the Linux sections, after 9.28/9.29 — kernel is LAST (see 9.32).</strong> Start at 9.11, not here. The moved cards are: GhostLock (9.24), DirtyFrag (9.25), DirtyClone (9.26), Bad-epoll (9.27), Fragnesia (9.28), OVSwrap (9.29), Pack2TheRoot (9.30) — all UNVERIFIED / triage only.</p><details id="ref-12-1-copy-fail-cve-2026-31431"><summary>9.22 Copy Fail — CVE-2026-31431</summary><div class="refFormatNotes"><p><b>When to use:</b> Use this only when kernel version evidence matches Copy Fail and local shell is in hand.</p><p><b>If it fails:</b> If it fails, the kernel is patched or not the vulnerable range; return to configuration privesc.</p></div><ul><li>Theori PoC: <a data-pre-exam-only href="https://github.com/theori-io/copy-fail-CVE-2026-31431" target="_blank" rel="noopener noreferrer">https://github.com/theori-io/copy-fail-CVE-2026-31431 ↗</a></li><li>Alternate Python PoC: <a data-pre-exam-only href="https://github.com/danielino/copy-fail-CVE-2026-31431/blob/main/copy_fail_exp.py" target="_blank" rel="noopener noreferrer">https://github.com/danielino/copy-fail-CVE-2026-31431/blob/main/copy_fail_exp.py ↗</a></li></ul><p>Linux kernel local privilege escalation research/PoCs. Verify the exact kernel/distro build and prerequisites.</p><p><b>UNVERIFIED / triage only — verify before use.</b> Affected (per the PoC repos): kernels from 4.14; fixed in 5.10.254 / 5.15.204 / 6.1.170 / 6.6.137 / 6.12.85 — confirm the exact fixed kernel for the target distro against NVD before use. Check first: <code>uname -r; lsmod | grep algif_aead</code> (the <code>AF_ALG</code>/<code>algif_aead</code> path is a prerequisite). The <code>danielino</code> fork is unverified vs the Theori PoC — treat it as unverified.</p><pre class="ref-code"><code class="language-bash"># No verified runnable invocation is recorded in this file — do not start here
+systemctl status udisks2 --no-pager 2&gt;/dev/null</code></pre><p>Primary: <a data-pre-exam-only href="https://blog.qualys.com/vulnerabilities-threat-research/2025/06/17/qualys-tru-uncovers-chained-lpe-suse-15-pam-to-full-root-via-libblockdev-udisks" target="_blank" rel="noopener noreferrer">https://blog.qualys.com/vulnerabilities-threat-research/2025/06/17/qualys-tru-uncovers-chained-lpe-suse-15-pam-to-full-root-via-libblockdev-udisks ↗</a></p><p><b>regreSSHion (CVE-2024-6387) moved to enumeration §4.2.</b> Remote unauthenticated OpenSSH RCE (race) — not Linux LPE. Full card in <code>02-enumeration.html</code> §4.2 (SSH, port 22); do not burn privesc time on it.</p></details><p><strong>Unverified kernel-research cards (9.22–9.30) are last-resort references — kernel is LAST. Read 9.32 (decision rule) before trying any of them.</strong> Start at 9.1, not here. The moved cards are: GhostLock (9.24), DirtyFrag (9.25), DirtyClone (9.26), Bad-epoll (9.27), Fragnesia (9.28), OVSwrap (9.29), Pack2TheRoot (9.30) — all UNVERIFIED / triage only.</p><details id="ref-12-1-copy-fail-cve-2026-31431"><summary>9.22 Copy Fail — CVE-2026-31431</summary><div class="refFormatNotes"><p><b>When to use:</b> Use this only when kernel version evidence matches Copy Fail and local shell is in hand.</p><p><b>If it fails:</b> If it fails, the kernel is patched or not the vulnerable range; return to configuration privesc.</p></div><ul><li>Theori PoC: <a data-pre-exam-only href="https://github.com/theori-io/copy-fail-CVE-2026-31431" target="_blank" rel="noopener noreferrer">https://github.com/theori-io/copy-fail-CVE-2026-31431 ↗</a></li><li>Alternate Python PoC: <a data-pre-exam-only href="https://github.com/danielino/copy-fail-CVE-2026-31431/blob/main/copy_fail_exp.py" target="_blank" rel="noopener noreferrer">https://github.com/danielino/copy-fail-CVE-2026-31431/blob/main/copy_fail_exp.py ↗</a></li></ul><p>Linux kernel local privilege escalation research/PoCs. Verify the exact kernel/distro build and prerequisites.</p><p><b>UNVERIFIED / triage only — verify before use.</b> Affected (per the PoC repos): kernels from 4.14; fixed in 5.10.254 / 5.15.204 / 6.1.170 / 6.6.137 / 6.12.85 — confirm the exact fixed kernel for the target distro against NVD before use. Check first: <code>uname -r; lsmod | grep algif_aead</code> (the <code>AF_ALG</code>/<code>algif_aead</code> path is a prerequisite). The <code>danielino</code> fork is unverified vs the Theori PoC — treat it as unverified.</p><pre class="ref-code"><code class="language-bash"># No verified runnable invocation is recorded in this file — do not start here
 # on a version match alone. If the gate above passes, work from the Theori repo:
 git clone https://github.com/theori-io/copy-fail-CVE-2026-31431
 cd copy-fail-CVE-2026-31431
@@ -17020,7 +17020,7 @@ return'Replace current session — '+label+'?\n\n'
 +(preview.cleared&&Object.values(preview.cleared).some(n=>n>0)?'Also cleared (not carried by this backup): '+Object.entries(preview.cleared).filter(([,n])=>n>0).map(([k,n])=>k+' '+n).join(' · ')+'\n':'')
 +(repairs&&repairs.length?'Repairs applied to this backup: '+repairs.join('; ')+'\n':'')
 +'\nThis REPLACES the live session (including work-state, notes, timers and strategy progress not carried by the payload — those are cleared, not merged). A pre-restore recovery snapshot is kept, but check the counts above first.'
-+'\nEvidence Vault is manifest-only: registered files stay in this browser; a restore does not move file bytes.';
++'\nEvidence list is manifest-only: registered files stay in this browser; a restore does not move file bytes.';
 }
 function canonical(value){if(Array.isArray(value))return value.map(canonical);if(isRecord(value))return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value}
 function sameValue(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b))}

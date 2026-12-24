@@ -5,24 +5,24 @@
   "sourceDate": "2026-11-29",
   "builtAt": "2026-11-29T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2541856,
-  "sha256": "9abeea8c19de075b1ded08ac085e8f3ec7a0c0d354ff7af7b75d2e88abfe0798",
-  "softHeadroom": 158144,
-  "hardHeadroom": 458144,
+  "bytes": 2541841,
+  "sha256": "34b1d2e2597afab306f3ac1fa8cc55492faf6f6c4259d71a92d1d93d248d121e",
+  "softHeadroom": 158159,
+  "hardHeadroom": 458159,
   "status": "ok",
   "shippable": true,
   "sections": {
-    "jsBytes": 1018515,
+    "jsBytes": 1018481,
     "cssBytes": 240553,
     "templateBytes": 168418,
-    "payloadBytes": 774926,
+    "payloadBytes": 774939,
     "templateInlineCssBytes": 4548,
     "adPayloadBytes": 501066
   },
   "minified": {
-    "jsBytes": 897942,
+    "jsBytes": 897914,
     "cssBytes": 215407,
-    "payloadBytes": 771515,
+    "payloadBytes": 771528,
     "adPayloadBytes": 492873
   },
   "jsByFile": {
@@ -31,7 +31,7 @@
     "features/search/search-core.js": 23053,
     "app/storage-guard.js": 9871,
     "app/state-migration.js": 8388,
-    "app/core-app.js": 350845,
+    "app/core-app.js": 350824,
     "features/command-layer/command-stability.js": 14201,
     "features/strategies/windows-strategy.js": 10946,
     "features/strategies/linux-strategy.js": 10340,
@@ -39,13 +39,13 @@
     "features/strategies/ad-strategy.js": 10536,
     "features/privesc/privesc-unified.js": 17994,
     "features/ad-tools/ad-hub.js": 19589,
-    "features/access-truth/handoff-access-truth.js": 56260,
-    "features/navigation/navigation-reliability.js": 84088,
+    "features/access-truth/handoff-access-truth.js": 56257,
+    "features/navigation/navigation-reliability.js": 84087,
     "features/ad-tools/ad-username-generator.js": 9126,
     "features/service-router/service-router-core.js": 23377,
     "features/service-router/service-router.js": 10146,
     "features/exam-stuck/exam-stuck.js": 12544,
-    "features/exam-bank/exam-bank.js": 39155,
+    "features/exam-bank/exam-bank.js": 39147,
     "features/bracket-links/bracket-links.js": 5161,
     "features/readability/readability.js": 8537,
     "features/exam-navigator/exam-navigator.js": 17721,
@@ -59,6 +59,6 @@
     "features/reference-find/reference-find.js": 13047,
     "features/tooling/tooling-2026.js": 37468,
     "features/reliability-preflight/reliability-safety.js": 19682,
-    "features/import-safety/import-safety.js": 33491
+    "features/import-safety/import-safety.js": 33490
   }
 }

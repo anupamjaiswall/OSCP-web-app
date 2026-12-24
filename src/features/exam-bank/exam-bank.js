@@ -2,7 +2,7 @@
    Roast fixes #36-#38, #80-#84: checklist persists per target+proof (#36),
    copy commands pre-fill the real proof path (#37), optional paste-the-
    submitted-value diff (#38), screenshot/IP/proof-path fields + flag-type
-   selector with point unit (#80/#81), Bank -> Evidence Vault flags (#82),
+   selector with point unit (#80/#81), Bank -> Evidence list flags (#82),
    screenshot naming + uniqueness (#83), auto-backup reminder (#84).
    COMMANDS keeps the frozen placeholder text (tests assert it); the DISPLAYED
    and copied command is computed from the known proof path at runtime. */
@@ -192,9 +192,9 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   /* #908: a placeholder/empty proof path can never close as banked. */
   const path=fields?.proofPath?.value?.trim()||'';
   const pathOk=!!path&&path!==PLACEHOLDER_PATH;
-  /* #954: the screenshot must exist in the Evidence Vault to close. */
+  /* #954: the screenshot must exist in the Evidence list to close. */
   const shot=fields?.screenshot?.value?.trim()||'';
-  const blocked=!pathOk?'proof path is the placeholder — paste the exact original path':!shot?'screenshot filename is empty':!screenshotTaken(shot)?'screenshot “'+shot+'” is not in the Evidence Vault':mismatch?'submitted value does not match shell output':'';
+  const blocked=!pathOk?'proof path is the placeholder — paste the exact original path':!shot?'screenshot filename is empty':!screenshotTaken(shot)?'screenshot “'+shot+'” is not in the Evidence list':mismatch?'submitted value does not match shell output':'';
   const complete=state.complete&&!blocked;
   statusNode.className='examBankClosureStatus '+(complete?'complete':'pending');
   statusNode.textContent=complete
@@ -230,7 +230,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
    checks:checks.map(i=>!!i.checked),
    /* #809/#908/#954: a MISMATCH record is never complete, whatever the
       checkbox count says — and neither is a record with a placeholder
-      proof path or a screenshot that is not in the Evidence Vault. */
+      proof path or a screenshot that is not in the Evidence list. */
    complete:fields.diffResult?.dataset?.match!=='mismatch'&&checks.every(i=>i.checked)&&(fields.proofPath.value.trim()!==''&&fields.proofPath.value.trim()!==PLACEHOLDER_PATH)&&screenshotTaken(fields.screenshot.value.trim()),
    /* #38: never persist the submitted/proof values themselves — only
       whether the last in-memory diff matched, and when. */
@@ -275,7 +275,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
     const note=document.getElementById('examBankVaultNote');
     if(!entry){
       if(note)note.textContent=name
-       ? 'No Evidence Vault file named “'+name+'” — add the screenshot in Evidence Vault and the flags will flip when checklist items 2 and 3 are ticked.'
+       ? 'No Evidence list file named “'+name+'” — add the screenshot in Evidence list and the flags will flip when checklist items 2 and 3 are ticked.'
        : 'No screenshot filename entered — vault flags cannot flip until one is.';
       return;
     }
@@ -294,7 +294,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
       return;
     }
     storeSet('oscp_v16_evidenceVault',vault);
-    if(note)note.textContent='Evidence Vault updated for “'+entry.name+'”: '+newly.join(', ')+' marked true. Flags stay set even if a checklist item is unticked later — re-check them in the vault if the screenshot changes.';
+    if(note)note.textContent='Evidence list updated for “'+entry.name+'”: '+newly.join(', ')+' marked true. Flags stay set even if a checklist item is unticked later — re-check them in the vault if the screenshot changes.';
     try{if(typeof renderVault==='function')renderVault()}catch(e){}
   }catch(e){}
  }
@@ -396,7 +396,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   const pointsLine=el('div','examBankPoints');pointsLine.id='examBankPoints';
   const pathWarn=el('div','examBankPathWarn');pathWarn.id='examBankPathWarn';pathWarn.setAttribute('role','status');
   const shotWarn=el('div','examBankPathWarn');shotWarn.id='examBankScreenshotWarn';shotWarn.setAttribute('role','status');
-  /* #954: one-click route to register the screenshot in the Evidence Vault. */
+  /* #954: one-click route to register the screenshot in the Evidence list. */
   const shotReg=el('button','btn','Register this screenshot in the vault →');shotReg.id='examBankShotRegister';shotReg.type='button';shotReg.hidden=true;
   shotReg.addEventListener('click',()=>{if(!close())return;try{switchView('reportsView');document.querySelector('[data-derived-tab="reportEvidencePanel"]')?.click();setTimeout(()=>document.getElementById('vaultFiles')?.focus(),60)}catch(e){}});
   const vaultNote=el('div','tiny');vaultNote.id='examBankVaultNote';
