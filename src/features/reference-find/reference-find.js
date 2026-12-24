@@ -27,7 +27,7 @@ mark.refFindMark.refFindCurrent{background:#ff9f43;color:#111!important;outline:
   const nav=$('refNavigator');if(!nav)return null;
   let bar=$('refFindBar');if(bar)return bar;
   bar=document.createElement('div');bar.id='refFindBar';bar.setAttribute('role','search');bar.setAttribute('aria-label','Find text in full reference');
-  const input=document.createElement('input');input.id='refFindInput';input.type='search';input.autocomplete='off';input.spellcheck=false;input.placeholder='Find text here: api, JWT, SMB, SeImpersonate…';input.setAttribute('aria-label','Find in full reference');
+  const input=document.createElement('input');input.id='refFindInput';input.type='search';input.autocomplete='off';input.spellcheck=false;input.placeholder='Find in this page — api, JWT, SMB, SeImpersonate…';input.setAttribute('aria-label','Find in full reference');
   const count=document.createElement('span');count.id='refFindCount';count.setAttribute('role','status');count.setAttribute('aria-live','polite');count.textContent='0 / 0';
   const prev=document.createElement('button');prev.id='refFindPrev';prev.className='btn refAdvancedOnly';prev.type='button';prev.textContent='↑ Prev match';prev.title='Previous match (Shift+Enter / Shift+F3)';
   const next=document.createElement('button');next.id='refFindNext';next.className='btn primary';next.type='button';next.textContent='↓ Next match';next.title='Next match (Enter / F3)';

