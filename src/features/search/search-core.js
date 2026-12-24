@@ -244,7 +244,17 @@
     hivenightmare:['sam','registry hive','credential dumping','serioussam'],
     serioussam:['sam','registry hive','credential dumping','hivenightmare'],
     pickle:['deserialization','python','serialization'],
-    svn:['subversion','source control','repository','web enumeration']
+    svn:['subversion','source control','repository','web enumeration'],
+    /* 24 Dec 2026 batch 2: AD names with no literal content — alias to
+       the technique that does exist (coercion row, machine-account
+       methodology, OU gPLink section in the ACL iframe, Mimikatz). */
+    printerbug:['spoolsample','coercion','print spooler','petitpotam'],
+    pre2k:['machine account','addcomputer','rbcd'],
+    shadowcoerce:['coercion','petitpotam','ntlm relay'],
+    writegplink:['gplink','gpo abuse','organizational unit'],
+    'skeleton key':['mimikatz','lsass','sekurlsa'],
+    skeletonkey:['mimikatz','lsass','sekurlsa'],
+    dnsadmins:['addmember','group','acl','bloodhound edge']
   });
   /* #62/#66: one place for the search UI contract. */
   const SEARCH_RESULT_LIMIT=20;

@@ -297,7 +297,7 @@
         if(frame){
           const anchor=String(opts.anchor).replace(/^#/,'');
           if(frame.hasAttribute('srcdoc')){
-            const jump=()=>{try{const el=frame.contentDocument?.getElementById(anchor);if(el){try{el.scrollIntoView({behavior:'instant',block:'start'})}catch(_){el.scrollIntoView()}return true}}catch(_){}return false};
+            const jump=()=>{try{const el=frame.contentDocument?.getElementById(anchor);if(el){/* Batch 2: a Windows-tab anchor is display:none until its tab is shown — switch tab first, then land. Instant, never smooth. */const pane=el.closest?.('.tabpane');if(pane&&!pane.classList.contains('active')){try{frame.contentWindow?.showTab?.(pane.id==='tab-windows'?'windows':'kali')}catch(_){}}try{el.scrollIntoView({behavior:'instant',block:'start'})}catch(_){el.scrollIntoView()}return true}}catch(_){}return false};
             jump();
             /* One delayed retry: on a first visit the lazy iframe may not
                have its document yet when the synchronous jump runs; the

@@ -612,7 +612,7 @@ test('prose URLs are linkified and labelled pre-exam-only; 18.4 points at the si
  const build=read('tools/build/build.mjs');
  ok(build.includes(".replaceAll('__OSCP_VERSION_LABEL__',meta.label)"),'the top-bar badge must render from build.json at build time');
  const meta=JSON.parse(read('src/data/build.json'));
- ok(meta.label==='V34'&&meta.version==='34.80.1','build.json must carry the version the badge shows');
+ ok(meta.label==='V34'&&meta.version==='34.80.2','build.json must carry the version the badge shows');
 });
 test('tmux Vim copy uses one clipboard bridge and Night Ops colors',()=>{
  const ref=read('src/content/10-enumerate/02-enumeration.html'),conf=read('tmux/tmux.conf'),mouse=read('tmux/tmux-mouse.conf'),theme=read('tmux/tmux-theme.conf');
@@ -1720,6 +1720,52 @@ test('batch1 R2: CVE cards in Enumeration index, 16.5 Common, C13.5 Cockpit',()=
   ok(cockpit.indexOf('id="ref-c13-stuck-reset-3-minutes-max"')<cockpit.indexOf('<summary>C13.5 Stuck over')
      &&cockpit.indexOf('<summary>C13.5 Stuck over')<cockpit.indexOf('id="ref-c14-output-recognition-cheat-table"'),'C13.5 between C13 and C14');
   ok(cockpit.includes('<details id="ref-19-x-stuck-20-30-minutes-reset-procedure">'),'C13.5 anchor frozen');
+});
+// 24 Dec 2026 batch 2 item 3: resume-after-break summary on Start,
+// derived from existing state only, hidden when empty.
+test('batch2: Start resume summary placement, derivation, no secret, hooks',()=>{
+  const tpl=read('src/app/template.html'),core=read('src/app/core-app.js');
+  const hero=tpl.indexOf('simpleHero'),resume=tpl.indexOf('id="startResumeSummary"'),router=tpl.indexOf('v25StateRouter');
+  ok(hero<resume&&resume<router,'resume block sits between hero and router');
+  ok(tpl.includes('id="startResumeSummary" class="card"')&&tpl.includes('overflow-wrap:anywhere'),'resume block is a quiet card, wraps long commands');
+  ok(/id="startResumeSummary"[^>]*hidden/.test(tpl),'resume block starts hidden');
+  ok(core.includes('function renderStartResume()'),'renderStartResume exists');
+  ok(core.includes("localStorage.getItem('oscp:work-state:v26')"),'work-state read, no new storage');
+  ok(core.includes("localStorage.getItem('oscp:quick-note:v25')"),'quick note read');
+  ok(core.includes("safeStoredRecord(STORE+'bankChecklist',{})"),'bank records read');
+  ok(core.includes('window.OSCP_STUCK_RESET?.state?.()'),'stuck state read');
+  ok(core.includes('resumePacketStale(t)'),'stale packet warning wired');
+  ok(core.includes('closureItems(t).filter'),'unbanked closure warning wired');
+  ok(core.includes('credentialDebts().length'),'untested count wired');
+  const fn=core.slice(core.indexOf('function renderStartResume()'),core.indexOf('window.OSCP_START_RESUME'));
+  ok(!fn.includes('innerHTML'),'resume built with textContent only (innerHTML ratchet)');
+  ok(!/c\.secret|sessionCredentialSecrets/.test(fn),'credential secret never rendered');
+  ok(fn.includes("btn.textContent='Open target →'"),'one Open target button');
+  ok(core.includes("if(id==='simpleExamView')renderStartResume()"),'switchView to Start recomputes');
+  ok(core.includes("document.visibilityState==='visible')renderStartResume()"),'visibilitychange recomputes');
+  ok(core.includes('renderStartResume();\n const root=$('),'rendered beside the risk strip (save wrappers chain)');
+});
+
+// 24 Dec 2026 batch 2 item 4: AD iframe leaf sections indexed at
+// runtime, cfg values scrubbed, landing switches tab then scrolls.
+test('batch2: AD iframe search indexing, scrub, landing, aliases',()=>{
+  const core=read('src/app/core-app.js'),nav=read('src/features/navigation/navigation-reliability.js');
+  const search=read('src/features/search/search-core.js');
+  ok(core.includes("'#whatnow,.edge[id],section.objsec.direct[id],#gotchas,#findeverything'"),'BloodHound leaf selector (14 Kali + gotchas/find + 13 Windows)');
+  ok(core.includes('section[id^='),'AD Commands leaf selector (9 sections)');
+  ok(core.includes("kind:'ad-section'"),'ad-section kind');
+  ok(core.includes('frame.contentDocument')&&core.includes('DOMParser'),'live document with srcdoc fallback');
+  ok(core.includes("clone.querySelectorAll('script,style')"),'script/style stripped');
+  ok(core.includes('v.trim().length>=3'),'cfg values >=3 chars scrubbed');
+  ok(core.includes("i.dataset?.var?'$'+i.dataset.var:'$CFG'"),'scrubbed to placeholder');
+  ok(core.includes('.slice(0,8000)'),'section text capped');
+  ok(core.includes("switchView(view,{anchor});return"),'openSearchItem lands inside AD iframe');
+  ok(core.includes("addEventListener('load',()=>{SEARCH_ITEMS_READY=false"),'iframe load invalidates index');
+  ok(core.includes("'genericwrite':()=>a==='ref-9-10-acl-dacl-abuse'")&&core.includes("'rbcd':()=>a==='ref-9-8-acl-delegation-machine-account-methodology'"),'canonical pins unchanged');
+  ok(nav.includes("frame.contentWindow?.showTab?.(pane.id==='tab-windows'?'windows':'kali')"),'jump switches tab before scrolling');
+  ok(nav.includes("el.scrollIntoView({behavior:'instant',block:'start'})"),'landing instant, no smooth scroll');
+  for(const alias of ['printerbug','pre2k','shadowcoerce','writegplink',"'skeleton key'",'dnsadmins'])
+    ok(search.includes(alias+':'),'search alias missing: '+alias);
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

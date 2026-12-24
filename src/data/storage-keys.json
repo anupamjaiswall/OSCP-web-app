@@ -1,6 +1,6 @@
 {
  "generatedBy": "tools/build/generate-inventory.mjs (roast #480 — canonical registry, generated from code)",
- "build": "34.80.1",
+ "build": "34.80.2",
  "prefix": "oscp_v16_",
  "keys": [
   "oscp_v16___shape_test",

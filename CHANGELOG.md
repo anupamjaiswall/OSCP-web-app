@@ -1,5 +1,13 @@
 # Changelog
 
+## V34.80.2 — 2026-11-29
+
+### Batch 2: resume-after-break Start summary + AD iframe search (24 Dec 2026)
+
+- Start: one quiet resume block between hero and the "What do I have right now?" router, derived only from existing state (resume packet, work-state, bank records, credentials ledger, stuck timer, timeline/notes) — no new storage. Hidden when there is nothing to resume (a blank unnamed target alone never triggers it). Shows Back to target · role · stage (PARKED time or access/claimed status), Next + Re-entry, stale-packet warning after a revert, Banked N flags · P pts with ⚠ unbanked first closure miss, Creds N (user · type · scope, cap 4, secret never rendered) · M untested, stuck timer mm:ss left/paused, last timeline/note, and one Open target → button. Recomputes beside the risk strip (save wrappers), on switching to Start, and when the tab becomes visible again.
+- Search: the two AD srcdoc iframes are indexed by leaf section at runtime (BloodHound ACL 29: Kali 14 + gotchas/find-everything + Windows 13; AD Commands 9), wrappers skipped, whole-view items kept — index 522 → 560 items. Typed cfg values (≥3 chars) are scrubbed to placeholders before indexing, so a typed password never surfaces in snippets. Results land inside the iframe, switching Kali/Windows tab first when needed, instant scroll. Canonical pins unchanged (genericwrite→7.9, rbcd→7.8, pygpoabuse→Best Tools card, kerberoast→7.4). New aliases for terms with no literal content: printerbug, pre2k, shadowcoerce, writegplink, skeleton key, dnsadmins. Iframe load invalidates the index.
+- Assertions 2,930 → 2,967 (2 regression tests + browser-smoke batch-2 block). Artifact 2,535,739 bytes; ratchets re-baselined to measured values for this batch (see quality.json).
+
 ## Batch 1: collapsible sidebar groups + displaced-section renumber (24 Dec 2026)
 
 - Sidebar: the 9 group headers (Start here, Enumeration, Web, Active Directory, Linux, Windows, Common, Rare views, Finish) are now collapse buttons showing name + entry count + chevron with aria-expanded. Default open is Start here plus the group holding the active entry; navigating auto-opens the active group; open groups persist in localStorage `oscp:nav-groups:v1`. No DOM wrapping, so More views still hides exactly the 9 rare views in simple mode and reveals them expanded in one click (stale "evidence list" dropped from its title). Every chapter is at most 2 clicks away and group names + counts are always visible.
