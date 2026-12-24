@@ -1547,5 +1547,16 @@ test('backlog: tool/AD cards collapse to summaries, search landing opens card',(
   ok(JSON.stringify(tiles)===JSON.stringify(['ports','version','web','credential','ad','linux','windows','pivot','proof']),'router tiles in exam chronology: '+tiles.join(','));
   ok(tpl.includes('29 RECOMMENDED')&&tpl.includes('id="adHubDone" class="winStrategyMetric">0/12'),'stale counts fixed (29 recommended, AD 0/12)');
 });
+// 24 Dec 2026 backlog item 3+4: derived views are tabs in data-home
+// views (old ids alias), reference index search is one obvious box.
+test('backlog: derived views tabbed into data homes, reference search labelled',()=>{
+  const tpl=read('src/app/template.html'),core=read('src/app/core-app.js');
+  ok(!tpl.includes('<section id="debtView"')&&!tpl.includes('<section id="vaultView"'),'debt/vault must not be standalone views');
+  ok(tpl.includes('id="credUntestedPanel"')&&tpl.includes('id="reportEvidencePanel"'),'derived panels must exist in host views');
+  ok(tpl.includes('data-derived-tab="credUntestedPanel"')&&tpl.includes('data-derived-tab="reportEvidencePanel"'),'tabs must exist');
+  ok(tpl.includes('id="debtBody"')&&tpl.includes('id="vaultBody"'),'derived content preserved');
+  ok(core.includes("id==='debtView'||id==='vaultView'"),'old view ids must alias to host + tab');
+  ok(tpl.includes('placeholder="Filter sections:'),'reference index filter keeps its honest filter label');
+});
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

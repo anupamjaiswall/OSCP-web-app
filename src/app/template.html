@@ -428,10 +428,6 @@ credential → DNS/time/DC → SMB/LDAP/WinRM/RDP
 <script>window.__OSCP_PARSE_STAGE__='coverage';</script>
 
 
-<section id="debtView" class="view">
- <div class="hero"><div><h1>Credentials — untested</h1><div class="muted">Every discovered credential creates work. This view shows valid/new credentials that still have relevant untested services across your targets.</div></div><button class="btn" id="debtOpenMatrix" type="button">Open Credentials — Matrix →</button></div>
- <div class="card"><div id="debtStats" class="journalStats"></div></div><div class="debtWrap"><table class="debtTable"><thead><tr><th>Priority</th><th>Credential</th><th>Destination</th><th>Service</th><th>Why</th><th>Action</th></tr></thead><tbody id="debtBody"></tbody></table></div>
-</section>
 
 
 
@@ -732,14 +728,6 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
  </div>
 </section>
 
-<section id="vaultView" class="view">
- <div class="hero"><div><h1>Evidence list</h1><div class="muted">Register screenshots/logs locally. The app stores filename, metadata and SHA-256 only — never the file bytes.</div></div><div class="row"><select id="vaultTarget" aria-label="Active target for evidence vault"></select><button class="btn" id="exportVaultManifest" type="button">Export manifest</button></div></div>
- <div class="opsGrid">
-  <div class="card opsSpan7"><h2>Add evidence</h2><div id="vaultDrop" class="vaultDrop"><b>Drop evidence files here</b><br><span class="muted">or</span><br><br><label class="btn primary">Choose files<input type="file" id="vaultFiles" multiple hidden></label></div><div class="row" style="margin-top:10px"><select id="vaultKind" aria-label="Evidence kind"><option>enumeration</option><option>foothold</option><option>local-proof</option><option>privesc</option><option>proof</option><option>pivot</option><option>report</option><option>other</option></select><input id="vaultNote" placeholder="Optional note applied to newly added files" aria-label="Optional note for newly added evidence files"></div></div>
-  <div class="card opsSpan5"><h2>Manifest rules</h2><p class="muted">Hashing uses browser WebCrypto SHA-256. Files remain wherever you saved them on disk; the app cannot reopen them later unless you choose them again.</p><div id="vaultStats"></div></div>
-  <div class="card opsSpan12"><div class="vaultWrap"><table class="vaultTable"><thead><tr><th>File</th><th>Target</th><th>Kind</th><th>Size</th><th>SHA-256</th><th>IP visible</th><th>Proof visible</th><th>Original location</th><th>Note</th><th></th></tr></thead><tbody id="vaultBody"></tbody></table></div></div>
- </div>
-</section>
 
 
 <section id="guardView" class="view">
@@ -788,15 +776,23 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
 
 <section id="credentialsView" class="view">
  <div class="hero"><div><h1>Credentials — Matrix</h1><div class="muted">Track each credential against each service on the selected destination target. Click a status cell to cycle it — status is shown as text and colour: untested / works / fails / locked.</div></div><div class="row"><select id="credTarget" aria-label="Active target for credentials matrix"></select><button class="btn primary" id="showAddCred" type="button">+ Credential</button><button class="btn" id="credExportSummary" type="button">Export per-target summary (secret-free)</button></div></div>
+ <div class="viewTabs" role="tablist" aria-label="Credentials views"><button class="btn viewTab" type="button" role="tab" data-derived-tab="credMatrixPanel" aria-selected="true">Matrix</button><button class="btn viewTab" type="button" role="tab" data-derived-tab="credUntestedPanel" aria-selected="false">Untested</button></div>
+ <div id="credMatrixPanel">
  <div id="credSecretsBanner" role="status" hidden></div>
  <div class="card" id="addCredCard" style="display:none;margin-bottom:12px"><div class="row"><input id="credUser" placeholder="DOMAIN\user or user" aria-label="Credential username"><select id="credType" aria-label="Credential type"><option>password</option><option>NTLM</option><option>SSH key</option><option>ccache</option><option>token</option><option>certificate</option></select><input id="credSecret" type="password" autocomplete="off" spellcheck="false" placeholder="secret / hash / key note" aria-label="Credential secret, hash or key note"><select id="credScope" aria-label="Credential scope"><option>domain</option><option>local</option><option>application</option></select><select id="credSource" aria-label="Credential source"></select><button class="btn good" id="addCredential" type="button">Save</button></div><div class="tiny">Secrets are session-only by default; persist only if you explicitly enable secret persistence.</div></div>
  <div class="credWrap"><table class="credTable"><thead><tr id="credHead"></tr></thead><tbody id="credBody"></tbody></table></div><div id="credMatrixHint" class="muted" style="margin-top:10px"></div>
+</div>
+ <div id="credUntestedPanel" hidden> <div class="hero"><div><h2>Credentials — untested</h2><div class="muted">Every discovered credential creates work. This view shows valid/new credentials that still have relevant untested services across your targets.</div></div></div>
+ <div class="card"><div id="debtStats" class="journalStats"></div></div><div class="debtWrap"><table class="debtTable"><thead><tr><th>Priority</th><th>Credential</th><th>Destination</th><th>Service</th><th>Why</th><th>Action</th></tr></thead><tbody id="debtBody"></tbody></table></div>
+</div>
 </section>
 
 
 
 <script>window.__OSCP_PARSE_STAGE__='reports';</script>
 <section id="reportsView" class="view">
+ <div class="viewTabs" role="tablist" aria-label="Evidence and report views"><button class="btn viewTab" type="button" role="tab" data-derived-tab="reportMainPanel" aria-selected="true">Report</button><button class="btn viewTab" type="button" role="tab" data-derived-tab="reportEvidencePanel" aria-selected="false">Evidence list</button></div>
+ <div id="reportMainPanel">
 <div class="card" id="proofSubmissionVerifyCard" style="margin-bottom:14px;border-color:var(--warn)">
  <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Proof submission sanity check</h2><div class="muted">OffSec does not tell you whether a submitted proof value is correct. Before treating points as banked, compare the control-panel value character-for-character with the value shown by <code>cat</code>/<code>type</code> in the original-path interactive shell screenshot.</div></div><span class="chip">NO SECRET STORED HERE</span></div>
  <div class="checks" style="margin-bottom:0"><label class="check"><input type="checkbox"> screenshot shows full proof + target IP together</label><label class="check"><input type="checkbox"> submitted value visually re-checked against shell output</label></div>
@@ -811,6 +807,14 @@ certipy find -u "$AUTH_USER@$DOMAIN" -p "$AUTH_PASS" -dc-ip "$DC_IP" -enabled -v
  <div class="card opsSpan12"><h2>📄 Consistency Status</h2><div id="reportConsistencySummary" class="muted">Not audited yet.</div></div>
  <div class="card opsSpan12"><h2>📜 Command Journal Appendix</h2><div id="reportJournalSummary" class="muted">No journal commands for this target.</div></div>
  <div class="card opsSpan7"><h2>Evidence gate</h2><div id="reportGate" class="gate"></div><div id="reportGateSummary" style="margin:10px 0"></div><h2>Generated Markdown</h2><textarea id="reportPreview" class="reportBox" spellcheck="false" aria-label="Generated report Markdown preview"></textarea><div class="row"><button class="btn primary" id="generateReport" type="button">Regenerate</button><button class="btn" id="copyReport" type="button">Copy</button></div></div></div>
+</div>
+ <div id="reportEvidencePanel" hidden> <div class="hero"><div><h2>Evidence list</h2><div class="muted">Register screenshots/logs locally. The app stores filename, metadata and SHA-256 only — never the file bytes.</div></div><div class="row"><select id="vaultTarget" aria-label="Active target for evidence vault"></select><button class="btn" id="exportVaultManifest" type="button">Export manifest</button></div></div>
+ <div class="opsGrid">
+  <div class="card opsSpan7"><h2>Add evidence</h2><div id="vaultDrop" class="vaultDrop"><b>Drop evidence files here</b><br><span class="muted">or</span><br><br><label class="btn primary">Choose files<input type="file" id="vaultFiles" multiple hidden></label></div><div class="row" style="margin-top:10px"><select id="vaultKind" aria-label="Evidence kind"><option>enumeration</option><option>foothold</option><option>local-proof</option><option>privesc</option><option>proof</option><option>pivot</option><option>report</option><option>other</option></select><input id="vaultNote" placeholder="Optional note applied to newly added files" aria-label="Optional note for newly added evidence files"></div></div>
+  <div class="card opsSpan5"><h2>Manifest rules</h2><p class="muted">Hashing uses browser WebCrypto SHA-256. Files remain wherever you saved them on disk; the app cannot reopen them later unless you choose them again.</p><div id="vaultStats"></div></div>
+  <div class="card opsSpan12"><div class="vaultWrap"><table class="vaultTable"><thead><tr><th>File</th><th>Target</th><th>Kind</th><th>Size</th><th>SHA-256</th><th>IP visible</th><th>Proof visible</th><th>Original location</th><th>Note</th><th></th></tr></thead><tbody id="vaultBody"></tbody></table></div></div>
+ </div>
+</div>
 </section>
 
 

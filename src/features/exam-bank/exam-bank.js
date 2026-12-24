@@ -398,7 +398,7 @@ function bankKey(targetId,proofPath){const p=String(proofPath||'').trim();const 
   const shotWarn=el('div','examBankPathWarn');shotWarn.id='examBankScreenshotWarn';shotWarn.setAttribute('role','status');
   /* #954: one-click route to register the screenshot in the Evidence Vault. */
   const shotReg=el('button','btn','Register this screenshot in the vault →');shotReg.id='examBankShotRegister';shotReg.type='button';shotReg.hidden=true;
-  shotReg.addEventListener('click',()=>{if(!close())return;try{switchView('vaultView');setTimeout(()=>document.getElementById('vaultFiles')?.focus(),60)}catch(e){}});
+  shotReg.addEventListener('click',()=>{if(!close())return;try{switchView('reportsView');document.querySelector('[data-derived-tab="reportEvidencePanel"]')?.click();setTimeout(()=>document.getElementById('vaultFiles')?.focus(),60)}catch(e){}});
   const vaultNote=el('div','tiny');vaultNote.id='examBankVaultNote';
   /* #907: already-banked flag types for this target, with a duplicate warning. */
   const flagWarn=el('div','tiny');flagWarn.id='examBankFlagWarn';flagWarn.setAttribute('role','status');

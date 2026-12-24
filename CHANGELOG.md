@@ -1,5 +1,11 @@
 # Changelog
 
+## Backlog derived-view tabs (24 Dec 2026)
+
+- Owner backlog items 3-4. Untested credentials is now the "Untested" tab inside Credentials (Matrix | Untested); Evidence list is now the "Evidence list" tab inside Evidence & Report (Report | Evidence list). Views 28 -> 26. Sidebar entries unchanged and still land in one click; old view ids (debtView/vaultView) alias to host + tab, so search items and deep links keep working. Exam-bank "register screenshot" now opens the Evidence list tab. Content, ids and storage keys preserved.
+- Reference index verified already grouped by hybrid section with counts (8 groups, 241 entries, chapter headings bold/indent, filter + combined everywhere results); its honest "Filter sections" label kept per the earlier complexity-pass decision. No chapter hidden from navigation.
+- Assertions 2,817 -> 2,823 (1 regression test). Artifact 2,507,183 bytes; ratchets re-baselined (maxViewCount 28 -> 26) with owner-decision note in quality.json.
+
 ## Backlog card collapse + chronology pass (24 Dec 2026)
 
 - Owner: "Backlog bhi abhi kar do" + "check and see broken things as well. see for chronological orders".

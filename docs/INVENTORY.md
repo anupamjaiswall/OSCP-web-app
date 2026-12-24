@@ -6,15 +6,15 @@
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,504,833 bytes (SHA-256 `13582295f25a897c26809404c5894f68880a8c62cf807d28740436f518a462d9`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 195,167); hard limit 3,000,000 bytes (headroom 495,167). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,504,833 bytes.
+- Built artifact: 2,507,183 bytes (SHA-256 `8ce89d8f473562385b442eb76afca509b043f586d3a23b60f960ca2c1188ac93`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 192,817); hard limit 3,000,000 bytes (headroom 492,817). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,507,183 bytes.
 
 ## Load order — single source (roast #573)
 
 - 34 scripts in `src/data/load-order.json` (late tail: last 4, derived from the template markers — see roast #743); 19 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 977,177 bytes (cap 977,177); core-app.js 328,405 bytes (cap 328,405); template 167,798 bytes (cap 167,798); reference payload 773,370 bytes (cap 773,370).
+- Total load-order JS: 979,267 bytes (cap 979,267); core-app.js 329,922 bytes (cap 329,922); template 168,438 bytes (cap 168,438); reference payload 773,370 bytes (cap 773,370).
 
 ### Scripts (load order, bytes)
 
@@ -23,7 +23,7 @@
 - `features/search/search-core.js` — 20,233
 - `app/storage-guard.js` — 9,871
 - `app/state-migration.js` — 8,388
-- `app/core-app.js` — 328,405
+- `app/core-app.js` — 329,922
 - `features/command-layer/command-stability.js` — 14,199
 - `features/strategies/windows-strategy.js` — 10,946
 - `features/strategies/linux-strategy.js` — 10,341
@@ -32,17 +32,17 @@
 - `features/privesc/privesc-unified.js` — 17,994
 - `features/ad-tools/ad-hub.js` — 16,497
 - `features/access-truth/handoff-access-truth.js` — 56,260
-- `features/navigation/navigation-reliability.js` — 78,329
+- `features/navigation/navigation-reliability.js` — 78,638
 - `features/ad-tools/ad-username-generator.js` — 9,126
 - `features/service-router/service-router-core.js` — 20,222
 - `features/service-router/service-router.js` — 9,932
 - `features/exam-stuck/exam-stuck.js` — 12,544
-- `features/exam-bank/exam-bank.js` — 39,077
+- `features/exam-bank/exam-bank.js` — 39,155
 - `features/bracket-links/bracket-links.js` — 5,161
 - `features/readability/readability.js` — 8,537
 - `features/exam-navigator/exam-navigator.js` — 16,729
 - `features/command-layer/command-layer.js` — 15,839
-- `features/scratch/scratch-architecture.js` — 19,191
+- `features/scratch/scratch-architecture.js` — 19,377
 - `features/diagnostics/runtime-diagnostics.js` — 8,578
 - `features/diagnostics/exam-integration.js` — 27,132
 - `features/reference-find/reference-hydrator.js` — 4,135
@@ -56,7 +56,7 @@
 ### Styles (style order, bytes)
 
 - `src/styles/base.css` — 47,290
-- `src/styles/base-layers.css` — 42,927
+- `src/styles/base-layers.css` — 43,187
 - `src/features/exam-stuck/exam-stuck.css` — 1,507
 - `src/features/exam-bank/exam-bank.css` — 3,821
 - `src/features/ad-tools/ad-username-generator.css` — 1,778
@@ -96,7 +96,7 @@
 
 ## CSS audit
 
-- Total CSS 237,336 bytes (cap 237,336, headroom 0); base.css 47,290 bytes + base-layers.css 42,927 bytes (caps 47,290 + 42,927, headroom 0); themes (comfort + paper-dusk + vintage) 87,697 bytes (cap 87,697, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
+- Total CSS 237,596 bytes (cap 237,596, headroom 0); base.css 47,290 bytes + base-layers.css 43,187 bytes (caps 47,290 + 43,187, headroom 0); themes (comfort + paper-dusk + vintage) 87,697 bytes (cap 87,697, headroom 0). Caps were re-baselined to the measured 30 Nov 2026 values with the owner size decision (roast #713 / #714 / #715).
 - `!important` total 31 of the 49 ceiling (downward-only ratchet in `tools/check/source-hygiene.mjs`, roast #649). Per file: `src/styles/base.css` 7, `src/styles/base-layers.css` 3, `src/features/exam-navigator/exam-navigator.css` 1, `src/features/command-layer/command-layer.css` 2, `src/features/scratch/scratch-architecture.css` 1, `src/features/diagnostics/runtime-diagnostics.css` 1, `src/features/diagnostics/exam-integration.css` 1, `src/features/reference-find/reference-comfort.css` 4, `src/features/readability/readability.css` 5, `src/styles/themes/parchment-system.css` 4, `src/styles/themes/parchment-palette.css` 2.
 - Theme mechanism (single warm Parchment look since 19 Dec 2026; Paper/Dusk modes and picker removed): html[data-theme="parchment"] pinned pre-paint and by reference-reader.js, stale saved values dropped; comfort.css uses `html[data-theme]` 161×; `body.themeLight` 0× and `#referenceRoot.darkRef` 0× (both removed); parchment-system.css uses `data-theme` 312×; parchment-palette.css uses `data-theme` 127×.
 - `!important` inventories (remaining removals need browser verification): reference-reader.css 0 (roast #657 / #710), comfort.css 4 + reference-comfort-light.css 0 — print 4, find-mark 0 (roast #718/#649; the 4 find-mark flags were removed 2 Dec 2026 and 4 print flags removed 2 Dec 2026, CDP-verified), readability.css 5 (roast #746). Reasons are in each file header and docs/ARCHITECTURE.md.
@@ -106,7 +106,7 @@
 - base.css + base-layers.css top-level repeated selectors (roast #650): 0 — the premise (repeated .top/.main/.side blocks) is disproved by measurement; repeats live only inside different @media contexts, which is responsive design, not duplication.
 - Duplicate-check exemptions, scoped to named selectors (roast #641 / #642, 2 Dec 2026): `reference-comfort.css` is no longer exempt as a whole file from the same-file check — its 42 distinct repeated selectors (53 repeat occurrences across its 235 rules) are named one by one in `sameFileAllowlist` in `tools/check/source-hygiene.mjs`; the cross-file exemption is likewise named selectors in `allowCrossFile` there (39 comfort selectors / 8 readability selectors are also defined in another file, plus the reader/comfort component overlaps). Any other repeat fails the gate.
 - parchment-system.css `.btn` rules (roast #745): 32 rules name `.btn`; effective Parchment colours are asserted by `tools/check/contrast-audit.mjs`. No consolidation — needs browser verification.
-- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 9,471 bytes + reference-comfort-light.css 18,006 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 47,290 bytes + base-layers.css 42,927 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
+- File splits (roast #716 / #717): comfort.css SPLIT 2 Dec 2026 (roast #716) into reference-comfort.css 9,471 bytes + reference-comfort-light.css 18,006 bytes — CDP-verified byte-identical build, zero shared selectors across the split; base.css SPLIT 2 Dec 2026 (roast #717) into base.css 47,290 bytes + base-layers.css 43,187 bytes — CDP-verified byte-identical build, zero shared selectors across the split (the #660 sidebar block moved to the end of base.css).
 
 ## Boot stages (roast #667)
 
@@ -125,7 +125,7 @@
 - `src/features/tooling/tooling-2026.js` — `document.` ×9, `localStorage`/`sessionStorage` ×0.
 - `src/features/reliability-preflight/reliability-safety.js` — `document.` ×9, `localStorage`/`sessionStorage` ×15.
 - `src/features/import-safety/import-safety.js` — `document.` ×6, `localStorage`/`sessionStorage` ×13.
-- `src/features/exam-bank/exam-bank.js` — `document.` ×34, `localStorage`/`sessionStorage` ×2.
+- `src/features/exam-bank/exam-bank.js` — `document.` ×35, `localStorage`/`sessionStorage` ×2.
 
 ## VM surface (roast #555 / #665 — accepted risk)
 

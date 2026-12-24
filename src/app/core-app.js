@@ -187,7 +187,30 @@ function setCopyStatus(anchor,ok,okText,failText){
  n.textContent=ok?('✓ '+(okText||'Copied')):('✗ '+(failText||'Copy blocked — select text manually'));
  return !!ok;
 }
-function switchView(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navs=$$('.navbtn').filter(b=>b.dataset.view===id);const canon=navs.find(b=>b===window.__lastNavBtn)||navs.find(b=>!b.dataset.openref)||navs[0];$$('.navbtn').forEach(b=>b.classList.toggle('active',b===canon));window.scrollTo({top:0,behavior:'auto'});if(id==='searchView') renderSearch($('#globalSearch').value);}
+/* 24 Dec 2026 backlog: derived views (untested credentials, evidence
+   list) are tabs inside their data-home views. Old view ids alias to
+   host + tab, so sidebar entries, search items and deep links land
+   exactly where they did; wrappers still see the original id and run
+   their renderers. */
+function activateDerivedTab(panelId){
+ const panel=document.getElementById(panelId);if(!panel)return;
+ const host=panel.closest('.view');if(!host)return;
+ host.querySelectorAll('[data-derived-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.derivedTab===panelId)));
+ ['credMatrixPanel','credUntestedPanel','reportMainPanel','reportEvidencePanel'].forEach(id=>{const el=document.getElementById(id);if(el&&host.contains(el))el.hidden=id!==panelId});
+ if(panelId==='credUntestedPanel'&&typeof renderDebt==='function')renderDebt();
+ if(panelId==='reportEvidencePanel'){if(typeof renderVaultSelectors==='function')renderVaultSelectors();if(typeof renderVault==='function')renderVault()}
+}
+$$('[data-derived-tab]').forEach(b=>b.onclick=()=>activateDerivedTab(b.dataset.derivedTab));
+function switchView(id){
+ if(id==='debtView'||id==='vaultView'){
+  switchView(id==='debtView'?'credentialsView':'reportsView');
+  activateDerivedTab(id==='debtView'?'credUntestedPanel':'reportEvidencePanel');
+  $$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  return;
+ }
+ if(id==='credentialsView')activateDerivedTab('credMatrixPanel');
+ if(id==='reportsView')activateDerivedTab('reportMainPanel');
+ $$('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navs=$$('.navbtn').filter(b=>b.dataset.view===id);const canon=navs.find(b=>b===window.__lastNavBtn)||navs.find(b=>!b.dataset.openref)||navs[0];$$('.navbtn').forEach(b=>b.classList.toggle('active',b===canon));window.scrollTo({top:0,behavior:'auto'});if(id==='searchView') renderSearch($('#globalSearch').value);}
 $$('.navbtn').forEach(b=>b.onclick=()=>{window.__lastNavBtn=b;switchView(b.dataset.view)});
 
 /* #481: Ctrl/Cmd+K must not yank focus out of an open modal (Bank, Stuck,
@@ -1454,7 +1477,7 @@ function renderDebt(){
  const debts=credentialDebts(),body=$('#debtBody'),stats=$('#debtStats');if(!body)return;stats.innerHTML=`<div class="journalStat"><b>${debts.length}</b><br><span class="tiny">untested combinations</span></div><div class="journalStat"><b>${debts.filter(d=>d.p===1).length}</b><br><span class="tiny">high priority</span></div><div class="journalStat"><b>${new Set(debts.map(d=>d.c.id)).size}</b><br><span class="tiny">credentials with debt</span></div>`;
  body.innerHTML=debts.length?debts.map(d=>`<tr><td class="${d.p===1?'debtHigh':'debtWarn'}">P${d.p} — ${d.p===1?'High':d.p===2?'Medium':d.p===3?'Lower':'Lowest'}</td><td><b>${esc(d.c.user)}</b><div class="tiny">${esc(d.c.type)} · ${esc(d.c.scope)}</div></td><td>${esc(targetLabel(d.t))}</td><td>${esc(d.s)}</td><td>${esc(d.why)}</td><td><div class="row">${V8_CMD_SERVICES.includes(d.s)?`<button class="btn debtBuild" data-tid="${esc(d.t.id)}" data-cid="${esc(d.c.id)}" data-svc="${esc(d.s)}">Build</button>`:''}<button class="btn debtGo" data-tid="${esc(d.t.id)}">Matrix</button></div></td></tr>`).join(''):'<tr><td colspan="6" class="muted">No relevant untested credential/service combinations detected.</td></tr>';$$('.debtBuild').forEach(b=>b.onclick=()=>openCommandBuilderFor(b.dataset.tid,b.dataset.cid,b.dataset.svc));$$('.debtGo').forEach(b=>b.onclick=()=>{setActiveTarget(b.dataset.tid);switchView('credentialsView');renderCredentialMatrix()});
 }
-$('#debtOpenMatrix').onclick=()=>switchView('credentialsView');
+/* debtOpenMatrix button removed with tab merge; Matrix tab is one click away */
 
 function workspaceExpertHTML(t){const st=coverageStats(t),q=attentionQueue(t),closure=closureItems(t);return`<div class="row" style="justify-content:space-between"><div><b>Coverage ${st.pct}%</b> · ${q.length} attention item(s) · ${credentialDebts().filter(d=>d.t.id===t.id).length} credential debt</div><button class="btn" id="wsOpenExpert">Expert Operator →</button></div><div class="tiny" style="margin-top:6px">${closure.some(x=>!x.ok)?'Closure/evidence incomplete.':'No closure blocker currently active.'}</div>`}
 const v11WorkspaceBase=renderWorkspace;renderWorkspace=function(){v11WorkspaceBase();const t=activeTarget(),r=$('#workspaceExpertBar');if(t&&r){r.innerHTML=workspaceExpertHTML(t);$('#wsOpenExpert').onclick=()=>{switchView('workspaceView');}}};
