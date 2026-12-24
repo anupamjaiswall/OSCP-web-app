@@ -257,7 +257,7 @@ function adStrategyKey(){const s=$('#adStrategyTarget');return s?.value||activeT
 /* Event bindings for the AD tools (elements live in adStrategyView). */
 $$('.adFastCopy').forEach(b=>b.onclick=async()=>{const pre=b.closest('.adFastStep')?.querySelector('pre');if(pre)await guardedCopyText(sanitizeUnicode(pre.textContent),'AD fast-path command',null,{allowPlaceholders:true,statusEl:b})});
 $$('.adFastCheck').forEach(x=>x.onchange=()=>{const k=adStrategyKey();adFastPathState[k]=adFastPathState[k]||{};adFastPathState[k][x.dataset.step]=x.checked;saveAdFastPath();renderAdFastPath()});
-$('#adFastReset').onclick=()=>{const k=adStrategyKey();if(confirm('Reset the four-step AD fast path for this target?')){delete adFastPathState[k];saveAdFastPath();renderAdFastPath()}};
+const adFastResetBtn=$('#adFastReset');if(adFastResetBtn)adFastResetBtn.onclick=()=>{const k=adStrategyKey();if(confirm('Reset the four-step AD fast path for this target?')){delete adFastPathState[k];saveAdFastPath();renderAdFastPath()}};
 $('#adEdgeSelect').onchange=()=>{adEdgePlannerState[adStrategyKey()]=$('#adEdgeSelect').value;saveAdEdgePlanner();renderAdEdgePlanner()};
 $('#adEdgeCopyPlan').onclick=async()=>{const p=AD_EDGE_PLANS.find(x=>x.id===$('#adEdgeSelect').value);if(p)await guardedCopyText(sanitizeUnicode(edgePlanText(p)),'AD edge plan',null,{allowPlaceholders:true,statusEl:$('#adEdgeCopyPlan')})};
 $('#adEdgeOpenRef').onclick=()=>openRef('ref-9-6b-v19-bloodhound-edge-execution-desk');

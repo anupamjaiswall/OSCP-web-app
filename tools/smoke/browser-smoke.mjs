@@ -306,28 +306,30 @@ async function main(){
     const fallbackWarns2=rpc.events.filter(e=>e.method==='Runtime.consoleAPICalled'&&e.params?.type==='warning'&&String((e.params?.args||[]).map(a=>a.value||a.description||'').join(' ')).includes('focus-trap Escape fallback')).length;
     if(fallbackWarns2<1)throw new Error('focus-trap Escape fallback closed the dialog but logged no warning (roast #431)');
 
-    // Service Router layout regression: verify real 7/5 desktop columns and usable control widths.
+    // Service Router layout regression: first-pass full width (batch 3:
+    // runway moved to Exam Clock), usable control widths.
     await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
     const serviceLayoutRaw=await evalValue(`(()=>{
       window.switchView('serviceRouterView',{history:false});
       const view=document.getElementById('serviceRouterView');
       const cards=[...view.querySelectorAll(':scope > .grid > .card')];
       const first=cards.find(x=>x.querySelector('#serviceFirstPassQueue'));
-      const runway=cards.find(x=>x.querySelector('#scoreSummary'));
+      const runway=document.querySelector('#clockView #scoreSummary')?.closest('details');
+      const runwayPointer=[...view.querySelectorAll('button')].some(b=>/Raw-points runway/.test(b.textContent||''));
       const controls=document.querySelector('.serviceRouterControls');
       const buttons=[...controls?.querySelectorAll(':scope > .btn')||[]];
       const fr=first?.getBoundingClientRect(),rr=runway?.getBoundingClientRect(),cr=controls?.getBoundingClientRect();
       const br=buttons.map(b=>b.getBoundingClientRect());
       return JSON.stringify({
         first:fr?{w:fr.width,left:fr.left}:null,
-        runway:rr?{w:rr.width,left:rr.left}:null,
+        runway:rr?{w:rr.width,left:rr.left}:null,runwayPointer,
         controls:cr?{w:cr.width}:null,
         buttons:br.map(r=>({w:r.width,left:r.left,top:r.top})),
         overflow:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-window.innerWidth
       });
     })()`);
     const serviceLayout=JSON.parse(serviceLayoutRaw||'{}');
-    if(!serviceLayout.first||!serviceLayout.runway||serviceLayout.first.w<500||serviceLayout.runway.w<300||serviceLayout.buttons.some(x=>x.w<120)||serviceLayout.overflow>8)throw new Error('Service Router layout regression: '+serviceLayoutRaw);
+    if(!serviceLayout.first||!serviceLayout.runwayPointer||serviceLayout.first.w<500||serviceLayout.buttons.some(x=>x.w<120)||serviceLayout.overflow>8)throw new Error('Service Router layout regression: '+serviceLayoutRaw);
     // Roast #601: the old buttons.length!==4 hard-code is gone — the
     // control count is a design choice, not a layout invariant. Width and
     // overflow are the regression signals.
@@ -384,7 +386,8 @@ async function main(){
       filter.value='';filter.dispatchEvent(new Event('input',{bubbles:true}));
       const groups=[...document.querySelectorAll('#refReaderToc .refReaderGroup')].map(g=>({sum:g.querySelector('summary')?.textContent||'',exam:!!g.querySelector('[data-ref-id="ref-20-exam-day-checklist"]')}));
       const sideBtns=[...document.querySelectorAll('.side .navbtn')].map(b=>b.textContent.replace(/\\s+/g,' ').trim());
-      return JSON.stringify({landings,kerb,groups,lastSide:sideBtns[sideBtns.length-1]||''});
+      const finishBtns=[...document.querySelectorAll('.side .navbtn')].filter(b=>!b.classList.contains('advancedNav')).map(b=>b.textContent.replace(/\\s+/g,' ').trim());
+      return JSON.stringify({landings,kerb,groups,lastSide:finishBtns[finishBtns.length-1]||'',sideCount:sideBtns.length});
     })()`));
     for(const l of recoveryNav.landings)
       if(l.sel!==l.anchor)throw new Error('section bar must name landed section '+l.anchor+', got '+l.sel);
@@ -394,7 +397,7 @@ async function main(){
     if(!examGroup||!/^Finish/.test(examGroup.sum))
       throw new Error('chapter 19 must sit in the Finish index group: '+JSON.stringify(recoveryNav.groups));
     if(!/Submit report/.test(recoveryNav.lastSide))
-      throw new Error('Submit report must be the last sidebar entry: '+recoveryNav.lastSide);
+      throw new Error('Submit report must be last visible in simple mode (batch 3: Rare below Finish): '+recoveryNav.lastSide);
 
     // Layout regression: prevent one-character-per-line reader/sidebar rendering.
     // 20 Dec 2026: Full Reference is simple by default; quick-jump buttons

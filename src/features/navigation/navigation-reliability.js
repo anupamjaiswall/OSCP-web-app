@@ -446,17 +446,16 @@
 
   // Keep the exam-facing navigation small. The inherited engine remains one click away.
   document.querySelectorAll('[data-privesc-os]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>window.OSCP_PRIVESC_UNIFIED?.setOs?.(b.dataset.privescOs),30)));
-  /* 24 Dec 2026 recovery audit (D7): More views + rare views sit above
-     Finish so Submit report is last even expanded. Only buttons get
-     advancedNav here (Finish buttons are SIMPLE_VIEWS and lose it
-     below); the Rare views label carries advancedNav in the template,
-     and the Finish label must stay visible in simple mode. */
-  document.querySelectorAll('#advancedToggle ~ .navbtn').forEach(el=>el.classList.add('advancedNav'));
+  /* Batch 3 (24 Dec 2026): hybrid groups run Start here → … → Common →
+     Finish, then Rare views below Finish. Rare buttons carry explicit
+     advancedNav in the template (no positional marking); Submit report
+     is last in Finish and last visible in simple mode. */
+  document.querySelectorAll('#nav .navbtn.advancedNav').forEach(el=>el.classList.add('advancedNav'));
   /* 24 Dec 2026 batch 1: collapsible sidebar groups. The group headers
      are buttons (name + count + chevron, aria-expanded); toggling hides
      the sibling navbtns up to the next header / More-views toggle — no
-     DOM wrapping, so '#advancedToggle ~ .navbtn' above and the
-     advancedNav simple-mode hiding keep working exactly as before.
+     DOM wrapping, so the explicit advancedNav simple-mode hiding
+     keeps working exactly as before.
      Default open: Start here + the group holding the active entry;
      navigating auto-opens the active group (MutationObserver on the
      active class, so every switchView/openRef path is covered). Open
@@ -737,6 +736,10 @@
   function generateHelpEntries(){
     const grid=document.querySelector('#examHelpBackdrop .examHelpGrid');
     if(!grid||grid.querySelector('[data-oscp-help-generated]'))return;
+    /* Batch 3: generated entries get their own group heading so they do
+       not land under the static "View" group. */
+    const genHead=document.createElement('div');genHead.className='examHelpGroup';genHead.style.gridColumn='1/-1';
+    const genB=document.createElement('b');genB.textContent='More ways in — G→key and Alt+key';genHead.append(genB);grid.append(genHead);
     const labels={'e':['PrivEsc — One Place','Linux + Windows escalation, same 12 steps.'],'d':['Service dossier','Active target ports with service methodology and truth checks.'],'m':['Methodology','The complete exam loop.'],'s':['Service Router','Ports → prioritised enumeration queue.'],'1':['Start','Return to the simple exam loop.'],'w':['Workspace','Per-target workspace.'],'j':['Next actions','Rank a small target-specific queue.'],'f':['App preflight','Check this local copy before the exam clock starts.'],'v':['High-Signal Engine','The next evidence-producing action.']};
     /* #831/#832: dedup by G→ key, not by title — title-dedup silently dropped
        G→E and G→D, whose titles already appear under G→L/G→A. */

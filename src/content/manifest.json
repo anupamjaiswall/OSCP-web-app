@@ -110,8 +110,8 @@
       "sha256": "e87e897fa79af492a316d6333bcde46f80b4db03e12d9e68195d58f108e7ba7e"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 90912,
-      "sha256": "b010c6735a9a2a8e1fbca29c68433171f8d0192a0cf0569f53dbee05d96f09d5"
+      "bytes": 91433,
+      "sha256": "1cbe1e507b2a02afd195570fc16977ecf636d30a57d84b1889be243816d86eb9"
     },
     "40-linux/05-linux-post-shell.html": {
       "bytes": 8639,
@@ -130,28 +130,28 @@
       "sha256": "d744b7aa5ad38faa36f8d18c1aac13e9ebd88142e95a61aebcce493583ecc907"
     },
     "60-common/07-access-credentials.html": {
-      "bytes": 22880,
-      "sha256": "3d130e94382f46977cc3234e638bc415632ff0a176746f02a320f206478dafa4"
+      "bytes": 22878,
+      "sha256": "f2ef17e01b68a70e47baeb706ee2877246f7c5842ef762428971577bde0d3740"
     },
     "60-common/10-pivot-transfer.html": {
       "bytes": 50340,
       "sha256": "44606d0bf7b157c873b09715d9e7fd03da41bfb7ae349d4f6fc7fe923b795c7d"
     },
     "70-finish/11-reporting.html": {
-      "bytes": 57296,
-      "sha256": "1b70ac96b16634d63da8f1076fe2ff9fbc47248e5ed97e8ac2267c8a81791977"
+      "bytes": 57294,
+      "sha256": "6fb7a877321b2f36c3b56556d154e20a18d729d6850520c434757e862f9dbd52"
     },
     "70-finish/12-online-resources.html": {
-      "bytes": 27792,
-      "sha256": "7fdc2ac7473aae17de90ee491f79c841404b5877a6bf20e21c2a43fc3951b81b"
+      "bytes": 27831,
+      "sha256": "bcf48198fce02a66de9fca449365845e84eadb800f14d10371795bbbe68189a5"
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 358167,
       "sha256": "e20361479d0fbd2fa88c183d4a478f33b81b8d239b5972f4d45a5f4469ddc596"
     },
     "src/content/30-active-directory/ad-commands-quick-reference.html": {
-      "bytes": 142703,
-      "sha256": "aa2006c11204a5bdecdf0e6a86b04a7e7b1e5730e399b505708d822b91abce08"
+      "bytes": 142872,
+      "sha256": "b7f21a07c9e026180a3d937303d651662e1f8bf7cc6f09defc3bf22e12462a85"
     }
   }
 }

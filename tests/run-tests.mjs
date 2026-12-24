@@ -1342,9 +1342,9 @@ test('complexity pass: search-first Best Tools, one name per thing, aligned side
   const base=read('src/styles/base.css');
   ok(tooling.includes("node('details','card');card.id='tooling2026Desk'"),'Best Tools defaults desk must be collapsed so search/cards are first');
   ok(tpl.includes('<details class="card" style="margin-bottom:12px"><summary><h2 style="display:inline">Rule gate'),'rule gate must collapse behind its summary');
-  ok(tpl.includes('<details class="card span5"><summary><h2 style="display:inline">3 · Raw-points runway'),'points runway must collapse on Service Router');
+  ok(tpl.includes('<details class="card span12"><summary><h2 style="display:inline">Raw-points runway'),'points runway must collapse in Exam Clock (batch 3)');
   ok(tpl.includes('<h1>Reference</h1>')&&!tpl.includes('<h1>Full Reference</h1>'),'reference heading must match the sidebar name');
-  ok(tpl.includes('placeholder="Filter sections:'),'index filter must say it filters sections, not search everything');
+  ok(tpl.includes('placeholder="Filter this index — sections:'),'index filter must say it filters this index, not search everything');
   ok(tpl.includes('<span class="navLabel">Linux — One Place</span>')&&tpl.includes('<span class="navLabel">Windows — One Place</span>'),'Linux sidebar label must mirror the Windows one');
   ok(base.includes('.side .navbtn:not(:has(.navIcon)) .navLabel{margin-left:26px}'),'icon-less sidebar labels must align with icon labels');
 });
@@ -1514,7 +1514,7 @@ test('every hybrid sidebar group reaches its reference chapters (nmap reachable 
 });
 test('deep simplification: router first and routes land, sidebar split coherent',()=>{
   const tpl=read('src/app/template.html'),cmd=read('src/features/command-layer/command-layer.js'),nav=read('src/features/navigation/navigation-reliability.js');
-  ok(tpl.indexOf('What do I have right now?')<tpl.indexOf('Exam-day essentials'),'state router must come before essentials on Start');
+  ok(tpl.indexOf('What do I have right now?')<tpl.indexOf('Cheat sheet + exam-day essentials'),'state router must come before essentials on Start');
   ok(!tpl.includes('I have this — what next?'),'duplicate I-have grid must be gone (version row merged into router)');
   ok(tpl.includes('data-v25-route="version"'),'version banner tile must exist');
   ok(!cmd.includes('OSCP_TREE_READER'),'router must not call the removed tree reader');
@@ -1557,7 +1557,7 @@ test('backlog: derived views tabbed into data homes, reference search labelled',
   ok(tpl.includes('data-derived-tab="credUntestedPanel"')&&tpl.includes('data-derived-tab="reportEvidencePanel"'),'tabs must exist');
   ok(tpl.includes('id="debtBody"')&&tpl.includes('id="vaultBody"'),'derived content preserved');
   ok(core.includes("id==='debtView'||id==='vaultView'"),'old view ids must alias to host + tab');
-  ok(tpl.includes('placeholder="Filter sections:'),'reference index filter keeps its honest filter label');
+  ok(tpl.includes('placeholder="Filter this index — sections:'),'reference index filter keeps its honest filter label');
 });
 // 24 Dec 2026 broken-things audit fixes.
 test('broken: exam index wired, minimise restore, search chips/ranking, empty-state feedback',()=>{
@@ -1627,10 +1627,11 @@ test('recovery: exact-name search, section bar, filter aliases, AD risk, tool na
   eq((hub.match(/risk:'/g)||[]).length,14,'all 14 AD hub steps must carry risk/rollback');
   // D5: exact tool-name narrowing + auto-open in Best Tools.
   ok(core.includes('nameExact')&&core.includes('exactIds'),'Best Tools exact-name search must narrow and auto-open');
-  // D7: ch.19 in Finish in the index too; rare views above Finish so
-  // Submit report is the last sidebar entry even when expanded.
+  // D7: ch.19 in Finish in the index too. Batch 3 moved Rare views below
+  // Finish (explicit advancedNav); Submit report is last in Finish and
+  // last visible in simple mode.
   ok(!reader.includes("'ref-20-exam-day-checklist':0"),'exam-day checklist must not be overridden to Start here');
-  ok(tpl.indexOf('id="advancedToggle"')<tpl.indexOf('data-phase="7">Finish')&&tpl.indexOf('Settings')<tpl.indexOf('Submit report'),'rare views must sit above Finish, Submit report last');
+  ok(tpl.indexOf('Submit report')<tpl.indexOf('>Rare views<')&&tpl.indexOf('data-phase="7">Finish')<tpl.indexOf('Submit report'),'Finish before Rare views, Submit report last in Finish');
   ok(tpl.includes('navSectionLabel advancedNav" type="button" aria-expanded="false">Rare views'),'expanded rare views must be labelled');
 });
 
@@ -1666,7 +1667,7 @@ test('batch1: sidebar group headers are buttons with counts, default-open logic 
   const nav=tpl.slice(tpl.indexOf('<nav class="side"'),tpl.indexOf('</nav>'));
   const heads=[...nav.matchAll(/<button class="navSectionLabel( advancedNav)?" type="button" aria-expanded="(true|false)"(?: data-phase="(\d)")?>([^<]+)<span class="navGroupCount">(\d+)<\/span><span class="navGroupChevron" aria-hidden="true">▾<\/span><\/button>/g)];
   eq(heads.length,9);
-  eq(heads.map(h=>h[4]),['Start here','Enumeration','Web','Active Directory','Linux','Windows','Common','Rare views','Finish']);
+  eq(heads.map(h=>h[4]),['Start here','Enumeration','Web','Active Directory','Linux','Windows','Common','Finish','Rare views']);
   heads.forEach((h,i)=>{
     const seg=nav.slice(h.index,(heads[i+1]?.index??nav.length));
     const segBtns=seg.split('id="advancedToggle"')[0];
@@ -1679,6 +1680,49 @@ test('batch1: sidebar group headers are buttons with counts, default-open logic 
   ok(navJs.includes("label.addEventListener('click'"),'group header click toggles');
   ok(!navJs.includes('evidence list, rule guard'),'stale More-views title list must drop evidence list');
   ok(nav.includes('assets/ad-pentest-mindmap-2022-11-oscp-safe.svg')&&nav.includes('href="cheat-sheet.html"')&&nav.includes('companion files'),'footer mindmap + cheat sheet are real links, companion files kept');
+});
+
+// 24 Dec 2026 batch 3 (fresh-eyes deep pass): Start declutter, Finish
+// order, search labels, router catalog/unknown cards, AD dedup/renumber.
+test('batch3: start declutter, finish order, router, AD renumber',()=>{
+  const tpl=read('src/app/template.html');
+  const start=tpl.slice(tpl.indexOf('<section id="simpleExamView"'),tpl.indexOf('<section id="methodologyView"'));
+  eq((start.match(/<button/g)||[]).length,21,'Start buttons 21 (was 21; rules Reset swapped for pointer, preflight moved off)');
+  eq((start.match(/<input/g)||[]).length,10,'Start inputs 10 (was 19; rules lock moved to Exam Clock)');
+  ok(!start.includes('ruleLockCheck')&&start.includes('Exam rules lock →'),'rules lock off Start, pointer left');
+  ok(start.includes('Loop: Discover → Enumerate → Validate → Act'),'one-line loop on Start');
+  const clock=tpl.slice(tpl.indexOf('<section id="clockView"'),tpl.indexOf('<section id="revertView"'));
+  ok(clock.indexOf('attackCountdown')<clock.indexOf('Configure exam start'),'countdown before configure');
+  ok(clock.includes('ruleLockCheck')&&clock.includes('id="scoreAD"'),'rules lock + runway in Exam Clock');
+  const sub=tpl.slice(tpl.indexOf('<section id="submissionView"'),tpl.indexOf('<section id="toolArsenalView"'));
+  ok(sub.indexOf('Deterministic final submission check')<sub.indexOf('Identity / filenames')&&sub.indexOf('Identity / filenames')<sub.indexOf('Submission checklist'),'submit: commands, inputs, checklist');
+  const repv=tpl.slice(tpl.indexOf('<section id="reportsView"'),tpl.indexOf('<section id="sessionView"'));
+  ok(repv.indexOf('Official proof-capture command')<repv.indexOf('Proof submission sanity check'),'capture before sanity check');
+  const sess=tpl.slice(tpl.indexOf('<section id="sessionView"'),tpl.indexOf('<section id="referenceView"'));
+  ok(sess.includes('<b>Backup</b>')&&sess.includes('<b>Restore</b>')&&sess.includes('Danger — clear all operations state'),'session Backup/Restore/Danger groups');
+  for(const ph of ['Search everything — reference, tools, resources…','Filter this index — sections:','Filter tools by problem','Command palette — jump to a screen/action:','Filter notes index —'])
+    ok(tpl.includes('placeholder="'+ph),'search placeholder states its job: '+ph);
+  ok(tpl.includes('AD mindmap (offline, OSCP-safe)')&&tpl.includes('Cheat sheet (print)'),'AD hub header link row');
+  ok(tpl.includes('Enumeration · tmux setup')&&!tpl.includes('>During exam</button>'),'ref quick-jumps use hybrid names');
+  const navJs=read('src/features/navigation/navigation-reliability.js');
+  ok(!navJs.includes("'#advancedToggle ~ .navbtn'"),'rare marking explicit, not positional');
+  eq((tpl.match(/class="navbtn advancedNav"/g)||[]).length,9,'9 rare buttons carry explicit advancedNav');
+  const core=read('src/features/service-router/service-router-core.js');
+  for(const port of [23,110,143,631,873,6667,9042,6443,9200,11211])
+    ok(new RegExp('ports:\\[[^\\]]*\\b'+port+'\\b').test(core),'router catalog covers port '+port);
+  const router=read('src/features/service-router/service-router.js');
+  ok(router.includes('Unknown endpoint')&&!router.includes('Other endpoints'),'unknown endpoints get their own card');
+  ok(!tpl.includes('adFastCheck')&&tpl.includes('Extras the hub lacks')&&tpl.includes('AD — One Place steps 1–6'),'AD sprint replaced by hub link + extras');
+  const adcmd=read('src/content/30-active-directory/ad-commands-quick-reference.html');
+  eq((adcmd.match(/class="cmd /g)||[]).length,192,'AD Commands command blocks unchanged at 192');
+  for(const h of ['1 · First things first','2 · Recon','3 · Get users','4 · BloodHound edge','5 · Kerberoast','6 · Spray','7 · Found a foothold','8 · Privesc','9 · Pick your access','10 · Post-admin','1.16 &middot;'])
+    ok(adcmd.includes(h),'AD Commands single sequence: '+h);
+  const ad=read('src/content/30-active-directory/04-active-directory.html');
+  ok(ad.indexOf('7.11 Domain Compromise')<ad.indexOf('<summary>7.12 secretsdump'),'secretsdump gate after domain compromise');
+  ok(ad.includes('conditional — not a mainline step'),'Responder demoted to conditional');
+  const online=read('src/content/70-finish/12-online-resources.html');
+  ok(!online.includes('then 37 after')&&online.includes('38 unique external links'),'online link count honest, no 38/37 contradiction');
+  ok((online.match(/Last checked: [^<]*·/g)||[]).length>=9,'online last-checked lines share one format');
 });
 
 // 24 Dec 2026 batch 1 R1: C<n> link text must match the target heading
