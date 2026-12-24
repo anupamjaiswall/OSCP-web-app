@@ -97,7 +97,7 @@ chmod +x pspy64   # use pspy32 on a 32-bit target, pspy64 on 64-bit; if this err
 for i in $(seq 1 254); do (ping -c1 $NET.$i &gt;/dev/null &amp;&amp; echo "$NET.$i") &amp; done
 # Port scan internal hosts:
 # 6 x 254 = 1524 background jobs with no wait — the loop returns to the prompt before any result arrives.
-# Prefer a single nmap through the pivot (§14.2A): nmap -sT -Pn -p 22,80,443,445,3389,8080 $NET.0/24
+# Prefer a single nmap through the pivot (§14.2.1): nmap -sT -Pn -p 22,80,443,445,3389,8080 $NET.0/24
 for port in 22 80 443 445 3389 8080; do
   for i in $(seq 1 254); do host="$NET.$i";   # $NET.{1..254} never expands (brace expansion runs first) — seq is required
     (nc -zv -w1 $host $port 2&gt;&amp;1 | grep -v "refused") &amp;

@@ -6,7 +6,7 @@ instead of assuming the old network view still applies.</p>
 <p><strong>Metasploit must NOT be used for pivoting</strong> — use Ligolo/Chisel/SSH/socat only (see exam rules).</p>
 </blockquote>
 <details id="ref-14-0-setup-once-before-any-pivot">
-<summary>14.0 Setup Once — Before Any Pivot, Transfer, or Callback</summary>
+<summary>Setup once — before any pivot — Before Any Pivot, Transfer, or Callback</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this before the first pivot, transfer, or callback so tooling is ready once.</p><p><b>Needs:</b> Kali listener ports, transfer method, and target reachability plan.</p><p><b>Expected output:</b> Look for a tested callback path and file transfer both directions.</p><p><b>If it fails:</b> If it fails, fix routing and firewall assumptions before blaming tools.</p></div>
 <p><strong>Run this block first.</strong> Every <code>$VARIABLE</code> below is used verbatim in §14–§16; nothing in this file works pasted without it.</p>
 <pre class="ref-code"><code class="language-bash"># Attack interface: tun0 is usual; if yours differs, set LHOST manually.
@@ -20,7 +20,7 @@ export INTERNAL_IP='192.168.100.10'          # REPLACE with one known-good inter
 export PORT=80                               # the one service you will prove first
 export TARGET_HOST="$INTERNAL_IP"                 # current target host (same host as $INTERNAL_IP when pivoting to it)
 export PIVOT="$INTERNAL_IP"                  # pivot host you SSH to (replace when the pivot differs from the target)
-export DOMAIN='domain.local'                 # REPLACE with the real domain (see AD 7.0A)
+export DOMAIN='domain.local'                 # REPLACE with the real domain (see AD the AD start section)
 export AUTH_USER='issued.user'               # REPLACE with the real account (see credential ledger)
 export AUTH_PASS='issued-password'           # never paste a real password into a saved note; prompt at runtime
 export NTLMHASH=''                           # fill only from a proven hash (SAM/LSA/DCSync), never guess
@@ -100,7 +100,7 @@ scanning. Prefer service-aware enumeration when operating through a
 SOCKS pivot.</p>
 </details>
 <details id="ref-14-2a-pivot-proof-ladder">
-<summary>14.2A Pivot Proof Ladder — Prove the Broken Layer</summary>
+<summary>14.2.1 Pivot Proof Ladder — Prove the Broken Layer</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a pivot is set up but internal hosts do not respond.</p><p><b>Needs:</b> tunnel process state on both ends and one known internal IP to test.</p></div>
 <p><code>[PIVOT:PROOF] [ERROR:PIVOT] [OUTPUT:TRIAGE]</code></p>
 <blockquote><p>OffSec's current FAQ says pivoting may be required in the AD set. Debug the path in layers instead of swapping tunnels blindly.</p></blockquote>
@@ -113,7 +113,7 @@ SOCKS pivot.</p>
 6. Only now run broader internal enumeration.
 </code></pre>
 <h3>0 — Destination truth from the pivot</h3>
-<p>Define these first (from §14.0): <code>export INTERNAL_IP='&lt;known-good-internal-host&gt;'; export PORT=80</code> — step 0 cannot run without them.</p>
+<p>Define these first (from the pivot setup section): <code>export INTERNAL_IP='&lt;known-good-internal-host&gt;'; export PORT=80</code> — step 0 cannot run without them.</p>
 <pre class="ref-code"><code class="language-bash"># Linux pivot
 ip route
 nc -vz -w 5 "$INTERNAL_IP" "$PORT"
@@ -238,7 +238,7 @@ tunnel_start --tun ligolo
 ip route | grep ligolo || echo "TUNNEL NOT UP — re-run session / tunnel_start"
 
 # Derive the route from the PIVOT first: on the pivot run `ip route` and copy
-# the real internal subnet into $INTERNAL_SUBNET (see §14.0). Do NOT add
+# the real internal subnet into $INTERNAL_SUBNET (see the pivot setup section). Do NOT add
 # invented subnets — a wrong/overlapping route breaks later enumeration.
 # Add route from the Ligolo console:
 interface_add_route --name ligolo --route $INTERNAL_SUBNET
@@ -255,7 +255,7 @@ ip route | grep ligolo
 ping -c 3 -W 2 $INTERNAL_IP || echo "PING FAILED — check route, not the tunnel"
 
 # Then normal tools can use the routed subnet:
-nmap -n -sT -Pn -T4 --host-timeout 60s -p 22,80,445,3389,5985 --open $INTERNAL_IP   # prove one known service first (§14.2A ladder) — widen the port list only after it answers
+nmap -n -sT -Pn -T4 --host-timeout 60s -p 22,80,445,3389,5985 --open $INTERNAL_IP   # prove one known service first (§14.2.1 ladder) — widen the port list only after it answers
 evil-winrm -i $INTERNAL_IP -u "$AUTH_USER" -p "$AUTH_PASS"
 impacket-psexec "$DOMAIN/$AUTH_USER@$INTERNAL_IP"
 
@@ -267,7 +267,7 @@ listener_add --addr 0.0.0.0:4444 --to 127.0.0.1:4444 --tcp
 listener_list
 # 3. Trigger the callback only after steps 1–2 are proved; verify with ss -lntp | grep 4444.
 # Double pivot: establish another agent/session, then add the deeper route.
-# ── ROLLBACK (see §14.0) ──
+# ── ROLLBACK (see the pivot setup section) ──
 # In the proxy console: tunnel_stop --tun ligolo; interface_delete --name ligolo
 # On Kali: sudo ip route del "$INTERNAL_SUBNET" dev ligolo 2&gt;/dev/null; stop the proxy and agent.
 </code></pre>
@@ -311,7 +311,7 @@ proxychains evil-winrm -i $INTERNAL_IP -u "$AUTH_USER" -p "$AUTH_PASS"
 <summary>14.6 SSH Tunneling — All Types</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when you have SSH access and need local, remote, or dynamic forwarding.</p><p><b>Needs:</b> SSH credentials or key, and gateway ports policy for remote forwards.</p><p><b>If it fails:</b> If it fails, check AllowTcpForwarding and bind address restrictions on the server.</p></div>
 <p><code>[PIVOT:SSH]</code></p>
-<pre class="ref-code"><code class="language-bash"># $PIVOT = pivot host, $INTERNAL_IP / $INTERNAL_SUBNET from §14.0 — set them first.
+<pre class="ref-code"><code class="language-bash"># $PIVOT = pivot host, $INTERNAL_IP / $INTERNAL_SUBNET from the pivot setup section — set them first.
 # ── LOCAL PORT FORWARD (access internal service) ──
 ssh -N -f -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -L 8080:$INTERNAL_IP:80 "$AUTH_USER@$PIVOT"
 ss -lntp | grep 8080 || echo "FORWARD FAILED — port in use or bad host; check ssh output"
@@ -376,7 +376,7 @@ echo $! &gt; /tmp/nc-relay.pid
 <details id="ref-14-6-remote-execution-methods-post-compromise">
 <summary>14.8 Remote Execution Methods (Post-Compromise)</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when credentials are proven and you need execution on the next host.</p><p><b>Needs:</b> valid material, reachable service, and admin proof for the chosen method.</p><p><b>If it fails:</b> If it fails, separate authentication failure from service or firewall blocking.</p></div>
-<pre class="ref-code"><code class="language-bash"># Variables: $DOMAIN / $AUTH_USER / $TARGET / $NTLMHASH from §14.0 and the
+<pre class="ref-code"><code class="language-bash"># Variables: $DOMAIN / $AUTH_USER / $TARGET / $NTLMHASH from the pivot setup section and the
 # credential ledger. $TARGET is the host you execute against; add
 # `-dc-ip $DC_IP` where Kerberos/DC resolution is involved.
 # ── SMB EXECUTION ──
@@ -517,7 +517,7 @@ Get-FileHash C:\Users\Public\file.exe -Algorithm SHA256
 </code></pre>
 </details>
 <details id="ref-15-2a-nishang-secondary">
-<summary>15.2A Nishang — Secondary PowerShell Shell Toolkit (Fallback)</summary>
+<summary>15.2.1 Nishang — Secondary PowerShell Shell Toolkit (Fallback)</summary>
 <div class="refFormatNotes"><p><b>Needs:</b> PowerShell execution allowed and the script transferred or hosted.</p></div>
 <p><strong>Use when:</strong> you have authorized Windows PowerShell execution and your ordinary built-in PowerShell / file-transfer and shell options are not working. <strong>Not a replacement</strong> for basic Windows enumeration, manual privilege escalation, NetExec, or Impacket. Source: <a data-pre-exam-only href="https://github.com/samratashok/nishang" target="_blank" rel="noopener noreferrer">samratashok/nishang ↗</a> (pinned commit <code>d87229d2</code>, verified 2 Dec 2026).</p>
 <p><strong>Exam guardrail:</strong> Nishang is a collection of scripts, not a blanket-approved exam technique. Check the current OffSec exam guide and each script's behavior. Avoid persistence, unrestricted automated exploitation, mass-scanning and other prohibited functionality. Use only the needed module on the in-scope target.</p>
@@ -671,7 +671,7 @@ $env:PROCESSOR_ARCHITECTURE</code></pre>
 <details id="ref-16-3-payload-obfuscation-techniques">
 <summary>16.3 Payload / shell troubleshooting without “evasion roulette”</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this when a shell payload fails and you need systematic troubleshooting.</p><p><b>Needs:</b> listener proof, architecture match, and one variable changed per test.</p><p><b>Expected output:</b> Look for a callback with identity confirmed, not just a connection.</p><p><b>If it fails:</b> If it fails, go back to a plain known-good payload; evasion roulette wastes exam time.</p></div>
-<pre class="ref-code"><code class="language-bash"># Verify boring failure modes first ($LHOST/$LPORT/$TARGET are defined in §14.0)
+<pre class="ref-code"><code class="language-bash"># Verify boring failure modes first ($LHOST/$LPORT/$TARGET are defined in the pivot setup section)
 file payload.exe
 sha256sum payload.exe
 python3 -m http.server 8000 --bind "$LHOST" --directory .

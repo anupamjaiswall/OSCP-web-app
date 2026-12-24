@@ -16,9 +16,18 @@
      return {label:t.ip||t.host||'unnamed target',role:t.role||'unknown',stage:t.stage||'enumeration',next};
    }catch(_){return null}
  }
+ function headerStrip(t){
+   const el=$id('headerStateStrip');if(!el)return;
+   if(!t){el.textContent='';return}
+   const parts=[t.stage];
+   try{const u=(typeof settings!=='undefined'&&settings.USERNAME)||'';if(u)parts.push(u)}catch(_){}
+   try{const bk=JSON.parse(safeGet('oscp_v16_lastExternalBackup','{}'));if(bk.at){const m=Math.floor((Date.now()-bk.at)/60000);parts.push('backup '+(m<1?'just now':m<60?m+'m ago':Math.floor(m/60)+'h ago'))}else parts.push('no backup yet')}catch(_){}
+   try{const ck=JSON.parse(safeGet('oscp_v16_examClock','{}'));if(ck.start){const ms=Date.now()-new Date(ck.start);if(ms>0)parts.push(Math.floor(ms/3600000)+'h'+String(Math.floor(ms/60000)%60).padStart(2,'0')+' elapsed')}}catch(_){}
+   el.textContent=parts.join(' · ');
+ }
  function renderTopContext(){
    const b=$id('topTargetContext');if(!b)return;
-   const t=targetContext();
+   const t=targetContext();headerStrip(t);
    if(!t){b.textContent='No target';b.title='No active target — open Current target';b.setAttribute('aria-label','No active target — open Current target');return}
    b.textContent=t.label+' · '+t.stage;
    const full=[t.label,t.role,t.stage,t.next?('Next: '+t.next):''].filter(Boolean).join(' · ');

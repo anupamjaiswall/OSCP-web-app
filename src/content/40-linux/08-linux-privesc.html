@@ -1308,7 +1308,7 @@ Local exploitability
 <p><b>Dirty COW — CVE-2016-5195 (kernel &lt;4.8.3):</b> disclosed 19 Oct 2016 · CVSS 7.8 · fixed 4.8.3. Race on copy-on-write — overwrites read-only mappings (e.g. /etc/passwd, SUID binaries). Gate: <code>uname -r</code>.</p>
 <p><b>DirtyPipe — CVE-2022-0847 (kernel 5.8–5.16.11 / 5.15.25 / 5.10.102):</b> disclosed 7 Mar 2022 · CVSS 7.8 · fixed 5.16.11, 5.15.25, 5.10.102. Pipe-buffer flag bug — overwrites read-only file contents (SUID binary or /etc/passwd). Gate: <code>uname -r</code>. Full PoC steps in §9.23.</p>
 <p><b>CVE-2026-43433 — Linux kernel Binder — NOT a standalone LPE; requires another Binder bug/primitive. Reference only; do not pursue alone.</b> (In the LPE table above as a non-LPE reference — it is not a standalone local privilege escalation.)</p>
-<h3>Appendix — unverified research: do not start here</h3>
+<h3>Unverified research references — do not start here</h3>
 <p>The following have <b>no CVE, no affected/fixed version and no date</b> in this file and are kept only as requested, not as exam starting points: GhostLock (9.24 — SMB availability, not LPE), DirtyFrag (9.25), Bad-epoll (9.27), Fragnesia (9.28). Verify each against its linked repo / NVD before any use, and only after every verified path above is exhausted.</p>
 <p>References:</p>
 <ul>
@@ -1349,7 +1349,7 @@ command -v tmux &amp;&amp; tmux new -s exam2 || echo "no tmux — open a second 
 <p><strong>OSCP rule:</strong> a reliable service/configuration privilege escalation is
 normally preferable to a fragile kernel exploit.</p>
 </details>
-<p><strong>Moved here from before 9.11:</strong> the cards below (9.3–9.9) are unverified kernel research. They sit after the kernel decision rule on purpose — do not start here.</p>
+<p><strong>Order note:</strong> 9.32 is the decision rule; the unverified kernel research cards above (9.24–9.31) sit before it only as references — do not start there.</p>
 <hr/>
 <span id="ref-c5-i-have-a-windows-shell-what-now-privesc"></span>
 
