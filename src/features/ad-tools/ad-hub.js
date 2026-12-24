@@ -62,16 +62,16 @@
    open:'adStrategyView',openLabel:'AD tools →'},
   {id:'edgeControl',title:'7. Edge plans — prove control first',why:'An edge does not grant an instant shell. Identify source principal, target object, exact right, effective context and a reversible plan.',
    win:['control'],cmdFrom:'win',anchor:'ref-9-6b-ad-acl-chaining-and-nested-group-review',
-   risk:'No write yet — this step proves the edge and names the rollback. Save the object\'s pre-state (exact DACL/rights) before step 9; without pre-state there is no safe rollback.',
+   risk:'No write yet — this step proves the edge and names the rollback. Save the object\'s pre-state (exact DACL/rights) before step 8; without pre-state there is no safe rollback.',
    open:'adStrategyView',openLabel:'Open BloodHound edge planner →'},
-  {id:'material',title:'8. Credential reuse / pass-the-hash / ticket',why:'Password, NTLM hash, ccache, certificate and key are not interchangeable. Prove authentication separately from admin rights.',
-   win:['material'],cmdFrom:'win',
-   risk:'Reusing a password/hash/ticket can lock the account or alert monitoring, and authentication is not admin rights. Prove each separately; rollback is to stop, close the session and discard extra copies of the material.',
-   open:'adStrategyView',openLabel:'Credential material router →'},
-  {id:'edge',title:'9. Edge plans — execute one validated edge',why:'An edge is a menu, not a command. Pick the exact edge, save pre-state and rollback, then do the minimum change.',
+  {id:'edge',title:'8. Edge plans — execute one validated edge',why:'An edge is a menu, not a command. Pick the exact edge, save pre-state and rollback, then do the minimum change.',
    win:['edge'],cmdFrom:'win',
    risk:'ForceChangePassword has NO SAFE GENERIC ROLLBACK when the old password is unknown. RBCD: never use flush. Each plan lists its own rollback — open the planner before any write.',
    open:'adStrategyView',openLabel:'Open BloodHound edge planner →'},
+  {id:'material',title:'9. Credential reuse / pass-the-hash / ticket',why:'Password, NTLM hash, ccache, certificate and key are not interchangeable. Prove authentication separately from admin rights.',
+   win:['material'],cmdFrom:'win',
+   risk:'Reusing a password/hash/ticket can lock the account or alert monitoring, and authentication is not admin rights. Prove each separately; rollback is to stop, close the session and discard extra copies of the material.',
+   open:'adStrategyView',openLabel:'Credential material router →'},
   {id:'rubeus',title:'10. Rubeus route by material you have (READ-ONLY)',why:'Windows foothold only — from Kali use Impacket (7.4). Choose the route from the material actually in hand — session, usernames, SPN, NTLM, AES key, ticket, password or delegation — not from memory. Read-only: checking this entry marks NO winning step done.',
    win:[],noCheck:true,cmdFrom:'rubeus-session',anchor:'ref-9-4a-rubeus-material-router',
    risk:'Read-only route selection from the material in hand — do not run dump-style actions from this step. Tickets you create live in your session; clear them when the route is done and record what was used.',
@@ -120,7 +120,7 @@
   const checking=HUB.filter(h=>!h.noCheck);
   const done=checking.filter(h=>state[h.win[0]]).length;
   const setText=(id,txt)=>{const n=$(id);if(n)n.textContent=txt};
-  setText('#adHubDone',done+'/'+checking.length+' checking steps');
+  setText('#adHubDone',done+'/'+checking.length+' checking steps · '+HUB.length+' cards');
   setText('#adHubPct',Math.round(done/checking.length*100)+'%');
   const hint=$('#adHubTargetHint'),t=targets.find(x=>x.id===key);
   if(hint){hint.replaceChildren();if(t){const b=el('b',null,targetLabel(t));hint.append(document.createTextNode('Selected: '),b)}else hint.textContent='No exam target selected — checks are disabled until a target is chosen; progress is NOT saved to a target.';}
@@ -168,7 +168,7 @@
    const st=(window.OSCP_AD_WINNING_STEPS?.getState?.()||{})[k]||{};
    const checking=HUB.filter(hh=>!hh.noCheck);
    const doneN=checking.filter(hh=>st[hh.win[0]]).length;
-   const d1=document.getElementById('adHubDone');if(d1)d1.textContent=doneN+'/'+checking.length+' checking steps';
+   const d1=document.getElementById('adHubDone');if(d1)d1.textContent=doneN+'/'+checking.length+' checking steps · '+HUB.length+' cards';
    const d2=document.getElementById('adHubPct');if(d2)d2.textContent=Math.round(doneN/checking.length*100)+'%';
   });
   body.querySelectorAll('.adHubCopy').forEach(b=>b.onclick=async()=>{
@@ -202,7 +202,7 @@
    const ro=HUB.filter(h=>h.noCheck);
    return[ro.length===2&&ro.every(h=>h.win.length===0)&&ro.map(h=>h.id).join(',')==='rubeus,close','rubeus + close read-only']}],
   ['AD hub Rubeus fallback is read-only inventory only',()=>{const wb=window.OSCP_AD_WORKBENCH,rt=wb&&wb.rubeusRoutes?wb.rubeusRoutes.find(r=>r.id==='session'):null;const c=hubCmd(HUB.find(h=>h.id==='rubeus'));return[!!rt&&c===rt.commands&&c.includes('klist')&&!c.includes('dump'),'workbench session route, klist + triage only, no dump']}],
-  ['AD hub order matches winning-step order',()=>{const h=HUB.filter(x=>!x.noCheck).flatMap(x=>x.win);const s=adSteps().map(x=>x.id);return[JSON.stringify(h)===JSON.stringify(s),h.join(',')]}],
+  ['AD hub order: prove edge, execute, then reuse',()=>{const h=HUB.filter(x=>!x.noCheck).flatMap(x=>x.win);const want=['context','initial','visibility','kerberos','graph','certs','control','edge','material','member','pivot','finish'];return[JSON.stringify(h)===JSON.stringify(want),h.join(',')]}],
   ['AD hub Ref anchors resolve',()=>{const bad=HUB.filter(h=>!(h.anchor||findWin(h.win[0])?.anchor));const eff=h=>h.anchor||findWin(h.win[0])?.anchor;const ec=HUB.find(h=>h.id==='edgeControl'),e=HUB.find(h=>h.id==='edge');return[bad.length===0&&eff(ec)!==eff(e),bad.length?'unresolved: '+bad.map(h=>h.id).join(','):'all 14 anchors resolve; edgeControl ≠ edge (effective anchors)']}],
   ['AD hub reaches all 14 edge plans',()=>{const n=(window.OSCP_AD_WORKBENCH&&window.OSCP_AD_WORKBENCH.edgePlans)?window.OSCP_AD_WORKBENCH.edgePlans.length:0;const opens=HUB.filter(x=>x.open==='adStrategyView'&&(x.id==='edgeControl'||x.id==='edge')).length;return[n===14&&opens===2,'14 edge plans via hub steps 7 + 9']}],
   ['AD hub adds no storage key',()=>[typeof window.OSCP_AD_WINNING_STEPS?.getState==='function','progress reuses adWinningSteps store']],

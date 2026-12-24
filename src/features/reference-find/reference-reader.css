@@ -206,3 +206,11 @@ html:not([data-ref-advanced="1"]) #refNavigator #refPrev,html:not([data-ref-adva
 #referenceRoot h2[id],#referenceRoot h3[id],#referenceRoot details[id]{scroll-margin-top:calc(var(--topbar-h,56px) + 132px)}
 .examIndexRow{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;margin:2px 0}
 .examIndexGroup{margin:14px 0 4px}
+/* 24 Dec 2026: longer find-bar labels (Prev/Next match, Minimise find
+   bar) must wrap inside 390px in advanced mode too. */
+@media(max-width:640px){
+ #refNavigator #refFindBar{grid-template-columns:minmax(0,1fr) auto auto}
+ #refNavigator #refFindBar #refFindCount{grid-column:1;grid-row:2}
+ #refNavigator #refFindBar #refFindNext{grid-column:2;grid-row:2}
+ #refNavigator #refFindBar #refFindToggle{grid-column:3;grid-row:2}
+}

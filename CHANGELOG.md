@@ -1,5 +1,17 @@
 # Changelog
 
+## Next-layer simplification / broken / chronology fixes (24 Dec 2026)
+
+- Search: canonical pins + aliases so genericwrite→7.9 ACL, rbcd→7.8, port forwarding→ch.14 pivot, reverse shell→6.9B (error decoder demoted), winrm→Evil-WinRM, lockout→7.0B policy gate before Hydra, dir busting→6.1, file upload→6.4, scheduled task→11.6, crackmapexec→NetExec, clock skew→7.4, tomcat manager→6.10, graphql/log4j/nopac/spring4shell/proxylogon/spooler/ntlmrelayx/hivenightmare/serioussam/pickle/svn all resolve (9 were zero-result). Exact [XX:YY] tag sections outrank chapter headings. Result cards shrunk to title + source + one line (~93px, was 239-263px); stats wording unified; Enter/click re-lands and highlights.
+- Landing: openRef re-scrolls after expand/layout shift and syncs the sidebar active state; tmux Night Ops heading clarified as terminal-only (content kept, installer depends on it).
+- Best Tools: copy runs the placeholder filler ($PASS never filled), scope reads "29 of 109 — recommended / Show all 109 tools", card face shows the first command line, Copy labelled "Copy command", categories in exam sequence with Remote Access ranked (Evil-WinRM no longer last), hashid before Hashcat, Kerbrute up.
+- Chrome: backup banner dismiss snoozes for the session (Start/Finish excepted), More dropdown and BANK modal close on navigation, Aa/help visible in More at ≥1100px, minimise buttons labelled by target, find-bar Prev/Next match.
+- Sidebar: duplicate Credentials-untested and Evidence-list entries removed (tabs inside Credentials/Evidence keep them ≤2 clicks), Pivot before File transfers, Finish Evidence→Reporting→Exam-day→Online→…→Submit last, "Workspace" label untruncated, tighter rows (44 entries, was 46).
+- Broken: G→I / Alt+I open Notes Index, Alt+W help corrected to Workspace, duplicate Alt+Y removed, stale dates corrected (rules snapshot last-verified wording, Online Resources 38 unique links), cheat-sheet footer fixed and HTTP row near top, AD hub "0/12 checking steps · 14 cards", $TARGET_HOST alias in filler, workspace timestamps carry timezone.
+- Chronology: Windows privesc decision/attack trees moved after 11.1 and chapter renumbered 11.1-11.16 (anchors frozen, kernel last); privesc One Place automated pass is step 3 both OSes; AD hub prove-edge→execute→reuse; palette defaults Bank/Stuck/Service Router/Reference.
+- State: "+ Target" sets the new target active and focuses the IP field; header shows elapsed exam clock once set.
+- Assertions 2,860 → 2,894 (1 regression test). Ratchets re-baselined to measured values for this batch (see quality.json).
+
 ## Recovery-verification defect fixes (24 Dec 2026)
 
 - D1 search ranking: BloodHound ACL search label de-stuffed (edge/tool keywords moved to the item body, walkthrough still findable by edge name); an exact tool name now lands on its Best Tools card first (pygpoabuse, sharpgpoabuse, bloodhound → BloodHound CE card, feroxbuster, evil-winrm, penelope); "gpo abuse" → pyGPOAbuse card in both search paths (tool-tag bonus unified into one ranking); "print nightmare"/"printnightmare" pinned to 11.14 instead of tying with every mentioning section. Previously-correct top hits re-verified (john, smb, reverse shell, upload bypass, sharphound, kerberoast, sedebug, nmap, shadow credentials, unconstrained delegation); 331-query sweep (every tool id/name + alias key) with zero zero-result queries.

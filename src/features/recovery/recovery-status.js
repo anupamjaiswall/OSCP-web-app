@@ -219,7 +219,9 @@ function renderBackupBadges(){
   if(clock){clock.textContent=text;clock.className='reliabilityClockBadge '+state}
   /* #84: opt-in auto-backup reminder — at most one reminder per 60 min,
      only when a backup is missing or older than 60 min. */
-  if(!f.at||(f.ageMin!==null&&f.ageMin>=60)){
+  let snoozed=false;try{snoozed=!!sessionStorage.getItem('oscp:backup-snoozed:v1')}catch(_){}
+  const activeView=document.querySelector('.view.active')?.id||'';
+  if((!f.at||(f.ageMin!==null&&f.ageMin>=60))&&(!snoozed||activeView==='simpleExamView'||activeView==='reportsView'||activeView==='submissionView')){
     let last=0;try{last=Number(localStorage.getItem('oscp_v16_backupReminderAt')||0)}catch(e){}
     if(Date.now()-last>=60*60000){
       if(typeof toast==='function')toast('Backup reminder: last external backup was '+(f.at?f.label:'never recorded')+'. Export a backup (Session view) before continuing.');
