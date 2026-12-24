@@ -98,20 +98,20 @@
       "sha256": "9e63ea1b4adacefc08044affee7090605cf4de5293d1c6316f82c5af61d9608f"
     },
     "00-start-here/01-cockpit.html": {
-      "bytes": 31266,
-      "sha256": "05ed73337f39f5e6169c4296355ef03414d224f5793b875a5a31bfb79b7cce6f"
+      "bytes": 32349,
+      "sha256": "fe3bf2e6bd4ca91817cef57374ffbf5e15b04ad4cc3d2272fe5712f97d7b788c"
     },
     "10-enumerate/02-enumeration.html": {
       "bytes": 168553,
       "sha256": "585ab3964eb60d4fc666f9e98ac3cb348bb6540f29871b5beeaf664976b01fde"
     },
     "20-web/03-web.html": {
-      "bytes": 70460,
-      "sha256": "f30ce162d649d3771651734573b198937c6be29b6b1e254808100800379a99d2"
+      "bytes": 70462,
+      "sha256": "e87e897fa79af492a316d6333bcde46f80b4db03e12d9e68195d58f108e7ba7e"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 93433,
-      "sha256": "56cb19b3e728bfa8eabc854e4460a530a466614efb80e06f3e3ac9bb850f8e7a"
+      "bytes": 90912,
+      "sha256": "b010c6735a9a2a8e1fbca29c68433171f8d0192a0cf0569f53dbee05d96f09d5"
     },
     "40-linux/05-linux-post-shell.html": {
       "bytes": 8639,
@@ -134,12 +134,12 @@
       "sha256": "3d130e94382f46977cc3234e638bc415632ff0a176746f02a320f206478dafa4"
     },
     "60-common/10-pivot-transfer.html": {
-      "bytes": 47825,
-      "sha256": "d6ea08b4d39fa77dfef05a696c72d45f882c0bb336fb30b1cd8a83336e89c85c"
+      "bytes": 50340,
+      "sha256": "44606d0bf7b157c873b09715d9e7fd03da41bfb7ae349d4f6fc7fe923b795c7d"
     },
     "70-finish/11-reporting.html": {
-      "bytes": 58373,
-      "sha256": "3f8da4e56d7669771174b838088665aa5f9f46767dda42c679af5565dd0204ae"
+      "bytes": 57296,
+      "sha256": "1b70ac96b16634d63da8f1076fe2ff9fbc47248e5ed97e8ac2267c8a81791977"
     },
     "70-finish/12-online-resources.html": {
       "bytes": 27792,

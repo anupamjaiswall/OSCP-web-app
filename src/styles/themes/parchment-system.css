@@ -124,7 +124,7 @@ html[data-theme] #goPendingIndicator{order:5;font-family:var(--mono);font-size:v
 
 /* ---------- Sidebar ---------- */
 html[data-theme] .side{background:var(--side-bg);border-right:1px solid var(--line);
- padding:14px 12px 20px;top:var(--topbar-h);height:calc(100dvh - var(--topbar-h));
+ padding:10px 12px 12px;top:var(--topbar-h);height:calc(100dvh - var(--topbar-h));
  scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
 html[data-theme] .navSectionLabel{display:flex;align-items:center;gap:8px;
  font-family:var(--mono);font-size:var(--fs-11);font-weight:600;letter-spacing:.06em;
@@ -140,20 +140,34 @@ html[data-theme] .navSectionLabel[data-phase="3"]{--ph:var(--ph3)}
 html[data-theme] .navSectionLabel[data-phase="4"]{--ph:var(--ph4)}
 html[data-theme] .navSectionLabel[data-phase="5"]{--ph:var(--ph5)}
 html[data-theme] .navSectionLabel[data-phase="6"]{--ph:var(--ph6)}
-html[data-theme] .navbtn{border-radius:8px;padding:5px 10px;font-size:var(--fs-13);
- font-weight:600;line-height:1.35;margin:1px 0;color:var(--text-2);
+html[data-theme] .navbtn{border-radius:8px;padding:4px 10px;font-size:var(--fs-13);
+ font-weight:600;line-height:1.35;margin:0;color:var(--text-2);
  border:1px solid transparent;transition:background-color .15s ease,color .15s ease}
 html[data-theme] .navbtn:hover{background:var(--panel2);color:var(--text-strong)}
 html[data-theme] .navbtn.active{background:var(--accent-soft);color:var(--text-strong);
  border-color:transparent;box-shadow:inset 3px 0 0 var(--accent)}
 html[data-theme] .navbtn:focus-visible{outline-offset:-2px}
-html[data-theme] #advancedToggle{width:100%;margin:16px 0 4px;background:transparent;
- border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:var(--fs-13);min-height:38px}
+html[data-theme] #advancedToggle{width:100%;margin:8px 0 4px;background:transparent;
+ border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:var(--fs-13);min-height:32px}
 html[data-theme] #advancedToggle:hover{background:var(--panel2);color:var(--text-strong);border-color:var(--line-strong)}
 html[data-theme] #advancedToggle[aria-pressed="true"]{background:var(--accent-soft);
  color:var(--text-strong);border-color:var(--accent-soft-border)}
 html[data-theme] .side .tiny{font-family:var(--sans);font-size:var(--fs-12);
  letter-spacing:0;line-height:1.55;color:var(--faint)}
+/* 24 Dec 2026 batch 1: sidebar group headers are collapse buttons
+   (name + count + chevron); closed groups hide only their navbtn
+   siblings (JS toggles .navGroupClosed, no DOM wrapping). */
+html[data-theme] button.navSectionLabel{width:100%;background:transparent;border:0;
+ cursor:pointer;text-align:left;white-space:nowrap}
+html[data-theme] button.navSectionLabel:hover{color:var(--text-strong)}
+html[data-theme] .navGroupCount{font-family:var(--mono);font-size:var(--fs-11);
+ font-weight:600;color:var(--faint);border:1px solid var(--line);border-radius:99px;
+ padding:0 6px;line-height:1.5}
+html[data-theme] .navGroupChevron{margin-left:auto;font-size:var(--fs-11);color:var(--faint)}
+html[data-theme] button.navSectionLabel[aria-expanded="false"] .navGroupChevron{transform:rotate(-90deg)}
+html[data-theme] .side .navbtn.navGroupClosed{display:none}
+html[data-theme] .side .sideFoot{white-space:nowrap;font-size:10.5px;letter-spacing:-.01em;padding:6px 2px 2px}
+html[data-theme] .side .sideFoot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- Hero: flat L1, title left, quiet chips top-right ---------- */
 html[data-theme] .hero{position:relative;background:var(--panel);

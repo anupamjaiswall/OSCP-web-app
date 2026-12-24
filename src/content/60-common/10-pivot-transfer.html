@@ -707,3 +707,42 @@ reg query HKLM\SOFTWARE /f password /t REG_SZ /s</code></pre>
 <p>Do not assume “PowerShell failed” means “find an AMSI bypass.” First decide whether you need PowerShell at all.</p>
 </details>
 <hr/>
+<details id="ref-9-x-standalone-fast-path-foothold-root-without-wandering">
+<summary>16.5 STANDALONE FAST PATH — Foothold → Root Without Wandering</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this on standalone machines to go foothold to root without wandering.</p><p><b>If it fails:</b> If it fails, park with a written return condition and rotate to the next machine.</p></div>
+<p><code>[AD:FLOW]</code></p>
+<h3>Foothold triage</h3>
+<pre class="ref-code"><code class="language-text">ALL TCP PORTS
+   ↓
+SERVICE VERSION + HOSTNAME/VHOST
+   ↓
+ANONYMOUS / DEFAULT CREDS / FOUND CREDS
+   ↓
+WEB SOURCE + ROBOTS + BACKUPS + CONFIG + .git
+   ↓
+MANUAL WEB TESTING
+   ↓
+EXACT PRODUCT/BUILD + CVE PREREQUISITES
+   ↓
+FOOTHOLD
+</code></pre>
+<p>When multiple paths exist, rank them:</p>
+<pre class="ref-code"><code class="language-text">1. Credentials / exposed secrets
+2. Obvious writable/upload/file-read/command primitives
+3. Known exact-version exploit with matching prerequisites
+4. Complex or unstable exploit chain
+</code></pre>
+<h3>First 5 minutes after a Linux shell</h3>
+<p>See 9.1 (Linux situational awareness — ALWAYS START HERE) — the <code>id</code> / <code>sudo -l</code> / SUID / capability checks live there and are not repeated here, so the two copies cannot drift apart. Then immediately start <code>pspy</code>/LinPEAS in parallel while manually checking cron/systemd, credentials, writable services/scripts and internal listeners.</p>
+<h3>First 5 minutes after a Windows shell</h3>
+<p>See 11.1 (Windows post-shell workflow) and 11.2 — the <code>whoami /all</code> / <code>whoami /priv</code> / <code>schtasks</code> / <code>sc query</code> checks live there and are not repeated here.</p>
+<p>For PrivescCheck, run the report command below, then run WinPEAS/Seatbelt as appropriate and <strong>read the output carefully</strong>.</p>
+<pre class="ref-code"><code class="language-powershell">powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { . .\PrivescCheck.ps1; Invoke-PrivescCheck -Report TXT,HTML }"</code></pre>
+<p>Recent 2026 pass feedback repeatedly highlights lost time caused by running tools but overlooking their results.</p>
+<h3>"Kitchen sink" does NOT mean random</h3>
+<p>Automated enumeration is useful only after you have a baseline. Keep a short shortlist:</p>
+<pre class="ref-code"><code class="language-text">HIGH CONFIDENCE / MEDIUM CONFIDENCE
+LOW CONFIDENCE / PARKED
+</code></pre>
+<p>Work high-confidence paths first.</p>
+</details>

@@ -452,6 +452,61 @@
      below); the Rare views label carries advancedNav in the template,
      and the Finish label must stay visible in simple mode. */
   document.querySelectorAll('#advancedToggle ~ .navbtn').forEach(el=>el.classList.add('advancedNav'));
+  /* 24 Dec 2026 batch 1: collapsible sidebar groups. The group headers
+     are buttons (name + count + chevron, aria-expanded); toggling hides
+     the sibling navbtns up to the next header / More-views toggle — no
+     DOM wrapping, so '#advancedToggle ~ .navbtn' above and the
+     advancedNav simple-mode hiding keep working exactly as before.
+     Default open: Start here + the group holding the active entry;
+     navigating auto-opens the active group (MutationObserver on the
+     active class, so every switchView/openRef path is covered). Open
+     groups persist in localStorage oscp:nav-groups:v1. Rare views stay
+     hidden until More views; turning More views on opens that group. */
+  const NAV_GROUP_STORE='oscp:nav-groups:v1';
+  const navGroupLabels=[...document.querySelectorAll('#nav > .navSectionLabel')];
+  const navGroupKey=label=>label.dataset.phase??'rare';
+  function navGroupMembers(label){
+    const out=[];let el=label.nextElementSibling;
+    while(el&&!el.classList.contains('navSectionLabel')&&el.id!=='advancedToggle'){
+      if(el.classList.contains('navbtn'))out.push(el);
+      else if(el.classList.contains('navsep')&&out.length)break;
+      el=el.nextElementSibling;
+    }
+    return out;
+  }
+  let navOpenGroups=null;
+  try{const saved=JSON.parse(localStorage.getItem(NAV_GROUP_STORE)||'null');
+    if(Array.isArray(saved))navOpenGroups=new Set(saved.filter(k=>typeof k==='string'));}catch(e){}
+  function persistNavGroups(){try{localStorage.setItem(NAV_GROUP_STORE,JSON.stringify([...navOpenGroups]))}catch(e){}}
+  function applyNavGroup(label,open){
+    label.setAttribute('aria-expanded',String(!!open));
+    navGroupMembers(label).forEach(b=>b.classList.toggle('navGroupClosed',!open));
+  }
+  function setNavGroup(label,open){
+    if(open)navOpenGroups.add(navGroupKey(label));else navOpenGroups.delete(navGroupKey(label));
+    applyNavGroup(label,open);persistNavGroups();
+  }
+  function navGroupOf(btn){return navGroupLabels.find(l=>navGroupMembers(l).includes(btn))||null}
+  function openActiveNavGroup(){
+    const active=document.querySelector('#nav .navbtn.active');if(!active)return;
+    const label=navGroupOf(active);if(!label)return;
+    if(navGroupKey(label)==='rare'&&!document.body.classList.contains('advancedMode'))setAdvancedMode(true);
+    if(label.getAttribute('aria-expanded')!=='true')setNavGroup(label,true);
+  }
+  if(!navOpenGroups){
+    navOpenGroups=new Set(['0']);
+    const active=document.querySelector('#nav .navbtn.active');
+    const label=active&&navGroupOf(active);
+    if(label)navOpenGroups.add(navGroupKey(label));
+  }
+  persistNavGroups();
+  navGroupLabels.forEach(label=>{
+    applyNavGroup(label,navOpenGroups.has(navGroupKey(label)));
+    label.addEventListener('click',()=>setNavGroup(label,label.getAttribute('aria-expanded')!=='true'));
+  });
+  new MutationObserver(()=>openActiveNavGroup())
+    .observe(document.getElementById('nav'),{subtree:true,attributes:true,attributeFilter:['class']});
+  openActiveNavGroup();
   let advanced=false;
   try{advanced=localStorage.getItem(MODE_STORE)==='1';}catch(e){}
   function setAdvancedMode(on){
@@ -475,9 +530,13 @@
        visible label is now the short form that fits; the full label
        with the count lives in the title attribute on both toggles. */
     const label=advanced?'Fewer views':'More views';
-    const fullLabel=advanced?('Fewer views — hides '+n+' rare views'):('More views ('+n+' rare views: what matters now, attack path, search, scan intake, analyzer, evidence list, rule guard, journal, settings, when it breaks)');
+    const fullLabel=advanced?('Fewer views — hides '+n+' rare views'):('More views ('+n+' rare views: what matters now, attack path, search, scan intake, analyzer, rule guard, journal, settings, when it breaks)');
     for(const id of ['advancedToggle','advancedToggleMenu']){const b=document.getElementById(id);if(b){b.textContent=label;b.title=fullLabel+(id==='advancedToggleMenu'?' — same toggle as in the sidebar menu':'');b.setAttribute('aria-pressed',String(advanced));}}
     try{localStorage.setItem(MODE_STORE,advanced?'1':'0');}catch(e){}
+    /* Batch 1: More views reveals the Rare views group expanded, exactly
+       as before groups could collapse (9 rare views, one click). */
+    if(advanced){const rare=navGroupLabels.find(l=>navGroupKey(l)==='rare');
+      if(rare&&rare.getAttribute('aria-expanded')!=='true')setNavGroup(rare,true);}
   }
   document.getElementById('advancedToggle')?.addEventListener('click',()=>setAdvancedMode(!advanced));
   document.getElementById('advancedToggleMenu')?.addEventListener('click',()=>setAdvancedMode(!advanced));
@@ -1226,7 +1285,7 @@
   // Small testable surface for the built-in self-test and manual debugging.
   /* R2-541: the first aria-label pass above is the only one; the second
      pass (different stripping rule) is deleted so labels cannot differ. */
-  window.OSCP_NAV={activeView,isView,hashParts,setNavMinimised,navMinimised,shortcuts:{...SHORTCUTS},goKeys:{...GO_KEYS},goActions:Object.keys(GO_ACTIONS),setAdvancedMode,expandReferencePath,back:()=>history.back(),forward:()=>history.forward(),focusTrap:window.OSCP_FOCUS_TRAP,searchEnhanced:()=>!!window.renderSearch?.__oscpEnhanced};
+  window.OSCP_NAV={activeView,isView,hashParts,setNavMinimised,navMinimised,shortcuts:{...SHORTCUTS},goKeys:{...GO_KEYS},goActions:Object.keys(GO_ACTIONS),setAdvancedMode,expandReferencePath,navGroups:{open:()=>[...navOpenGroups],set:(key,open)=>{const l=navGroupLabels.find(x=>navGroupKey(x)===key);if(l)setNavGroup(l,open)}},back:()=>history.back(),forward:()=>history.forward(),focusTrap:window.OSCP_FOCUS_TRAP,searchEnhanced:()=>!!window.renderSearch?.__oscpEnhanced};
   try{
     if(typeof V16_SELF_TESTS!=='undefined'){
       V16_SELF_TESTS.push(
@@ -1235,6 +1294,7 @@
         ['Reference jumps expand collapsed ancestors',()=>{const outer=document.createElement('details'),inner=document.createElement('details'),leaf=document.createElement('div');inner.appendChild(leaf);outer.appendChild(inner);document.body.appendChild(outer);OSCP_NAV.expandReferencePath(leaf);const ok=outer.open&&inner.open;outer.remove();return[ok,'nested details opened']}],
         ['Shortcut conflicts removed',()=>[!('h' in OSCP_NAV.shortcuts)&&!('i' in OSCP_NAV.shortcuts)&&!('j' in OSCP_NAV.shortcuts)&&!('d' in OSCP_NAV.shortcuts)&&!('f' in OSCP_NAV.shortcuts)&&!('r' in OSCP_NAV.shortcuts)&&OSCP_NAV.goKeys.a==='adHubView'&&OSCP_NAV.goKeys.l==='privescUnifiedView'&&OSCP_NAV.shortcuts.k==='clockView'&&OSCP_NAV.shortcuts.a===OSCP_NAV.goKeys.a&&OSCP_NAV.shortcuts.c===OSCP_NAV.goKeys.c&&OSCP_NAV.shortcuts.e===OSCP_NAV.goKeys.e&&OSCP_NAV.shortcuts.s===OSCP_NAV.goKeys.s&&OSCP_NAV.shortcuts.t===OSCP_NAV.goKeys.t&&OSCP_NAV.shortcuts.w===OSCP_NAV.goKeys.w,'H/I/J/D/F/R reserved; Alt and G-to agree on A/C/E/S/T/W']],
         ['Simple exam mode available',()=>[OSCP_NAV.isView('simpleExamView')&&OSCP_NAV.isView('methodologyView')&&typeof OSCP_NAV.setAdvancedMode==='function','simple+method+toggle']],
+        ['Sidebar groups collapse with counts, active group open',()=>{const labels=[...document.querySelectorAll('#nav > button.navSectionLabel')];const countsOk=labels.length===9&&labels.every(l=>{const n=Number(l.querySelector('.navGroupCount')?.textContent);let c=0,el=l.nextElementSibling;while(el&&!el.classList.contains('navSectionLabel')&&el.id!=='advancedToggle'){if(el.classList.contains('navbtn'))c++;else if(el.classList.contains('navsep')&&c)break;el=el.nextElementSibling}return n===c&&['true','false'].includes(l.getAttribute('aria-expanded'))});const active=document.querySelector('#nav .navbtn.active');const activeOpen=!active||!active.classList.contains('navGroupClosed');return[countsOk&&activeOpen,labels.length+' group buttons, counts match, active entry visible']}],
         ['Simple mode keeps exam-critical views visible',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','submissionView','clockView','sessionView','revertView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons visible in simple mode']}]
       );
     }
