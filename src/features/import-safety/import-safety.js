@@ -56,7 +56,7 @@
    +(preview.cleared&&Object.values(preview.cleared).some(n=>n>0)?'Also cleared (not carried by this backup): '+Object.entries(preview.cleared).filter(([,n])=>n>0).map(([k,n])=>k+' '+n).join(' · ')+'\n':'')
    +(repairs&&repairs.length?'Repairs applied to this backup: '+repairs.join('; ')+'\n':'')
    +'\nThis REPLACES the live session (including work-state, notes, timers and strategy progress not carried by the payload — those are cleared, not merged). A pre-restore recovery snapshot is kept, but check the counts above first.'
-   +'\nEvidence Vault is manifest-only: registered files stay in this browser; a restore does not move file bytes.';
+   +'\nEvidence list is manifest-only: registered files stay in this browser; a restore does not move file bytes.';
  }
  function canonical(value){if(Array.isArray(value))return value.map(canonical);if(isRecord(value))return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value}
  function sameValue(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b))}

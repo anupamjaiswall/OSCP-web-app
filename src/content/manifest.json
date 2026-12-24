@@ -118,8 +118,8 @@
       "sha256": "10bba4f9e9335fba67786778a38b3019306d353933cc05a6af42b3000dbcf8a2"
     },
     "40-linux/08-linux-privesc.html": {
-      "bytes": 94427,
-      "sha256": "2dea3e27c8727446b817749298daff12746b96b8bd88ece5b03293814d6baa4d"
+      "bytes": 94440,
+      "sha256": "19b4e1b1bb32d5b4fdd8354631ed284decde4fac03c8bf63eca2342efcc18c37"
     },
     "50-windows/06-windows-post-shell.html": {
       "bytes": 7133,

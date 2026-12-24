@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.2 2026-11-29 manifest-sha:f12ce0c070697a610dc8f4d5c213fc6a33cfcd80eb71fc0cb1be8ea607093e0b -->
+<!-- generated: V34.80.2 2026-11-29 manifest-sha:d3ecf5a5c3a3858f2f7f861dfb518e1c80c1dd571631a0315643a5c372efd1cb -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -12,7 +12,7 @@
 | `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (70,937 bytes) |
 | `30-active-directory/04-active-directory.html` | Active Directory (40 points) — everything AD in one place | Active Directory — full attack chain (40 points) (91,639 bytes) |
 | `40-linux/05-linux-post-shell.html` | Linux — post-shell + privesc in one place | Linux post-shell enumeration (8,640 bytes) |
-| `40-linux/08-linux-privesc.html` | Linux — post-shell + privesc in one place | Linux privilege escalation — every vector (94,427 bytes) |
+| `40-linux/08-linux-privesc.html` | Linux — post-shell + privesc in one place | Linux privilege escalation — every vector (94,440 bytes) |
 | `50-windows/06-windows-post-shell.html` | Windows — post-shell + privesc in one place | Windows post-shell enumeration (7,133 bytes) |
 | `50-windows/09-windows-privesc.html` | Windows — post-shell + privesc in one place | Windows privilege escalation — every vector (94,390 bytes) |
 | `60-common/07-access-credentials.html` | Common — access, passwords, shells, pivot, transfer | Initial access, shells, password attacks and credential abuse (cross-platform) (22,878 bytes) |
@@ -42,7 +42,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 
 - Reference payload (manifest content, source bytes): the largest driver of artifact size — review content by bytes, not by section.
 - Most lopsided fragments: `70-finish/11-reporting.html` (114,853 bytes) vs `50-windows/06-windows-post-shell.html` (7,133 bytes), a 16.1× spread. Do not add to `70-finish/11-reporting.html` without a size check; splitting it is a content decision (roast #44).
-- `40-linux/08-linux-privesc.html` (94,427 bytes) vs `40-linux/05-linux-post-shell.html` (8,640 bytes).
+- `40-linux/08-linux-privesc.html` (94,440 bytes) vs `40-linux/05-linux-post-shell.html` (8,640 bytes).
 
 ## The 48 views (roast #50 — the roast said 49, then 50; the true count is 48: two desk views were removed in the 29 Nov size cut, and simpleExamView carries class="view active" so a literal class="view" match undercounts by one)
 

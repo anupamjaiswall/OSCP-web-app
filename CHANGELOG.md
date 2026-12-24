@@ -9,6 +9,7 @@
 - Workspace plain names: rotation packet→resume summary, signals→observations, vault entries→evidence entries, deterministic next-action engine→next actions (from your notes); old words kept as search aliases (vault/packet/signals). Storage keys unchanged.
 - Header state strip: quiet line beside the target button — stage · identity (if set) · backup age · elapsed exam time, from existing state only, hidden under 900px and when no target.
 - Search pins: rsync 873 / kubernetes 6443 / telnet (and bare rsync/kubernetes/6443/873/telnet 23) land on 4.19 Other Notable Services.
+- Follow-up from audit: pickle pin repointed to 6.12, remaining visible "Evidence Vault"/"resume packet" strings renamed to evidence list/resume notes, stale Linux privesc cross-references fixed (9.9 cron, 9.12 systemd, kernel banner numbers).
 - Assertions 3,016 → 3,060 (1 numbering regression test; 211 tests). Ratchets re-baselined to measured values for this batch (see quality.json).
 
 ### Batch 3: fresh-eyes deep pass — Start declutter, Finish order, AD dedup (24 Dec 2026)

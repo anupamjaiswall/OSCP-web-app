@@ -67,7 +67,7 @@ env | sort
 systemctl list-units --type=service --state=running
 systemctl list-timers --all
 # No systemd? (container / SysV / OpenRC — every systemctl line above errors.)
-# Fallback baseline instead, then skip to the 9.16 cron checks:
+# Fallback baseline instead, then skip to the 9.9 cron checks:
 ps -ef | head -n 40
 ls /etc/init.d/ 2&gt;/dev/null; ls /etc/rc.d/ 2&gt;/dev/null
 command -v systemctl || echo "no systemctl on this host — use the ps/init.d fallback above"
@@ -759,7 +759,7 @@ find /etc/systemd /lib/systemd /usr/lib/systemd /run/systemd/system /etc/systemd
 systemctl list-unit-files --state=enabled
 systemctl cat &lt;unit-from-list-timers&gt;  # unit name comes from list-timers — never hard-code cron.service
 systemctl status &lt;unit-from-list-timers&gt;
-# Trigger validation — same commands as in 9.16; keep them together:
+# Trigger validation — same commands as in 9.12; keep them together:
 systemctl show &lt;unit-from-list-timers&gt; -p User,ExecStart
 ls -l /tmp/pspy* 2&gt;/dev/null &amp;&amp; /tmp/pspy -pf -i 1000
 </code></pre>
@@ -1016,7 +1016,7 @@ find /tmp /var/tmp -maxdepth 2 -type l -ls 2&gt;/dev/null | head -n 50
 # TOCTOU / cadence: watch what the privileged job actually runs and when:
 ls -l /tmp/pspy* 2&gt;/dev/null &amp;&amp; /tmp/pspy -pf -i 1000
 # Then match each finding to the privileged command that consumes it (cron in
-# 9.16, systemd in 9.19) before assuming a wildcard/symlink/TOCTOU path.</code></pre>
+# 9.9, systemd in 9.12) before assuming a wildcard/symlink/TOCTOU path.</code></pre>
 <h3>Symlink</h3>
 <pre class="ref-code"><code class="language-text">Privileged process
       ↓
@@ -1145,7 +1145,7 @@ systemctl status udisks2 --no-pager 2&gt;/dev/null</code></pre>
 <p><b>regreSSHion (CVE-2024-6387) moved to enumeration §4.2.</b> Remote unauthenticated OpenSSH RCE (race) — not Linux LPE. Full card in <code>02-enumeration.html</code> §4.2 (SSH, port 22); do not burn privesc time on it.</p>
 </details>
 
-<p><strong>Unverified kernel-research cards (9.3–9.9) live at the end of the Linux sections, after 9.28/9.29 — kernel is LAST (see 9.32).</strong> Start at 9.11, not here. The moved cards are: GhostLock (9.24), DirtyFrag (9.25), DirtyClone (9.26), Bad-epoll (9.27), Fragnesia (9.28), OVSwrap (9.29), Pack2TheRoot (9.30) — all UNVERIFIED / triage only.</p>
+<p><strong>Unverified kernel-research cards (9.22–9.30) are last-resort references — kernel is LAST. Read 9.32 (decision rule) before trying any of them.</strong> Start at 9.1, not here. The moved cards are: GhostLock (9.24), DirtyFrag (9.25), DirtyClone (9.26), Bad-epoll (9.27), Fragnesia (9.28), OVSwrap (9.29), Pack2TheRoot (9.30) — all UNVERIFIED / triage only.</p>
 <details id="ref-12-1-copy-fail-cve-2026-31431">
 <summary>9.22 Copy Fail — CVE-2026-31431</summary>
 <div class="refFormatNotes"><p><b>When to use:</b> Use this only when kernel version evidence matches Copy Fail and local shell is in hand.</p><p><b>If it fails:</b> If it fails, the kernel is patched or not the vulnerable range; return to configuration privesc.</p></div>

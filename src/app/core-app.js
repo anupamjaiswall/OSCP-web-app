@@ -59,7 +59,7 @@ function buildSearchItems(){
   ['adCommandsQuickRefView','AD Commands quick reference','AD Commands'],
   ['toolArsenalView','Best Tools','Best Tools'],['workspaceView','Workspace per-target','Workspace'],
   ['reportsView','Evidence and Report','Evidence & Report'],['credentialsView','Credentials Matrix','Credentials'],
-  ['debtView','Credentials untested debt','Credentials'],['vaultView','Evidence Vault','Evidence Vault'],
+  ['debtView','Credentials untested debt','Credentials'],['vaultView','Evidence list','Evidence list'],
   ['clockView','Exam Clock','Exam Clock'],['settingsView','Settings placeholders','Settings'],
   ['sessionView','Session backup export import','Session'],['journalView','Command Journal','Journal'],
   ['intakeView','Scan Intake','Scan Intake'],['analyzerView','Output Analyzer','Output Analyzer'],
@@ -227,7 +227,7 @@ function searchBoost(x,clean){
   'spring4shell':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
   'proxylogon':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
   'hivenightmare':()=>a==='ref-13-6-dpapi-credential-stores','serioussam':()=>a==='ref-13-6-dpapi-credential-stores',
-  'pickle':()=>a==='ref-6-11-xxe-idor-xss-deserialization',
+  'pickle':()=>a==='ref-6-12-deserialization',
   'svn':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
   'rsync 873':()=>a==='ref-4-19-other-notable-services','rsync':()=>a==='ref-4-19-other-notable-services','873':()=>a==='ref-4-19-other-notable-services',
   'kubernetes 6443':()=>a==='ref-4-19-other-notable-services','kubernetes':()=>a==='ref-4-19-other-notable-services','6443':()=>a==='ref-4-19-other-notable-services',
@@ -1225,7 +1225,7 @@ function renderAllV8(){renderAllV7();renderScanPreview();}
 const v8Switch=switchView;
 switchView=function(id){v8Switch(id);if(id==='intakeView')renderScanPreview();};
 
-/* ===== V9 Output Analyzer / Evidence Vault / Recovery ===== */
+/* ===== V9 Output Analyzer / Evidence list / Recovery ===== */
 window.__OSCP_CORE_STAGE__='v9';
 let evidenceVault=safeStoredArray(STORE+'evidenceVault');
 let analyzerDetections=[];
@@ -1304,7 +1304,7 @@ $('#applyAllDetections').onclick=()=>{
  if(selected.length){logEvent(t,'analysis',`Output Analyzer applied ${selected.length} detection(s): ${selected.map(x=>x.title).join('; ')}`);saveTargets();renderWorkspace();renderAnalyzer();toast(`Applied ${selected.length} detection(s), ${added} new finding(s)`)};
 };
 
-/* Evidence Vault: metadata + hash only */
+/* Evidence list: metadata + hash only */
 function saveVault(){safeStoreSet(STORE+'evidenceVault',JSON.stringify(evidenceVault));v9Dirty=true;renderVault();renderReportEvidenceManifest();renderSessionHealth()}
 function bytes(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(1)+' MB'}
 function hex(buf){return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
@@ -1794,10 +1794,10 @@ function consistencyAudit(t){
  const placeholders=(corpus.match(/\b(?:TODO|TARGET|LHOST|LPORT|RHOST|PASSWORD|USERNAME|DC_IP)\b|<[^>\n]+>|\$[A-Z_]+/g)||[]);
  if(placeholders.length)add(1,'Unresolved placeholder/TODO remains in report material',[...new Set(placeholders)].slice(0,12).join(', '));
  const proofItems=evidenceVault.filter(e=>e.targetId===t.id&&(e.kind==='proof'||e.kind==='local-proof'));
- if((t.status.local||t.status.foothold)&&!proofItems.some(e=>e.kind==='local-proof'))add(1,'No local-proof file registered in Evidence Vault','Register/hash the local evidence file/screenshot so the manifest matches the closure state.');
- if((t.status.privesc||t.status.proof)&&!proofItems.some(e=>e.kind==='proof'))add(0,'No proof-class evidence file registered','Root/SYSTEM is recorded but Evidence Vault has no proof-class entry.');
- if(proofItems.some(e=>!e.ipVisible))add(1,'Proof-class evidence has unconfirmed target IP visibility','Evidence Vault contains proof/local-proof entries where IP-visible is not confirmed.');
- if(proofItems.some(e=>!e.proofVisible))add(1,'Proof-class evidence has unconfirmed proof visibility','Evidence Vault contains proof/local-proof entries where proof-visible is not confirmed.');
+ if((t.status.local||t.status.foothold)&&!proofItems.some(e=>e.kind==='local-proof'))add(1,'No local-proof file registered in Evidence list','Register/hash the local evidence file/screenshot so the manifest matches the closure state.');
+ if((t.status.privesc||t.status.proof)&&!proofItems.some(e=>e.kind==='proof'))add(0,'No proof-class evidence file registered','Root/SYSTEM is recorded but Evidence list has no proof-class entry.');
+ if(proofItems.some(e=>!e.ipVisible))add(1,'Proof-class evidence has unconfirmed target IP visibility','Evidence list contains proof/local-proof entries where IP-visible is not confirmed.');
+ if(proofItems.some(e=>!e.proofVisible))add(1,'Proof-class evidence has unconfirmed proof visibility','Evidence list contains proof/local-proof entries where proof-visible is not confirmed.');
  if((t.journal||[]).length===0)add(2,'Command Journal is empty','Import transcript/history so reporting does not depend on memory.');
  const cov=coverageStats(t);if(cov.total&&cov.pct<60&&t.stage!=='complete')add(2,'Service coverage is still thin',`Minimum service coverage is ${cov.pct}%. This may be fine if a strong validated path exists; otherwise obvious enumeration may still be missing.`);
  if(!a.length)add(9,'No deterministic consistency problem detected','Still manually verify screenshots, flag submissions, control-panel state and the official reporting requirements.');
@@ -2600,7 +2600,7 @@ function renderStartResume(){
  const reentry=clean(packet.reentry)||clean(work.returnWhen);
  if(reentry)lines.push(['Re-entry: '+reentry]);
  let stale=false;try{stale=packetText.length>0&&typeof resumePacketStale==='function'&&resumePacketStale(t)}catch(_){}
- if(stale)lines.push(['⚠ Resume packet is stale after a revert — re-establish access before trusting it.']);
+ if(stale)lines.push(['⚠ Resume notes are stale after a revert — re-establish access before trusting it.']);
  if(bankRecs.length||closureMiss.length)lines.push(['Banked '+bankRecs.length+' flag'+(bankRecs.length===1?'':'s')+' · '+bankPts+' pts'+(closureMiss.length?' · ⚠ unbanked: '+closureMiss[0].l:'')]);
  if(credentials.length){
   const shown=credentials.slice(0,4).map(c=>clean(c.user)+' · '+clean(c.type||'credential')+' · '+clean(c.scope||'domain')).join('  |  ');
