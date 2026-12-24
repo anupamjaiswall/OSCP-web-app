@@ -124,11 +124,38 @@ function openSearchItem(anchor,view){
  if(view){switchView(view);const el=document.getElementById(anchor);if(el&&anchor!==view)el.scrollIntoView({block:'start'});return}
  openRef(anchor);
 }
+/* 24 Dec 2026 broken-things audit: exam-critical queries led with the
+   wrong hit (print nightmare -> WhatWeb, john -> Hashcat, smb -> error
+   card). Alias targets + source weight fix the top hit; relevance still
+   decides everything else. */
+function searchBoost(x,clean){
+ const q=String(clean||'').toLowerCase().trim(),t=String(x.title||'').toLowerCase(),a=String(x.anchor||''),body=String(x.text||'').toLowerCase(),ref=x.source==='Reference';
+ let b=0;
+ if(x.source==='Online Resources')b-=15;
+ if(x.kind==='view')b-=10;
+ const alias={
+  'printnightmare':()=>ref&&/printnightmare/.test(t+body),'print nightmare':()=>ref&&/printnightmare/.test(t+body),
+  'john':()=>a==='tool-john','smb':()=>/^4\.6 smb/.test(t),
+  'reverse shell':()=>/reverse shell/.test(t)&&x.source==='Reference',
+  'upload bypass':()=>/^6\.4 file upload/.test(t),
+  'bloodhound':()=>a==='bloodhoundAclView'||t==='bloodhound ce',
+  'sharphound':()=>ref&&/sharphound/.test(t+body),
+  'kerberoast':()=>ref&&/kerberoast/.test(t+body),
+  'sedebug':()=>ref&&/sedebugprivilege/.test(body),'seimpersonate':()=>/seimpersonate/.test(t),
+  'gpo abuse':()=>/gpo abuse|pygpoabuse|sharpgpoabuse/.test(t+a),
+  'shadow credentials':()=>/shadow credential/.test(t),
+  'dcsync':()=>/dcsync/.test(t),'laps':()=>/laps/.test(t),
+  'privesc':()=>/decision tree|attack trees|one place/.test(t)
+ };
+ if(alias[q]&&alias[q]())b+=500;
+ if(t===q)b+=200; else if(t.startsWith(q))b+=60;
+ return b;
+}
 window.OSCP_COMBINED_SEARCH={
  search(q,limit){
   const clean=String(q||'').trim();if(!clean)return[];
   const ql=clean.toLowerCase();
-  return ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+(x.kind==='tool'?((x.tags||[]).includes(ql)?300:(x.tags||[]).some(a=>String(a).includes(ql))?150:0):0)})).filter(x=>x.score>0)
+  return ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+searchBoost(x,clean)+(x.kind==='tool'?((x.tags||[]).includes(ql)?300:(x.tags||[]).some(a=>String(a).includes(ql))?150:0):0)})).filter(x=>x.score>0)
    .sort((a,b)=>b.score-a.score||a.title.length-b.title.length).slice(0,limit||8);
  },
  open:openSearchItem
@@ -212,6 +239,47 @@ function switchView(id){
  if(id==='reportsView')activateDerivedTab('reportMainPanel');
  $$('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navs=$$('.navbtn').filter(b=>b.dataset.view===id);const canon=navs.find(b=>b===window.__lastNavBtn)||navs.find(b=>!b.dataset.openref)||navs[0];$$('.navbtn').forEach(b=>b.classList.toggle('active',b===canon));window.scrollTo({top:0,behavior:'auto'});if(id==='searchView') renderSearch($('#globalSearch').value);}
 $$('.navbtn').forEach(b=>b.onclick=()=>{window.__lastNavBtn=b;switchView(b.dataset.view)});
+/* 24 Dec 2026 broken-things audit: the Exam notes index modal existed in
+   the template with tabs/filter but no JS ever wired its open buttons —
+   both entry points were dead. Generated from the live search index:
+   Services/ports = chapter 4 + port sections, Phases = grouped by hybrid
+   section, Recent/pinned = pinned anchors + recent searches. */
+(function(){
+ const backdrop=$('#examIndexBackdrop');if(!backdrop)return;
+ let tab='services';
+ function rows(){
+  const items=ensureSearchItems().filter(x=>x.kind==='detail');
+  if(tab==='services')return items.filter(x=>/4\. Service|port/i.test(x.path+' '+x.title)&&!/online/i.test(x.source));
+  if(tab==='phases')return items;
+  const favs=(typeof favorites!=='undefined'?favorites:[]);
+  return favs.map(a=>items.find(x=>x.anchor===a)||{title:a,anchor:a,path:'Pinned (section moved or removed)',source:'Pinned'});
+ }
+ function render(){
+  const q=($('#examIndexFilter')?.value||'').trim().toLowerCase();
+  let list=rows().filter(x=>!q||(x.title+' '+x.path).toLowerCase().includes(q));
+  const stats=$('#examIndexStats'),box=$('#examIndexResults');
+  if(tab==='recent'&&!list.length){stats.textContent='Nothing pinned yet — pin sections from search or the section bar.';box.replaceChildren();return}
+  stats.textContent=list.length+' sections'+(q?' matching "'+q+'"':'');
+  box.replaceChildren();let lastGroup='';
+  if(!list.length){const d=document.createElement('div');d.className='muted';d.textContent='No sections match.';box.append(d)}
+  for(const x of list.slice(0,400)){
+   const group=tab==='phases'?(x.path.split(' › ')[1]||'Reference'):'';
+   if(group&&group!==lastGroup){const h=document.createElement('h3');h.className='examIndexGroup';h.textContent=group;box.append(h);lastGroup=group}
+   const b=document.createElement('button');b.className='btn examIndexRow';b.type='button';b.dataset.indexAnchor=x.anchor;
+   const t1=document.createElement('span');t1.textContent=x.title;const t2=document.createElement('span');t2.className='tiny';t2.textContent=x.path;
+   b.append(t1,t2);b.onclick=()=>{close();openRef(x.anchor)};box.append(b);
+  }
+ }
+ function open(){backdrop.classList.add('open');render();setTimeout(()=>$('#examIndexFilter')?.focus(),30)}
+ function close(){backdrop.classList.remove('open')}
+ $('#examIndexOpen')?.addEventListener('click',open);
+ $('#serviceIndexOpen')?.addEventListener('click',open);
+ $('#examIndexClose')?.addEventListener('click',close);
+ backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))close()});
+ $$('[data-index-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.indexTab;$$('[data-index-tab]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',String(x===b))});render()});
+ $('#examIndexFilter')?.addEventListener('input',render);
+})();
 
 /* #481: Ctrl/Cmd+K must not yank focus out of an open modal (Bank, Stuck,
    Palette, Index, Note) or out of another editable field. */
@@ -552,8 +620,8 @@ $('#rNeedsReview').onchange=()=>{const t=activeTarget();if(!t)return;t.report.re
 $('#generateReport').onclick=renderReport;$('#copyReport').onclick=async()=>{const ok=await copyText($('#reportPreview').value);setCopyStatus($('#copyReport'),ok,'Report copied','Copy blocked');toast(ok?'Report copied':'Copy blocked')};
 function downloadText(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 const stampFile=()=>new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
-$('#downloadReport').onclick=()=>{const t=activeTarget();if(!t)return;const safe=(t.host||t.ip||'target').replace(/[^a-z0-9_-]+/gi,'_');downloadText(`OSCP-${safe}-report-${stampFile()}.md`,reportMarkdown(t),'text/markdown')};
-$('#downloadAllReports').onclick=()=>{if(!targets.length)return;const bundle=targets.map(t=>reportMarkdown(t)).join('\n\n---\n\n');downloadText('OSCP-all-targets-report-'+stampFile()+'.md',bundle,'text/markdown')};
+$('#downloadReport').onclick=()=>{const t=activeTarget();if(!t){toast('No target yet — add a target first, then export its report.');return}const safe=(t.host||t.ip||'target').replace(/[^a-z0-9_-]+/gi,'_');downloadText(`OSCP-${safe}-report-${stampFile()}.md`,reportMarkdown(t),'text/markdown')};
+$('#downloadAllReports').onclick=()=>{if(!targets.length){toast('No targets yet — nothing to export.');return}const bundle=targets.map(t=>reportMarkdown(t)).join('\n\n---\n\n');downloadText('OSCP-all-targets-report-'+stampFile()+'.md',bundle,'text/markdown')};
 
 function toggleFavorite(anchor){favorites=favorites.includes(anchor)?favorites.filter(x=>x!==anchor):[...favorites,anchor];saveOps();/* #966: pin buttons + favorites list update even when the search view is not the one re-rendering. */$$('[data-pin]').forEach(b=>{if(b.dataset.pin===anchor)b.textContent=(favorites.includes(anchor)?'★':'☆')+' Pin'});if($('#searchView')?.classList.contains('active'))renderSearch($('#globalSearch').value)}
 /* R2-510: a favourited anchor removed in a new version used to vanish silently
@@ -567,12 +635,12 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
  if(!clean||!normCore(clean)){$('#searchStats').textContent='Type a tag, port, error, privilege, tool, or clue.';const rec=safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string').slice(0,8);$('#searchResults').replaceChildren();if(rec.length){const wrap=document.createElement('div');wrap.className='recentSearches';const lab=document.createElement('span');lab.className='tiny';lab.textContent='Recent searches:';wrap.append(lab);for(const r of rec){const b=document.createElement('button');b.className='chip click';b.type='button';b.dataset.recent=r;b.textContent=r;wrap.append(b)}$('#searchResults').append(wrap)}$$('[data-recent]').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.recent;renderSearch(b.dataset.recent)});return}
  if(!window.OSCP_REFERENCE_READY){ensureSearchItems();$('#searchStats').textContent='Preparing embedded reference for search…';const loading=document.createElement('div');loading.className='card muted';loading.textContent='Loading the offline methodology index once. Your query will run automatically when it is ready.';$('#searchResults').replaceChildren(loading);return}
  const _lim=window.OSCP_SEARCH_CORE?.SEARCH_RESULT_LIMIT||60;
- const _all=ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.title.length-b.title.length);
+ const _all=ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+searchBoost(x,clean)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.title.length-b.title.length);
  const _total=_all.length; /* #869: count before slicing */
  let scored=_all.slice(0,_lim);
  const _long=clean.split(/\\s+/).filter(Boolean).length>8;
  /* #857: a tag that names exactly one section opens it directly. */
- const bindTags=()=>$$('[data-tag]').forEach(c=>c.onclick=()=>{const tag=c.dataset.tag;const hits=ensureSearchItems().filter(x=>(x.tags||[]).includes(tag));if(hits.length===1){openRef(hits[0].anchor);return}$('#globalSearch').value=tag;renderSearch(tag)});
+ const bindTags=()=>$$('[data-tag]').forEach(c=>c.onclick=e=>{e.stopPropagation();const tag=c.dataset.tag;const hits=ensureSearchItems().filter(x=>(x.tags||[]).includes(tag));if(hits.length===1){openSearchItem(hits[0].anchor,hits[0].view);return}$('#globalSearch').value=tag;renderSearch(tag)});
  if(_total&&clean.length>=2){try{const rec=[clean,...safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string'&&x!==clean)].slice(0,8);safeStoreSet('oscp:recent-searches:v1',JSON.stringify(rec))}catch(_){}}
  $('#searchStats').textContent=(_total?_total>_lim?`Showing ${_lim} of ${_total} matches for "${clean}" — narrow the query`:`${_total} best matches for "${clean}"`:`No matches for "${clean}"`)+(_long?' — first 8 terms scored; paste a full error in the Output Analyzer':'');
  if(!_total){ /* #868: zero results get help, not an empty list. */
@@ -581,7 +649,7 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
    $('#searchResults').innerHTML=`<div class="card"><b>No results for "${esc(clean)}".</b><div class="muted" style="margin:6px 0">${tags.length?'Closest tags: '+tags.map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join(' '):'Try a shorter term, a port number, or a [TAG:NAME] tag.'}</div><div class="row"><button class="btn zeroGoto" data-goto="serviceRouterView" type="button">Service Router →</button><button class="btn zeroGoto" data-goto="simpleExamView" type="button">Start — what do I have? →</button></div></div>`;
    $$('.zeroGoto').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));bindTags();return}
  $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><div class="resultTitle">${esc(x.title)}${x.source?` <span class="resultSource">${esc(x.source)}</span>`:""}</div><div><button class="btn pinRef" data-pin="${esc(x.anchor)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div></div>${x.path?`<div class="resultPath">${esc(x.path)}</div>`:''}${x.cmd?`<code class="resultCmd">${esc(x.cmd)}</code>`:''}<div class="chips">${(x.tags||[]).slice(0,8).map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="resultText">${html}</div><button class="btn" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''}>${x.source?'Open in '+esc(x.source)+' →':'Open →'}</button></div>`}).join('');
- $$('[data-open]').forEach(b=>b.onclick=()=>openSearchItem(b.dataset.open,b.dataset.view));
+ $$('[data-open]').forEach(b=>b.onclick=()=>openSearchItem(b.dataset.open,b.dataset.view));$$('#searchResults .result').forEach((card,i)=>{card.style.cursor='pointer';card.onclick=e=>{if(e.target.closest('button'))return;const x=scored[i];if(x)openSearchItem(x.anchor,x.view)}});
  bindTags();$$('[data-pin]').forEach(b=>b.onclick=()=>toggleFavorite(b.dataset.pin))}
 
 
@@ -839,7 +907,7 @@ function renderScanPreview(){
 }
 async function processScanFiles(files){for(const f of files){try{assertImportFileSize(f,'Scan input');mergeScanPreview(parseScanText(await f.text()))}catch(e){toast(`Could not parse ${f.name}: ${e.message}`)}}}
 $('#scanFiles').onchange=e=>processScanFiles([...e.target.files]);
-$('#parsePastedScan').onclick=()=>{try{mergeScanPreview(parseScanText($('#scanPaste').value))}catch(e){alert(e.message)}};
+$('#parsePastedScan').onclick=()=>{if(!$('#scanPaste').value.trim()){toast('Paste scan output first, then parse.');return}try{mergeScanPreview(parseScanText($('#scanPaste').value))}catch(e){alert(e.message)}};
 $('#clearScanPreview').onclick=()=>{scanPreviewHosts=[];$('#scanPaste').value='';renderScanPreview()};
 const drop=$('#scanDrop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>processScanFiles([...e.dataTransfer.files]));
 $('#importScanTargets').onclick=()=>{
@@ -1124,7 +1192,7 @@ function renderAnalyzer(){
 function renderAnalyzerTarget(){
  const s=$('#analyzerTarget');if(!s)return;s.innerHTML=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('')||'<option value="">No targets</option>';s.value=activeTargetId||targets[0]?.id||'';
 }
-$('#analyzeOutput').onclick=()=>{analyzerDetections=analyzeText($('#analyzerInput').value);renderAnalyzer()};
+$('#analyzeOutput').onclick=()=>{if(!$('#analyzerInput').value.trim()){toast('Paste tool output first, then analyze.');return}analyzerDetections=analyzeText($('#analyzerInput').value);renderAnalyzer()};
 $('#clearAnalyzer').onclick=()=>{$('#analyzerInput').value='';analyzerDetections=[];renderAnalyzer()};
 $('#analyzerTarget').onchange=e=>setActiveTarget(e.target.value);
 $('#applyAllDetections').onclick=()=>{
@@ -1343,7 +1411,7 @@ function scopeEntryMatches(host){host=(host||'').replace(/^\[|\]$/g,'').toLowerC
 function isLocalCommandAddress(host){host=String(host||'').replace(/^\[|\]$/g,'').toLowerCase();if(!host)return false;if(['0.0.0.0','::','::1','localhost','240.0.0.1'].includes(host))return true;const ip=parseIPv4(host);return !!(ip&&ip[0]===127)}
 function hostInScope(host){host=(host||'').replace(/^\[|\]$/g,'').toLowerCase();if(!host||scopeEntryMatches(host))return true;const alias=targets.find(t=>String(t?.host||'').trim().toLowerCase()===host);return !!(alias?.ip&&scopeEntryMatches(String(alias.ip).trim()))}
 function extractCommandHosts(cmd){const ips=[...cmd.matchAll(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)].map(m=>m[0]).filter(parseIPv4),urls=[...cmd.matchAll(/https?:\/\/([^\/:\s'\"]+)/gi)].map(m=>m[1]),ssh=[...cmd.matchAll(/\b(?:ssh|scp|sftp)\s+(?:-[^\s]+\s+)*(?:[^@\s]+@)?([a-z0-9._-]+\.[a-z0-9._-]+|(?:\d{1,3}\.){3}\d{1,3})/gi)].map(m=>m[1]);return[...new Set([...ips,...urls,...ssh])]}
-function unresolvedTokens(cmd){const pats=[/\$TARGET\b/gi,/\$IP\b/gi,/\$RHOST\b/gi,/\$LHOST\b/gi,/\$LPORT\b/gi,/\$TARGET_URL\b/gi,/\$LDAP_URI\b/gi,/\$MSSQL_TARGET\b/gi,/\$SSH_TARGET\b/gi,/\$IMPACKET_TARGET\b/gi,/\$DOMAIN\b/gi,/\$DC_IP\b/gi,/\$BASE_DN\b/gi,/\$DC\b/gi,/\$AUTH_USER\b/gi,/\$AUTH_PASS\b/gi,/\$TARGET_HOST\b/gi,/\$EDGE_TARGET\b/gi,/\$CONTROLLED_PRINCIPAL\b/gi,/\$CONTROLLED_COMPUTER\b/gi,/\$SCOPE_CIDR\b/gi,/\$USER\b/gi,/<OPEN_PORTS>/gi,/<TARGET>/gi,/<IP>/gi,/\{U\}/g,/\{P\}/g,/\bPASSWORD\b/g,/\bUSERNAME\b/g,/\bDC_IP\b/g,/\bDOMAIN\b/g,/\bUSER\b/g,/DC=domain,DC=local/gi,/\bdomain\.local\b/gi,/\bLHOST\b(?!\s*=)/g,/\bLPORT\b(?!\s*=)/g];const out=[];pats.forEach(r=>{const m=cmd.match(r);if(m)out.push(...m)});return[...new Set(out)]}
+function unresolvedTokens(cmd){const pats=[/\$TARGET\b/gi,/\$IP\b/gi,/\$RHOST\b/gi,/\$LHOST\b/gi,/\$LPORT\b/gi,/\$TARGET_URL\b/gi,/\$LDAP_URI\b/gi,/\$MSSQL_TARGET\b/gi,/\$SSH_TARGET\b/gi,/\$IMPACKET_TARGET\b/gi,/\$DOMAIN\b/gi,/\$DC_IP\b/gi,/\$BASE_DN\b/gi,/\$DC\b/gi,/\$AUTH_USER\b/gi,/\$AUTH_PASS\b/gi,/\$TARGET_HOST\b/gi,/\$EDGE_TARGET\b/gi,/\$CONTROLLED_PRINCIPAL\b/gi,/\$CONTROLLED_COMPUTER\b/gi,/\$SCOPE_CIDR\b/gi,/\$USER\b/gi,/<OPEN_PORTS>/gi,/<TARGET>/gi,/<IP>/gi,/\{U\}/g,/\{P\}/g,/DC=domain,DC=local/gi,/\bdomain\.local\b/gi,/\bLHOST\b(?!\s*=)/g,/\bLPORT\b(?!\s*=)/g];const out=[];pats.forEach(r=>{const m=cmd.match(r);if(m)out.push(...m)});return[...new Set(out)]}
 function explicitLhosts(cmd){const out=[];for(const m of cmd.matchAll(/\bLHOST\s*=\s*((?:\d{1,3}\.){3}\d{1,3})/gi))out.push(m[1]);return[...new Set(out)].filter(parseIPv4)}
 function lintCommand(cmd){const issues=[],add=(sev,title,why,code)=>issues.push({sev,title,why,code}),low=cmd.toLowerCase(),hosts=extractCommandHosts(cmd);if(guardConfig.checkPlaceholders){const toks=unresolvedTokens(cmd);if(toks.length)add('block','Unresolved placeholder(s)',toks.join(', ')+' still appear in the command.','placeholder')}if(guardConfig.requireScope&&normalizedScope().length){const outside=hosts.filter(h=>h!==guardConfig.lhost&&!isLocalCommandAddress(h)&&!hostInScope(h));if(outside.length)add('block','Explicit destination outside configured scope',outside.join(', '),'scope')}if(guardConfig.lhost){const ls=explicitLhosts(cmd).filter(x=>x!==guardConfig.lhost);if(ls.length)add('warn','LHOST differs from configured callback',`Configured ${guardConfig.lhost}; command contains ${ls.join(', ')}.`,'lhost')}
  if(/\bsqlmap\b|\bsqlninja\b/.test(low))add('block','Automatic exploitation tool detected','Current OSCP+ guide explicitly prohibits SQLmap/SQLninja-style automatic exploitation.','rule-auto');
@@ -1368,8 +1436,8 @@ function parseJournalText(text,mode='auto'){text=String(text??'');if(text.length
 function renderJournalSelectors(){const s=$('#journalTarget');if(!s)return;s.innerHTML=targets.map(t=>`<option value="${esc(t.id)}">${esc(targetLabel(t))}</option>`).join('')||'<option value="">No targets</option>';s.value=activeTargetId||targets[0]?.id||''}
 function renderJournalPreview(){const root=$('#journalPreview');if(!root)return;const b=journalPreview.filter(x=>x.guard.includes('block')).length,w=journalPreview.filter(x=>x.guard.includes('warn')).length;$('#journalPreviewStats').innerHTML=`<div class="tiny">Preview — not saved until applied</div><div class="journalStat"><b>${journalPreview.length}</b><br><span class="tiny">commands</span></div><div class="journalStat"><b>${b}</b><br><span class="tiny">guard block</span></div><div class="journalStat"><b>${w}</b><br><span class="tiny">guard warning</span></div>`;$('#applyJournalPreview').disabled=!journalPreview.some(x=>x.selected);root.innerHTML=journalPreview.length?journalPreview.map((j,i)=>`<div class="journalRow"><input class="journalSelect" data-ji="${i}" type="checkbox" ${j.selected?'checked':''}><span class="chip">${esc(j.category)}</span><div class="journalCmd">${esc(j.command)}</div><span class="guardStatus ${j.guard.includes('block')?'bad':j.guard.includes('warn')?'warn':'ok'}">${j.guard.includes('block')?'BLOCK':j.guard.includes('warn')?'WARN':'OK'}</span></div>`).join(''):'Nothing parsed.';$$('.journalSelect').forEach(x=>x.onchange=()=>{journalPreview[+x.dataset.ji].selected=x.checked;renderJournalPreview()})}
 function renderJournal(){const t=activeTarget(),body=$('#journalBody');if(!body||!t)return;$('#journalTarget').value=t.id;const q=($('#journalFilter').value||'').toLowerCase(),items=(t.journal||[]).filter(j=>!q||j.command.toLowerCase().includes(q)||j.category.toLowerCase().includes(q)||String(j.note||'').toLowerCase().includes(q));body.innerHTML=items.length?items.map(j=>{const g=lintCommand(j.command),sev=g.issues.some(x=>x.sev==='block')?'BLOCK':g.issues.some(x=>x.sev==='warn')?'WARN':'OK';return`<tr><td>${new Date(j.at).toLocaleString()}</td><td><select class="journalCatEdit" data-jid="${esc(j.id)}">${['enum','access','credential','privesc-enum','pivot','evidence','other'].map(c=>`<option ${c===j.category?'selected':''}>${c}</option>`).join('')}</select></td><td class="journalCmd">${esc(j.command)}</td><td><span class="guardStatus ${sev==='BLOCK'?'bad':sev==='WARN'?'warn':'ok'}">${sev}</span></td><td><input class="journalReport" data-jid="${esc(j.id)}" type="checkbox" ${j.includeReport!==false?'checked':''}></td><td><input class="journalNoteEdit" data-jid="${esc(j.id)}" value="${esc(j.note||'')}" placeholder="note"></td><td><button class="btn bad journalDel" data-jid="${esc(j.id)}">×</button></td></tr>`}).join(''):'<tr><td colspan="7" class="muted">No commands in this target journal.</td></tr>';$$('.journalCatEdit').forEach(x=>x.onchange=()=>{const j=t.journal.find(y=>y.id===x.dataset.jid);j.category=x.value;saveTargets();renderJournal()});$$('.journalReport').forEach(x=>x.onchange=()=>{const j=t.journal.find(y=>y.id===x.dataset.jid);j.includeReport=x.checked;saveTargets();renderReportJournalSummary()});$$('.journalNoteEdit').forEach(x=>x.onchange=()=>{const j=t.journal.find(y=>y.id===x.dataset.jid);j.note=x.value;saveTargets()});$$('.journalDel').forEach(x=>x.onclick=()=>{t.journal=t.journal.filter(y=>y.id!==x.dataset.jid);saveTargets();renderJournal();renderReportJournalSummary()})}
-async function readJournalFiles(files){for(const f of files){try{assertImportFileSize(f,'Journal input');journalPreview.push(...parseJournalText(await f.text(),$('#journalParser').value));if(journalPreview.length>3000){journalPreview=journalPreview.slice(0,3000);toast('Journal preview capped at 3000 commands for browser stability')}}catch(e){toast(`Could not parse ${f.name}`)}}renderJournalPreview()}$('#journalFiles').onchange=e=>readJournalFiles([...e.target.files]);$('#parseJournalPaste').onclick=()=>{journalPreview=parseJournalText($('#journalPaste').value,$('#journalParser').value);renderJournalPreview()};$('#clearJournalPreview').onclick=()=>{journalPreview=[];$('#journalPaste').value='';renderJournalPreview()};$('#applyJournalPreview').onclick=()=>{const t=targets.find(x=>x.id===$('#journalTarget').value)||activeTarget();if(!t)return;const existing=new Set((t.journal||[]).map(x=>x.command));let n=0;journalPreview.filter(x=>x.selected).forEach(x=>{if(existing.has(x.command))return;t.journal.push({id:crypto.randomUUID?crypto.randomUUID():x.id,at:Date.now(),command:x.command,category:x.category,note:'',includeReport:true,source:x.source});existing.add(x.command);n++});if(n){logEvent(t,'journal',`Imported ${n} unique command(s) into command journal`);saveTargets()}renderJournal();renderReportJournalSummary();toast(`${n} command(s) added`)};$('#journalTarget').onchange=e=>{setActiveTarget(e.target.value);renderJournal()};$('#journalFilter').oninput=renderJournal;$('#copyJournalCommands').onclick=async()=>{const t=activeTarget();await guardedCopyText((t?.journal||[]).map(x=>x.command).join('\n'),'Journal commands',null,{statusEl:$('#copyJournalCommands')})};
-function journalMarkdown(t){const items=(t?.journal||[]).filter(x=>x.includeReport!==false);return items.length?`## Command Journal\n\n${items.map((j,i)=>`${i+1}. **${j.category}**\n\n\`\`\`bash\n${j.command}\n\`\`\`${j.note?`\n\nNote: ${j.note}`:''}`).join('\n\n')}\n`:''}$('#exportJournal').onclick=()=>{const t=activeTarget();if(t)downloadText(`OSCP-${safeName(t)}-command-journal.md`,journalMarkdown(t),'text/markdown')};function renderReportJournalSummary(){const root=$('#reportJournalSummary'),t=activeTarget();if(!root||!t)return;const items=(t.journal||[]).filter(x=>x.includeReport!==false);root.innerHTML=items.length?`<b>${items.length}</b> command(s) will be appended to the generated report.<div class="tiny">Manage inclusion under Command Journal.</div>`:'No journal commands selected for the report.'}
+async function readJournalFiles(files){for(const f of files){try{assertImportFileSize(f,'Journal input');journalPreview.push(...parseJournalText(await f.text(),$('#journalParser').value));if(journalPreview.length>3000){journalPreview=journalPreview.slice(0,3000);toast('Journal preview capped at 3000 commands for browser stability')}}catch(e){toast(`Could not parse ${f.name}`)}}renderJournalPreview()}$('#journalFiles').onchange=e=>readJournalFiles([...e.target.files]);$('#parseJournalPaste').onclick=()=>{if(!$('#journalPaste').value.trim()){toast('Paste a transcript or history first, then extract commands.');return}journalPreview=parseJournalText($('#journalPaste').value,$('#journalParser').value);renderJournalPreview();if(!journalPreview.length)toast('No commands recognised in that paste — check the parser choice.')};$('#clearJournalPreview').onclick=()=>{journalPreview=[];$('#journalPaste').value='';renderJournalPreview()};$('#applyJournalPreview').onclick=()=>{const t=targets.find(x=>x.id===$('#journalTarget').value)||activeTarget();if(!t)return;const existing=new Set((t.journal||[]).map(x=>x.command));let n=0;journalPreview.filter(x=>x.selected).forEach(x=>{if(existing.has(x.command))return;t.journal.push({id:crypto.randomUUID?crypto.randomUUID():x.id,at:Date.now(),command:x.command,category:x.category,note:'',includeReport:true,source:x.source});existing.add(x.command);n++});if(n){logEvent(t,'journal',`Imported ${n} unique command(s) into command journal`);saveTargets()}renderJournal();renderReportJournalSummary();toast(`${n} command(s) added`)};$('#journalTarget').onchange=e=>{setActiveTarget(e.target.value);renderJournal()};$('#journalFilter').oninput=renderJournal;$('#copyJournalCommands').onclick=async()=>{const t=activeTarget();await guardedCopyText((t?.journal||[]).map(x=>x.command).join('\n'),'Journal commands',null,{statusEl:$('#copyJournalCommands')})};
+function journalMarkdown(t){const items=(t?.journal||[]).filter(x=>x.includeReport!==false);return items.length?`## Command Journal\n\n${items.map((j,i)=>`${i+1}. **${j.category}**\n\n\`\`\`bash\n${j.command}\n\`\`\`${j.note?`\n\nNote: ${j.note}`:''}`).join('\n\n')}\n`:''}$('#exportJournal').onclick=()=>{const t=activeTarget();if(!t){toast('No target yet — add a target before exporting its journal.');return}if(!(t.journal||[]).length){toast('Journal is empty for this target — import commands first.');return}downloadText(`OSCP-${safeName(t)}-command-journal.md`,journalMarkdown(t),'text/markdown')};function renderReportJournalSummary(){const root=$('#reportJournalSummary'),t=activeTarget();if(!root||!t)return;const items=(t.journal||[]).filter(x=>x.includeReport!==false);root.innerHTML=items.length?`<b>${items.length}</b> command(s) will be appended to the generated report.<div class="tiny">Manage inclusion under Command Journal.</div>`:'No journal commands selected for the report.'}
 const v10ReportMarkdownBase=reportMarkdown;reportMarkdown=function(t){return v10ReportMarkdownBase(t)+(t?.journal?.some(x=>x.includeReport!==false)?'\n\n'+journalMarkdown(t):'')};const v10RenderReportBase=renderReport;renderReport=function(){v10RenderReportBase();renderReportJournalSummary()};
 const v10SessionPayloadBase=sessionPayload;sessionPayload=function(includeSecrets=false){const o=v10SessionPayloadBase(includeSecrets);o.app='OSCP-V10';o.version=10;o.guardConfig=guardConfig;return o};const v10RestoreBase=restoreV9Payload;restoreV9Payload=function(o){guardConfig=o?.guardConfig?normalizeGuardConfig(o.guardConfig):normalizeGuardConfig({});v10RestoreBase(o);guardConfig=normalizeGuardConfig(guardConfig);safeStoreSet(STORE+'guardConfig',JSON.stringify(guardConfig));renderGuard();renderAllV10()};
 function journalCount(){return targets.reduce((n,t)=>n+(t.journal?.length||0),0)}const v10HealthBase=renderSessionHealth;renderSessionHealth=function(){v10HealthBase();const root=$('#sessionHealth');if(root)root.innerHTML+=`<div class="healthBox"><div class="healthNum">${journalCount()}</div><div class="tiny">journal commands</div></div><div class="healthBox"><div class="healthNum">${normalizedScope().length}</div><div class="tiny">scope entries</div></div>`};
@@ -2401,7 +2469,7 @@ if($('#simpleSnapshotNow'))$('#simpleSnapshotNow').onclick=()=>{snapshotNow('sim
 const v23PreRevertSnapshot=$('#v23PreRevertSnapshot');if(v23PreRevertSnapshot)v23PreRevertSnapshot.onclick=()=>{const t=activeTarget();snapshotNow(`pre-revert ${t?targetLabel(t):'current target'}`);toast('Pre-revert recovery point saved')};
 
 $('#v15ChainTarget').onchange=e=>{setActiveTarget(e.target.value);renderV16Chain();};
-$('#v15SeedChain').onclick=()=>{v15SeedChainFromState(activeTarget());renderV16Chain()};
+$('#v15SeedChain').onclick=()=>{const t=activeTarget();if(!t){toast('No target yet — add a target before seeding an attack path.');return}v15SeedChainFromState(t);renderV16Chain();toast('Attack path seeded from current state — review each step.')};
 $('#v15SaveChain').onclick=()=>{const t=activeTarget();if(!t)return;const c=v15Chain(t);for(const k of V16_CHAIN_KEYS){const el=$('#v15Chain'+k[0].toUpperCase()+k.slice(1));c[k]=el.value.trim()}c.banked=$('#v15ChainBanked').checked;saveTargets();renderV16Chain();toast('Causal chain saved')};
 $('#v15OpenReport').onclick=()=>{switchView('reportsView');renderReport()};
 

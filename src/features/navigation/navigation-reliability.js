@@ -470,7 +470,7 @@
        visible label is now the short form that fits; the full label
        with the count lives in the title attribute on both toggles. */
     const label=advanced?'Fewer views':'More views';
-    const fullLabel=advanced?('Fewer views — hides '+n+' rare views'):('More views ('+n+' rare views: what matters now, attack path, search, scan intake, analyzer, evidence list, rule guard, journal, settings)');
+    const fullLabel=advanced?('Fewer views — hides '+n+' rare views'):('More views ('+n+' rare views: what matters now, attack path, search, scan intake, analyzer, evidence list, rule guard, journal, settings, when it breaks)');
     for(const id of ['advancedToggle','advancedToggleMenu']){const b=document.getElementById(id);if(b){b.textContent=label;b.title=fullLabel+(id==='advancedToggleMenu'?' — same toggle as in the sidebar menu':'');b.setAttribute('aria-pressed',String(advanced));}}
     try{localStorage.setItem(MODE_STORE,advanced?'1':'0');}catch(e){}
   }
@@ -1035,7 +1035,7 @@
       const btn=document.getElementById(job.full);
       btn?.addEventListener('click',()=>{
         try{
-          if(frame.requestFullscreen)frame.requestFullscreen();
+          if(frame.requestFullscreen){const fp=frame.requestFullscreen();if(fp&&fp.catch)fp.catch(()=>{try{window.open(URL.createObjectURL(new Blob([frame.getAttribute('srcdoc')||''],{type:'text/html'})),'_blank')}catch(_){}})}
           else if(frame.hasAttribute('srcdoc'))window.open(URL.createObjectURL(new Blob([frame.getAttribute('srcdoc')],{type:'text/html'})),'_blank');
           else window.open(frame.src,'_blank');
         }catch(e){try{
