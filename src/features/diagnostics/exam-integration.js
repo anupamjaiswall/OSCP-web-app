@@ -77,7 +77,7 @@
    let backupAt=0,backupFresh=null;try{backupAt=typeof externalBackupMeta!=='undefined'?Number(externalBackupMeta?.at)||0:0}catch(_){}
    try{const bf=window.OSCP_RECOVERY_STATUS?.backupFreshnessShared?.();if(bf)backupFresh=bf}catch(_){} /* #916: same shared freshness window as the Start strip */
    return[
-     {label:'Build identity',status:metaVersion===build.version&&/^V\d+$/.test(build.label||'')?'pass':'fail',detail:(build.label||'?')+' · '+(build.version||'?')+' · '+(build.date||'?')},
+     {label:'Build identity',status:metaVersion===build.version&&/^V\d+$/.test(build.label||'')?'pass':'fail',detail:(build.label||'?')+' · '+(build.version||'?')+' · '+(build.date||'?')+' (version date)'},
      {label:'Local browser storage',status:storageCheck()?'pass':'fail',detail:'Target state, notes and session data can be written/read locally.'},
      {label:'Offline runtime isolation',status:external===0&&/connect-src\s+'none'/.test(csp)?'pass':'fail',detail:external===0?'No external runtime scripts/styles; CSP blocks network connections.':'Unexpected external runtime resource detected.'},
      {label:'Critical app controls',status:missing.length?'fail':'pass',detail:missing.length?'Missing: '+missing.join(', '):'Core exam views and controls are present.'},

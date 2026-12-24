@@ -66,8 +66,8 @@ async function main(){
       if(!(hits[0]?.source==='Best Tools'&&hits[0].title.includes(want))) throw new Error('Combined search "'+q+'" top hit must be '+want+' (Best Tools): '+JSON.stringify(hits));
       if(!hits.some(h=>h.source==='BloodHound ACL')) throw new Error('Combined search "'+q+'" must keep the BloodHound ACL walkthrough reachable: '+JSON.stringify(hits));
     }
-    // D1: bloodhound -> BloodHound CE card; print nightmare -> 11.14.
-    for(const [q,wantTitle,wantSource] of [['bloodhound','BloodHound CE','Best Tools'],['print nightmare','11.14','Reference'],['john','John','Best Tools'],['nmap','Nmap','Best Tools']]){
+    // D1: bloodhound -> BloodHound CE card; print nightmare -> 11.16.
+    for(const [q,wantTitle,wantSource] of [['bloodhound','BloodHound CE','Best Tools'],['print nightmare','11.16','Reference'],['john','John','Best Tools'],['nmap','Nmap','Best Tools']]){
       const hits=JSON.parse(await ev(`JSON.stringify(window.OSCP_COMBINED_SEARCH.search(${JSON.stringify(q)},8).map(h=>({title:h.title,source:h.source})))`));
       if(!(hits[0]?.source===wantSource&&hits[0].title.includes(wantTitle))) throw new Error('Combined search "'+q+'" top hit must be '+wantTitle+' ('+wantSource+'): '+JSON.stringify(hits));
     }

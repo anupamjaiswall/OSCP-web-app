@@ -403,7 +403,7 @@ test('browser-safe navigation shortcuts do not conflict with feature handlers',(
  const alt=src.slice(src.indexOf('const SHORTCUTS='),src.indexOf('const ALT_ACTIONS='));
  ok(!alt.includes("'h':")&&!alt.includes("'i':"),'SHORTCUTS stays view-only: Alt+H/I are actions, not views (they live in ALT_ACTIONS below)');
  ok(tpl.includes('<kbd>G</kbd> → <kbd>A</kbd>')&&tpl.includes('<kbd>G</kbd> → <kbd>P</kbd>'),'help documents reliable keys');
- ok(tpl.split('<kbd>Alt+Y</kbd>').length===2,'Alt+Y help must not be duplicated');
+ ok(!tpl.includes('<kbd>Alt+Y</kbd>'),'Alt+Y duplicate of Alt+M removed (24 Dec next-layer audit)');
 });
 test('Alt shortcuts are owned by the central router exactly once (roast #840, 2 Dec 2026)',()=>{
  const nav=read('src/features/navigation/navigation-reliability.js');
@@ -1214,7 +1214,7 @@ test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
   eq(q.maxBaseCssBytes,Buffer.byteLength(read('src/styles/base.css')),'maxBaseCssBytes must equal measured base.css');
   eq(q.maxBaseLayersCssBytes,Buffer.byteLength(read('src/styles/base-layers.css')),'maxBaseLayersCssBytes must equal measured base-layers.css (R2 #717 split, 2 Dec 2026)');
   const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/parchment-system.css','src/styles/themes/parchment-palette.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
-  eq(themes,87697,'measured theme bytes (87697 after the 20 Dec 2026 Full Reference chrome simplification at user order, +149 bytes: quiet index links and compact toolbar in parchment-palette.css; 87548 after the 19 Dec 2026 no-inner-scroll removal at user order, +10 bytes comment; 87538 after the 19 Dec 2026 Raw copy button fix at user report, +586 bytes: Raw/Copy overlap specificity fix and copy-status pinning; 86952 after the 19 Dec 2026 aged-paper reference restyle at user request, +12983 bytes: dCode-style paper layer in parchment-palette.css; 73969 after the same-day Parchment audit pass; 62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css; 75222 after the same-day OLED text/border softening, comment trim only, hex values same length; 76126 after the same-day Full Reference minimisation, +904 bytes: scroll caps for long pre/table/index blocks and tighter details spacing in reference-comfort.css; 79609 after the 14 Dec 2026 metallic body style, +3483 bytes: brushed-gunmetal gradient variables and dusk metallic surface/button/heading rules in paper-dusk.css; 84969 after the 16 Dec 2026 calm premium finish, +5360 bytes: metallic layer replaced by lifted panels/soft shadow/hairline borders, one steel-blue accent, filled primary, radius/spacing/type rhythm in paper-dusk.css, user: application not looking good; 99261 after the 17 Dec 2026 war-room redesign, +14292 bytes: calm premium layer replaced by mint-green identity, phase colour markers, hero banners, terminal code blocks, brand mark and compact shell in paper-dusk.css, user: still not looking good, think like a graphics designer; 111101 after the 17 Dec 2026 1000-point designer audit fix, +11840 bytes: one design system in paper-dusk.css — flat surfaces, mint discipline, muted phase markers, one-row shell, user: 1000 points feedback then fix; 87595 after the 17 Dec 2026 all-themes pass, -23506 bytes: the design system generalised to html[data-theme] with per-theme token palettes, duplicated parchment/paper component CSS deleted from vintage-coverage.css and paper-dusk.css, user: sari theme ko accha karo)');
+  eq(themes,88139,'measured theme bytes (88139 after the 24 Dec 2026 next-layer audit, +442 bytes: compact search cards, Aa/help in More menu, tighter sidebar; 87697 after the 20 Dec 2026 Full Reference chrome simplification at user order, +149 bytes: quiet index links and compact toolbar in parchment-palette.css; 87548 after the 19 Dec 2026 no-inner-scroll removal at user order, +10 bytes comment; 87538 after the 19 Dec 2026 Raw copy button fix at user report, +586 bytes: Raw/Copy overlap specificity fix and copy-status pinning; 86952 after the 19 Dec 2026 aged-paper reference restyle at user request, +12983 bytes: dCode-style paper layer in parchment-palette.css; 73969 after the same-day Parchment audit pass; 62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css; 75222 after the same-day OLED text/border softening, comment trim only, hex values same length; 76126 after the same-day Full Reference minimisation, +904 bytes: scroll caps for long pre/table/index blocks and tighter details spacing in reference-comfort.css; 79609 after the 14 Dec 2026 metallic body style, +3483 bytes: brushed-gunmetal gradient variables and dusk metallic surface/button/heading rules in paper-dusk.css; 84969 after the 16 Dec 2026 calm premium finish, +5360 bytes: metallic layer replaced by lifted panels/soft shadow/hairline borders, one steel-blue accent, filled primary, radius/spacing/type rhythm in paper-dusk.css, user: application not looking good; 99261 after the 17 Dec 2026 war-room redesign, +14292 bytes: calm premium layer replaced by mint-green identity, phase colour markers, hero banners, terminal code blocks, brand mark and compact shell in paper-dusk.css, user: still not looking good, think like a graphics designer; 111101 after the 17 Dec 2026 1000-point designer audit fix, +11840 bytes: one design system in paper-dusk.css — flat surfaces, mint discipline, muted phase markers, one-row shell, user: 1000 points feedback then fix; 87595 after the 17 Dec 2026 all-themes pass, -23506 bytes: the design system generalised to html[data-theme] with per-theme token palettes, duplicated parchment/paper component CSS deleted from vintage-coverage.css and paper-dusk.css, user: sari theme ko accha karo)');
   eq(q.maxThemeBytes-themes,0,'theme headroom must be 0 bytes after 20 Dec 2026 chrome simplification (87548->87697; earlier no-inner-scroll removal 87538->87548; earlier Raw copy button fix 86952->87538; earlier aged-paper restyle 73969->86952; earlier Parchment audit pass 73008->73969; earlier single-Parchment 88928->73008: Paper/Dusk palettes, picker and switcher removed at user request; earlier: 13 Dec 2026 dead-weight ratchet re-baseline (was 9 (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
 });
 test('legacy migration blocks are deleted, state-migration.js is the only path (roast #476)',()=>{
@@ -1363,7 +1363,7 @@ test('chapter numbers follow hybrid order, cross-refs renumbered, anchors frozen
   eq(JSON.stringify(chapters),JSON.stringify([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),'chapter headings must run 0-20 in hybrid display order, got '+chapters.join(','));
   const all=order.map(n=>read(`src/content/${dirs[n]}/${n}.html`)).join('\n');
   ok(!/§(9\.9|9\.4|12\.11|13\.7|13\.14)\b/.test(all),'no old AD/Linux/Windows section-symbol refs may remain');
-  ok(all.includes('7.9 ACL / DACL Abuse')&&all.includes('9.1 Linux PrivEsc Situational Awareness')&&all.includes('11.14 Kernel / Driver CVE Triage'),'renumbered subsection headings must be present');
+  ok(all.includes('7.9 ACL / DACL Abuse')&&all.includes('9.1 Linux PrivEsc Situational Awareness')&&all.includes('11.16 Kernel / Driver CVE Triage'),'renumbered subsection headings must be present');
   ok(all.includes('id="ref-9-active-directory-full-attack-chain"')&&all.includes('id="ref-12-privilege-escalation-linux-every-vector"')&&all.includes('id="ref-13-privilege-escalation-windows-every-vector"'),'anchor ids stay frozen with old numbers so saved links land');
 });
 test('CI status is recorded by the workflow, never by querying the Actions API from the VM (roast #556)',()=>{
@@ -1382,7 +1382,7 @@ test('CI status is recorded by the workflow, never by querying the Actions API f
 test('dates are labelled by kind: build V34, rules snapshot 24 Sep 2026 (roast #846)',()=>{
   const tpl=read('src/app/template.html');
   ok(tpl.includes('title="Build V34 — app build version from src/data/build.json"'),'the badge must label V34 as the build version');
-  ok(tpl.includes('Rules snapshot — re-checked 24 Sep 2026'),'the rule lock must label 24 Sep 2026 as the rules snapshot');
+  ok(tpl.includes('Rules snapshot — last verified 24 Sep 2026'),'the rule lock must label 24 Sep 2026 as the rules snapshot');
   ok(tpl.includes('Rules snapshot — verified 24 Sep 2026 against OffSec OSCP+ Exam Guide / FAQ'),'the rule snapshot card must label 24 Sep 2026 as the rules snapshot');
   const rules=read('OSCP-RULES.md');
   ok(rules.includes('build V34.80.1, checked 29 Nov 2026'),'OSCP-RULES.md must label its build and check date');
@@ -1479,7 +1479,8 @@ test('Start page is simplified: no duplicate Start-here card, essentials first, 
   ok(tpl.includes('<details class="startDetails"><summary>Show the 5 bank-the-points steps</summary>'),'bank rail must collapse');
   ok(tpl.includes('<details class="card span12 startDetails"><summary><b>Before you change anything</b>'),'before-change checks must collapse into one card');
   // Plain-language nav labels; every renamed button keeps its data-view.
-  for(const [label,view] of [['What matters now','v16HighSignalView'],['Credentials — untested','debtView']]){ok(tpl.includes(label),label+' label missing');ok(tpl.includes('data-view="'+view+'"'),view+' nav target missing')}
+  for(const [label,view] of [['What matters now','v16HighSignalView']]){ok(tpl.includes(label),label+' label missing');ok(tpl.includes('data-view="'+view+'"'),view+' nav target missing')}
+  ok(tpl.includes('Credentials — untested')&&tpl.includes('data-derived-tab="credUntestedPanel"'),'untested tab stays reachable inside Credentials ledger (sidebar duplicate removed)');
 });
 
 // 23 Dec 2026 validation (user screenshot: "enumeration me 3 kahhi nhi dikh
@@ -1542,10 +1543,10 @@ test('backlog: tool/AD cards collapse to summaries, search landing opens card',(
   ok(tpl.indexOf('Vuln identification')<tpl.indexOf('data-view="serviceRouterView"'),'Service Router must follow enumeration chapters');
   ok(tpl.indexOf('>Linux post-shell<')<tpl.indexOf('Linux — One Place'),'Linux post-shell before privesc One Place');
   ok(tpl.indexOf('>Windows post-shell<')<tpl.indexOf('Windows — One Place'),'Windows post-shell before privesc One Place');
-  ok(tpl.indexOf('>File transfers<')<tpl.indexOf('>Pivot &amp; transfer<'),'file transfers before pivot');
+  ok(tpl.indexOf('>Pivot &amp; transfer<')<tpl.indexOf('>File transfers<'),'pivot before file transfers (24 Dec next-layer audit)');
   const tiles=[...tpl.matchAll(/data-v25-route="(\w+)"/g)].map(m=>m[1]);
   ok(JSON.stringify(tiles)===JSON.stringify(['ports','version','web','credential','ad','linux','windows','pivot','proof']),'router tiles in exam chronology: '+tiles.join(','));
-  ok(tpl.includes('29 RECOMMENDED')&&tpl.includes('id="adHubDone" class="winStrategyMetric">0/12'),'stale counts fixed (29 recommended, AD 0/12)');
+  ok(tpl.includes('29 RECOMMENDED')&&tpl.includes('0/12 checking steps · 14 cards'),'stale counts fixed (29 recommended, AD 0/12 checking of 14 cards)');
 });
 // 24 Dec 2026 backlog item 3+4: derived views are tabs in data-home
 // views (old ids alias), reference index search is one obvious box.
@@ -1587,7 +1588,7 @@ test('chronology: chapters, cockpit, sidebar and step orders follow exam flow',(
   ok(en.includes('5.4 CVE Context Card')&&en.indexOf('DURING EXAM')<en.indexOf('APPENDIX A'),'enumeration holds 5.4-5.6; during-exam before pre-exam appendix');
   ok(cock.indexOf('C5.5 Shell Stabilization')<cock.indexOf('C6. I Have Domain'),'stabilise right after shell');
   ok(cock.indexOf('C9. Exploit GO')<cock.indexOf('C10. Common Error')&&cock.indexOf('C11. Output Triage')<cock.indexOf('C12. Evidence'),'cockpit go/no-go before error decoder, output triage before evidence');
-  ok(tpl.indexOf('Workspace (per-target)')<tpl.indexOf('>Enumeration<'),'workspace in Start here');
+  ok(tpl.indexOf('>Workspace<')<tpl.indexOf('>Enumeration<'),'workspace in Start here');
   ok(tpl.indexOf('Exam-day checklist')<tpl.indexOf('Submit report'),'finish group chronological, submit last');
   const priv=read('src/features/privesc/privesc-unified.js');
   ok(priv.indexOf("id:'privilege'")<priv.indexOf("id:'tools'"),'manual privilege check before automated pass');
@@ -1612,10 +1613,10 @@ test('recovery: exact-name search, section bar, filter aliases, AD risk, tool na
   const nav=read('src/features/exam-navigator/exam-navigator.js');
   const hub=read('src/features/ad-tools/ad-hub.js');
   // D1: ACL label de-stuffed, keywords in body; exact tool name boost;
-  // print-nightmare pinned to 11.14; one ranking for UI + combined.
+  // print-nightmare pinned to 11.16; one ranking for UI + combined.
   ok(core.includes("'BloodHound ACL abuse — every edge'")&&!core.includes('BloodHound ACL abuse edges WriteDacl'),'ACL search label must not be keyword-stuffed');
   ok(core.includes("a==='tool-'+q"),'exact tool id must boost its Best Tools card');
-  ok(core.includes("'print nightmare':()=>a==='ref-13-12-kernel-driver-cve-triage'"),'print nightmare must pin to 11.14, not any mentioning section');
+  ok(core.includes("'print nightmare':()=>a==='ref-13-12-kernel-driver-cve-triage'"),'print nightmare must pin to 11.16, not any mentioning section');
   ok(core.includes("'bloodhound':()=>a==='tool-bloodhound'"),'bloodhound must land on the BloodHound CE card');
   // D2: cutoff covers scroll-padding + scroll-margin landing offset.
   ok(nav.includes('landingOffset')&&nav.includes('scrollPaddingTop')&&nav.includes('scrollMarginTop'),'section-bar cutoff must cover the landing offset');
@@ -1631,6 +1632,31 @@ test('recovery: exact-name search, section bar, filter aliases, AD risk, tool na
   ok(!reader.includes("'ref-20-exam-day-checklist':0"),'exam-day checklist must not be overridden to Start here');
   ok(tpl.indexOf('id="advancedToggle"')<tpl.indexOf('data-phase="7">Finish')&&tpl.indexOf('Settings')<tpl.indexOf('Submit report'),'rare views must sit above Finish, Submit report last');
   ok(tpl.includes('navSectionLabel advancedNav">Rare views'),'expanded rare views must be labelled');
+});
+
+// 24 Dec 2026 next-layer simplification/broken/chronology audit.
+test('next-layer: search pins, compact cards, landing, tools order, sidebar dedup, chronology',()=>{
+  const core=read('src/app/core-app.js'),tpl=read('src/app/template.html');
+  const search=read('src/features/search/search-core.js');
+  const nav=read('src/features/navigation/navigation-reliability.js');
+  const win=read('src/content/50-windows/09-windows-privesc.html');
+  const priv=read('src/features/privesc/privesc-unified.js');
+  const hub=read('src/features/ad-tools/ad-hub.js');
+  for(const pin of ["'genericwrite':()=>a==='ref-9-10-acl-dacl-abuse'","'rbcd':()=>a==='ref-9-8-acl-delegation-machine-account-methodology'","'port forwarding':()=>a==='ref-14-lateral-movement-pivoting'","'winrm':()=>a==='tool-evil-winrm'","'lockout':()=>a==='ref-9-0b-ad-ten-case-sanity-map'","'crackmapexec':()=>a==='tool-nxc'","'clock skew':()=>a==='ref-9-4-kerberos-attacks'","'ntlmrelayx':()=>a==='ref-9-0b-ad-ten-case-sanity-map'","'svn':()=>a==='ref-6-1-web-pentest-methodology-full-checklist'"])
+    ok(core.includes(pin),'search pin missing: '+pin);
+  for(const alias of ['genericwrite','port forwarding','dir busting','tomcat manager','graphql','log4j','nopac','spoolsample','spring4shell','proxylogon','hivenightmare','serioussam','pickle','svn'])
+    ok(search.includes(alias+':')||search.includes("'"+alias+"':"),'search alias missing: '+alias);
+  ok(core.includes('resultTitleBtn')&&!core.includes('class="chips">${(x.tags||[]).slice(0,8)'),'search cards compact: title+source+one line, no tag-chip row');
+  ok(core.includes('[80,320].forEach'),'openRef must re-land after expand/layout shift');
+  ok(core.includes('substitute(x.command)'),'Best Tools copy must run the placeholder filler');
+  ok(core.includes("'Remote Access':11")&&core.includes("'evil-winrm':1")&&core.includes('hashid:1,hashcat:2'),'tool phase order incl. Remote Access; hashid before Hashcat');
+  ok(core.includes('toolFirstCmd')&&core.includes('>Copy command</button>'),'tool card face shows first command, copy labelled');
+  ok(!tpl.includes('data-view="debtView"')&&!tpl.includes('data-view="vaultView"'),'sidebar duplicates removed (tabs keep them reachable)');
+  ok(tpl.indexOf('>Evidence & Report<')<tpl.indexOf('>Reporting<')&&tpl.indexOf('>Reporting<')<tpl.indexOf('>Exam-day checklist<')&&tpl.indexOf('>Exam-day checklist<')<tpl.indexOf('>Online Resources<'),'Finish order Evidence, Reporting, Exam-day, Online');
+  ok(nav.includes('OSCP_EXAM_INDEX')&&core.includes('window.OSCP_EXAM_INDEX'),'G->I / Alt+I wired to Notes Index');
+  ok(win.indexOf('<summary>11.2 Windows PrivEsc Decision Tree')<win.indexOf('<summary>11.4 Automated Enumeration')&&win.indexOf('<summary>11.16 Kernel')>win.indexOf('<summary>11.15 Named Pipes'),'Windows trees after 11.1, kernel last');
+  ok(priv.indexOf("id:'tools'")<priv.indexOf("id:'filesystem'")&&priv.indexOf("id:'kernel'")>priv.indexOf("id:'reenum'"),'privesc automated pass step 3, kernel last');
+  ok(hub.indexOf("id:'edgeControl'")<hub.indexOf("id:'edge'")&&hub.indexOf("id:'edge'")<hub.indexOf("id:'material'"),'AD hub prove, execute, then reuse');
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

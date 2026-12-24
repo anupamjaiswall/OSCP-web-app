@@ -216,7 +216,35 @@
     dacledit:['dacl','acl abuse','bloodyad'],owneredit:['owner','acl abuse','bloodyad'],
     sharphound:['bloodhound','collector','rusthound'],getuserspns:['kerberoast','spn','impacket'],
     '8000':['http','web'], '8080':['http','web','proxy'], '8443':['https','web'],
-    '9000':['http','web'], '7000':['http','web'], '8888':['http','web']
+    '9000':['http','web'], '7000':['http','web'], '8888':['http','web'],
+    /* 24 Dec 2026 next-layer audit: canonical-entry aliases. The pin table
+       in core-app searchBoost decides the top hit; these aliases keep the
+       technique sections in the result list at all. */
+    genericwrite:['acl','dacl','genericall','bloodhound edge'],
+    genericall:['acl','dacl','genericwrite','bloodhound edge'],
+    'port forwarding':['pivot','tunnel','chisel','ssh forwarding','ligolo'],
+    'port forward':['pivot','tunnel','chisel','ssh forwarding'],
+    lockout:['password policy','pass-pol','spray','kerbrute'],
+    'dir busting':['directory enumeration','gobuster','feroxbuster','ffuf','web enumeration'],
+    'directory busting':['directory enumeration','gobuster','feroxbuster','ffuf'],
+    'clock skew':['kerberos','krb_ap_err_skew','faketime','ntp','time'],
+    'tomcat manager':['tomcat','application server','manager','war'],
+    graphql:['api','web enumeration','introspection'],
+    log4j:['log4shell','java','deserialization','cve triage'],
+    log4shell:['log4j','java','cve triage'],
+    nopac:['samaccountname','machine account','kerberos','cve triage'],
+    'service account':['spn','kerberoast','gmsa','managed service'],
+    'add user to group':['addmember','group membership','acl','net group'],
+    spooler:['print spooler','coercion','petitpotam','spoolsample'],
+    printspooler:['print spooler','coercion','petitpotam','spoolsample'],
+    spoolsample:['coercion','print spooler','petitpotam','ntlm relay'],
+    ntlmrelayx:['ntlm relay','relay','impacket','coercion'],
+    spring4shell:['spring','java','cve triage','application server'],
+    proxylogon:['exchange','cve triage','application server'],
+    hivenightmare:['sam','registry hive','credential dumping','serioussam'],
+    serioussam:['sam','registry hive','credential dumping','hivenightmare'],
+    pickle:['deserialization','python','serialization'],
+    svn:['subversion','source control','repository','web enumeration']
   });
   /* #62/#66: one place for the search UI contract. */
   const SEARCH_RESULT_LIMIT=20;

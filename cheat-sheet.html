@@ -78,6 +78,11 @@ LOW
 <td>AXFR → records → hostnames → vhosts → AD DNS</td>
 </tr>
 <tr>
+<td>HTTP/HTTPS on any port (common: 80/443/8000/8080/8443)</td>
+<td><code>[WEB:ENUM]</code></td>
+<td>source/headers → robots/sitemap → dirs/files → vhosts → auth/params/uploads</td>
+</tr>
+<tr>
 <td>88 Kerberos</td>
 <td><code>[AD:KERBEROS]</code></td>
 <td>domain/DC/DNS/time → users → AS-REP/SPNs → graph</td>
@@ -158,11 +163,6 @@ LOW
 <td>auth? → DBs/collections → app secrets</td>
 </tr>
 <tr>
-<td>HTTP/HTTPS on any port (common: 80/443/8000/8080/8443)</td>
-<td><code>[WEB:ENUM]</code></td>
-<td>source/headers → robots/sitemap → dirs/files → vhosts → auth/params/uploads</td>
-</tr>
-<tr>
 <td>Unknown service</td>
 <td><code>[SERVICE:UNKNOWN]</code></td>
 <td>banner → TLS cert → HTTP probe → manual protocol → exact product/version</td>
@@ -179,5 +179,5 @@ STOP treating each service as unrelated
 </code></pre>
 <hr/>
 
-<p>Error? App Exploit? Cockpit C9 GO/No-go first. Error? C10 Error Decoder. Output triage? C11. first. Stuck &gt;10 min on privesc? Five questions (Preface). Full app: index.html in this folder.</p>
+<p>Exploit? Cockpit C9 GO / no-go first. Error? C10 error decoder. Output triage? C11. Stuck &gt;10 min on privesc? Five questions (Preface). Full app: index.html in this folder.</p>
 </body></html>

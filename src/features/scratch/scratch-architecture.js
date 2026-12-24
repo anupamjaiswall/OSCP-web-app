@@ -18,7 +18,7 @@
   {id:'proof',icon:'✓',title:'Bank proof / protect points',desc:'Capture, submit and preserve proof before continuing',kind:'safety',keys:'proof local flag bank screenshot points evidence',run:()=>document.getElementById('examBankBtn')?.click()},
   {id:'stuck',icon:'↺',title:'Stuck reset',desc:'Stop tool swapping and re-establish evidence',kind:'safety',keys:'stuck reset rotate rabbit hole',run:()=>document.getElementById('examStuckBtn')?.click()},
   {id:'report',icon:'📝',title:'Evidence & report',desc:'Capture proof and reproducible steps while working',kind:'screen',keys:'report evidence screenshot proof reproduction',run:()=>switchView('reportsView')},
-  {id:'reference',icon:'📚',title:'Full reference',desc:'Open the deep offline notes',kind:'screen',keys:'reference notes full docs',run:()=>switchView('referenceView')},
+  {id:'reference',icon:'📚',title:'Reference',desc:'Open the deep offline notes',kind:'screen',keys:'reference notes full docs',run:()=>switchView('referenceView')},
   {id:'search',icon:'⌕',title:'Global search',desc:'Search titles, tags, ports, errors, privileges and tools',kind:'action',keys:'search find lookup tag',run:()=>window.OSCP_READER?.focusSearch?.()},
   {id:'work',icon:'⚗',title:'Edit active work state',desc:'Evidence → hypothesis → blocker → next decisive test',kind:'state',keys:'hypothesis evidence blocker missing next test work state',run:()=>window.OSCP_V26?.openWork?.()},
   {id:'note',icon:'📝',title:'Quick exam note',desc:'Capture a temporary thought before target rotation',kind:'state',keys:'quick scratch note rotate',run:()=>window.OSCP_V25?.note?.(true)},
@@ -104,7 +104,7 @@
 
  function normalize(s){return String(s||'').toLowerCase().replace(/[^a-z0-9:_\-.\[\] ]+/g,' ').trim()}
  function score(item,q){
-   q=normalize(q);if(!q)return item.priority||10;
+   q=normalize(q);if(!q){const pin={proof:100,stuck:99,ports:98,reference:97};return pin[item.id]||item.priority||10} /* default order: Bank, Stuck, Service Router, Reference first */
    const hay=normalize([item.title,item.desc,item.keys,item.tag].filter(Boolean).join(' '));
    if(hay===q)return 200;let n=0;
    if(hay.includes(q))n+=80;

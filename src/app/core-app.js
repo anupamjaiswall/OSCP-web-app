@@ -123,10 +123,10 @@ function openSearchItem(anchor,view){
   if(sc)sc.value='all';if(ts&&t)ts.value=t.name;
   if(typeof renderToolArsenal==='function')renderToolArsenal();
   const card=document.getElementById('toolCard-'+id);
-  if(card){const d=card.querySelector('details.cardDetail');if(d)d.open=true;card.classList.add('searchLanded');card.scrollIntoView({block:'start'})}
+  if(card){const d=card.querySelector('details.cardDetail');if(d)d.open=true;card.classList.add('searchLanded','highlight');setTimeout(()=>card.classList.remove('highlight'),1800);card.scrollIntoView({block:'start'});setTimeout(()=>card.scrollIntoView({block:'start'}),120)}
   return;
  }
- if(view){switchView(view);const el=document.getElementById(anchor);if(el&&anchor!==view)el.scrollIntoView({block:'start'});return}
+ if(view){switchView(view);const el=document.getElementById(anchor);if(el&&anchor!==view){el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800);el.scrollIntoView({block:'start'});setTimeout(()=>el.scrollIntoView({block:'start'}),120)}return}
  openRef(anchor);
 }
 /* 24 Dec 2026 broken-things audit: exam-critical queries led with the
@@ -135,7 +135,7 @@ function openSearchItem(anchor,view){
    decides everything else.
    24 Dec 2026 recovery audit (D1): alias predicates that matched any
    section mentioning the term tied at +500 and the shortest title won
-   (print nightmare -> 4.9 RPC, not 11.14). Pin those to the canonical
+   (print nightmare -> 4.9 RPC, not 11.16). Pin those to the canonical
    section anchor. An exact tool name now lands on its Best Tools card
    first (pygpoabuse/sharpgpoabuse/bloodhound/feroxbuster/...), and the
    tool situation-tag bonus lives here so the global search UI and the
@@ -156,7 +156,6 @@ function searchBoost(x,clean){
  const alias={
   'printnightmare':()=>a==='ref-13-12-kernel-driver-cve-triage','print nightmare':()=>a==='ref-13-12-kernel-driver-cve-triage',
   'john':()=>a==='tool-john','smb':()=>/^4\.6 smb/.test(t),
-  'reverse shell':()=>/reverse shell/.test(t)&&x.source==='Reference',
   'upload bypass':()=>/^6\.4 file upload/.test(t),
   'bloodhound':()=>a==='tool-bloodhound',
   'sharphound':()=>a==='ref-9-5-bloodhound-complete-workflow',
@@ -165,8 +164,39 @@ function searchBoost(x,clean){
   'gpo abuse':()=>a==='tool-pygpoabuse',
   'shadow credentials':()=>/shadow credential/.test(t),
   'dcsync':()=>/dcsync/.test(t),'laps':()=>/laps/.test(t),
-  'privesc':()=>/decision tree|attack trees|one place/.test(t)
+  'privesc':()=>/decision tree|attack trees|one place/.test(t),
+  /* 24 Dec 2026 next-layer audit: canonical top hits. */
+  'genericwrite':()=>a==='ref-9-10-acl-dacl-abuse','genericall':()=>a==='ref-9-10-acl-dacl-abuse',
+  'rbcd':()=>a==='ref-9-8-acl-delegation-machine-account-methodology',
+  'port forwarding':()=>a==='ref-14-lateral-movement-pivoting','port forward':()=>a==='ref-14-lateral-movement-pivoting',
+  'reverse shell':()=>a==='ref-6-9b-php-reverse-shells',
+  'winrm':()=>a==='tool-evil-winrm',
+  'lockout':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  'dir busting':()=>a==='ref-6-1-web-pentest-methodology-full-checklist','directory busting':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
+  'file upload':()=>a==='ref-6-4-file-upload-every-bypass-technique',
+  'scheduled task':()=>a==='ref-13-3-scheduled-tasks-autoruns','scheduled tasks':()=>a==='ref-13-3-scheduled-tasks-autoruns',
+  'crackmapexec':()=>a==='tool-nxc','cme':()=>a==='tool-nxc',
+  'clock skew':()=>a==='ref-9-4-kerberos-attacks',
+  'tomcat manager':()=>a==='ref-6-10-application-server-attacks','tomcat':()=>a==='ref-6-10-application-server-attacks',
+  'graphql':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
+  'log4j':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common','log4shell':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
+  'nopac':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
+  'service account':()=>a==='ref-9-4-kerberos-attacks',
+  'add user to group':()=>a==='ref-9-10-acl-dacl-abuse','addmember':()=>a==='ref-9-10-acl-dacl-abuse',
+  'spooler':()=>a==='ref-9-0b-ad-ten-case-sanity-map','printspooler':()=>a==='ref-9-0b-ad-ten-case-sanity-map','spoolsample':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  'ntlmrelayx':()=>a==='ref-9-0b-ad-ten-case-sanity-map','ntlm relay':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  'spring4shell':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
+  'proxylogon':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
+  'hivenightmare':()=>a==='ref-13-6-dpapi-credential-stores','serioussam':()=>a==='ref-13-6-dpapi-credential-stores',
+  'pickle':()=>a==='ref-6-11-xxe-idor-xss-deserialization',
+  'svn':()=>a==='ref-6-1-web-pentest-methodology-full-checklist'
  };
+ /* Error-decoder headings (Cockpit C10) must not outrank the technique
+    section for a plain technique query; an explicit error/tag query
+    still finds them first via the exact-tag boost below. */
+ if(/^(ref-reverse-shell|ref-winrm|kerberos-heading)$/.test(a)&&!/error|\[/.test(q))b-=160;
+ /* Exact [XX:YY] tag: the section carrying that exact tag is #1. */
+ if(/^\[[a-z0-9:_.-]+\]$/.test(q)&&(x.tags||[]).some(tag=>String(tag).toLowerCase()===q))b+=/\d+\.\d/.test(t)?600:150; /* exact-tag section (numbered) beats chapter/tag-index headings that merely contain it */
  if(alias[q]&&alias[q]())b+=500;
  if(t===q)b+=200; else if(t.startsWith(q))b+=60;
  return b;
@@ -257,7 +287,7 @@ function switchView(id){
  if(id==='credentialsView')activateDerivedTab('credMatrixPanel');
  if(id==='reportsView')activateDerivedTab('reportMainPanel');
  $$('.view').forEach(v=>v.classList.toggle('active',v.id===id));const navs=$$('.navbtn').filter(b=>b.dataset.view===id);const canon=navs.find(b=>b===window.__lastNavBtn)||navs.find(b=>!b.dataset.openref)||navs[0];$$('.navbtn').forEach(b=>b.classList.toggle('active',b===canon));window.scrollTo({top:0,behavior:'auto'});if(id==='searchView') renderSearch($('#globalSearch').value);}
-$$('.navbtn').forEach(b=>b.onclick=()=>{window.__lastNavBtn=b;switchView(b.dataset.view)});
+$$('.navbtn').forEach(b=>b.onclick=()=>{window.__lastNavBtn=b;const m=$('#topMoreMenu');if(m)m.open=false;try{window.OSCP_PROOF_BANK?.close?.()}catch(_){}switchView(b.dataset.view)});
 /* 24 Dec 2026 broken-things audit: the Exam notes index modal existed in
    the template with tabs/filter but no JS ever wired its open buttons —
    both entry points were dead. Generated from the live search index:
@@ -291,7 +321,7 @@ $$('.navbtn').forEach(b=>b.onclick=()=>{window.__lastNavBtn=b;switchView(b.datas
  }
  function open(){backdrop.classList.add('open');render();setTimeout(()=>$('#examIndexFilter')?.focus(),30)}
  function close(){backdrop.classList.remove('open')}
- $('#examIndexOpen')?.addEventListener('click',open);
+ $('#examIndexOpen')?.addEventListener('click',open);window.OSCP_EXAM_INDEX={open,close};
  $('#serviceIndexOpen')?.addEventListener('click',open);
  $('#examIndexClose')?.addEventListener('click',close);
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
@@ -332,7 +362,7 @@ const searchViewClearEl=$('#searchViewClear');if(searchViewClearEl)searchViewCle
 const globalSearchClearEl=$('#globalSearchClear');if(globalSearchClearEl)globalSearchClearEl.onclick=()=>setSearchQuery('',$('#globalSearch'));
 $$('[data-search-example]').forEach(b=>b.onclick=()=>setSearchQuery(b.dataset.searchExample,searchViewInputEl));
 const toastActionEl=$('#toastAction');if(toastActionEl)toastActionEl.onclick=()=>{hideToast();switchView('sessionView')};
-const toastDismissEl=$('#toastDismiss');if(toastDismissEl)toastDismissEl.onclick=hideToast;
+const toastDismissEl=$('#toastDismiss');if(toastDismissEl)toastDismissEl.onclick=()=>{const t=$('#toast');if(t?.classList.contains('toastWarn')){try{sessionStorage.setItem('oscp:backup-snoozed:v1',String(Date.now()))}catch(_){}}hideToast()}; /* dismiss = snooze for this session */
 
 function normCore(s){if(window.OSCP_SEARCH_CORE?.norm)return window.OSCP_SEARCH_CORE.norm(s);return (s||'').toLowerCase().replace(/[^a-z0-9:_\-\[\]\.\/ ]+/g,' ').replace(/\s+/g,' ').trim()}
 function fuzzyScore(item,q){if(window.OSCP_SEARCH_CORE?.fuzzyScore)return window.OSCP_SEARCH_CORE.fuzzyScore(item,q);q=normCore(q).trim();if(!q)return 0;const _t=q.split(/\s+/).filter(Boolean);if(_t.length>8)q=_t.slice(0,8).join(' ');const title=normCore(item.title),tags=normCore((item.tags||[]).join(' ')),body=normCore(item.text);let score=0;if(title===q)score+=100;if(tags.includes(q))score+=80;if(title.includes(q))score+=55;if(body.includes(q))score+=20;const toks=q.split(/\s+/).filter(Boolean);for(const t of toks){if(tags.includes(t))score+=25;if(title.includes(t))score+=18;if(body.includes(t))score+=5;}return score}
@@ -382,7 +412,14 @@ function openRef(anchor){
  return resolveReferenceAnchor(anchor).then(el=>{
   if(!el){toast('Reference section could not be loaded: '+anchor);try{window.OSCP_RUNTIME_DIAGNOSTICS?.record?.('openRef failed',anchor)}catch(_){}return false}
   expandReferenceAncestors(el);
-  el.scrollIntoView({behavior:'instant',block:'start'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800);
+  const land=()=>{if(document.getElementById('referenceView')?.classList.contains('active'))el.scrollIntoView({behavior:'instant',block:'start'})};
+  land();el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800);
+  /* 24 Dec 2026 landing audit: chapters expanded above the target (and
+     late layout) shifted the heading screens away after the first
+     scroll. Re-land twice, only while the heading is off its mark. */
+  [80,320].forEach(ms=>setTimeout(()=>{const top=el.getBoundingClientRect().top;if(top<0||top>420)land()},ms));
+  const navBtn=$$('.navbtn').find(b=>b.dataset.openref===anchor);
+  if(navBtn)$$('.navbtn').forEach(b=>b.classList.toggle('active',b===navBtn));
   return true;
  }).catch(e=>{console.error('[OSCP] openRef failed',anchor,e);toast('Reference navigation failed: '+anchor);try{window.OSCP_RUNTIME_DIAGNOSTICS?.record?.('openRef failed',anchor)}catch(_){}try{const l=safeStoredArray('oscp_v16_attemptLedger');l.push({at:new Date().toISOString(),action:'openRef failed',target:anchor});safeStoreSet('oscp_v16_attemptLedger',JSON.stringify(l.slice(-50)))}catch(_){}return false});
 }
@@ -398,7 +435,7 @@ function substitute(raw){
  // or conceptual labels such as TARGET/DOMAIN in decision trees.
  /* R2-513: <IP> is prose, not a placeholder — the old list rewrote it inside
     explanatory text. $TARGET / TARGET_IP / <TARGET> still substitute. */
- const explicit=[[/\$TARGET\b|\bTARGET_IP\b|<TARGET>/g,m.TARGET],[/\$IP\b/g,m.TARGET],[/\$LHOST\b|<LHOST>/g,m.LHOST],[/\$LPORT\b|<LPORT>/g,m.LPORT],[/\$DOMAIN\b|<DOMAIN>/g,m.DOMAIN],[/\$DC_IP\b|<DC_IP>/g,m.DC_IP],[/\$DC\b|<DC>/g,m.DC],[/\$USERNAME\b|<USERNAME>/g,m.USERNAME],[/\$USER\b/g,m.USERNAME],[/\$AUTH_USER\b/g,m.USERNAME],[/\$RHOST\b/g,m.TARGET]];
+ const explicit=[[/\$TARGET_HOST\b|\$TARGET\b|\bTARGET_IP\b|<TARGET>/g,m.TARGET],[/\$IP\b/g,m.TARGET],[/\$LHOST\b|<LHOST>/g,m.LHOST],[/\$LPORT\b|<LPORT>/g,m.LPORT],[/\$DOMAIN\b|<DOMAIN>/g,m.DOMAIN],[/\$DC_IP\b|<DC_IP>/g,m.DC_IP],[/\$DC\b|<DC>/g,m.DC],[/\$USERNAME\b|<USERNAME>/g,m.USERNAME],[/\$USER\b/g,m.USERNAME],[/\$AUTH_USER\b/g,m.USERNAME],[/\$RHOST\b/g,m.TARGET]];
  for(const [re,v] of explicit)if(v)s=s.replace(re,v);
  // A few legacy snippets use bare placeholders as URL/UNC or payload values.
  // Replace only the value position so the surrounding command grammar stays intact.
@@ -603,7 +640,7 @@ $$('.wsNext').forEach(x=>x.onchange=()=>{const t=activeTarget();if(t){t.next[+x.
 $('#wsNotes').onchange=()=>{const t=activeTarget();if(t){t.notes=$('#wsNotes').value;saveTargets();$('#wsNotes').defaultValue=$('#wsNotes').value}};
 $('#addFinding').onclick=()=>{const t=activeTarget(),title=$('#findingTitle').value.trim();if(!t||!title)return;t.findings.push({title,tag:$('#findingTag').value.trim(),confidence:$('#findingConfidence').value,created:Date.now()});$('#findingTitle').value='';$('#findingTag').value='';saveTargets();renderWorkspace();};
 $('#addPath').onclick=()=>{const t=activeTarget(),label=$('#pathLabel').value.trim();if(!t||!label)return;t.path.push({label,type:$('#pathType').value,result:'observed',created:Date.now()});$('#pathLabel').value='';saveTargets();renderWorkspace();};
-$('#workspaceAddTarget').onclick=()=>{const t=newTarget();targets.push(t);activeTargetId=t.id;saveTargets();renderOpsSelectors();renderWorkspace()};
+$('#workspaceAddTarget').onclick=()=>{const t=newTarget();targets.push(t);activeTargetId=t.id;saveTargets();renderOpsSelectors();renderWorkspace();toast('New target active — type its IP/hostname now');setTimeout(()=>{const f=$('#wsIP');f?.focus()},30)};
 $('#workspaceDeleteTarget').onclick=()=>{const el=document.body,t=activeTarget();if(!t)return;const id=t.id,label=targetLabel(t);if(!confirm('Delete target '+label+'?'))return;snapshotNow('before target delete: '+label);targets=targets.filter(x=>x.id!==id);if(activeTargetId===id)activeTargetId=targets[0]?.id||'';saveTargets();renderOpsSelectors();renderAllV7();renderWorkspace();toast('Target deleted — Recovery snapshot retained')};
 $('#openReportForTarget').onclick=()=>{switchView('reportsView');renderReport()};
 
@@ -661,13 +698,13 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
  /* #857: a tag that names exactly one section opens it directly. */
  const bindTags=()=>$$('[data-tag]').forEach(c=>c.onclick=e=>{e.stopPropagation();const tag=c.dataset.tag;const hits=ensureSearchItems().filter(x=>(x.tags||[]).includes(tag));if(hits.length===1){openSearchItem(hits[0].anchor,hits[0].view);return}$('#globalSearch').value=tag;renderSearch(tag)});
  if(_total&&clean.length>=2){try{const rec=[clean,...safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string'&&x!==clean)].slice(0,8);safeStoreSet('oscp:recent-searches:v1',JSON.stringify(rec))}catch(_){}}
- $('#searchStats').textContent=(_total?_total>_lim?`Showing ${_lim} of ${_total} matches for "${clean}" — narrow the query`:`${_total} best matches for "${clean}"`:`No matches for "${clean}"`)+(_long?' — first 8 terms scored; paste a full error in the Output Analyzer':'');
+ $('#searchStats').textContent=(_total?_total>_lim?`Showing ${_lim} of ${_total} best matches for "${clean}" — narrow the query`:`Showing ${_total} of ${_total} best matches for "${clean}"`:`No matches for "${clean}"`)+(_long?' — first 8 terms scored; paste a full error in the Output Analyzer':'');
  if(!_total){ /* #868: zero results get help, not an empty list. */
    const firstTok=clean.split(/\s+/)[0].toLowerCase();
    const tags=[...new Set(ensureSearchItems().flatMap(x=>x.tags||[]))].filter(t=>t.toLowerCase().includes(firstTok)).slice(0,6);
    $('#searchResults').innerHTML=`<div class="card"><b>No results for "${esc(clean)}".</b><div class="muted" style="margin:6px 0">${tags.length?'Closest tags: '+tags.map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join(' '):'Try a shorter term, a port number, or a [TAG:NAME] tag.'}</div><div class="row"><button class="btn zeroGoto" data-goto="serviceRouterView" type="button">Service Router →</button><button class="btn zeroGoto" data-goto="simpleExamView" type="button">Start — what do I have? →</button></div></div>`;
    $$('.zeroGoto').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));bindTags();return}
- $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><div class="resultTitle">${esc(x.title)}${x.source?` <span class="resultSource">${esc(x.source)}</span>`:""}</div><div><button class="btn pinRef" data-pin="${esc(x.anchor)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div></div>${x.path?`<div class="resultPath">${esc(x.path)}</div>`:''}${x.cmd?`<code class="resultCmd">${esc(x.cmd)}</code>`:''}<div class="chips">${(x.tags||[]).slice(0,8).map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="resultText">${html}</div><button class="btn" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''}>${x.source?'Open in '+esc(x.source)+' →':'Open →'}</button></div>`}).join('');
+ $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><button class="resultTitleBtn" type="button" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''} title="${esc(x.path||x.title)}"><span class="resultTitle">${esc(x.title)}</span>${x.source?` <span class="resultSource">${esc(x.source)}</span>`:""}</button><button class="btn pinRef" type="button" data-pin="${esc(x.anchor)}" aria-label="Pin ${esc(x.title)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div><div class="resultText">${html}</div></div>`}).join('');
  $$('[data-open]').forEach(b=>b.onclick=()=>openSearchItem(b.dataset.open,b.dataset.view));$$('#searchResults .result').forEach((card,i)=>{card.style.cursor='pointer';card.onclick=e=>{if(e.target.closest('button'))return;const x=scored[i];if(x)openSearchItem(x.anchor,x.view)}});
  bindTags();$$('[data-pin]').forEach(b=>b.onclick=()=>toggleFavorite(b.dataset.pin))}
 
@@ -956,7 +993,7 @@ function resumeHTML(t){
 }
 function renderTimeline(t){
  const root=$('#workspaceTimeline');if(!root||!t)return;const items=(t.timeline||[]).slice().reverse();
- root.innerHTML=items.length?items.map(e=>`<div class="timelineItem"><div class="timelineType">${esc(e.type)}</div><div>${esc(e.text)}</div><div class="timelineTime">${new Date(e.at).toLocaleString()}</div></div>`).join(''):'<div class="muted">No activity recorded yet.</div>';
+ root.innerHTML=items.length?items.map(e=>`<div class="timelineItem"><div class="timelineType">${esc(e.type)}</div><div>${esc(e.text)}</div><div class="timelineTime">${new Date(e.at).toLocaleString()} (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone||'local time')})</div></div>`).join(''):'<div class="muted">No activity recorded yet.</div>';
 }
 $('#quickLogAdd').onclick=()=>{const t=activeTarget(),txt=$('#quickLogText').value.trim();if(!t||!txt)return;logEvent(t,$('#quickLogType').value,txt);$('#quickLogText').value='';saveTargets();renderWorkspace();};
 function renderServices(t){
@@ -2144,9 +2181,9 @@ function renderToolArsenal(){
     (discovery -> web -> services -> AD -> shell -> exploit -> creds ->
     privesc -> transfer -> pivot), Priority 1-4 within the phase. Raw
     insertion order put Penelope last and Certipy among CORE cards. */
- const phaseRank={'Discovery':1,'Web':2,'SMB and Auth':3,'SMB':3,'Services':4,'Active Directory':5,'Shell Handling':6,'Exploit Research':7,'Credentials':8,'Linux PrivEsc':9,'Windows PrivEsc':10,'File Transfer':11,'Pivoting':12};
+ const phaseRank={'Discovery':1,'SMB and Auth':2,'SMB':2,'Services':2,'Web':3,'Active Directory':4,'Credentials':5,'Exploit Research':6,'Shell Handling':7,'Linux PrivEsc':8,'Windows PrivEsc':8,'File Transfer':9,'Pivoting':10,'Remote Access':11}; /* 24 Dec next-layer: exam sequence, Remote Access was unranked (Evil-WinRM last) */
  const tierRank={core:1,conditional:2,sensitive:3,last:4};
- const nameRank={burp:1,curl:1,feroxbuster:2,ffuf:3,powerview:1,rubeus:2,bloodhound:1,mimikatz:1,gtfobins:1,linpeas:2,hashcat:1,john:2};
+ const nameRank={burp:1,curl:1,feroxbuster:2,ffuf:3,powerview:1,rubeus:2,bloodhound:1,mimikatz:1,gtfobins:1,linpeas:2,hashid:1,hashcat:2,john:3,kerbrute:1,'evil-winrm':1,freerdp:2,ssh:3};
  /* 24 Dec 2026 recovery audit (D5): an exact tool-name query was as
     fuzzy as a situation query (feroxbuster -> 56 cards, evil-winrm ->
     76, penelope -> 45, none auto-opened; nmap/john/bloodhound did not
@@ -2178,13 +2215,14 @@ function renderToolArsenal(){
     already visible, and search landing opens the target card. */
  const openCards=q&&rows.length<=3;
  const cardOpen=x=>openCards||exactIds.has(x.id);
- grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" data-tool="${esc(x.id)}">Copy</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>${esc(toolPriority(x.tier))}.</b></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><details class="cardDetail"${cardOpen(x)?' open':''}><summary>Command, fallback &amp; rule</summary><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</details></article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
- $$('.toolCopy').forEach(b=>b.onclick=async()=>{const x=TOOL_ARSENAL.find(y=>y.id===b.dataset.tool);if(!x)return;await guardedCopyText(sanitizeUnicode(x.command),x.name+' command',null,{allowPlaceholders:true,statusEl:b})});
+ grid.innerHTML=rows.map(x=>`<article class="toolCard" id="toolCard-${esc(x.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3><button class="btn toolCopy" type="button" data-tool="${esc(x.id)}" title="Copy the ${esc(x.name)} command with your placeholders filled ($PASS stays unfilled)">Copy command</button></div><div class="toolMeta"><span class="chip">${esc(x.category)}</span><span class="v16Tier ${toolTierClass(x.tier)}">${toolTierLabel(x.tier)}</span></div><div class="toolWhen"><b>${esc(toolPriority(x.tier))}.</b></div><div class="toolWhen"><b>Use when:</b> ${esc(x.trigger)}</div><code class="toolFirstCmd">${esc(String(x.command||'').split('\n').find(l=>l.trim()&&!l.trim().startsWith('#'))||'')}</code><details class="cardDetail"${cardOpen(x)?' open':''}><summary>Command, fallback &amp; rule</summary><pre class="toolCmd">${esc(x.command)}</pre><div class="toolWhen"><b>Fallback / validation:</b> ${esc(x.fallback)}</div>${x.rule?`<div class="toolRule ${x.tier==='sensitive'?'sensitive':''}"><b>Rule:</b> ${esc(x.rule)}</div>`:''}${x.reviewed?`<div class="tiny">Reviewed ${esc(x.reviewed)} — re-check before the exam.</div>`:''}${x.ref?`<div class="toolWhen"><button class="btn" type="button" data-openref="${esc(x.ref)}">Reference →</button></div>`:''}${q&&x.find?.length?`<div class="tiny">Find by: ${esc(x.find.slice(0,4).join(' · '))}</div>`:''}</details></article>`).join('')||'<div class="toolEmpty">No tools match these filters.</div>';
+ $$('.toolCopy').forEach(b=>b.onclick=async()=>{const x=TOOL_ARSENAL.find(y=>y.id===b.dataset.tool);if(!x)return;await guardedCopyText(sanitizeUnicode(substitute(x.command)),x.name+' command',null,{allowPlaceholders:true,statusEl:b}) /* same filler as Reference; $PASS/$AUTH_PASS never filled */});
  $$('[data-openref]').forEach(b=>b.onclick=()=>{if(typeof openRef==='function')openRef(b.dataset.openref)});
 }
 function initToolArsenal(){
+ const scopeSel=$('#toolScope');if(scopeSel&&scopeSel.options.length>=2){scopeSel.options[0].textContent=BEST_TOOL_IDS.size+' of '+TOOL_ARSENAL.length+' — recommended';scopeSel.options[1].textContent='Show all '+TOOL_ARSENAL.length+' tools'}
  const c=$('#toolCategory');if(!c)return;
- const old=c.value||'all';const phaseOrder=['Discovery','Web','SMB and Auth','SMB','Services','Active Directory','Shell Handling','Exploit Research','Credentials','Linux PrivEsc','Windows PrivEsc','File Transfer','Pivoting'];
+ const old=c.value||'all';const phaseOrder=['Discovery','SMB and Auth','SMB','Services','Web','Active Directory','Credentials','Exploit Research','Shell Handling','Linux PrivEsc','Windows PrivEsc','File Transfer','Pivoting','Remote Access'];
  const cats=[...new Set(TOOL_ARSENAL.map(x=>x.category))].sort((a,b)=>((phaseOrder.indexOf(a)+1||99)-(phaseOrder.indexOf(b)+1||99))||a.localeCompare(b));
  c.innerHTML='<option value="all">All categories</option>'+cats.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');c.value=old;
  ['toolSearch','toolScope','toolCategory','toolTier'].forEach(id=>{const e=$('#'+id);if(e)e.addEventListener(id==='toolSearch'?'input':'change',renderToolArsenal)});
@@ -2221,6 +2259,7 @@ document.addEventListener('click',e=>{
 },true);
 function renderClock(){
  if(!$('#examStart'))return;const d=clockDates(),now=new Date();
+ const hdr=document.querySelector('.examClockHeader');if(hdr){if(d&&now>=d.start){hdr.hidden=false;hdr.textContent='⏱ '+fmtRemain(now-d.start)+' elapsed'}else hdr.hidden=true}
  // Countdown refresh must NEVER overwrite datetime-local while the operator is editing it.
  if(!d){$('#attackCountdown').textContent='--:--:--';$('#reportCountdown').textContent='--:--:--';$('#clockPhase').textContent='Set the exam start time.';$('#clockDeadlines').innerHTML='';const u0=$('#clockUtcLine');if(u0)u0.textContent='No exam start set.';return}
  $('#attackCountdown').textContent=now>=d.attackEnd?'EXPIRED':fmtRemain(+d.attackEnd-now);$('#reportCountdown').textContent=now>=d.reportEnd?'EXPIRED':fmtRemain(+d.reportEnd-now);

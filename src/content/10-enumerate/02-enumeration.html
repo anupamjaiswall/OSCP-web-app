@@ -1891,7 +1891,7 @@ bash tmux/install.sh --check
 # Emergency X11 fallback from the tmux buffer:
 tmux save-buffer - | xclip -selection clipboard</code></pre>
 <p><b>What is installed:</b> ~/.tmux.conf, ~/.tmux-theme.conf, and ~/bin/clipboard.sh, tmux-mouse.conf, tmux-splits.conf, tmux-log.sh, tmux-start-log.sh, clean-logs.sh, target.sh, fix-tmux-prefix.sh. The installer keeps timestamped backups. It can update a running tmux server without killing sessions.</p>
-<h3>Visual design — OSCP Night Ops</h3>
+<h3>tmux theme config — OSCP Night Ops (terminal only, not the app theme)</h3>
 <p>Deep charcoal status bar, warm amber OSCP/session label, teal highlighted active window and active pane borders, visible <b>PREFIX</b> indicator, readable pane command labels, clock and host. Uses tmux 256-colour styles and ordinary fonts (no Nerd Fonts or Powerline required). Source theme LAST, after plugins.</p>
 <pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP Night Ops — high-contrast amber + tactical teal, no special font required.
 set -g status on

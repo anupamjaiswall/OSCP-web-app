@@ -173,7 +173,7 @@
    /* 19 Dec 2026 (user: section navigator bar bhi minimise hona chahiye):
       collapses breadcrumb/prev/select/next/Pin/Solo/counter to a slim
       strip; find bar keeps its own minimise; nav state untouched. */
-   const setNavMinimised=(min,focus=false)=>{if(min)document.documentElement.dataset.refNavMinimised='1';else delete document.documentElement.dataset.refNavMinimised;try{localStorage.setItem('oscp:ref-nav-minimised:v1',min?'1':'0')}catch(_){}const tg=$id('refNavToggle');if(tg){tg.textContent=min?'+ Section bar':'− Minimise';tg.setAttribute('aria-expanded',String(!min));tg.setAttribute('aria-label',min?'Show section navigator bar':'Minimise section navigator bar');if(focus)tg.focus()}return min};
+   const setNavMinimised=(min,focus=false)=>{if(min)document.documentElement.dataset.refNavMinimised='1';else delete document.documentElement.dataset.refNavMinimised;try{localStorage.setItem('oscp:ref-nav-minimised:v1',min?'1':'0')}catch(_){}const tg=$id('refNavToggle');if(tg){tg.textContent=min?'+ Section bar':'− Minimise section bar';tg.setAttribute('aria-expanded',String(!min));tg.setAttribute('aria-label',min?'Show section navigator bar':'Minimise section navigator bar');if(focus)tg.focus()}return min};
    setNavMinimised(document.documentElement.dataset.refNavMinimised==='1');
    $id('refNavToggle')?.addEventListener('click',()=>setNavMinimised(document.documentElement.dataset.refNavMinimised!=='1',true));
    window.OSCP_REF_NAV={setMinimised:setNavMinimised,isMinimised:()=>document.documentElement.dataset.refNavMinimised==='1'};

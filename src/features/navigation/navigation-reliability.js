@@ -509,6 +509,7 @@
     'j':()=>window.OSCP_NEXT_ACTIONS?.open?.(),
     'd':()=>window.OSCP_V33?.openDossier?.(),
     'f':()=>window.OSCP_V33?.openPreflight?.(),
+    'i':()=>window.OSCP_EXAM_INDEX?.open?.(),
   });
   /* R2-426/427: one letter = one destination in both modes. Alt a/c/e/s/t
      now match G-to (A=AD, C=clock, E=escalate, S=router, T=trees); the views
@@ -518,7 +519,7 @@
      frees up. W = hypothesis in both modes (was a privesc duplicate). */
   const SHORTCUTS={
     'x':'workspaceView','c':'clockView','a':'adHubView','e':'privescUnifiedView','s':'serviceRouterView','t':'methodologyView','k':'clockView',
-    'v':'revertView','u':'submissionView','l':'privescUnifiedView','w':'workspaceView','q':'serviceRouterView','y':'methodologyView',
+    'v':'revertView','u':'submissionView','l':'privescUnifiedView','w':'workspaceView','q':'serviceRouterView',
     'g':'guardView','o':'analyzerView',
     '1':'simpleExamView','2':'workspaceView','3':'credentialsView','4':'reportsView','5':'referenceView','6':'toolArsenalView','m':'methodologyView',
     '7':'intakeView','8':'workspaceView','9':'toolArsenalView'
@@ -538,6 +539,7 @@
     'p':()=>window.OSCP_V26?.openPalette?.(),
     'j':()=>window.OSCP_NEXT_ACTIONS?.open?.(),
     'f':()=>window.OSCP_V33?.openPreflight?.(),
+    'i':()=>window.OSCP_EXAM_INDEX?.open?.(),
     'v':()=>switchView('v16HighSignalView'),
     /* R2-831: G→D opens the service dossier (Alt+D's reliable twin) and
        G→R opens the fresh-eyes reset (Alt+R's). 'd' used to duplicate 'a'
@@ -797,16 +799,12 @@
     const snippet=core?.snippetFor?core.snippetFor(x.text,q):String(x.text||'').slice(0,520);
     const row=document.createElement('div');row.className='result';row.setAttribute('role','option');row.tabIndex=-1;
     const top=document.createElement('div');top.className='row';top.style.justifyContent='space-between';
-    const title=document.createElement('div');title.className='resultTitle';title.textContent=x.title||'';
+    const title=document.createElement('button');title.type='button';title.className='resultTitleBtn';title.dataset.open=x.anchor||'';if(x.view)title.dataset.view=x.view;const ts=document.createElement('span');ts.className='resultTitle';ts.textContent=x.title||'';title.append(ts);if(x.source){const src=document.createElement('span');src.className='resultSource';src.textContent=x.source;title.append(src)}
     /* #502: no internal ranking score is shown (the span used to leak it). */
     const pin=document.createElement('button');pin.type='button';pin.className='btn pinRef';pin.dataset.pin=x.anchor||'';
     try{pin.textContent=(typeof favorites!=='undefined'&&favorites.includes(x.anchor))?'★ Pin':'☆ Pin';}catch(e){pin.textContent='☆ Pin';}
     top.append(title,pin);row.append(top);
-    const chips=document.createElement('div');chips.className='chips';
-    (x.tags||[]).slice(0,8).forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.tag=t;b.textContent=t;chips.append(b)});
-    row.append(chips);
     const text=document.createElement('div');text.className='resultText';text.textContent=snippet;row.append(text);
-    const open=document.createElement('button');open.type='button';open.className='btn';open.dataset.open=x.anchor||'';if(x.view)open.dataset.view=x.view;open.textContent=x.view?'Open view →':'Open in full reference →';row.append(open);
     return row;
   }
   function __bindResultButtons(root){
@@ -871,7 +869,7 @@
            not keep saying "60 best matches". */
         const st=document.getElementById('searchStats');
         const nowShown=results.querySelectorAll('.result').length;
-        if(st)st.textContent=nowShown+' of '+all.length+' matches shown for "'+q+'"';
+        if(st)st.textContent='Showing '+nowShown+' of '+all.length+' best matches for "'+q+'"';
       });
       results.append(more);
     }
@@ -909,7 +907,7 @@
       }
       results.append(box);
     }
-    if(stats&&total>shown)stats.textContent=shown+' of '+total+' matches shown for "'+q+'"';
+    if(stats&&total>shown)stats.textContent='Showing '+shown+' of '+total+' best matches for "'+q+'" — narrow the query';
     /* #66: 5-second index timeout with visible error + retry. */
     if(!window.OSCP_REFERENCE_READY){
       clearTimeout(__searchIndexTimer);
@@ -1237,7 +1235,7 @@
         ['Reference jumps expand collapsed ancestors',()=>{const outer=document.createElement('details'),inner=document.createElement('details'),leaf=document.createElement('div');inner.appendChild(leaf);outer.appendChild(inner);document.body.appendChild(outer);OSCP_NAV.expandReferencePath(leaf);const ok=outer.open&&inner.open;outer.remove();return[ok,'nested details opened']}],
         ['Shortcut conflicts removed',()=>[!('h' in OSCP_NAV.shortcuts)&&!('i' in OSCP_NAV.shortcuts)&&!('j' in OSCP_NAV.shortcuts)&&!('d' in OSCP_NAV.shortcuts)&&!('f' in OSCP_NAV.shortcuts)&&!('r' in OSCP_NAV.shortcuts)&&OSCP_NAV.goKeys.a==='adHubView'&&OSCP_NAV.goKeys.l==='privescUnifiedView'&&OSCP_NAV.shortcuts.k==='clockView'&&OSCP_NAV.shortcuts.a===OSCP_NAV.goKeys.a&&OSCP_NAV.shortcuts.c===OSCP_NAV.goKeys.c&&OSCP_NAV.shortcuts.e===OSCP_NAV.goKeys.e&&OSCP_NAV.shortcuts.s===OSCP_NAV.goKeys.s&&OSCP_NAV.shortcuts.t===OSCP_NAV.goKeys.t&&OSCP_NAV.shortcuts.w===OSCP_NAV.goKeys.w,'H/I/J/D/F/R reserved; Alt and G-to agree on A/C/E/S/T/W']],
         ['Simple exam mode available',()=>[OSCP_NAV.isView('simpleExamView')&&OSCP_NAV.isView('methodologyView')&&typeof OSCP_NAV.setAdvancedMode==='function','simple+method+toggle']],
-        ['Simple mode keeps exam-critical views visible',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','debtView','submissionView','clockView','sessionView','revertView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons visible in simple mode']}]
+        ['Simple mode keeps exam-critical views visible',()=>{const was=document.body.classList.contains('advancedMode');OSCP_NAV.setAdvancedMode(false);const ids=['credentialsView','submissionView','clockView','sessionView','revertView','workspaceView'];const ok=ids.every(id=>{const b=document.querySelector('.navbtn[data-view="'+id+'"]');return b&&!b.classList.contains('advancedNav')});OSCP_NAV.setAdvancedMode(was);return[ok,'SIMPLE_VIEWS buttons visible in simple mode']}]
       );
     }
   }catch(e){}

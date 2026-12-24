@@ -94,16 +94,16 @@
   },
   "sizes": {
     "00-start-here/00-preface.html": {
-      "bytes": 48317,
-      "sha256": "1ecf6413f6d6264018c5c3674c8c8dbcc32dcb9981e4d312cdec1c0d9b9c449a"
+      "bytes": 48312,
+      "sha256": "9e63ea1b4adacefc08044affee7090605cf4de5293d1c6316f82c5af61d9608f"
     },
     "00-start-here/01-cockpit.html": {
       "bytes": 31266,
       "sha256": "05ed73337f39f5e6169c4296355ef03414d224f5793b875a5a31bfb79b7cce6f"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 168514,
-      "sha256": "ea4143d0bff917fdb86c647d805ce63f84428f9e74cb2e07bfd2ddc92e8b4069"
+      "bytes": 168553,
+      "sha256": "585ab3964eb60d4fc666f9e98ac3cb348bb6540f29871b5beeaf664976b01fde"
     },
     "20-web/03-web.html": {
       "bytes": 70460,
@@ -119,7 +119,7 @@
     },
     "40-linux/08-linux-privesc.html": {
       "bytes": 94436,
-      "sha256": "f6ebb9b2aa1a67071b73114510032fb772b3fb40719e2fc149461c61a3ff89cc"
+      "sha256": "b3c7fc6791a47b02863e60396050c135babc2062163c7dd4877ed08fdb07d360"
     },
     "50-windows/06-windows-post-shell.html": {
       "bytes": 7133,
@@ -127,7 +127,7 @@
     },
     "50-windows/09-windows-privesc.html": {
       "bytes": 94388,
-      "sha256": "d9dec3c43003d497dd2ac54b30fa3058b160666bd9760b4ea59dc1d3251552e4"
+      "sha256": "d744b7aa5ad38faa36f8d18c1aac13e9ebd88142e95a61aebcce493583ecc907"
     },
     "60-common/07-access-credentials.html": {
       "bytes": 22880,
@@ -142,8 +142,8 @@
       "sha256": "3f8da4e56d7669771174b838088665aa5f9f46767dda42c679af5565dd0204ae"
     },
     "70-finish/12-online-resources.html": {
-      "bytes": 27682,
-      "sha256": "a341a891b5ac5020fd0ef0c91bb2ceba7fd29b9fce8a2a0e83836eb4eceec874"
+      "bytes": 27792,
+      "sha256": "7fdc2ac7473aae17de90ee491f79c841404b5877a6bf20e21c2a43fc3951b81b"
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 358167,
