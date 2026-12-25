@@ -1,0 +1,461 @@
+<h2 id="ref-appendix-a-tmux">APPENDIX A — tmux setup &amp; operator runbook (pre-exam / reference)</h2>
+<blockquote><p>This appendix holds the full tmux configuration and clipboard setup. It is pre-exam setup and reference material — install and test it before exam day. During the exam, use the operator runbook in Finish.</p></blockquote>
+<details id="ref-1-3-tmux-setup-never-work-without-it">
+<summary>Appendix A.1 tmux Setup — Night Ops theme, working desktop clipboard, automatic evidence logging</summary>
+<div class="refFormatNotes"><p><b>When to use:</b> Use this before exam day on the graphical Kali desktop to install and test the Night Ops tmux theme, clipboard bridge, and automatic evidence logging.</p><p><b>Needs:</b> the OSCP-web-app repo or vendored scripts, tmux, a working Wayland or X11 clipboard provider such as wl-copy or xclip, and time to test the clipboard roundtrip.</p></div>
+<p><strong>One installer, one clipboard implementation, one readable theme.</strong> The previous manual configuration had conflicting clipboard plugins and no active theme. This updated setup installs all scripts, backs up any existing ~/.tmux.conf and ~/.tmux-theme.conf, preserves active sessions, and refreshes the tmux display environment. A working provider is confirmed by copying a test string, reading it back and restoring your clipboard. Install and test on the graphical Kali desktop <strong>before exam day</strong>.</p>
+<h3>One-time installation (Kali)</h3>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">git clone https://github.com/anupamjaiswall/OSCP-web-app.git
+cd OSCP-web-app
+bash tmux/install.sh
+bash tmux/install.sh --check
+# If dependencies are already installed: bash tmux/install.sh --no-apt
+# If Git access is restricted: bash tmux/install.sh --no-plugins
+# Reload anytime: tmux source-file ~/.tmux.conf
+# Actual roundtrip test, with previous clipboard restored:
+~/bin/clipboard.sh check
+# Emergency X11 fallback from the tmux buffer:
+tmux save-buffer - | xclip -selection clipboard</code></pre>
+<p><b>What is installed:</b> ~/.tmux.conf, ~/.tmux-theme.conf, and ~/bin/clipboard.sh, tmux-mouse.conf, tmux-splits.conf, tmux-log.sh, tmux-start-log.sh, clean-logs.sh, target.sh, fix-tmux-prefix.sh. The installer keeps timestamped backups. It can update a running tmux server without killing sessions.</p>
+<h3>tmux theme config — OSCP Night Ops (terminal only, not the app theme)</h3>
+<p>Deep charcoal status bar, warm amber OSCP/session label, teal highlighted active window and active pane borders, visible <b>PREFIX</b> indicator, readable pane command labels, clock and host. Uses tmux 256-colour styles and ordinary fonts (no Nerd Fonts or Powerline required). Source theme LAST, after plugins.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP Night Ops — high-contrast amber + tactical teal, no special font required.
+set -g status on
+set -g status-position bottom
+set -g status-interval 5
+set -g status-justify left
+set -g status-style 'bg=colour234,fg=colour252'
+set -g status-left-length 55
+set -g status-right-length 90
+
+set -g status-left '#[bg=colour172,fg=colour234,bold] OSCP #[bg=colour236,fg=colour252,bold] #{session_name} #[default] '
+set -g window-status-separator ' '
+set -g window-status-format '#[bg=colour236,fg=colour245] #I:#W#{?window_flags,#{window_flags},} #[default]'
+set -g window-status-current-format '#[bg=colour37,fg=colour232,bold] #I:#W#{?window_flags,#{window_flags},} #[default]'
+set -g window-status-activity-style 'fg=colour214,bg=colour236,bold'
+set -g window-status-bell-style 'fg=colour196,bg=colour236,bold'
+set -g status-right '#{?client_prefix,#[bg=colour214,fg=colour232,bold] PREFIX #[default] ,}#[fg=colour109]#{host_short} #[fg=colour245]| #[fg=colour180]%a %d %b #[fg=colour250,bold]%H:%M '
+
+set -g pane-border-style 'fg=colour239'
+set -g pane-active-border-style 'fg=colour37'
+set -g pane-border-status top
+set -g pane-border-format '#[fg=colour109] #{pane_index} #[fg=colour243]#{pane_current_command} '
+set -g message-style 'bg=colour24,fg=colour255,bold'
+set -g message-command-style 'bg=colour236,fg=colour229'
+set -g mode-style 'bg=colour172,fg=colour232,bold'
+set -g clock-mode-colour colour172
+set -g display-panes-colour colour172
+set -g display-panes-active-colour colour37
+set -g display-time 2500</code></pre>
+<h3>Copy and paste — Kali GUI, SSH and Termux</h3>
+<p><kbd>Ctrl+A</kbd> then <kbd>[</kbd>, press <kbd>v</kbd>, select and press lowercase <kbd>y</kbd> (or uppercase <kbd>Y</kbd>): copies into BOTH the internal tmux buffer and your Kali graphical clipboard. Paste into GUI apps with <kbd>Ctrl+V</kbd> (or terminal <kbd>Ctrl+Shift+V</kbd>); <kbd>Ctrl+A</kbd> then <kbd>]</kbd> pastes from the tmux buffer. Mouse drag and release copies too. Middle click pastes the tmux buffer, except where interactive apps capture the event; <kbd>Shift+drag</kbd> may use terminal-native selection.</p>
+<p>The installer now verifies a real clipboard roundtrip and restores the previous clipboard. For Kali GUI, the helper prefers Wayland then X11; Android Termux can use Termux:API when installed. tmux also enables OSC52 for supported SSH/host terminals. These are separate routes to the same clipboard text. A VM may still require bidirectional guest clipboard integration, and some terminals block OSC52 for security.</p>
+
+<h4>Clipboard troubleshooting — when normal copy works but tmux selection does not</h4>
+<p><strong>Outcome: unresolved — use <code>y</code> + <code>Ctrl+A ]</code> as the workaround.</strong> <strong>Observed diagnostic case (Kali X11 / Windows host):</strong> <code>~/bin/clipboard.sh check</code> passed, and running the helper directly inside a tmux pane returned exit code 0; <code>xclip -selection clipboard -o</code> then printed the test string. This confirms the helper and desktop clipboard work from a pane, but does <em>not</em> prove that tmux copy-mode is invoking the helper correctly. A temporary runtime <code>y</code> binding using <code>bash "$HOME/bin/clipboard.sh" copy</code> did not resolve the issue. Do not treat that temporary binding as a permanent fix, and do not rerun the installer just for this symptom.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Run inside the affected tmux pane; direct bridge test
+printf 'TMUX-DIRECT-TEST-123' | "$HOME/bin/clipboard.sh" copy
+echo "Bridge exit code: $?"
+xclip -selection clipboard -o
+echo
+
+# Inspect the server environment and the actual vi copy-mode table
+tmux show-environment -g DISPLAY 2>&1   # an error here means "not set in the server environment" — that IS the finding; start a new server from a desktop terminal
+tmux show-environment -g XAUTHORITY 2>&1
+tmux list-keys -T copy-mode-vi
+</code></pre>
+<p>If the direct test prints <code>TMUX-DIRECT-TEST-123</code>, continue by separating buffer capture from desktop clipboard transfer:</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># First inspect the current internal buffer (it may be old or empty)
+tmux show-buffer
+
+# Enter copy-mode with Ctrl+A then [, select text using Space and movement,
+# then press y. Back at the prompt, inspect both destinations:
+tmux show-buffer
+xclip -selection clipboard -o
+echo</code></pre>
+<ul>
+<li>If <code>tmux show-buffer</code> contains the new selection but <code>xclip</code> is empty or unchanged, focus on the copy-pipe binding/command and its error output.</li>
+<li>If the tmux buffer is empty or unchanged, focus on entering copy-mode, making a selection, the active key table (<code>copy-mode-vi</code> versus <code>copy-mode</code>), and the binding shown by <code>tmux list-keys</code>.</li>
+<li>If the direct bridge test fails only inside tmux, compare the pane environment and tmux server environment (<code>DISPLAY</code>, <code>XAUTHORITY</code>, and <code>WAYLAND_DISPLAY</code>) before changing configuration.</li>
+</ul>
+<p>Make one targeted change at a time and retest. Keep the Night Ops theme and existing backups intact; only make a persistent config edit after the failing stage is identified.</p>
+
+<h4>Script source — tmux/clipboard.sh (offline fallback)</h4>
+<p><a data-pre-exam-only href="tmux/clipboard.sh">tmux/clipboard.sh ↗</a> is installed by tmux/install.sh. Standalone copy if necessary (vendored in this repo at tmux/clipboard.sh — no GitHub download needed; the script is inlined below, checked 3 Dec 2026):</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">mkdir -p ~/bin
+cp tmux/clipboard.sh ~/bin/clipboard.sh
+chmod 700 ~/bin/clipboard.sh
+# Active oscp-clipboard-test roundtrip; restores previous clipboard
+~/bin/clipboard.sh check</code></pre>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">#!/usr/bin/env bash
+# OSCP clipboard bridge. For tmux copy-pipe; no secret clipboard data is logged.
+# Supports Kali X11/XWayland, Wayland and Android Termux (with Termux:API).
+set -euo pipefail
+
+# A command substitution drops terminal newlines. Appending a marker first
+# preserves them (text selection cannot contain a NUL byte in Bash variables).
+read_stdin() {
+  local value
+  value="$(cat &amp;&amp; printf '\036')" || return 1
+  CLIP_TEXT="${value%$'\036'}"
+}
+CLIP_TEXT=''
+READ_TEXT=''
+
+# Try Wayland first when present, then X11 (important for XWayland fallbacks).
+routes() {
+  if command -v termux-clipboard-set &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+     command -v termux-clipboard-get &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+     [[ "${PREFIX:-}" == *com.termux* || -n "${TERMUX_VERSION:-}" ]]; then
+    printf '%s\n' termux
+  fi
+  if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    if command -v wl-copy &gt;/dev/null 2&gt;&amp;1 &amp;&amp; command -v wl-paste &gt;/dev/null 2&gt;&amp;1; then
+      printf '%s\n' wayland
+    fi
+  fi
+  if [[ -n "${DISPLAY:-}" ]]; then
+    if command -v xclip &gt;/dev/null 2&gt;&amp;1; then printf '%s\n' xclip; fi
+    if command -v xsel &gt;/dev/null 2&gt;&amp;1; then printf '%s\n' xsel; fi
+  fi
+}
+
+# Prevent a broken X11/Wayland socket or missing Termux:API Android app from
+# hanging an interactive tmux copy indefinitely. coreutils timeout is optional.
+bounded() {
+  if command -v timeout &gt;/dev/null 2&gt;&amp;1; then
+    timeout 7s "$@"
+  else
+    "$@"
+  fi
+}
+write_route() {
+  case "$1" in
+    termux) bounded termux-clipboard-set ;;
+    wayland) bounded wl-copy --type text/plain ;;
+    xclip) bounded xclip -selection clipboard -in &gt;/dev/null ;;
+    xsel) bounded xsel --clipboard --input &gt;/dev/null ;;
+    *) return 1 ;;
+  esac
+}
+read_route() {
+  case "$1" in
+    termux) bounded termux-clipboard-get ;;
+    wayland) bounded wl-paste --no-newline ;;
+    xclip) bounded xclip -selection clipboard -out ;;
+    xsel) bounded xsel --clipboard --output ;;
+    *) return 1 ;;
+  esac
+}
+read_into() {
+  local value
+  value="$(read_route "$1" &amp;&amp; printf '\036')" || return 1
+  READ_TEXT="${value%$'\036'}"
+}
+# Never echo copied content in logs. Try the next provider if the first one
+# exists but its graphical socket is stale or permission-denied.
+copy() {
+  local r
+  read_stdin
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    if printf '%s' "$CLIP_TEXT" | write_route "$r" 2&gt;/dev/null; then
+      return 0
+    fi
+  done &lt; &lt;(routes)
+  printf '%s\n' '[OSCP] Local clipboard unavailable. tmux buffer is retained; OSC52 may still work in a compatible terminal.' &gt;&amp;2
+  return 1
+}
+paste() {
+  local r
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    if read_route "$r" 2&gt;/dev/null; then return 0; fi
+  done &lt; &lt;(routes)
+  printf '%s\n' '[OSCP] Cannot read local system clipboard. Check DISPLAY/WAYLAND_DISPLAY, XAUTHORITY, Termux:API or your SSH terminal.' &gt;&amp;2
+  return 1
+}
+
+# Perform an ACTUAL roundtrip, then immediately restore the pre-test clipboard.
+# A provider that merely has an installed executable is not counted as working.
+check() {
+  local r old probe got restored=0 attempted=0
+  printf '[OSCP] Clipboard: DISPLAY=%s WAYLAND_DISPLAY=%s XDG_SESSION_TYPE=%s SSH=%s\n' \
+    "${DISPLAY:-unset}" "${WAYLAND_DISPLAY:-unset}" "${XDG_SESSION_TYPE:-unset}" \
+    "${SSH_CONNECTION:+yes}"
+  while IFS= read -r r; do
+    [[ -n "$r" ]] || continue
+    attempted=1
+    if ! read_into "$r" 2&gt;/dev/null; then
+      echo "[OSCP] $r is present, but cannot read the clipboard/session." &gt;&amp;2
+      continue
+    fi
+    old="$READ_TEXT"
+    probe="OSCP-clipboard-test-$$-$(date +%s)"
+    if ! printf '%s' "$probe" | write_route "$r" 2&gt;/dev/null; then
+      echo "[OSCP] $r cannot write the desktop clipboard." &gt;&amp;2
+      continue
+    fi
+    got=''
+    if read_into "$r" 2&gt;/dev/null; then got="$READ_TEXT"; fi
+    # Restore before printing results, even on an unsuccessful verification.
+    if printf '%s' "$old" | write_route "$r" 2&gt;/dev/null; then restored=1; fi
+    if [[ "$got" == "$probe" ]]; then
+      echo "[OSCP] PASS: $r desktop clipboard roundtrip; original clipboard restored=$restored."
+      return 0
+    fi
+    echo "[OSCP] FAIL: $r wrote but clipboard readback mismatched." &gt;&amp;2
+  done &lt; &lt;(routes)
+  if (( attempted == 0 )); then
+    echo '[OSCP] No local clipboard provider in this session.' &gt;&amp;2
+  fi
+  echo '[OSCP] tmux buffer still works. For remote/VM host clipboard, use a terminal with OSC52 support or enable VM clipboard sharing.' &gt;&amp;2
+  return 1
+}
+case "${1:-}" in
+  copy) copy ;;
+  paste) paste ;;
+  check|test) check ;;
+  *) echo "Usage: ${0##*/} copy|paste|check" &gt;&amp;2; exit 2 ;;
+esac</code></pre>
+<h4>Standalone mouse config source (available offline)</h4>
+<p><a data-pre-exam-only href="tmux/tmux-mouse.conf">Download tmux-mouse.conf ↗</a> (vendored in this repo at tmux/tmux-mouse.conf — no GitHub download needed; the config is inlined below, checked 3 Dec 2026); normally tmux/install.sh installs this to ~/bin/tmux-mouse.conf.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP clipboard: BOTH local graphical clipboard and compatible client/SSH OSC52.
+# Copy-mode always saves tmux's own buffer even if external clipboard is absent.
+# tmux's OSC52 path also reaches a host OS over SSH if the terminal supports it.
+# Kali local copy-pipe uses ~/bin/clipboard.sh (Wayland, X11 or Termux).
+set-option -g mouse on
+set-window-option -g mode-keys vi
+set-option -s set-clipboard on
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi Y send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+bind-key -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel '"$HOME/bin/clipboard.sh" copy'
+# Middle click pastes the tmux buffer; preserve mouse-aware applications.
+bind-key -n MouseDown2Pane select-pane -t= \; if-shell -F '#{||:#{pane_in_mode},#{mouse_any_flag}}' 'send-keys -M' 'paste-buffer -p -t='</code></pre>
+<h3>Full ~/.tmux.conf — canonical installed configuration</h3>
+<p>All copy bindings and visual styling are sourced after optional plugins. The installed file is authoritative; do not paste older tmux-yank fragments over it.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP tmux — exam-safe, one consistent configuration.
+# Installed as ~/.tmux.conf. Previous file backed up by tmux/install.sh.
+unbind-key C-b
+set-option -g prefix C-a
+bind-key -T prefix C-a send-prefix
+set-option -g mouse on
+set-option -g history-limit 100000
+set-option -g focus-events on
+set-option -g allow-rename off
+set-window-option -g automatic-rename off
+set-window-option -g remain-on-exit on
+set-window-option -g mode-keys vi
+set-option -g renumber-windows on
+# OSC52 reaches the terminal/host across SSH when that terminal supports it.
+# Local clipboard copies are additionally piped to ~/bin/clipboard.sh.
+set-option -s set-clipboard on
+# On reattach, import fresh GUI variables instead of keeping the old login's.
+set-option -g update-environment 'DISPLAY SSH_ASKPASS SSH_AUTH_SOCK SSH_AGENT_PID SSH_CONNECTION WINDOWID XAUTHORITY WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS'
+
+# Ctrl+A then | = side-by-side; Ctrl+A then - = top/bottom.
+bind-key -T prefix | split-window -h -c '#{pane_current_path}'
+bind-key -T prefix - split-window -v -c '#{pane_current_path}'
+bind-key -T prefix h select-pane -L
+bind-key -T prefix j select-pane -D
+bind-key -T prefix k select-pane -U
+bind-key -T prefix l select-pane -R
+bind-key -T prefix H resize-pane -L 5
+bind-key -T prefix J resize-pane -D 5
+bind-key -T prefix K resize-pane -U 5
+bind-key -T prefix L resize-pane -R 5
+bind-key -T prefix X kill-pane
+bind-key -T prefix r source-file ~/.tmux.conf \; display-message 'OSCP tmux reloaded'
+bind-key -T prefix [ copy-mode
+bind-key -T prefix ] paste-buffer
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T prefix S run-shell 'mkdir -p "$HOME/oscp/logs"; chmod 700 "$HOME/oscp/logs"; tmux capture-pane -p -S - &gt; "$HOME/oscp/logs/pane-$(date +%F_%H%M%S).txt"' \; display-message 'Scrollback saved locally'
+
+# Timestamped per-pane recording (pipe-pane -o avoids duplicate pipes).
+set-hook -g after-new-session 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+set-hook -g after-new-window 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+set-hook -g after-split-window 'run-shell -b "$HOME/bin/tmux-start-log.sh #{pane_id}"'
+
+# Persistent recovery data lives under the home directory, not /tmp.
+# The socket path is set by TMUX_TMPDIR before the tmux server starts.
+# Reboot recovery restores supported layout/state, not live processes or VPNs.
+set-option -g @resurrect-dir '~/.local/share/tmux/resurrect'
+set-option -g @continuum-restore 'on'
+set-option -g @continuum-save-interval '15'
+
+# TPM plugins; install with Ctrl+A then Shift+I (capital I).
+set-option -g @plugin 'tmux-plugins/tpm'
+set-option -g @plugin 'tmux-plugins/tmux-resurrect'
+set-option -g @plugin 'tmux-plugins/tmux-continuum'
+if-shell 'test -f "$HOME/.tmux/plugins/tpm/tpm"' 'run-shell "$HOME/.tmux/plugins/tpm/tpm"'
+
+# LAST: keep custom clipboard bindings and styles even when plugins load.
+source-file ~/bin/tmux-mouse.conf
+source-file ~/.tmux-theme.conf</code></pre>
+<h3>Persistent tmux socket + reboot recovery</h3>
+<p><strong>Two separate protections:</strong> <code>TMUX_TMPDIR</code> moves the socket for <em>new tmux servers</em> out of volatile <code>/tmp</code>; tmux-resurrect and tmux-continuum save recoverable session layout/state so it can be restored after reboot. A persistent socket directory alone cannot keep the server process alive through a reboot. The installer sets <code>TMUX_TMPDIR="$HOME/.local/state/tmux"</code> in your Bash/Zsh startup file and the recovery snapshots live at <code>~/.local/share/tmux/resurrect/</code>. Open a new terminal before starting a new tmux server. A running server is not moved or killed by this change.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Install/update the setup; this creates private persistent directories
+bash tmux/install.sh
+# Open a new terminal, then confirm the environment before starting tmux
+printf 'TMUX_TMPDIR=%s\n' "${TMUX_TMPDIR:-unset}"
+mkdir -p ~/.local/state/tmux ~/.local/share/tmux/resurrect
+find ~/.local/share/tmux/resurrect -maxdepth 1 -type f -ls
+
+# Inside tmux: Ctrl+A, then Shift+I to install the listed TPM plugins.
+# Manual save: Ctrl+A, then Ctrl+S (prefix + C-s; hold Ctrl for S).
+# Restore: Ctrl+A, then Ctrl+R (prefix + C-r; hold Ctrl for R).
+# Do not confuse these with plain Ctrl+A then S, which saves pane scrollback.</code></pre>
+<p>Continuum saves every 15 minutes and attempts restoration when tmux starts. Verify that a snapshot file exists before rebooting. Restored panes do not resume live commands, listeners, VPN tunnels, or every application's internal state; keep notes, scan output, and evidence in files under <code>~/oscp/</code>. Never assume a listener or scan is still running after recovery.</p>
+<h3>tmux pane splitting — visual orientation</h3>
+<p><kbd>Ctrl+A</kbd> then <kbd>|</kbd> = <b>VERTICAL divider</b> (left/right panes). <kbd>Ctrl+A</kbd> then <kbd>-</kbd> = <b>HORIZONTAL divider</b> (top/bottom panes). The source LAST override below repairs plugins that swap them.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash"># Vendored in this repo at tmux/tmux-splits.conf (checked 3 Dec 2026) — copy it from the checkout, no download needed.
+cp tmux/tmux-splits.conf ~/bin/tmux-splits.conf
+tmux source-file ~/bin/tmux-splits.conf
+tmux list-keys -T prefix | grep split-window</code></pre>
+<h4>Standalone split-key override (available offline)</h4>
+<pre class="ref-code" data-copy-plain="true"><code class="language-tmux"># OSCP tmux split orientation — visual dividers, not tmux -h/-v names.
+# Source this LAST if other configs/plugins override split bindings:
+#   tmux source-file ~/bin/tmux-splits.conf
+#
+# Ctrl+A then | : vertical dividing LINE (panes LEFT | RIGHT).
+# Ctrl+A then - : horizontal dividing LINE (panes TOP / BOTTOM).
+# tmux -h places panes horizontally (side by side), while -v stacks them.
+# Do not swap these flags when describing the divider orientation.
+
+unbind-key -T prefix |
+unbind-key -T prefix -
+bind-key -T prefix | split-window -h -c '#{pane_current_path}'
+bind-key -T prefix - split-window -v -c '#{pane_current_path}'</code></pre>
+<h3>Repair Ctrl+A in running tmux</h3>
+<p>Without closing panes, run the following inside tmux. The persistent repair helper is included by tmux/install.sh.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">tmux set-option -g prefix C-a
+tmux bind-key -T prefix C-a send-prefix
+tmux show-options -gv prefix
+tmux list-keys -T prefix C-a
+~/bin/fix-tmux-prefix.sh
+tmux source-file ~/.tmux.conf</code></pre>
+<h3>~/bin/target.sh — independent shell environment per machine</h3>
+<p>Each target gets its own folder and tmux session (recon 2×2 + shell/listener/http/notes windows). This keeps the correct IP/DOMAIN/DC/LHOST/LPORT from pane creation; <code>tmux set-environment</code> changes future processes, <b>not open shells</b>. Log output is separate per session/pane. Nmap creates its own scans/nmap directory.</p>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+# Usage: target.sh IP [--domain DOMAIN --dc DC_IP --lport PORT]
+#        target.sh LABEL --ip IP [--domain DOMAIN --dc DC_IP]
+#        ~/bin/target.sh AD_set --domain DOMAIN --dc DC_IP  # coordination only
+if [[ $# -lt 1 ]]; then
+  echo "Usage: target.sh &lt;IP-or-label&gt; [--ip IPv4] [--domain DNS] [--dc DC] [--lport PORT]" &gt;&amp;2
+  exit 2
+fi
+target="$1"; shift
+[[ "$target" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ ]] || { echo 'Invalid target label' &gt;&amp;2; exit 2; }
+ip='' domain='' dc='' lport=''
+is_ipv4() {
+  local a b c d
+  [[ "$1" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
+  IFS=. read -r a b c d &lt;&lt;&lt; "$1"
+  (( 10#$a &lt;= 255 &amp;&amp; 10#$b &lt;= 255 &amp;&amp; 10#$c &lt;= 255 &amp;&amp; 10#$d &lt;= 255 ))
+}
+if is_ipv4 "$target"; then ip="$target"; fi
+while [[ $# -gt 0 ]]; do
+  [[ $# -ge 2 ]] || { echo "Missing value for $1" &gt;&amp;2; exit 2; }
+  case "$1" in
+    --ip) ip="$2"; is_ipv4 "$ip" || { echo 'Invalid --ip (expected IPv4)' &gt;&amp;2; exit 2; };;
+    --domain) domain="$2"; [[ "$domain" =~ ^[A-Za-z0-9._-]{1,190}$ ]] || { echo 'Invalid --domain (expected DNS name)' &gt;&amp;2; exit 2; };;
+    --dc) dc="$2"; [[ "$dc" =~ ^[A-Za-z0-9._-]{1,190}$ ]] || { echo 'Invalid --dc (expected DNS name/IP)' &gt;&amp;2; exit 2; };;
+    --lport) lport="$2"; [[ "$lport" =~ ^[0-9]{1,5}$ ]] || exit 2
+      (( 10#$lport &gt;= 1 &amp;&amp; 10#$lport &lt;= 65535 )) || exit 2;;
+    *) echo "Unknown option: $1" &gt;&amp;2; exit 2;;
+  esac
+  shift 2
+done
+# Never derive IP from unrelated terminals. A label without --ip has an empty IP.
+dir="$HOME/oscp/$target"
+session="oscp_$(printf '%s' "$target" | tr '.' '_')"
+go() {
+  if [[ -n ${TMUX:-} ]]; then
+    tmux switch-client -t "=$session"
+  else
+    tmux attach-session -t "=$session"
+  fi
+}
+if tmux has-session -t "=$session" 2&gt;/dev/null; then
+  saved="$(tmux show-environment -t "=$session" TARGET 2&gt;/dev/null || true)"
+  [[ "$saved" == "TARGET=$target" ]] || { echo 'Session-name collision: choose a unique label' &gt;&amp;2; exit 1; }
+  echo "Reattaching $session (existing target variables are unchanged)."
+  go; exit 0
+fi
+# The session is created with its own environment BEFORE the first shell starts.
+# Empty strings deliberately mask any IP/DOMAIN/DC/LPORT in the tmux global env.
+lhost="$(ip -4 -o addr show dev tun0 2&gt;/dev/null | awk 'NR==1{split($4,a,"/");print a[1]}' || true)"
+mkdir -p "$dir"/{loot,exploits}
+touch "$dir/notes.md"   # the notes window opens this file — without it, vim opens an empty buffer and unsaved notes are lost on detach
+tmux new-session -d -s "$session" -n recon -c "$dir" \
+  -e "TARGET=$target" -e "IP=$ip" -e "DOMAIN=$domain" -e "DC=$dc" \
+  -e "LHOST=$lhost" -e "LPORT=$lport"
+for w in shell listener http notes; do tmux new-window -t "$session:" -n "$w" -c "$dir"; done
+tmux send-keys -t "$session:notes" 'vim notes.md' Enter
+tmux split-window -h -t "$session:recon" -c "$dir"
+tmux split-window -v -t "$session:recon.0" -c "$dir"
+tmux split-window -v -t "$session:recon.1" -c "$dir"
+tmux select-window -t "$session:recon"
+printf 'Created %-22s TARGET=%s IP=%s DOMAIN=%s DC=%s LHOST=%s LPORT=%s\n' \
+  "$session" "$target" "$ip" "$domain" "$dc" "$lhost" "$lport"
+[[ -n "$lhost" ]] || echo 'Warning: tun0 has no IPv4. Verify VPN and refresh LHOST inside panes.'
+go
+# All new panes/windows inherit session-specific environment variables.
+# tmux set-environment changes FUTURE processes, NOT existing shell variables.</code></pre>
+<h3>Pre-exam verification and troubleshooting</h3>
+<pre class="ref-code" data-copy-plain="true"><code class="language-bash">bash tmux/install.sh --check
+tmux source-file ~/.tmux.conf
+tmux show-options -g prefix
+tmux show-options -g status
+tmux list-keys -T copy-mode-vi y
+tmux list-keys -T copy-mode-vi MouseDragEnd1Pane
+tmux list-keys -T root MouseDown2Pane
+tmux show-environment -g DISPLAY
+tmux show-environment -g WAYLAND_DISPLAY
+printf 'oscp-clipboard-test' | ~/bin/clipboard.sh copy
+~/bin/clipboard.sh paste; echo
+# Manual Linux X11 fallback for an existing tmux copy buffer:
+tmux save-buffer - | xclip -selection clipboard</code></pre>
+<p>If system copying fails but internal <kbd>Ctrl+A</kbd> then <kbd>]</kbd> works, check graphical session variables and test from an actual Kali desktop terminal. If launched through SSH, TTY or headless system startup, no desktop clipboard may exist. Do not invent DISPLAY=:0. Your terminal/VM must support host clipboard sharing separately. For during-exam commands, go to <a href="#ref-exam-tmux-operator-runbook">the tmux operator runbook</a>.</p>
+</details>
+<details id="ref-appendix-2026-cve-triage">
+<summary>Appendix B — 2026 CVE triage table (exam checklist vs appendix)</summary>
+<p><strong>Rule:</strong> rows that are version-checked stay in the exam checklist; anything without affected/fixed versions, a date and a CVSS is labelled <strong>UNVERIFIED / triage only</strong> and lives here, not in the checklist. CVE-2026-47288 and CVE-2026-55001 are UNVERIFIED triage rows in §9 — see there, do not start exam time on them.</p>
+<table class="ref-table"><thead><tr><th>CVE</th><th>What / access</th><th>Date</th><th>CVSS</th><th>Affected → fixed</th><th>NVD</th><th>Status</th></tr></thead><tbody>
+<tr><td><strong>CVE-2026-109618</strong> (PHP2Shell)</td><td>PHP core RCE, OOM corruption; REMOTE, unauthenticated</td><td>21 Oct 2026</td><td>4.0: 9.2</td><td>8.2.0–8.2.34, 8.3.0–8.3.35, 8.4.0–8.4.26, 8.5.0–8.5.11 → fixed 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12; 8.1 and earlier EOL, no fix</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-109618" target="_blank" rel="noopener noreferrer">NVD ↗</a></td><td>VERIFIED IDs + fixed versions; exploit chain CONDITIONAL — prove prerequisites, lab first (§6.9.1)</td></tr>
+<tr><td><strong>CVE-2026-109619</strong> (PHP2Shell)</td><td>PHP core RCE, stale global state / UAF via session upload progress; REMOTE, unauthenticated</td><td>21 Oct 2026</td><td>4.0: 9.2</td><td>8.2.0–8.2.34, 8.3.0–8.3.35, 8.4.0–8.4.26, 8.5.0–8.5.11 → fixed 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12; 8.1 and earlier EOL, no fix</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-109619" target="_blank" rel="noopener noreferrer">NVD ↗</a></td><td>VERIFIED IDs + fixed versions; exploit chain CONDITIONAL — prove prerequisites, lab first (§6.9.1)</td></tr>
+<tr><td><strong>CVE-2026-63030</strong> (wp2shell)</td><td>WordPress REST batch route confusion; REMOTE, unauthenticated (chains with 60137)</td><td>17 Jul 2026</td><td>3.1: 9.8</td><td>WP 6.9.0–6.9.4, 7.0.0–7.0.1 only → fixed 6.9.5 / 7.0.2 (6.8.6 fixes 60137 only)</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-63030" target="_blank" rel="noopener noreferrer">NVD ↗</a></td><td>VERIFIED; CISA KEV 21 Jul 2026</td></tr>
+<tr><td><strong>CVE-2026-60137</strong> (wp2shell)</td><td>WordPress WP_Query SQLi (<code>author__not_in</code>); needs the batch confusion to reach unauthenticated</td><td>17 Jul 2026</td><td>3.1: 5.9 standalone</td><td>WP 6.8.0–6.8.5, 6.9.0–6.9.4, 7.0.0–7.0.1 → fixed 6.8.6 / 6.9.5 / 7.0.2</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-60137" target="_blank" rel="noopener noreferrer">NVD ↗</a></td><td>VERIFIED; dangerous only chained with 63030</td></tr>
+<tr><td><strong>CVE-2026-26128</strong></td><td>Windows SMB Server EoP; LOCAL only, authorized low-priv context required</td><td>10 Mar 2026</td><td>7.8</td><td>All supported Windows builds before Mar 2026 Patch Tuesday → first fixed e.g. 10.0.26100.7979 (Win 11 24H2), 10.0.22631.6783 (23H2), 10.0.17763.8511 (Win 10 1809 / Server 2019); fixed builds incomplete — check MSRC for your branch (Server 2022/2025, Win 11 25H2) before concluding vulnerable/not vulnerable</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-26128" target="_blank" rel="noopener noreferrer">NVD ↗</a></td><td>VERIFIED; LOCAL only — never a remote SMB RCE (§5.4 example)</td></tr>
+</tbody></table>
+<p>Labelling rule for any future CVE row added here: no affected/fixed versions + date + CVSS → mark <strong>UNVERIFIED / triage only</strong> and do not start exam time on it. See the canonical CVE Context Card (§5.4) and the triage workflow in §5.3.</p>
+</details>
+<details id="ref-dec-2026-cve-batch">
+<summary>December 2026 CVE batch — exam triage (added 19 Dec 2026)</summary>
+<p><strong>Remember the triage rule:</strong> could the box predate the CVE, is the exact vulnerable stack proven (not just an open port), are the preconditions in hand, can you understand/modify the exploit — any "no" means note it and move on, four "yes" answers mean test with a 20-minute cap. Every row below is judged by that rule. No weaponised exploit code is copied here — recognition and triage only, links are pre-exam. Where a verified researcher GitHub/vendor PoC exists it is linked; for the other rows no trustworthy public PoC was found — no random repo is linked. PoC code is third-party: read before running, exam rules apply.</p>
+<table class="ref-table"><thead><tr><th>CVE</th><th>What</th><th>Date</th><th>CVSS</th><th>Affected → fixed</th><th>Recognise it in enumeration</th><th>Exam verdict</th><th>Source</th></tr></thead><tbody>
+<tr><td><strong>CVE-2026-145930</strong></td><td>Dirty Wrap (Linux kTLS LPE)</td><td>16 Dec 2026</td><td>7.8</td><td>kernel 4.20–7.4-rc5 → 6.1.195 / 6.6.165 / 6.12.122 / 6.18.68 / 7.3.9 / 7.4-rc6</td><td>local shell + <code>uname -r</code> below fixed; public exploit, root on 6 distro families</td><td>STRONG if you already have a Linux shell: box almost certainly predates fix, stack = kernel version, PoC public and simple. 20-min cap.</td><td><a data-pre-exam-only href="https://seclists.org/oss-sec/2026/q4/1214" target="_blank" rel="noopener noreferrer">Source ↗</a> <a data-pre-exam-only href="https://github.com/AgusNicco/DirtyWrap" target="_blank" rel="noopener noreferrer">PoC GitHub (researcher, full exploit) ↗</a></td></tr>
+<tr><td><strong>CVE-2026-52910</strong></td><td>Linux BPF reuseport LPE (KEV)</td><td>19 Jun 2026, KEV 9 Dec</td><td>7.8</td><td>kernel 4.5 → 5.10.259 / 5.15.210 / 6.1.176 / 6.6.143 / 6.12.94 / 6.18.36 / 7.0.13</td><td>local shell, kernel below fixed; exploited in wild, public container-escape exploit (Ubuntu 24.04)</td><td>STRONG with local shell on old kernel; race/UAF exploit is build-specific — if it crashes twice, move on.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-52910" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-99362</strong></td><td>NFS2ROOT (Linux nfsd pre-auth root)</td><td>19 Nov 2026</td><td>9.8</td><td>kernel 3.16 → 5.10.275 / 5.15.226 / 6.1.193 / 6.6.163 / 6.12.117 / 6.18.61 / 7.3.2</td><td>tcp/2049 open AND NFSv4.1/4.2 offered (rpcinfo/showmount evidence), not just the port</td><td>CONDITIONAL: exact stack hard to prove remotely, exploit kept private (one claimed public repo). Note it, try only if NFS is clearly the intended path.</td><td><a data-pre-exam-only href="https://access.redhat.com/security/cve/cve-2026-99362" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-136270</strong></td><td>glibc OUTPUT_CHARSET setuid LPE</td><td>8 Dec 2026</td><td>7.8</td><td>glibc 2.2–2.44 → distro packages (Ubuntu 24.04: 2.39-0ubuntu8.13; Debian 13: 2.41-12+deb13u6)</td><td>local shell + <code>ldd --version</code> / libc6 package below fixed; setuid binaries present</td><td>NOTE ONLY for now: no public exploit found; do not burn exam time inventing one.</td><td><a data-pre-exam-only href="https://ubuntu.com/security/CVE-2026-136270" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-142748</strong></td><td>NemesIIS (ASP.NET Framework RCE, KEV)</td><td>8 Dec 2026</td><td>9.8</td><td>.NET Framework 3.5 / 4.6.2–4.8.1 on IIS → 8 Dec .NET Framework update + reboot</td><td>IIS + classic ASP.NET evidence (.aspx app, .NET Framework), not just port 80/443; mass-exploited, public PoCs</td><td>STRONG on a Windows/IIS box: pre-auth one-request RCE, stack recognisable, PoC public. Prove ASP.NET first, 20-min cap.</td><td><a data-pre-exam-only href="https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-105519</strong></td><td>IIS Forms-auth path bypass (KEV)</td><td>10 Dec 2026</td><td>8.1</td><td>IIS + ASP.NET Forms authentication / web.config URL rules → 10 Dec out-of-band Windows update</td><td>protected .aspx pages behind Forms login; bypass reaches restricted pages, RCE config-dependent</td><td>CONDITIONAL: only if a Forms-auth app is the visible surface; bypass alone is not a shell.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-105519" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-145705</strong></td><td>IIS2Bleed (HTTP.sys OOB read, KEV)</td><td>8 Dec 2026</td><td>7.5</td><td>HTTP.sys on Win 10 1809+/11, Server 2019–2025, HTTP/2 or HTTP/3 → Dec Windows update</td><td>IIS with HTTP/2 or HTTP/3 actually negotiated; memory leak, not direct RCE</td><td>NOTE ONLY: info leak at best; do not start here unless nothing else exists.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-145705" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-132566</strong></td><td>Windows Kerberos pre-auth RCE</td><td>8 Dec 2026</td><td>9.8</td><td>all supported Windows/Server → Dec cumulative (Server 2022 build 20348.6016, Server 2025 26100.34029)</td><td>DC with 88/tcp+udp open; no public PoC, not exploited, exploitation rated less likely</td><td>NOTE ONLY: huge impact but no PoC you can understand/modify today — that fails the triage rule. Do AD properly.</td><td><a data-pre-exam-only href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-132566" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-118148</strong></td><td>SPN-jacking (AD DS EoP)</td><td>10 Nov 2026, PoC 15 Dec</td><td>8.8</td><td>AD DS Server 2016–2025 → Nov cumulative (Server 2025 build 26100.33822)</td><td>needs sMSA in domain + right to create computers/write msDS-HostServiceAccount (delegated, not default quota)</td><td>CONDITIONAL: real PoC, but preconditions are specific — check BloodHound for sMSA + create-computer rights first; absent either, move on.</td><td><a data-pre-exam-only href="https://faradaysec.com/cve-2026-118148-smsa-spn-jacking/" target="_blank" rel="noopener noreferrer">Source ↗</a> <a data-pre-exam-only href="https://github.com/Dannners/CVE-2026-118148_POC" target="_blank" rel="noopener noreferrer">PoC GitHub (researcher, full chain) ↗</a></td></tr>
+<tr><td><strong>CVE-2026-118158 + CVE-2026-132575</strong></td><td>Exchange SE pre-auth RCE x2</td><td>8 Dec 2026</td><td>9.8</td><td>Exchange Server SE → KB5133455 (build 15.02.2562.058) / CU1 KB5133456 (15.02.2956.006)</td><td>OWA/Exchange SE fingerprint + build; 118158 fires via automatic attachment indexing, no user action</td><td>NOTE ONLY unless Exchange SE is proven: no public PoC; an Exchange box in OSCP is usually about creds/OWA, not a 7.8 UAF.</td><td><a data-pre-exam-only href="https://www.circl.lu/pub/tr-108/" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-145693</strong></td><td>Exchange OWA XSS (KEV, exploited)</td><td>6 Dec 2026</td><td>9.3</td><td>Exchange Server SE, any update level → no fix yet, emergency mitigation only</td><td>OWA reachable; needs a victim to view a malicious mail in OWA</td><td>NOT AN EXAM PATH: needs a human victim in the loop. Note and move on.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-145693" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-130196 + CVE-2026-136562</strong></td><td>SharePoint SE pre-auth RCE x2</td><td>8 Dec 2026</td><td>9.8</td><td>SharePoint Server SE → KB5002953, build 16.0.20326.20440</td><td>SharePoint SE fingerprint + build below fixed; deserialization + heap overflow, no PoC, exploitation more likely</td><td>NOTE ONLY: recognise the stack, but with no PoC this fails the understand/modify test today.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-130196" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-97799</strong></td><td>Windows Audio EoP to SYSTEM</td><td>13 Oct 2026, PoC Dec</td><td>7.8</td><td>Windows 11 24H2–26H2 only → builds 26100.9711 / 26200.9711 / 26300.9711 / 28000.3231</td><td>local standard-user shell on Windows 11 (not Server, not Win10) + audio device present; Fortra public PoC</td><td>CONDITIONAL: strong if the box is Windows 11 with a low-priv shell; useless on Server boxes — check OS first.</td><td><a data-pre-exam-only href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-97799" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-135352</strong></td><td>MsQuic pre-auth QUIC RCE</td><td>8 Dec 2026</td><td>9.8</td><td>Win11/Server 2022+2025, .NET 10/11 → Dec update; MsQuic 2.5.14 / 2.6.5</td><td>QUIC/HTTP3 actually listening (UDP 443, SMB-over-QUIC); no PoC, not exploited</td><td>NOTE ONLY: OSCP boxes rarely expose QUIC; no PoC fails the triage rule.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-135352" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-140097</strong></td><td>Vite dev-server RCE (KEV)</td><td>10 Nov 2026</td><td>9.1</td><td>Vite 4.0.0–8.3.6 (per branch) → 6.4.6 / 7.3.8 / 8.1.7 / 8.2.5 / 8.3.7</td><td>dev server exposed with --host, usually 5173, Vite fingerprint in page/HMR; production builds safe</td><td>STRONG if 5173/Vite dev fingerprint is real: unauthenticated, exploited, public PoC. A normal production site is not this.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-140097" target="_blank" rel="noopener noreferrer">Source ↗</a> <a data-pre-exam-only href="https://github.com/advisories/GHSA-p4f5-76q4-ffq7" target="_blank" rel="noopener noreferrer">PoC in vendor advisory ↗</a></td></tr>
+<tr><td><strong>CVE-2026-141170</strong></td><td>Magnolia CMS FreeMarker SSTI RCE</td><td>11 Dec 2026</td><td>9.8</td><td>Magnolia 6.2/6.3/6.4 → 6.2.78-sp1 / 6.3.28-sp1 / 6.4.11-sp1</td><td>Magnolia fingerprint + public form or public user registration feeding email rendering</td><td>CONDITIONAL: classic SSTI shape if Magnolia is proven; rare stack in OSCP, prove it before spending time.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-141170" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-150314</strong></td><td>Incus host-root via env injection</td><td>27 Nov 2026 fix, CVE 11 Dec</td><td>9.9</td><td>Incus before 7.7.0 → 7.7.0</td><td>incus-user/restricted client access or OCI image control on the host; family of related flaws fixed in 7.7.0</td><td>CONDITIONAL: only if you land as an incus-user/restricted client; a plain shell without Incus rights is not enough.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-150314" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+<tr><td><strong>CVE-2026-151113 + CVE-2026-150630</strong></td><td>PHP mod_php UAF RCE x2</td><td>17 Dec 2026</td><td>9.2</td><td>PHP 8.2–8.6 as Apache mod_php → 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1</td><td>Apache + mod_php (not PHP-FPM/CGI) + PHP version below fixed; needs ErrorDocument/SSI/virtual() style setup</td><td>NOTE ONLY: non-default setup required and no public exploit; version alone does not prove it. (Dec batch also: 151070 gb18030 SQLi, 128988 shell-escape bypass, 150691 OPcache JIT — all config-dependent, same verdict.)</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/detail/CVE-2026-151113" target="_blank" rel="noopener noreferrer">Source ↗</a></td></tr>
+</tbody></table>
+<p><strong>Rejected:</strong> claimed Netlogon CVE-2026-37149 ("unauthenticated Domain Admin") — only one weak blog source found, no MSRC/NVD/KEV record, and the cited KB is old; it reads as a rewrite of Zerologon (CVE-2020-1472). Do not spend exam time on it. PHP2Shell CVE-2026-109618/109619 are already in the triage table above and §6.9.1 — not duplicated.</p>
+</details>

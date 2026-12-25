@@ -548,6 +548,93 @@ async function main(){
     for(const frag of ['Back to 10.10.10.25','PARKED','Next: pywhisker','Re-entry: evil-winrm','Banked 1 flag','10 pts','unbanked','Creds 1: alice','Stuck timer','Last: GenericWrite'])
       if(!batch2.seeded.text.includes(frag))throw new Error('batch2: resume fragment missing "'+frag+'": '+batch2.seeded.text);
 
+
+    // 25 Dec 2026 backlog batch: policy-before-spray, technique/port/
+    // generic pins, typo distance, relevance floor + single zero box,
+    // Enter race, show-more routing, Aa/help visibility, sidebar
+    // coverage/order, index phases, methodology links, router parse.
+    const batch25=JSON.parse(await evalValue(`(async()=>{
+      const out={top:{}};
+      const qs=['password spray','spray','brute force','kerbrute','hydra','as-rep roasting','golden ticket','constrained delegation','dcsync','shadow credentials','sudo','suid','capabilities','vhost','lfi','path traversal','cron','23','69','110','993','500','1099','88','9200','11211','web','enumeration','linux','windows','group','cve','exploit','foothold','password','cracking','nuclei','ssh','esc8','gmsa','zerologon','backup file','default credentials','winpes','bloodhond','kerberost','enumration','oauth','webshell','xpath injection','nexus'];
+      for(const q of qs)out.top[q]=window.OSCP_COMBINED_SEARCH.search(q,1)[0]?.anchor||'';
+      /* zero state: one box, did-you-mean, Enter opens nothing */
+      window.switchView('searchView',{history:false});
+      const si=document.getElementById('searchViewInput');si.value='nexus';window.renderSearch('nexus');
+      await new Promise(r=>setTimeout(r,250));
+      out.zeroBoxes=document.querySelectorAll('#searchResults .zeroResult').length;
+      out.zeroCards=document.querySelectorAll('#searchResults .card').length;
+      out.didYouMean=!!document.querySelector('#searchResults [data-didyoumean]');
+      const viewBefore=document.querySelector('.view.active')?.id;
+      si.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      await new Promise(r=>setTimeout(r,250));
+      out.enterJunkView=document.querySelector('.view.active')?.id===viewBefore;
+      /* empty query: no results, no show-more, no "0 of" */
+      si.value='';window.renderSearch('');
+      await new Promise(r=>setTimeout(r,250));
+      out.emptyText=document.getElementById('searchStats')?.textContent||'';
+      out.emptyRows=document.querySelectorAll('#searchResults [data-open]').length;
+      out.emptyShowMore=!!document.querySelector('[data-oscp-show-more]');
+      /* show-more rows route through openSearchItem (tool card opens) */
+      si.value='password';window.renderSearch('password');
+      await new Promise(r=>setTimeout(r,300));
+      const before=document.querySelectorAll('#searchResults [data-open]').length;
+      document.querySelector('[data-oscp-show-more]')?.click();
+      await new Promise(r=>setTimeout(r,300));
+      const rows=[...document.querySelectorAll('#searchResults [data-open]')];
+      out.showMore={before,after:rows.length};
+      const toolRow=rows.slice(before).find(b=>b.dataset.view==='bestToolsView')||rows.find(b=>b.dataset.view==='bestToolsView');
+      if(toolRow){toolRow.click();await new Promise(r=>setTimeout(r,600));
+        out.showMoreTool={view:document.querySelector('.view.active')?.id,open:!!document.querySelector('.toolCard.open')||!!document.querySelector('#toolGrid .open,[id^="tool-"].open')};}
+      /* Enter race: type without input event, Enter must use new query */
+      const gs=document.getElementById('globalSearch');
+      gs.value='kerberoast';
+      gs.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      await new Promise(r=>setTimeout(r,700));
+      out.enterRace={view:document.querySelector('.view.active')?.id,open:document.getElementById('ref-9-4-kerberos-attacks')?.open===true||document.getElementById('ref-9-4-kerberos-attacks')?.classList.contains('open')};
+      /* index phases + methodology + router parse */
+      const ph=window.OSCP_REF_ORDER?.phaseOf;
+      out.phases=ph?{ch1:ph('ref-1-pre-engagement-setup'),appendix:ph('ref-appendix-a-tmux'),dec:ph('ref-dec-2026-cve-batch'),runbook:ph('ref-exam-operations'),cockpit:ph('ref-c3-enumeration-router')}:null;
+      out.methodLinks=document.querySelectorAll('#methodologyView button[data-openref],#methodologyView button[data-view]').length;
+      const parsed=window.OSCP_SERVICE_ROUTER.parseServices('22,99999,abc,80,22-25');
+      out.router={ports:parsed.endpoints.map(e=>e.port),ignored:parsed.ignored};
+      out.sidebar=[...document.querySelectorAll('.side .navbtn')].map(b=>b.dataset.openref||b.dataset.view||'');
+      return JSON.stringify(out);
+    })()`));
+    const top25={'password spray':/^ref-9-0b/,'spray':/^ref-9-0b/,'brute force':/^ref-9-0b/,'kerbrute':/^tool-kerbrute$/,'hydra':/^tool-hydra$/,'as-rep roasting':/^ref-9-4/,'golden ticket':/^ref-9-4/,'constrained delegation':/^ref-9-8/,'dcsync':/dcsync|secretsdump/,'shadow credentials':/u-gw|shadow/,'sudo':/^ref-12-13/,'suid':/^ref-12-14/,'capabilities':/^ref-12-18/,'vhost':/^ref-6-1/,'lfi':/^ref-6-3/,'path traversal':/^ref-6-3/,'cron':/^ref-12-16/,'23':/^ref-4-19/,'69':/^ref-4-19/,'110':/^ref-4-19/,'993':/^ref-4-19/,'500':/^ref-4-19/,'1099':/^ref-4-19/,'88':/^ref-9-2/,'9200':/^ref-4-19/,'11211':/^ref-4-19/,'web':/^ref-6-web/,'enumeration':/^ref-4-service/,'linux':/^ref-post-shell-enumeration$/,'windows':/^ref-post-shell-windows$/,'group':/^ref-9-10/,'cve':/^ref-5-vulnerability/,'exploit':/^ref-7-exploitation/,'foothold':/^ref-7-1/,'password':/^ref-8-password/,'cracking':/^ref-8-2/,'nuclei':/^ref-2026-exam-rules/,'ssh':/^tool-ssh$/,'esc8':/^ref-9-7/,'gmsa':/^ref-9-6a/,'zerologon':/^ref-7-2/,'backup file':/^ref-6-1/,'default credentials':/^ref-7-1/,'winpes':/winpeas/i,'bloodhond':/bloodhound/i,'kerberost':/^ref-9-4/,'enumration':/enumer/i,'oauth':/^ref-6-8/,'webshell':/^ref-6-4/,'xpath injection':/^ref-6-8/,'nexus':/^$/};
+    for(const [q,re] of Object.entries(top25))
+      if(!re.test(batch25.top[q]||''))throw new Error('batch25: search "'+q+'" top wrong: '+(batch25.top[q]||'(none)')+' all='+JSON.stringify(batch25.top));
+    if(batch25.zeroBoxes!==1||batch25.zeroCards!==1||!batch25.didYouMean||!batch25.enterJunkView)
+      throw new Error('batch25: zero state wrong: '+JSON.stringify({z:batch25.zeroBoxes,c:batch25.zeroCards,d:batch25.didYouMean,e:batch25.enterJunkView}));
+    if(batch25.emptyRows!==0||batch25.emptyShowMore||/0 of/.test(batch25.emptyText))
+      throw new Error('batch25: empty search wrong: '+JSON.stringify({t:batch25.emptyText,r:batch25.emptyRows,s:batch25.emptyShowMore}));
+    if(!(batch25.showMore.after>batch25.showMore.before&&batch25.showMore.after-batch25.showMore.before<=20))
+      throw new Error('batch25: show-more increment wrong: '+JSON.stringify(batch25.showMore));
+    if(batch25.showMoreTool&&!(batch25.showMoreTool.view==='bestToolsView'&&batch25.showMoreTool.open))
+      throw new Error('batch25: show-more tool row did not open card: '+JSON.stringify(batch25.showMoreTool));
+    if(!batch25.enterRace.open)
+      throw new Error('batch25: Enter race — kerberoast section not opened: '+JSON.stringify(batch25.enterRace));
+    if(!batch25.phases||batch25.phases.ch1!==1||batch25.phases.appendix!==7||batch25.phases.dec!==7||batch25.phases.runbook!==7||batch25.phases.cockpit!==0)
+      throw new Error('batch25: index phases wrong: '+JSON.stringify(batch25.phases));
+    if(batch25.methodLinks<10)throw new Error('batch25: methodology next-step links missing: '+batch25.methodLinks);
+    if(JSON.stringify(batch25.router.ports)!=='[22,80]'||!batch25.router.ignored.includes('99999'))
+      throw new Error('batch25: router partial parse wrong: '+JSON.stringify(batch25.router));
+    for(const a of ['ref-0-v5-navigation-note','ref-1-pre-engagement-setup','ref-2-reconnaissance-host-discovery','ref-9-active-directory-full-attack-chain','ref-7-exploitation-initial-access','ref-16-execution-constraints-defensive-friction','ref-19-quick-reference'])
+      if(!batch25.sidebar.includes(a))throw new Error('batch25: sidebar missing direct entry '+a);
+    /* Aa Read + Help visible inside More menu at 1440 and 900 */
+    for(const w of [1440,900]){
+      await rpc.send('Emulation.setDeviceMetricsOverride',{width:w,height:900,deviceScaleFactor:1,mobile:false});
+      const vis=JSON.parse(await evalValue(`(()=>{window.switchView('simpleExamView',{history:false});
+        document.querySelectorAll('#nav > .navSectionLabel').forEach(l=>{if(l.dataset.phase!=='0'&&l.getAttribute('aria-expanded')==='true')l.click()});
+        const menu=document.getElementById('topMoreMenu');if(menu)menu.open=true;
+        const chk=id=>{const e=document.getElementById(id);if(!e)return false;const r=e.getBoundingClientRect();return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0};
+        const side=document.querySelector('.side');
+        return JSON.stringify({read:chk('readabilityBtn'),help:chk('examHelpBtn'),sideScroll:side?side.scrollHeight-side.clientHeight:-1})})()`));
+      if(!vis.read||!vis.help)throw new Error('batch25: Aa/Help invisible in More menu at '+w+'px: '+JSON.stringify(vis));
+      if(w===1440&&vis.sideScroll>2)throw new Error('batch25: sidebar scrolls at 1440x900 by '+vis.sideScroll+'px');
+    }
+    await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await evalValue(`(()=>{window.switchView('simpleExamView',{history:false});return true})()`);
+
     // Menu-inside-menu regression (21 Dec 2026 screenshot): the AD pages
     // are srcdoc iframes whose base URL is the parent app, so a fragment
     // link click that escapes interception loads the whole app shell

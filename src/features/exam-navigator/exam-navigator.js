@@ -229,6 +229,11 @@
        const q=input.value.trim();if(!q)return;
        e.preventDefault();
        if(/^\[[A-Z0-9_-]+(?::[A-Z0-9_.-]+)+\]$/.test(q)){if(window.OSCP_TAG_LINKS?.goToTag){window.OSCP_TAG_LINKS.goToTag(q);return}if(typeof toast==='function')toast('Tag links unavailable — try a plain term instead of '+q);return;}
+       /* 25 Dec 2026 Enter race: the 120ms debounce may not have rendered
+          this query yet — render synchronously first so Enter opens THIS
+          query's top hit, never the previous query's. Below the relevance
+          floor there is no [data-open], so Enter opens nothing. */
+       if(q!==window.__oscpRenderedQuery){try{if(typeof switchView==='function'&&!document.getElementById('searchView')?.classList.contains('active'))switchView('searchView');window.renderSearch(q)}catch(_){}}
        document.querySelector('#searchResults [data-open]')?.click();
      }else if(e.key==='ArrowDown'){
        const first=document.querySelector('#searchResults [data-open]');if(first){e.preventDefault();first.focus();}

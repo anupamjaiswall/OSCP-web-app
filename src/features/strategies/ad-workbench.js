@@ -255,17 +255,17 @@ function renderRubeusRoute(){
 function adStrategyKey(){const s=$('#adStrategyTarget');return s?.value||activeTargetId||'__unassigned__'}
 
 /* Event bindings for the AD tools (elements live in adStrategyView). */
-$$('.adFastCopy').forEach(b=>b.onclick=async()=>{const pre=b.closest('.adFastStep')?.querySelector('pre');if(pre)await guardedCopyText(sanitizeUnicode(pre.textContent),'AD fast-path command',null,{allowPlaceholders:true,statusEl:b})});
+$$('.adFastCopy').forEach(b=>b.onclick=async()=>{const pre=b.closest('.adFastStep')?.querySelector('pre');if(pre)await guardedCopyText(sanitizeUnicode((typeof substitute==='function'?substitute(pre.textContent):pre.textContent)),'AD fast-path command',null,{allowPlaceholders:true,statusEl:b})});
 $$('.adFastCheck').forEach(x=>x.onchange=()=>{const k=adStrategyKey();adFastPathState[k]=adFastPathState[k]||{};adFastPathState[k][x.dataset.step]=x.checked;saveAdFastPath();renderAdFastPath()});
 const adFastResetBtn=$('#adFastReset');if(adFastResetBtn)adFastResetBtn.onclick=()=>{const k=adStrategyKey();if(confirm('Reset the four-step AD fast path for this target?')){delete adFastPathState[k];saveAdFastPath();renderAdFastPath()}};
 $('#adEdgeSelect').onchange=()=>{adEdgePlannerState[adStrategyKey()]=$('#adEdgeSelect').value;saveAdEdgePlanner();renderAdEdgePlanner()};
-$('#adEdgeCopyPlan').onclick=async()=>{const p=AD_EDGE_PLANS.find(x=>x.id===$('#adEdgeSelect').value);if(p)await guardedCopyText(sanitizeUnicode(edgePlanText(p)),'AD edge plan',null,{allowPlaceholders:true,statusEl:$('#adEdgeCopyPlan')})};
+$('#adEdgeCopyPlan').onclick=async()=>{const p=AD_EDGE_PLANS.find(x=>x.id===$('#adEdgeSelect').value);if(p)await guardedCopyText(sanitizeUnicode((typeof substitute==='function'?substitute(edgePlanText(p)):edgePlanText(p))),'AD edge plan',null,{allowPlaceholders:true,statusEl:$('#adEdgeCopyPlan')})};
 $('#adEdgeOpenRef').onclick=()=>openRef('ref-9-6b-v19-bloodhound-edge-execution-desk');
 $('#credentialRouteSelect').onchange=()=>{credentialRouteState[adStrategyKey()]=$('#credentialRouteSelect').value;saveCredentialRoute();renderCredentialRoute()};
-$('#credentialRouteCopy').onclick=async()=>{const p=CREDENTIAL_ROUTE_PLANS.find(x=>x.id===$('#credentialRouteSelect').value);if(p)await guardedCopyText(sanitizeUnicode(credentialRoutePlanText(p)),'Credential route plan',null,{allowPlaceholders:true,statusEl:$('#credentialRouteCopy')})};
+$('#credentialRouteCopy').onclick=async()=>{const p=CREDENTIAL_ROUTE_PLANS.find(x=>x.id===$('#credentialRouteSelect').value);if(p)await guardedCopyText(sanitizeUnicode((typeof substitute==='function'?substitute(credentialRoutePlanText(p)):credentialRoutePlanText(p))),'Credential route plan',null,{allowPlaceholders:true,statusEl:$('#credentialRouteCopy')})};
 $('#credentialRouteOpenRef').onclick=()=>openRef('ref-9-6c-v19-credential-material-router');
 $('#rubeusRouteSelect').onchange=()=>{rubeusRouteState[adStrategyKey()]=$('#rubeusRouteSelect').value;saveRubeusRoute();renderRubeusRoute()};
-$('#rubeusRouteCopy').onclick=async()=>{const p=RUBEUS_ROUTE_PLANS.find(x=>x.id===$('#rubeusRouteSelect').value);if(p)await guardedCopyText(sanitizeUnicode(rubeusRoutePlanText(p)),'Rubeus route plan',null,{allowPlaceholders:true,statusEl:$('#rubeusRouteCopy')})};
+$('#rubeusRouteCopy').onclick=async()=>{const p=RUBEUS_ROUTE_PLANS.find(x=>x.id===$('#rubeusRouteSelect').value);if(p)await guardedCopyText(sanitizeUnicode((typeof substitute==='function'?substitute(rubeusRoutePlanText(p)):rubeusRoutePlanText(p))),'Rubeus route plan',null,{allowPlaceholders:true,statusEl:$('#rubeusRouteCopy')})};
 $('#rubeusRouteOpenRef').onclick=()=>openRef('ref-9-4a-rubeus-material-router');
 $$('.ruleLockCheck').forEach(x=>x.onchange=()=>{examRuleLockState[x.dataset.rule]=x.checked;saveExamRuleLock();renderExamRuleLock()});
 $('#ruleLockReset').onclick=()=>{if(confirm('Reset the exam rules lock?')){examRuleLockState={};saveExamRuleLock();renderExamRuleLock()}};
