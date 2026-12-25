@@ -31,7 +31,7 @@ if(bash.status!==0){
 
 test('tmux Ctrl+A repair is idempotent, verifies live prefix, and is documented',()=>{
  const src=read('tmux/fix-tmux-prefix.sh');
- const doc=read('src/content/70-finish/11-reporting.html');
+ const doc=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
  const syntax=spawnSync('bash',['-n'],{input:src,encoding:'utf8'});
  ok(syntax.status===0,'prefix repair script must parse as Bash');
  for(const item of ['set-option -g prefix C-a','bind-key -T prefix C-a send-prefix',
@@ -54,7 +54,7 @@ test('tmux Ctrl+A repair is idempotent, verifies live prefix, and is documented'
 
 });
 test('real tmux/clipboard.sh matches offline notes, loads as bash and has a fallback',()=>{
- const ref=read('src/content/70-finish/11-reporting.html'),script=read('tmux/clipboard.sh').trimEnd();
+ const ref=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html')),script=read('tmux/clipboard.sh').trimEnd();
  const anchor=ref.indexOf('<h4>Script source — tmux/clipboard.sh (offline fallback)</h4>');
  const one=ref.indexOf('<pre class="ref-code"',anchor);
  const two=ref.indexOf('<pre class="ref-code"',ref.indexOf('</code></pre>',one));
@@ -97,7 +97,7 @@ test('clipboard helper actually copies, restores the original clipboard, and fal
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
 test('target.sh keeps multiple OSCP machine environments separate from the first pane',()=>{
- const html=read('src/content/70-finish/11-reporting.html');
+ const html=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
  const anchor=html.indexOf('<h3>~/bin/target.sh');
  const codeStart=html.indexOf('<code class="language-bash">',anchor)+'<code class="language-bash">'.length;
  const codeEnd=html.indexOf('</code></pre>',codeStart);

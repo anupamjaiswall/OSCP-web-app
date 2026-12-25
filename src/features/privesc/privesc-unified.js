@@ -145,7 +145,7 @@
   });
   body.querySelectorAll('.privescCopy').forEach(b=>b.onclick=async()=>{
    const src=b.dataset.os==='linux'?findStep(linuxSteps(),b.dataset.step):findStep(windowsSteps(),b.dataset.step);
-   if(src)await guardedCopyText(sanitizeUnicode(src.cmd),(b.dataset.os==='linux'?'Linux':'Windows')+' privesc command',null,{allowPlaceholders:true,statusEl:b});
+   if(src)await guardedCopyText(sanitizeUnicode((typeof substitute==='function'?substitute(src.cmd):src.cmd)),(b.dataset.os==='linux'?'Linux':'Windows')+' privesc command',null,{allowPlaceholders:true,statusEl:b});
   });
   body.querySelectorAll('.privescRef,.privescExtraRef').forEach(b=>b.onclick=()=>openRef(b.dataset.ref));
  }

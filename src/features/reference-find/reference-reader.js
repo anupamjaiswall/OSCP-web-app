@@ -68,20 +68,14 @@
     19.5 (Finish) from 19-19.4. The whole chapter is Finish now,
     matching the sidebar and its chapter number. */
  const PHASE_OVERRIDE={
-  'ref-c1-port-first-action-index':1,
-  'ref-c14-output-recognition-cheat-table':1,
-  'ref-c2-web-5-minute-triage':2,
-  'ref-c3-i-have-a-credential-what-now':6,
-  'ref-c9-shell-stabilization':6,
-  'ref-c11-exploit-go-no-go':6,
-  'ref-c6-i-have-domain-credentials-what-now':3,
-  'ref-c4-post-shell-single-source':4,
-  'ref-c5-i-have-a-windows-shell-what-now':5,
-  'ref-c7-seimpersonate-30-second-branch':5,
-  'ref-c8-pivot-fast-choice':6,
-  'ref-c12-evidence-before-moving-on':7,
-  'ref-dec-2026-cve-batch':1,
+  /* 25 Dec 2026: Cockpit stays together in Start here (its chapter) —
+     the old per-router scattering split one chapter across five index
+     groups. Appendices A/B and the during-exam runbooks are Finish
+     tail material, wherever their legacy anchor numbers point. */
+  'ref-dec-2026-cve-batch':7,
   'ref-appendix-2026-cve-triage':7,'ref-appendix-a-tmux':7,
+  'ref-1-3-tmux-setup-never-work-without-it':7,
+  'ref-exam-operations':7,'ref-exam-tmux-operator-runbook':7,
   'ref-9-x-standalone-fast-path-foothold-root-without-wandering':6,
   'ref-19-x-stuck-20-30-minutes-reset-procedure':0
  };
@@ -90,8 +84,8 @@
  const NAV_EXCLUDE=new Set(['ref-table-of-contents','ref-0-table-of-contents']);
  function phaseOf(anchor){
    if(anchor in PHASE_OVERRIDE)return PHASE_OVERRIDE[anchor];
-   if(/^ref-(preface|exam-format|v19|read-this|bank-points|technical-incident|mutation|2026-exam-rules|v5-|table-of-contents|variables|c\d|0-|1-|exam-)/.test(anchor))return 0;
-   if(/^ref-[2-5]-/.test(anchor))return 1;
+   if(/^ref-(preface|exam-format|v19|read-this|bank-points|technical-incident|mutation|2026-exam-rules|v5-|table-of-contents|variables|c\d|0-)/.test(anchor))return 0;
+   if(/^ref-[1-5]-/.test(anchor))return 1; /* ch.1 Setup is Enumeration, matching the sidebar */
    if(/^ref-6-/.test(anchor))return 2;
    if(/^ref-9-/.test(anchor))return 3;
    if(anchor==='ref-post-shell-enumeration'||/^ref-(10|12)-/.test(anchor))return 4;

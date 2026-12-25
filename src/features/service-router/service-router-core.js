@@ -42,15 +42,18 @@
  ];
  function endpointKey(e){return String(e.port)+'/'+String(e.proto||'tcp')}
  function endpointLabel(e){return endpointKey(e)+(e.service?' '+e.service:'')+(e.state==='open|filtered'?' ?':'')}
- function addEndpoint(map,e){
+ function addEndpoint(map,e,ignored,label){
   const port=Number(e.port),proto=String(e.proto||'tcp').toLowerCase(),state=String(e.state||'open').toLowerCase();
-  if(!Number.isInteger(port)||port<1||port>65535||!['tcp','udp'].includes(proto)||!['open','open|filtered'].includes(state))return;
+  if(!Number.isInteger(port)||port<1||port>65535||!['tcp','udp'].includes(proto)||!['open','open|filtered'].includes(state)){
+   if(ignored&&label&&!ignored.includes(label))ignored.push(label);
+   return;
+  }
   const key=port+'/'+proto,prev=map.get(key)||{};
   map.set(key,{port,proto,state:prev.state==='open'||state==='open'?'open':'open|filtered',service:String(e.service||prev.service||'').trim(),detail:String(e.detail||prev.detail||'').trim()});
  }
  function parseServices(text){
-  const raw=String(text||'').trim(),map=new Map();let mode='none';
-  if(!raw)return{endpoints:[],mode,recognized:false};
+  const raw=String(text||'').trim(),map=new Map(),ignored=[];let mode='none';
+  if(!raw)return{endpoints:[],mode,recognized:false,ignored};
   if(/<nmaprun\b/i.test(raw)&&typeof DOMParser!=='undefined'){
    try{
     const doc=new DOMParser().parseFromString(raw,'application/xml');
@@ -61,12 +64,12 @@
    }catch(_){}
   }
   if(!map.size){
-   for(const m of raw.matchAll(/(\d{1,5})\/(open(?:\|filtered)?)\/(tcp|udp)\/\/([^\/\s]*)[^,\n]*/gi)){addEndpoint(map,{port:m[1],state:m[2],proto:m[3],service:m[4]});mode='Nmap grepable'}
+   for(const m of raw.matchAll(/(\d{1,5})\/(open(?:\|filtered)?)\/(tcp|udp)\/\/([^\/\s]*)[^,\n]*/gi)){addEndpoint(map,{port:m[1],state:m[2],proto:m[3],service:m[4]},ignored,m[1]+'/'+m[3]);mode='Nmap grepable'}
   }
   if(!map.size){
    for(const line of raw.split(/\r?\n/)){
     const m=line.match(/^\s*(\d{1,5})\/(tcp|udp)\s+(open(?:\|filtered)?)\s*([^\s]*)?\s*(.*)$/i);
-    if(m){addEndpoint(map,{port:m[1],proto:m[2],state:m[3],service:m[4],detail:m[5]});mode='Nmap normal'}
+    if(m){addEndpoint(map,{port:m[1],proto:m[2],state:m[3],service:m[4],detail:m[5]},ignored,m[1]+'/'+m[2]);mode='Nmap normal'}
    }
   }
   if(!map.size){
@@ -77,12 +80,23 @@
   }
   if(!map.size){
    const compact=raw.replace(/[;\n]+/g,',').replace(/\s+/g,',').replace(/,+/g,',').replace(/^,|,$/g,'');
-   if(compact&&compact.split(',').every(t=>/^\d{1,5}(?:\/(?:tcp|udp))?$/i.test(t))){
-    compact.split(',').forEach(t=>{const m=t.match(/^(\d{1,5})(?:\/(tcp|udp))?$/i);addEndpoint(map,{port:m[1],proto:m[2]||'tcp',state:'open'})});mode='explicit list'
+   const toks=compact?compact.split(','):[];
+   const valid=toks.filter(t=>/^\d{1,5}(?:\/(?:tcp|udp))?$/i.test(t)&&Number(t.split('/')[0])>=1&&Number(t.split('/')[0])<=65535);
+   /* 25 Dec 2026: one bad token (99999 / abc / 22-25) must not reject
+      the whole queue — parse the valid ports, name the ignored tokens.
+      Prose stays rejected: a list needs a majority of valid port tokens
+      and no dotted tokens (IPs/versions are not ports). */
+   if(toks.length&&toks.length<=100&&!toks.some(t=>t.includes('.'))&&!/\b(?:tcp|udp)\s+(?:open|filtered|closed)\b/i.test(raw)&&(valid.length||toks.every(t=>/^[\d\-/a-z]+$/i.test(t)))){
+    for(const t of toks){
+     const m=t.match(/^(\d{1,5})(?:\/(tcp|udp))?$/i);
+     if(m)addEndpoint(map,{port:m[1],proto:m[2]||'tcp',state:'open'},ignored,t);
+     else if(!ignored.includes(t))ignored.push(t);
+    }
+    if(map.size)mode='explicit list';
    }
   }
   const endpoints=[...map.values()].sort((a,b)=>a.port-b.port||a.proto.localeCompare(b.proto));
-  return{endpoints,mode,recognized:endpoints.length>0}
+  return{endpoints,mode,recognized:endpoints.length>0,ignored}
  }
  function parsePorts(text){return[...new Set(parseServices(text).endpoints.map(e=>e.port))].sort((a,b)=>a-b)}
  function matchCatalog(x,e){return x.ports.includes(e.port)&&(!Array.isArray(x.protocols)||x.protocols.includes(e.proto))}

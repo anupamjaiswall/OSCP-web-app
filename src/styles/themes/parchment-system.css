@@ -129,7 +129,7 @@ html[data-theme] .side{background:var(--side-bg);border-right:1px solid var(--li
 html[data-theme] .navSectionLabel{display:flex;align-items:center;gap:8px;
  font-family:var(--mono);font-size:var(--fs-11);font-weight:600;letter-spacing:.06em;
  text-transform:uppercase;color:var(--muted);line-height:1.35;
- padding:11px 10px 4px;white-space:normal;overflow:visible}
+ padding:8px 10px 4px;white-space:normal;overflow:visible}
 html[data-theme] .side>.navSectionLabel[data-phase="0"]{padding-top:4px}
 html[data-theme] .navSectionLabel::before{content:"";width:8px;height:8px;border-radius:2px;
  background:var(--ph);flex:none}
@@ -147,7 +147,7 @@ html[data-theme] .navbtn:hover{background:var(--panel2);color:var(--text-strong)
 html[data-theme] .navbtn.active{background:var(--accent-soft);color:var(--text-strong);
  border-color:transparent;box-shadow:inset 3px 0 0 var(--accent)}
 html[data-theme] .navbtn:focus-visible{outline-offset:-2px}
-html[data-theme] #advancedToggle{width:100%;margin:8px 0 4px;background:transparent;
+html[data-theme] #advancedToggle{width:100%;margin:6px 0 4px;background:transparent;
  border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:var(--fs-13);min-height:32px}
 html[data-theme] #advancedToggle:hover{background:var(--panel2);color:var(--text-strong);border-color:var(--line-strong)}
 html[data-theme] #advancedToggle[aria-pressed="true"]{background:var(--accent-soft);
@@ -189,7 +189,10 @@ html[data-theme] :is(.card,.target,.result,.decoder,.boardCard,.scanHost,.resume
  background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--card-shadow)}
 html[data-theme] :is(.card,.target,.decoder,.boardCard){padding:20px}
 html[data-theme] .result{padding:8px 10px}
-@media(min-width:1100px){html[data-theme] .topMoreMenu #readabilityBtn,html[data-theme] .topMoreMenu #examHelpBtn{display:block;width:100%;text-align:left}}
+/* Aa Read + Help live inside the More menu and stay visible there at
+   every width (25 Dec 2026: the <1600px hide rules below used .top
+   scope, which also matched inside .topMoreMenu and hid them there). */
+html[data-theme] .topMoreMenu #readabilityBtn,html[data-theme] .topMoreMenu #examHelpBtn{display:block;width:100%;text-align:left}
 html[data-theme] .toolFirstCmd{display:block;font-family:var(--mono);font-size:var(--fs-12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin:6px 0}
 /* Nested surfaces go one step lighter, never a darker hole. */
 html[data-theme] .card :is(.card,.target,.result,.decoder,.boardCard,.gateItem,.shortcut){
@@ -468,16 +471,12 @@ html[data-theme] .readinessLabel{min-width:0}
    second row); <=640 emergency pair + menu + search only. --topbar-h tracks
    the real bar height so sidebar/work-strip offsets never occlude. */
 @media(max-width:1599px){
- /* With the history group visible the full control set needs ~1590px;
-    demote reading/help and history labels before the row can overflow. */
- html[data-theme] .top #readabilityBtn,html[data-theme] .top #examHelpBtn{display:none}
+ /* History labels demote before the row can overflow. Aa Read + Help
+    are inside the More menu, never hidden (see .topMoreMenu rule). */
  html[data-theme] .topHistoryLabel{display:none}
 }
 @media(max-width:1499px){
  html[data-theme] .badge{display:none}
-}
-@media(max-width:1399px){
- html[data-theme] .top #readabilityBtn{display:none}
 }
 @media(max-width:1279px){
  html[data-theme] #historyNavControls{display:none}
@@ -511,7 +510,6 @@ html[data-theme] .readinessLabel{min-width:0}
  html[data-theme] .brandMark{width:28px;height:28px}
  html[data-theme] .top a.btn{display:none}
  html[data-theme] .topTargetContext{display:none}
- html[data-theme] .top #examHelpBtn{display:none}
  html[data-theme] .top #examStuckBtn,html[data-theme] .top #examBankBtn{
   min-width:92px;margin-left:0;font-size:var(--fs-12)}
  html[data-theme] .topBarKey{display:none}

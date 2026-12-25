@@ -19,9 +19,9 @@
     'shell handler':['penelope','reverse shell','listener','netcat'],
     listener:['reverse shell','penelope','netcat','callback'],
     'oscp safe':['penelope','exam safe','listener'],
-    'password spray':['spray','credential reuse','kerbrute'],
+    'password spray':['lockout','password policy','spray','credential reuse','kerbrute'],
     'password spraying':['password spray','spray','kerbrute','credential reuse','lockout'],
-    spray:['password spray','credential reuse','kerbrute'],
+    spray:['lockout','password policy','password spray','credential reuse','kerbrute'],
     lateral:['lateral movement','winrm','smb','rdp'],
     pivot:['tunnel','port forward','ligolo','sshuttle','chisel'],
     tunnel:['pivot','port forward','ligolo','sshuttle','chisel'],
@@ -259,7 +259,24 @@
     writegplink:['gplink','gpo abuse','organizational unit'],
     'skeleton key':['mimikatz','lsass','sekurlsa'],
     skeletonkey:['mimikatz','lsass','sekurlsa'],
-    dnsadmins:['addmember','group','acl','bloodhound edge']
+    dnsadmins:['addmember','group','acl','bloodhound edge'],
+    /* 25 Dec 2026 fresh backlog: policy-before-spray + rule surfacing.
+       Spray/brute phrases expand to the lockout/policy gate first; the
+       pin table in core-app decides the top hit. Nuclei has no card by
+       design (mass-scanner rule) — it expands to the exam-rules text. */
+    'brute force':['lockout','password policy','online guessing','hydra'],
+    'brute-force':['lockout','password policy','online guessing','hydra'],
+    bruteforce:['lockout','password policy','online guessing','hydra'],
+    nuclei:['mass vulnerability scanner','exam rules','scanner automation'],
+    oauth:['authentication bypass','auth bypass','token'],
+    'xpath injection':['authentication bypass','injection','xml'],
+    webshell:['file upload','web shell','reverse shell'],
+    'web shell':['file upload','webshell','reverse shell'],
+    'default credentials':['default credential','anonymous','quick win'],
+    'backup file':['backup files','exposed files','source'],
+    esc8:['adcs','certificate','relay','enrollment'],
+    gmsa:['managed service account','laps','credential'],
+    zerologon:['cve-2020-1472','netlogon','domain controller']
   });
   /* #62/#66: one place for the search UI contract. */
   const SEARCH_RESULT_LIMIT=20;
@@ -324,11 +341,16 @@
      dozens of unrelated terms. #488: the match is two-way — a query that
      equals (or word-matches) an alias *value* pulls in that entry's key
      and siblings, so 'spn', 'gtfobins', 'rubeus' and friends expand too. */
+  const _wordMatchCache=new Map();
   function wordMatch(needle,haystack){
     if(!needle||!haystack)return false;
     if(needle===haystack)return true;
     const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    const re=new RegExp('(^|[^a-z0-9])'+escRe(needle)+'([^a-z0-9]|$)');
+    /* 25 Dec 2026: a dot before digits is a section number, not a port —
+       query '23' must not match the title '9.23 pkexec'. A trailing
+       sentence dot still matches ('port 23.'). */
+    let re=_wordMatchCache.get(needle);
+    if(!re){re=new RegExp('(?<![a-z0-9.])'+escRe(needle)+'(?![a-z0-9]|\\.\\d)');if(_wordMatchCache.size>500)_wordMatchCache.clear();_wordMatchCache.set(needle,re)}
     return re.test(haystack);
   }
   let _aliasCacheQ='',_aliasCacheList=[];
@@ -353,15 +375,55 @@
     _aliasCacheQ=q;_aliasCacheList=[...new Set(out.map(normSearch).filter(x=>x&&x!==q))];
     return _aliasCacheList;
   }
+  /* 25 Dec 2026: real (bounded) edit distance so typo ranking is
+     distance-aware — 'winpes' is 1 edit from winpeas, 2 from linpeas,
+     and must rank winpeas first (flat +12 tied them). */
+  function editDistance(a,b){
+    a=String(a||'');b=String(b||'');
+    if(a===b)return 0;
+    if(Math.abs(a.length-b.length)>3)return 4;
+    let prev=[],cur=[];
+    for(let j=0;j<=b.length;j++)prev[j]=j;
+    for(let i=1;i<=a.length;i++){
+      cur[0]=i;
+      for(let j=1;j<=b.length;j++){
+        const cost=a[i-1]===b[j-1]?0:1;
+        cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+      }
+      const tmp=prev;prev=cur;cur=tmp;
+    }
+    return prev[b.length];
+  }
+  function commonPrefix(a,b){let n=0;while(n<a.length&&n<b.length&&a[n]===b[n])n++;return n}
+  function fuzzyTokenScore(t,strongWords){
+    let best=0;
+    for(const w of strongWords){
+      if(w.length<4)continue;
+      let d=editDistance(t,w);
+      /* Typo of a long word's stem: 'kerberost' vs 'kerberoasting'
+         compares against the word prefix, not the whole word. */
+      if(d>2&&w.length>t.length)d=Math.min(d,editDistance(t,w.slice(0,t.length+1)));
+      const pre=commonPrefix(t,w);
+      let v=0;
+      if(d===0)v=16;
+      else if(d===1)v=13;
+      else if(d===2)v=t.length>=6?8:5;
+      else if(pre>=4&&Math.abs(t.length-w.length)<=2)v=6;
+      if(v&&pre>=4)v+=2;
+      if(v>best)best=v;
+    }
+    return best;
+  }
   function scoreTerm(title,tags,body,term,weight){
     let score=0;
-    const hit=(hay,t)=>t.length<4?wordMatch(t,hay):hay.includes(t);
+    const hit=(hay,t)=>(t.length<4||/^\d+$/.test(t))?wordMatch(t,hay):hay.includes(t);
     if(title===term)score+=100*weight;
     if(hit(tags,term))score+=80*weight;
     if(hit(title,term))score+=55*weight;
     if(hit(body,term))score+=20*weight;
     const toks=term.split(/\s+/).filter(Boolean);
-    const strongWords=[...new Set((title+' '+tags).split(/\s+/).filter(Boolean))];
+    const titleWords=[...new Set(title.split(/\s+/).filter(Boolean))];
+    const tagWords=[...new Set(tags.split(/\s+/).filter(Boolean))];
     for(const t of toks){
       let direct=false;
       /* Short tokens score on exact/prefix only (#64): '445' must not match
@@ -370,7 +432,9 @@
       if(hit(tags,t)){score+=25*weight;direct=true}
       if(hit(title,t)){score+=18*weight;direct=true}
       if(hit(body,t)){score+=5*weight;direct=true}
-      if(!direct&&strongWords.some(w=>nearToken(t,w)))score+=12*weight;
+      /* Typo of a title word beats typo of a tag alias: 'bloodhond'
+         -> BloodHound (title), not RustHound-CE (tag 'bloodhound'). */
+      if(!direct&&t.length>=4)score+=Math.max(fuzzyTokenScore(t,titleWords),fuzzyTokenScore(t,tagWords)*0.7)*weight;
     }
     return score;
   }
@@ -413,11 +477,42 @@
       if(!w||w===q)continue;
       /* Short query: prefix first, then 1-edit matches ('smv' -> 'smb'). */
       if(q.length<4){if(w.indexOf(q)===0)scored.push([w,0]);else if(withinOneEdit(q,w))scored.push([w,1]);continue}
-      if(withinTwoEdits(q,w))scored.push([w,0]);
-      else if(w.indexOf(q)===0||q.indexOf(w)===0)scored.push([w,1]);
+      const d=editDistance(q,w);
+      if(d<=2)scored.push([w,d]);
+      else if(w.indexOf(q)===0||q.indexOf(w)===0)scored.push([w,3]);
     }
     scored.sort((a,b)=>a[1]-b[1]||a[0].length-b[0].length||(a[0]<b[0]?-1:1));
     return [...new Set(scored.map(x=>x[0]))].slice(0,Math.max(1,Number(limit)||3));
   }
-  root.OSCP_SEARCH_CORE=Object.freeze({norm:normSearch,withinOneEdit,withinTwoEdits,nearToken,aliasesFor,fuzzyScore,snippetFor,didYouMean,SEARCH_ALIASES,SEARCH_RESULT_LIMIT,SEARCH_INDEX_TIMEOUT_MS});
+  /* 25 Dec 2026 relevance floor: a result must carry real evidence —
+     the phrase, every query token, an alias phrase in title/tags, or a
+     close typo of a title/tag word. Body-substring-only and distant
+     fuzzy matches ('nexus' -> Workspace via 'next') are junk tops:
+     below the floor the UI shows did-you-mean instead, and Enter must
+     not open junk. Pins (searchBoost +500) bypass this in core-app. */
+  function isRelevant(item,q){
+    q=normSearch(q);if(!q)return false;
+    const title=normSearch(item?.title),tags=normSearch((item?.tags||[]).join(' ')),body=normSearch(item?.text);
+    const strong=title+' '+tags,all=strong+' '+body;
+    if(wordMatch(q,strong))return true;
+    const toks=q.split(/\s+/).filter(t=>t.length>=2);
+    const tokIn=(t,hay)=>wordMatch(t,hay)||(t.length>=4&&hay.includes(' '+t))||(t.length>=7&&hay.includes(t)); /* ' '+t = word-prefix without splitting the body; long-token substring: AD iframe text concatenates words ('ask.ReadGMSAPasswordYou') */
+    if(toks.length&&toks.every(t=>tokIn(t,all)))return true;
+    for(const alias of aliasesFor(q)){
+      if(wordMatch(alias,strong))return true;
+      const at=alias.split(/\s+/).filter(t=>t.length>=2);
+      if(at.length&&at.every(t=>tokIn(t,strong)))return true;
+    }
+    if(toks.length===1&&toks[0].length>=4){
+      const t=toks[0];
+      for(const w of strong.split(/\s+/)){
+        if(w.length<4)continue;
+        const d=editDistance(t,w);
+        if(d<=1)return true;
+        if(d===2&&t.length>=6&&commonPrefix(t,w)>=3)return true;
+      }
+    }
+    return false;
+  }
+  root.OSCP_SEARCH_CORE=Object.freeze({norm:normSearch,withinOneEdit,withinTwoEdits,nearToken,aliasesFor,fuzzyScore,snippetFor,didYouMean,editDistance,isRelevant,wordMatch,SEARCH_ALIASES,SEARCH_RESULT_LIMIT,SEARCH_INDEX_TIMEOUT_MS});
 })(typeof window!=='undefined'?window:globalThis);

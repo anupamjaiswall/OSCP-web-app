@@ -154,7 +154,7 @@ test('no phase left-menu is empty and qwinsta Disc cue is present (22 Dec 2026)'
  const labels=[...nav.matchAll(/<button class="navSectionLabel"[^>]*>([^<]*)<span class="navGroupCount">(\d+)<\/span>/g)];
  ok(labels.length===8,'expected 8 hybrid section labels (Workspace/Reference moved into Start here, 24 Dec 2026 chronology), got '+labels.length);
  labels.forEach((m,i)=>{const seg=nav.slice(m.index,(labels[i+1]?.index??nav.length));const n=(seg.match(/class="navbtn/g)||[]).length;ok(n>0,m[1]+' left-menu has no entries')});
- for(const ref of ['ref-6-1-web-pentest-methodology-full-checklist','ref-7-1-quick-win-priority-checklist','ref-8-password-attacks-credential-abuse'])ok(nav.includes('data-openref="'+ref+'"'),'Web/Common entry missing: '+ref);
+ for(const ref of ['ref-6-1-web-pentest-methodology-full-checklist','ref-7-exploitation-initial-access','ref-8-password-attacks-credential-abuse'])ok(nav.includes('data-openref="'+ref+'"'),'Web/Common entry missing: '+ref);
  const en=read('src/content/10-enumerate/02-enumeration.html'),q=en.indexOf('\nqwinsta\n');
  ok(q>0&&en.slice(q,q+320).includes('Disc = disconnected session')&&en.slice(q,q+320).includes('credential may still be in memory')&&en.slice(q,q+320).includes('Mimikatz'),'qwinsta Disc/Mimikatz cue must sit with the qwinsta command');
 });
@@ -167,7 +167,7 @@ test('exam clock never rewrites in-progress datetime input during each tick',()=
  ok(tpl.includes('id="clockInputFeedback"')&&tpl.includes('id="examStart" type="datetime-local"'),'clock controls exist');
 });
 test('exam Nmap default NSE, first-pass Nikto and tmux clipboard workflow',()=>{
- const ref=read('src/content/10-enumerate/02-enumeration.html')+read('src/content/70-finish/11-reporting.html'),mouse=read('tmux/tmux-mouse.conf'),conf=read('tmux/tmux.conf');
+ const ref=read('src/content/10-enumerate/02-enumeration.html')+(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html')),mouse=read('tmux/tmux-mouse.conf'),conf=read('tmux/tmux.conf');
  const nmap=ref.slice(ref.indexOf('# STEP 2: TARGETED VERSION'),ref.indexOf('# STEP 5: OS detection'));
  // Roast #136: standardise the detail pass on -sC -sV in both files
  // (02 STEP 2 and 09 §19.2 blitz). The OLD test asserted the pre-#136
@@ -185,7 +185,7 @@ test('exam Nmap default NSE, first-pass Nikto and tmux clipboard workflow',()=>{
  ok(ref.includes('bash tmux/install.sh')&&ref.includes('Ctrl+Shift+V'),'install + terminal paste documented');
 });
 test('comfortable exam theme and isolated multi-machine launch quickstart',()=>{
- const ref=read('src/content/10-enumerate/02-enumeration.html')+read('src/content/70-finish/11-reporting.html'),tpl=read('src/app/template.html'),css=read('src/features/reference-find/reference-comfort.css')+read('src/features/reference-find/reference-comfort-light.css'),reader=read('src/features/reference-find/reference-reader.js');
+ const ref=read('src/content/10-enumerate/02-enumeration.html')+(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html')),tpl=read('src/app/template.html'),css=read('src/features/reference-find/reference-comfort.css')+read('src/features/reference-find/reference-comfort-light.css'),reader=read('src/features/reference-find/reference-reader.js');
  const start=ref.slice(ref.indexOf('id="ref-0-v5-navigation-note"'),ref.indexOf('id="ref-1-pre-engagement-setup"'));
  ok(start.includes('one machine at a time')&&start.includes('Multi-machine workflow (one target at a time)'),'clear quickstart first');
  for(const snippet of ['~/bin/target.sh 10.10.10.5 --lport 4444','~/bin/target.sh 10.10.10.6 --lport 4445','~/bin/target.sh DC01 --ip','~/bin/target.sh WS01 --ip','~/bin/target.sh WS02 --ip','~/bin/target.sh AD_set','test -n "$IP"','Ctrl+A','scans/nmap/tcp-all'])ok(start.includes(snippet),'quickstart misses '+snippet);
@@ -346,7 +346,7 @@ test('reference reader prevents character-wide word wrapping',()=>{
  ok(!css.includes(':root{'),'no global shell theme override');
 });
 test('tmux splits use correct visual orientation',()=>{
- const ref=read('src/content/70-finish/11-reporting.html'),override=read('tmux/tmux-splits.conf').trimEnd(),main=read('tmux/tmux.conf');
+ const ref=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html')),override=read('tmux/tmux-splits.conf').trimEnd(),main=read('tmux/tmux.conf');
  const anchor='<h4>Standalone split-key override (available offline)</h4>';
  const a=ref.indexOf(anchor),b=ref.indexOf('<pre class="ref-code"',a),start=ref.indexOf('<code class="language-tmux">',b)+'<code class="language-tmux">'.length,end=ref.indexOf('</code></pre>',start);
  const embedded=ref.slice(start,end).replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<');
@@ -357,7 +357,7 @@ test('tmux splits use correct visual orientation',()=>{
  ok(!ref.includes('raw.githubusercontent.com/anupamjaiswall/OSCP-web-app/main/tmux/'),'no dead raw tmux URL may remain');
 });
 test('mouse tmux config matches offline reference and supports GUI + internal paste',()=>{
- const doc=read('src/content/70-finish/11-reporting.html'),config=read('tmux/tmux-mouse.conf').trimEnd(),main=read('tmux/tmux.conf');
+ const doc=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html')),config=read('tmux/tmux-mouse.conf').trimEnd(),main=read('tmux/tmux.conf');
  const anchor='<h4>Standalone mouse config source (available offline)</h4>';
  const a=doc.indexOf(anchor),start=doc.indexOf('<code class="language-tmux">',a)+'<code class="language-tmux">'.length,end=doc.indexOf('</code></pre>',start);
  const embedded=doc.slice(start,end).replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<');
@@ -367,7 +367,7 @@ test('mouse tmux config matches offline reference and supports GUI + internal pa
  ok(doc.includes('tmux list-keys -T root MouseDown2Pane')&&doc.includes('Shift+drag')&&doc.includes('Ctrl+Shift+V'),'mouse diagnosis and native paste');
 });
 test('tmux copy workflow documented without creating duplicate nmap output directories',()=>{
- const ref=read('src/content/10-enumerate/02-enumeration.html')+read('src/content/70-finish/11-reporting.html');
+ const ref=read('src/content/10-enumerate/02-enumeration.html')+(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
  ok(ref.includes('tmux copy / selection / paste')&&ref.includes('copy-pipe-and-cancel')&&ref.includes('Ctrl+Shift+V'),'tmux selection and both clipboards explained');
  ok(!ref.includes('mkdir -p "$dir"/{nmap,loot,exploits}'),'target.sh must not create nmap folder');
  ok(ref.includes('mkdir -p scans/nmap')&&ref.includes('mkdir -p "$dir"/{loot,exploits}'),'nmap workflow owns the output path');
@@ -386,7 +386,7 @@ test('fullscreen reference reader has accessible offline left navigation',()=>{
  ok(!/\.innerHTML\s*=/.test(js),'reader must not increase DOM innerHTML safety ratchet');
 });
 test('pre-engagement tmux setup is separate from during-exam tmux runbook',()=>{
- const ref=read('src/content/10-enumerate/02-enumeration.html')+read('src/content/70-finish/11-reporting.html');
+ const ref=read('src/content/10-enumerate/02-enumeration.html')+(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
  const pre=ref.slice(ref.indexOf('id="ref-1-3-tmux-setup-never-work-without-it"'),ref.indexOf('</details>',ref.indexOf('id="ref-1-3-tmux-setup-never-work-without-it"')));
  const during=ref.slice(ref.indexOf('id="ref-exam-tmux-operator-runbook"'),ref.indexOf('</details>',ref.indexOf('id="ref-exam-tmux-operator-runbook"')));
  ok(pre.includes('~/.tmux.conf')&&pre.includes('tmux source-file ~/.tmux.conf'),'pre-exam install/verify retained');
@@ -607,15 +607,15 @@ test('prose URLs are linkified and labelled pre-exam-only; 18.4 points at the si
    const links=[...html.matchAll(/<a\s[^>]*href="https?:\/\/[^"]*"[^>]*>/g)].map(m=>m[0]);
    ok(links.length>0&&links.every(l=>l.includes('data-pre-exam-only')),'every external prose link in '+f+' must carry data-pre-exam-only');
  }
- const nine=read('src/content/70-finish/11-reporting.html');
+ const nine=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
  ok(nine.includes("Single source of truth for links")&&nine.includes("openRef('ref-22-online-resources')")&&nine.includes('16 of its links are not in that file'),'19.4 must label the 12 file as the single source of truth and justify keeping the short copy');
  const build=read('tools/build/build.mjs');
  ok(build.includes(".replaceAll('__OSCP_VERSION_LABEL__',meta.label)"),'the top-bar badge must render from build.json at build time');
  const meta=JSON.parse(read('src/data/build.json'));
- ok(meta.label==='V34'&&meta.version==='34.80.2','build.json must carry the version the badge shows');
+ ok(meta.label==='V34'&&meta.version==='34.80.3','build.json must carry the version the badge shows');
 });
 test('tmux Vim copy uses one clipboard bridge and Night Ops colors',()=>{
- const ref=read('src/content/70-finish/11-reporting.html'),conf=read('tmux/tmux.conf'),mouse=read('tmux/tmux-mouse.conf'),theme=read('tmux/tmux-theme.conf');
+ const ref=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html')),conf=read('tmux/tmux.conf'),mouse=read('tmux/tmux-mouse.conf'),theme=read('tmux/tmux-theme.conf');
  for(const line of ['bind-key -T prefix [ copy-mode','bind-key -T prefix ] paste-buffer','bind-key -T copy-mode-vi v send-keys -X begin-selection','source-file ~/.tmux-theme.conf','source-file ~/bin/tmux-mouse.conf'])ok(conf.includes(line),line);
  ok(mouse.includes('copy-pipe-and-cancel')&&mouse.includes('set-clipboard on')&&conf.includes('set-clipboard on'),'local GUI + optional OSC52 clipboard bridge');
  ok(!conf.includes("tmux-plugins/tmux-yank"),'do not load competing clipboard plugin');
@@ -878,7 +878,7 @@ test('msfvenom payload vs Meterpreter guidance is searchable, matched and OSCP s
   'MSF quick tips retain payload vs one-target distinction');
 });
 test('tmux socket and recovery state are configured outside /tmp',()=>{
- const conf=read('tmux/tmux.conf'),installer=read('tmux/install.sh'),doc=read('src/content/70-finish/11-reporting.html');
+ const conf=read('tmux/tmux.conf'),installer=read('tmux/install.sh'),doc=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
  ok(conf.includes("@resurrect-dir '~/.local/share/tmux/resurrect'"));
  ok(conf.includes("@plugin 'tmux-plugins/tmux-continuum'"));
  ok(conf.includes("@continuum-restore 'on'")&&conf.includes("@continuum-save-interval '15'"));
@@ -1214,7 +1214,7 @@ test('CSS ratchet caps match measured bytes (roast #713/#714/#715)',()=>{
   eq(q.maxBaseCssBytes,Buffer.byteLength(read('src/styles/base.css')),'maxBaseCssBytes must equal measured base.css');
   eq(q.maxBaseLayersCssBytes,Buffer.byteLength(read('src/styles/base-layers.css')),'maxBaseLayersCssBytes must equal measured base-layers.css (R2 #717 split, 2 Dec 2026)');
   const themes=['src/features/reference-find/reference-comfort.css','src/features/reference-find/reference-comfort-light.css','src/styles/themes/parchment-system.css','src/styles/themes/parchment-palette.css'].reduce((n,f)=>n+Buffer.byteLength(read(f)),0);
-  eq(themes,89207,'measured theme bytes (89207 after the 24 Dec 2026 batch 1 sidebar groups, +1068 bytes: group-header button/count/chevron/closed-member/footer CSS and density trim; 88139 after the 24 Dec 2026 next-layer audit, +442 bytes: compact search cards, Aa/help in More menu, tighter sidebar; 87697 after the 20 Dec 2026 Full Reference chrome simplification at user order, +149 bytes: quiet index links and compact toolbar in parchment-palette.css; 87548 after the 19 Dec 2026 no-inner-scroll removal at user order, +10 bytes comment; 87538 after the 19 Dec 2026 Raw copy button fix at user report, +586 bytes: Raw/Copy overlap specificity fix and copy-status pinning; 86952 after the 19 Dec 2026 aged-paper reference restyle at user request, +12983 bytes: dCode-style paper layer in parchment-palette.css; 73969 after the same-day Parchment audit pass; 62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css; 75222 after the same-day OLED text/border softening, comment trim only, hex values same length; 76126 after the same-day Full Reference minimisation, +904 bytes: scroll caps for long pre/table/index blocks and tighter details spacing in reference-comfort.css; 79609 after the 14 Dec 2026 metallic body style, +3483 bytes: brushed-gunmetal gradient variables and dusk metallic surface/button/heading rules in paper-dusk.css; 84969 after the 16 Dec 2026 calm premium finish, +5360 bytes: metallic layer replaced by lifted panels/soft shadow/hairline borders, one steel-blue accent, filled primary, radius/spacing/type rhythm in paper-dusk.css, user: application not looking good; 99261 after the 17 Dec 2026 war-room redesign, +14292 bytes: calm premium layer replaced by mint-green identity, phase colour markers, hero banners, terminal code blocks, brand mark and compact shell in paper-dusk.css, user: still not looking good, think like a graphics designer; 111101 after the 17 Dec 2026 1000-point designer audit fix, +11840 bytes: one design system in paper-dusk.css — flat surfaces, mint discipline, muted phase markers, one-row shell, user: 1000 points feedback then fix; 87595 after the 17 Dec 2026 all-themes pass, -23506 bytes: the design system generalised to html[data-theme] with per-theme token palettes, duplicated parchment/paper component CSS deleted from vintage-coverage.css and paper-dusk.css, user: sari theme ko accha karo)');
+  eq(themes,89167,'measured theme bytes (89167 after the 25 Dec 2026 backlog batch, -40 bytes: Aa/help hide rules removed; 89207 after the 24 Dec 2026 batch 1 sidebar groups, +1068 bytes: group-header button/count/chevron/closed-member/footer CSS and density trim; 88139 after the 24 Dec 2026 next-layer audit, +442 bytes: compact search cards, Aa/help in More menu, tighter sidebar; 87697 after the 20 Dec 2026 Full Reference chrome simplification at user order, +149 bytes: quiet index links and compact toolbar in parchment-palette.css; 87548 after the 19 Dec 2026 no-inner-scroll removal at user order, +10 bytes comment; 87538 after the 19 Dec 2026 Raw copy button fix at user report, +586 bytes: Raw/Copy overlap specificity fix and copy-status pinning; 86952 after the 19 Dec 2026 aged-paper reference restyle at user request, +12983 bytes: dCode-style paper layer in parchment-palette.css; 73969 after the same-day Parchment audit pass; 62274 on 2 Dec 2026; 69441 after the #648 theme unification, +7167 bytes: +6879 for the html[data-theme] selectors and +288 for the vintage #707 merge; the #716/#717 splits are byte-preserving; 72141 after the 3 Dec 2026 visibility fix, +2700 bytes: parchment/paper/dusk overrides for hardcoded light-on-dark colours — readinessChip, v16Legacy, unicodeDiff/v15Runbook, serviceParseSummary, debtHigh/debtWarn, oscpCorruptPanel, skipLink, check, autoBadge, adEdgePlanBlock, usernamePattern, workStripCell.empty .v; 72964 after the 4 Dec 2026 button fix, +823 bytes: the high-specificity html[data-theme] .top override block in paper-dusk.css restoring uniform top-bar button sizing; 73320 after the 6 Dec 2026 audit fix, +356 bytes: parchment .topBarKey darkened to #4a3f1e for the 4.5:1 contrast bar; 73752 after the same pass, +432 bytes: paper .topBarKey lightened to #dcebf8 — the fix probe found it at ~1.2:1 on the paper blue button surface; 73817 after the 13 Dec 2026 neutral-dusk pass, +65 bytes net: dusk palette neutralised, navSectionLabel/work-strip/copybtn/CORE dusk overrides added, duplicate teal layers removed from reference-comfort.css; 73809 after the same-day Encrypted Session Backup removal, -8 bytes: .encBox dropped from vintage-coverage; 75347 after the same-day pure OLED black pass, +1538 bytes: dusk --bg #000000, near-black panels, feature-CSS navy-surface overrides in paper-dusk.css; 75222 after the same-day OLED text/border softening, comment trim only, hex values same length; 76126 after the same-day Full Reference minimisation, +904 bytes: scroll caps for long pre/table/index blocks and tighter details spacing in reference-comfort.css; 79609 after the 14 Dec 2026 metallic body style, +3483 bytes: brushed-gunmetal gradient variables and dusk metallic surface/button/heading rules in paper-dusk.css; 84969 after the 16 Dec 2026 calm premium finish, +5360 bytes: metallic layer replaced by lifted panels/soft shadow/hairline borders, one steel-blue accent, filled primary, radius/spacing/type rhythm in paper-dusk.css, user: application not looking good; 99261 after the 17 Dec 2026 war-room redesign, +14292 bytes: calm premium layer replaced by mint-green identity, phase colour markers, hero banners, terminal code blocks, brand mark and compact shell in paper-dusk.css, user: still not looking good, think like a graphics designer; 111101 after the 17 Dec 2026 1000-point designer audit fix, +11840 bytes: one design system in paper-dusk.css — flat surfaces, mint discipline, muted phase markers, one-row shell, user: 1000 points feedback then fix; 87595 after the 17 Dec 2026 all-themes pass, -23506 bytes: the design system generalised to html[data-theme] with per-theme token palettes, duplicated parchment/paper component CSS deleted from vintage-coverage.css and paper-dusk.css, user: sari theme ko accha karo)');
   eq(q.maxThemeBytes-themes,0,'theme headroom must be 0 bytes after 20 Dec 2026 chrome simplification (87548->87697; earlier no-inner-scroll removal 87538->87548; earlier Raw copy button fix 86952->87538; earlier aged-paper restyle 73969->86952; earlier Parchment audit pass 73008->73969; earlier single-Parchment 88928->73008: Paper/Dusk palettes, picker and switcher removed at user request; earlier: 13 Dec 2026 dead-weight ratchet re-baseline (was 9 (832 on 3 Dec 2026; the 4 Dec button-fix top-bar block consumed 823 of it — do not add theme bytes without re-baselining maxThemeBytes)');
 });
 test('legacy migration blocks are deleted, state-migration.js is the only path (roast #476)',()=>{
@@ -1391,7 +1391,7 @@ test('dates are labelled by kind: build V34, rules snapshot 24 Sep 2026 (roast #
   ok(diag.includes("'Build '+(window.OSCP_BUILD?.label"),'the diagnostics build line must prefix the label with Build');
 });
 test('tmux links point at the vendored repo copy, no dead GitHub URL remains (roast #215)',()=>{
-  const ref=read('src/content/70-finish/11-reporting.html');
+  const ref=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
   ok(ref.includes('href="tmux/clipboard.sh"'),'clipboard.sh must link at the vendored repo copy');
   ok(ref.includes('href="tmux/tmux-mouse.conf"'),'tmux-mouse.conf must link at the vendored repo copy');
   ok(ref.includes('cp tmux/clipboard.sh ~/bin/clipboard.sh')&&ref.includes('cp tmux/tmux-splits.conf ~/bin/tmux-splits.conf'),'standalone installs must copy from the repo checkout');
@@ -1500,7 +1500,7 @@ test('every hybrid sidebar group reaches its reference chapters (nmap reachable 
     'Web':['ref-6-1-web-pentest-methodology-full-checklist','ref-6-web-application-attacks'],
     'Linux':['ref-post-shell-enumeration','ref-12-privilege-escalation-linux-every-vector'],
     'Windows':['ref-post-shell-windows','ref-13-privilege-escalation-windows-every-vector'],
-    'Common':['ref-7-1-quick-win-priority-checklist','ref-8-password-attacks-credential-abuse','ref-14-0-setup-once-before-any-pivot','ref-15-file-transfers-every-method'],
+    'Common':['ref-7-exploitation-initial-access','ref-8-password-attacks-credential-abuse','ref-14-0-setup-once-before-any-pivot','ref-15-file-transfers-every-method'],
     'Finish':['ref-18-reporting-documentation','ref-20-exam-day-checklist','ref-22-online-resources'],
   };
   for(const [g,refs] of Object.entries(need)){
@@ -1583,7 +1583,7 @@ test('chronology: chapters, cockpit, sidebar and step orders follow exam flow',(
   const cock=read('src/content/00-start-here/01-cockpit.html');
   const tpl=read('src/app/template.html');
   ok(linux.indexOf('<summary>9.1 Linux PrivEsc Situational Awareness')<linux.indexOf('<summary>9.5 Sudo'),'linux privesc starts with situational awareness');
-  ok(linux.indexOf('<summary>9.32 Kernel Exploit Decision Rule')>linux.indexOf('<summary>9.22 Copy Fail'),'kernel/CVE material last in linux privesc');
+  ok(linux.indexOf('<summary>9.21 Kernel Exploit Decision Rule')<linux.indexOf('<summary>9.24 Copy Fail')&&linux.indexOf('<summary>9.32 Pack2TheRoot')>linux.indexOf('<summary>9.24 Copy Fail'),'kernel decision gate heads the block; CVE cards last in linux privesc');
   ok(web.indexOf('6.1 Web Pentest Methodology')<web.indexOf('6.2 SQL Injection')&&!web.includes('5.4 CVE Context Card'),'web chapter starts at methodology, 5.x leftovers moved out');
   ok(en.includes('5.4 CVE Context Card')&&!en.includes('<h2 id="ref-appendix-a-tmux">'),'enumeration holds 5.4-5.6; tmux appendix at reference tail');
   ok(cock.indexOf('C5.1 Shell Stabilization')<cock.indexOf('C6. I Have Domain'),'stabilise right after shell');
@@ -1703,7 +1703,7 @@ test('batch3: start declutter, finish order, router, AD renumber',()=>{
   for(const ph of ['Search everything — reference, tools, resources…','Filter this index — sections:','Filter tools by problem','Command palette — jump to a screen/action:','Filter notes index —'])
     ok(tpl.includes('placeholder="'+ph),'search placeholder states its job: '+ph);
   ok(tpl.includes('AD mindmap (offline, OSCP-safe)')&&tpl.includes('Cheat sheet (print)'),'AD hub header link row');
-  ok(tpl.includes('Enumeration · tmux setup')&&!tpl.includes('>During exam</button>'),'ref quick-jumps use hybrid names');
+  ok(tpl.includes('Appendix A · tmux setup')&&!tpl.includes('>During exam</button>'),'ref quick-jumps use hybrid names');
   const navJs=read('src/features/navigation/navigation-reliability.js');
   ok(!navJs.includes("'#advancedToggle ~ .navbtn'"),'rare marking explicit, not positional');
   eq((tpl.match(/class="navbtn advancedNav"/g)||[]).length,9,'9 rare buttons carry explicit advancedNav');
@@ -1714,11 +1714,11 @@ test('batch3: start declutter, finish order, router, AD renumber',()=>{
   ok(router.includes('Unknown endpoint')&&!router.includes('Other endpoints'),'unknown endpoints get their own card');
   ok(!tpl.includes('adFastCheck')&&tpl.includes('Extras the hub lacks')&&tpl.includes('AD — One Place steps 1–6'),'AD sprint replaced by hub link + extras');
   const adcmd=read('src/content/30-active-directory/ad-commands-quick-reference.html');
-  eq((adcmd.match(/class="cmd /g)||[]).length,192,'AD Commands command blocks unchanged at 192');
+  eq((adcmd.match(/class="cmd /g)||[]).length,191,'AD Commands command blocks 191 (25 Dec 2026: duplicate nmap block in §2 replaced by pointer to §1.1)');
   for(const h of ['1 · First things first','2 · Recon','3 · Get users','4 · BloodHound edge','5 · Kerberoast','6 · Spray','7 · Found a foothold','8 · Privesc','9 · Pick your access','10 · Post-admin','1.15 &middot;'])
     ok(adcmd.includes(h),'AD Commands single sequence: '+h);
   const ad=read('src/content/30-active-directory/04-active-directory.html');
-  ok(ad.indexOf('7.11 Domain Compromise')<ad.indexOf('<summary>7.12 secretsdump'),'secretsdump gate after domain compromise');
+  ok(ad.indexOf('<summary>7.11 secretsdump')<ad.indexOf('<summary>7.12 Domain Compromise'),'secretsdump gate (7.11) before domain compromise final steps (7.12)');
   ok(ad.includes('conditional — not a mainline step'),'Responder demoted to conditional');
   const online=read('src/content/70-finish/12-online-resources.html');
   ok(!online.includes('then 37 after')&&online.includes('38 unique external links'),'online link count honest, no 38/37 contradiction');
@@ -1750,7 +1750,7 @@ test('batch1 R2: CVE cards in Enumeration index, 16.5 Common, C13.1 Cockpit',()=
   const reader=read('src/features/reference-find/reference-reader.js');
   for(const a of ['ref-5-y-v16-cve-context-card','ref-5-z-v16-package-revision-cheatsheet','ref-5-w-v16-public-exploit-intake'])
     ok(!reader.includes("'"+a+"':"),a+' must reach Enumeration by anchor prefix, no override');
-  ok(reader.includes("'ref-dec-2026-cve-batch':1")&&reader.includes("'ref-appendix-2026-cve-triage':7")&&reader.includes("'ref-appendix-a-tmux':7"),'Dec batch Enumeration; Appendices A/B at reference tail (Finish)');
+  ok(reader.includes("'ref-dec-2026-cve-batch':7")&&reader.includes("'ref-appendix-2026-cve-triage':7")&&reader.includes("'ref-appendix-a-tmux':7"),'Dec batch + Appendices A/B at reference tail (Finish)');
   ok(reader.includes("'ref-9-x-standalone-fast-path-foothold-root-without-wandering':6"),'standalone fast path stays Common in index');
   ok(reader.includes("'ref-19-x-stuck-20-30-minutes-reset-procedure':0"),'stuck reset stays Start here in index');
   const ad=read('src/content/30-active-directory/04-active-directory.html');
@@ -1758,7 +1758,7 @@ test('batch1 R2: CVE cards in Enumeration index, 16.5 Common, C13.1 Cockpit',()=
   ok(!ad.includes('ref-9-x-standalone-fast-path'),'standalone fast path left the AD chapter');
   ok(common.indexOf('<summary>16.4 ')<common.indexOf('<summary>16.5 STANDALONE FAST PATH'),'16.5 after 16.4 in Common');
   ok(common.includes('<details id="ref-9-x-standalone-fast-path-foothold-root-without-wandering">'),'16.5 anchor frozen');
-  const rep=read('src/content/70-finish/11-reporting.html');
+  const rep=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
   const cockpit=read('src/content/00-start-here/01-cockpit.html');
   ok(!rep.includes('ref-19-x-stuck')&&rep.includes('<summary>18.5 ')&&!rep.includes('<summary>18.6 '),'chapter 18 ends at 18.5');
   ok(cockpit.indexOf('id="ref-c13-stuck-reset-3-minutes-max"')<cockpit.indexOf('<summary>C13.1 Stuck over')
@@ -1786,8 +1786,9 @@ test('numbering audit: sequential sections, dotted subsections, appendices at ta
   const enumF=read('src/content/10-enumerate/02-enumeration.html');
   ok(!enumF.includes('ref-appendix-a-tmux\"')||enumF.includes('href="#ref-appendix-a-tmux"'),'enumeration links appendix, does not host it');
   ok(!enumF.includes('<h2 id="ref-appendix-a-tmux">')&&!enumF.includes('id="ref-appendix-2026-cve-triage"'),'appendices left Enumeration');
-  const rep=read('src/content/70-finish/11-reporting.html');
-  ok(rep.indexOf('id="ref-appendix-a-tmux"')<rep.indexOf('id="ref-appendix-2026-cve-triage"'),'Appendix A before B at tail');
+  const rep=read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/12-online-resources.html')+read('src/content/70-finish/13-appendices.html');
+  ok(rep.indexOf('id="ref-22-online-resources"')<rep.indexOf('id="ref-appendix-a-tmux"')&&rep.indexOf('id="ref-appendix-a-tmux"')<rep.indexOf('id="ref-appendix-2026-cve-triage"'),'Appendices A then B after chapter 20 at the very tail');
+  ok(rep.indexOf('id="ref-exam-operations"')<rep.indexOf('id="ref-22-online-resources"'),'during-exam runbooks before chapter 20');
   const core=read('src/app/core-app.js');
   for(const q of ['rsync 873','kubernetes 6443','telnet'])
     ok(core.includes("'"+q+"':()=>a==='ref-4-19-other-notable-services'"),'search pin '+q);
@@ -1837,6 +1838,54 @@ test('batch2: AD iframe search indexing, scrub, landing, aliases',()=>{
   ok(nav.includes("el.scrollIntoView({behavior:'instant',block:'start'})"),'landing instant, no smooth scroll');
   for(const alias of ['printerbug','pre2k','shadowcoerce','writegplink',"'skeleton key'",'dnsadmins'])
     ok(search.includes(alias+':'),'search alias missing: '+alias);
+});
+
+// 25 Dec 2026 backlog batch (25 items): search pins/floor/typos, router
+// partial parse, placeholder fill, Aa visibility, sidebar coverage,
+// chronology. Browser-level tops live in browser-smoke batch25.
+test('batch25: search core floor, typo distance, port word-match',()=>{
+  const ctx={console};vm.createContext(ctx);
+  vm.runInContext(read('src/features/search/search-core.js'),ctx);
+  const c=ctx.OSCP_SEARCH_CORE;
+  ok(c.wordMatch('23','port 23 telnet')&&!c.wordMatch('23','9.23 pkexec'),'23 matches port, not section 9.23');
+  ok(c.editDistance('winpes','winpeas')<c.editDistance('winpes','linpeas'),'winpes closer to winpeas');
+  ok(!c.isRelevant({title:'Workspace',tags:['targets'],text:'targets and notes'},'nexus'),'nexus junk rejected');
+  ok(c.isRelevant({title:'DIRECT READS',tags:[],text:'ask.ReadGMSAPasswordYou can read'},'ReadGMSAPassword'),'concatenated AD text still relevant');
+  ok(c.aliasesFor('oauth').some(a=>/auth/.test(a)),'oauth aliases to auth bypass');
+  const core=read('src/app/core-app.js');
+  for(const pin of ["'password spray':()=>a==='ref-9-0b","'brute force':()=>a==='ref-9-0b","'23':()=>a==='ref-4-19","'88':()=>a==='ref-9-2","'nuclei':()=>a==='ref-2026-exam-rules","'ssh':()=>a==='tool-ssh'"])
+    ok(core.includes(pin),'pin missing: '+pin);
+  ok(core.includes('b+=1000'),'pins outrank tool situation boost');
+});
+test('batch25: router partial parse, copy status, placeholder fill',()=>{
+  const ctx={console,window:{}};ctx.window=ctx;vm.createContext(ctx);
+  vm.runInContext(read('src/features/service-router/service-router-core.js'),ctx);
+  const r=ctx.OSCP_SERVICE_CORE.parseServices('22,99999,abc,80,22-25');
+  eq(r.endpoints.map(e=>e.port).join(','),'22,80','valid ports survive bad tokens');
+  eq(r.ignored.join(','),'99999,abc,22-25','ignored tokens named');
+  eq(ctx.OSCP_SERVICE_CORE.parseServices('22/tcp filtered ssh').endpoints.length,0,'filtered stays rejected');
+  const router=read('src/features/service-router/service-router.js');
+  ok(router.includes('setCopyStatus')&&!router.includes('catch{}'),'router copy never silent');
+  for(const f of ['src/features/ad-tools/ad-hub.js','src/features/strategies/ad-workbench.js','src/features/ad-tools/ad-username-generator.js','src/features/privesc/privesc-unified.js'])
+    ok(read(f).includes('substitute('),'placeholder fill in '+f);
+});
+test('batch25: Aa/help, sidebar coverage, methodology, chronology, dedup',()=>{
+  const css=read('src/styles/themes/parchment-system.css');
+  ok(css.includes('.topMoreMenu #readabilityBtn'),'Aa visible inside More menu at every width');
+  const tpl=read('src/app/template.html');
+  for(const a of ['ref-0-v5-navigation-note','ref-2-reconnaissance-host-discovery','ref-9-active-directory-full-attack-chain','ref-16-execution-constraints-defensive-friction','ref-19-quick-reference'])
+    ok(tpl.includes('data-openref="'+a+'"'),'sidebar direct entry '+a);
+  ok(tpl.indexOf('id="advancedToggle"')>tpl.indexOf('Submit report'),'More views after Finish group');
+  ok((tpl.match(/data-openref=/g)||[]).length>=30,'sidebar reference entries present');
+  ok((tpl.match(/methodologyView[\s\S]*?data-openref/g)||[]).length>=1,'methodology has next-step links');
+  const ad=read('src/content/30-active-directory/04-active-directory.html');
+  ok(ad.indexOf('<summary>7.11 secretsdump')<ad.indexOf('<summary>7.12 Domain Compromise'),'AD gate before final steps');
+  const linux=read('src/content/40-linux/08-linux-privesc.html');
+  ok(linux.indexOf('<summary>9.21 Kernel Exploit Decision Rule')<linux.indexOf('<summary>9.24 Copy Fail'),'kernel gate heads block');
+  const adcmd=read('src/content/30-active-directory/ad-commands-quick-reference.html');
+  ok(adcmd.includes('Setup — before §1'),'AD Commands setup labelled before section 1');
+  eq((adcmd.match(/grc nmap -p- -T4/g)||[]).length,1,'nmap scan block kept once (pointer in §2)');
+  ok(tpl.includes('cheat-sheet.html')&&tpl.includes('tmux/'),'Start states companion files to copy offline');
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

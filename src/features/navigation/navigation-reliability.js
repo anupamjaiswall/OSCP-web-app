@@ -297,7 +297,10 @@
         if(frame){
           const anchor=String(opts.anchor).replace(/^#/,'');
           if(frame.hasAttribute('srcdoc')){
-            const jump=()=>{try{const el=frame.contentDocument?.getElementById(anchor);if(el){/* Batch 2: a Windows-tab anchor is display:none until its tab is shown — switch tab first, then land. Instant, never smooth. */const pane=el.closest?.('.tabpane');if(pane&&!pane.classList.contains('active')){try{frame.contentWindow?.showTab?.(pane.id==='tab-windows'?'windows':'kali')}catch(_){}}try{el.scrollIntoView({behavior:'instant',block:'start'})}catch(_){el.scrollIntoView()}return true}}catch(_){}return false};
+            const jump=()=>{try{const el=frame.contentDocument?.getElementById(anchor);if(el){/* Batch 2: a Windows-tab anchor is display:none until its tab is shown — switch tab first, then land. Instant, never smooth. */const pane=el.closest?.('.tabpane');if(pane&&!pane.classList.contains('active')){try{frame.contentWindow?.showTab?.(pane.id==='tab-windows'?'windows':'kali')}catch(_){}}let det=el.closest?.('details');while(det){det.open=true;det=det.parentElement?.closest?.('details')}
+              /* 25 Dec 2026: AD-iframe landings highlight like reference landings. */
+              try{el.style.outline='3px solid #b58900';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)}catch(_){}
+              try{el.scrollIntoView({behavior:'instant',block:'start'})}catch(_){el.scrollIntoView()}return true}}catch(_){}return false};
             jump();
             /* One delayed retry: on a first visit the lazy iframe may not
                have its document yet when the synchronous jump runs; the
@@ -846,7 +849,9 @@
     /* 24 Dec 2026 recovery audit (D1): show-more ranking must match the
        main search ranking, including the exact-name/alias boost. */
     const boost=(typeof searchBoost==='function')?searchBoost:()=>0;
-    const out=__searchItems().map(x=>({...x,score:scorer(x,q)+boost(x,q)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.title.length-b.title.length);
+    if(!String(q||'').trim())return [];
+    const relevant=(typeof window['OSCP_SEARCH_RELEVANT']==='function')?window.OSCP_SEARCH_RELEVANT:()=>true;
+    const out=__searchItems().map(x=>({...x,score:scorer(x,q)+boost(x,q)})).filter(x=>x.score>0&&relevant(x,q)).sort((a,b)=>b.score-a.score||a.title.length-b.title.length);
     if(!core){
       const s=document.getElementById('searchStats');
       if(s&&!s.__oscpCoreWarned){s.__oscpCoreWarned=true;s.textContent+=' (search core failed to load — local scoring only)';}
@@ -871,8 +876,12 @@
   }
   function __bindResultButtons(root){
     root.querySelectorAll('[data-open]').forEach(b=>{
-      if(b.__oscpBound)return;b.__oscpBound=true;
-      b.addEventListener('click',()=>{try{if(b.dataset.view)switchView(b.dataset.view);else openRef(b.dataset.open)}catch(e){}});
+      /* 25 Dec 2026: core rows already carry onclick=openSearchItem —
+         binding them again double-fires. Show-more rows have no handler:
+         route them through openSearchItem too (tool cards render/open,
+         AD iframe sections land + highlight), never plain switchView. */
+      if(b.__oscpBound||b.onclick)return;b.__oscpBound=true;
+      b.addEventListener('click',()=>{try{if(typeof openSearchItem==='function')openSearchItem(b.dataset.open,b.dataset.view);else if(b.dataset.view)switchView(b.dataset.view);else openRef(b.dataset.open)}catch(e){}});
     });
     /* R2-509: Pin is bound exactly once, by delegation on #searchResults.
        Base rows keep core's onclick handler (skipped here); show-more rows
@@ -896,6 +905,9 @@
   function __enhanceSearchResults(q){
     const results=document.getElementById('searchResults'),stats=document.getElementById('searchStats');
     if(!results)return;
+    /* 25 Dec 2026: empty query = no results, no show-more, no stats
+       rewrite (was "Showing 0 of 559" + a 128-element dump). */
+    if(!String(q||'').trim()){results.querySelector('[data-oscp-show-more]')?.remove();return}
     results.setAttribute('role','listbox');
     results.setAttribute('aria-label','Search results');
     const core=window.OSCP_SEARCH_CORE;
@@ -923,7 +935,7 @@
       more.textContent='Show more ('+(total-shown)+' more results)';
       more.addEventListener('click',()=>{
         const all=__scoredAll(q);
-        const extra=all.slice(shown,shown+60).map(x=>__resultRow(x,q));
+        const extra=all.slice(shown,shown+20).map(x=>__resultRow(x,q));
         more.remove();
         results.append(...extra);
         __enhanceSearchResults(q);
@@ -936,7 +948,7 @@
       results.append(more);
     }
     /* #65: zero-result help — did-you-mean, alias hint, Service Router. */
-    if(shown===0&&q&&q.trim()&&window.OSCP_REFERENCE_READY){
+    if(shown===0&&q&&q.trim()&&window.OSCP_REFERENCE_READY&&!results.querySelector('.zeroResult,.card')){
       const box=document.createElement('div');box.className='card';
       const title=document.createElement('b');title.textContent='No match for “'+q.trim()+'”.';
       box.append(title);

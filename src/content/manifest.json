@@ -58,7 +58,8 @@
       "title": "Finish — proof, report, online resources",
       "files": [
         "11-reporting.html",
-        "12-online-resources.html"
+        "12-online-resources.html",
+        "13-appendices.html"
       ]
     }
   ],
@@ -75,7 +76,8 @@
     "60-common/07-access-credentials.html",
     "60-common/10-pivot-transfer.html",
     "70-finish/11-reporting.html",
-    "70-finish/12-online-resources.html"
+    "70-finish/12-online-resources.html",
+    "70-finish/13-appendices.html"
   ],
   "scopes": {
     "00-start-here/00-preface.html": "ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop",
@@ -90,36 +92,37 @@
     "60-common/07-access-credentials.html": "Initial access, shells, password attacks and credential abuse (cross-platform)",
     "60-common/10-pivot-transfer.html": "Pivot, transfer and execution — lateral movement (cross-platform)",
     "70-finish/11-reporting.html": "Reporting and documentation, exam references",
-    "70-finish/12-online-resources.html": "Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links)"
+    "70-finish/12-online-resources.html": "Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links)",
+    "70-finish/13-appendices.html": "Appendices — tmux setup and 2026 CVE triage (reference tail, after chapter 20)"
   },
   "sizes": {
     "00-start-here/00-preface.html": {
-      "bytes": 48312,
-      "sha256": "9e63ea1b4adacefc08044affee7090605cf4de5293d1c6316f82c5af61d9608f"
+      "bytes": 48123,
+      "sha256": "94cdf7404d738e084740d6700e5cf44eab09bd682e74302456baf4ec6cada298"
     },
     "00-start-here/01-cockpit.html": {
       "bytes": 32349,
       "sha256": "7fe668e70cb5f3acb67fb0367b0948ea04ce0eca3c29b2fc74b357152d2eeeb9"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 111059,
-      "sha256": "41cf8b7bc542d7520eb5d8d43b194676706976d82e04cba378d7999a38a89359"
+      "bytes": 110750,
+      "sha256": "2c73b5099cf0f3b98a759674d749255b288a6654ebb8a12370d92b70ff3b5fd2"
     },
     "20-web/03-web.html": {
       "bytes": 70937,
       "sha256": "e0f20bac962489dc06b0365c71708e852f082356d59f9d94dd90cdacbd9972a4"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 91639,
-      "sha256": "11e116d8237463f1c50ab62c8c6298dab0dee3b5f41e8ae086d6eea41846c9a8"
+      "bytes": 91774,
+      "sha256": "eabf55d674ff5cc3656b280264a2333decd7fe60f655e16b6a1cfb80cdcdb0f9"
     },
     "40-linux/05-linux-post-shell.html": {
       "bytes": 8640,
       "sha256": "10bba4f9e9335fba67786778a38b3019306d353933cc05a6af42b3000dbcf8a2"
     },
     "40-linux/08-linux-privesc.html": {
-      "bytes": 94440,
-      "sha256": "19b4e1b1bb32d5b4fdd8354631ed284decde4fac03c8bf63eca2342efcc18c37"
+      "bytes": 94291,
+      "sha256": "206e1ccb18e86b1b9f3d9be9777857f46541ad1a332ee0f7b4017decb2632983"
     },
     "50-windows/06-windows-post-shell.html": {
       "bytes": 7133,
@@ -131,27 +134,31 @@
     },
     "60-common/07-access-credentials.html": {
       "bytes": 22878,
-      "sha256": "f2ef17e01b68a70e47baeb706ee2877246f7c5842ef762428971577bde0d3740"
+      "sha256": "e0e32dfac6e429fe5aabff0de95b50d535bfc598d2bc098797165131ed5a8f82"
     },
     "60-common/10-pivot-transfer.html": {
       "bytes": 50477,
       "sha256": "b034989a4f61bd511663090d67db2fdb6c1306b14ab971c29b4d7daa5d954d5e"
     },
     "70-finish/11-reporting.html": {
-      "bytes": 114853,
-      "sha256": "c1b27bdf1c22bae24f0f196ce713b86de9300009fb20861b19c0c6360cc41797"
+      "bytes": 70991,
+      "sha256": "60cf79ee6a4e92fc7d3894faeccbedbd49c2754cd7db9e38fc5ce1e61480b8ab"
     },
     "70-finish/12-online-resources.html": {
       "bytes": 27832,
       "sha256": "4d80a18145c130209257e0115d0aec8bff1cc653988edee4a68c1c666cff122b"
+    },
+    "70-finish/13-appendices.html": {
+      "bytes": 43300,
+      "sha256": "ea339283d840de00ce7fb9061bc37df3a1c8e80c7691c98ba5c5dadf8bc6c3b8"
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 358167,
       "sha256": "e20361479d0fbd2fa88c183d4a478f33b81b8d239b5972f4d45a5f4469ddc596"
     },
     "src/content/30-active-directory/ad-commands-quick-reference.html": {
-      "bytes": 142899,
-      "sha256": "9a875265d13512648be2f70abcde67c2adf9f1a2e8743a2b395e0594d60f07e3"
+      "bytes": 142558,
+      "sha256": "d119ad0cbb5911a273456cf47c0ecac28a68d0621d745ed1f69abc7e91fdcbef"
     }
   }
 }

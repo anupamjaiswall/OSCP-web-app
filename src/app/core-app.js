@@ -181,9 +181,11 @@ function openSearchItem(anchor,view){
    combined search rank identically (they diverged: gpo abuse). */
 function searchBoost(x,clean){
  const q=String(clean||'').toLowerCase().trim(),t=String(x.title||'').toLowerCase(),a=String(x.anchor||''),body=String(x.text||'').toLowerCase(),ref=x.source==='Reference';
+ if(!q)return 0; /* empty query: startsWith('') must not boost every item */
  let b=0;
  if(x.source==='Online Resources')b-=15;
  if(x.kind==='view')b-=10;
+ if(a==='ref-0-table-of-contents')b-=50; /* TOC must not top typo/generic queries */
  if(x.kind==='tool'){
   const tags=(x.tags||[]).map(s=>String(s).toLowerCase());
   if(tags.includes(q))b+=300;else if(tags.some(s=>s.includes(q)))b+=150;
@@ -201,8 +203,7 @@ function searchBoost(x,clean){
   'kerberoast':()=>a==='ref-9-4-kerberos-attacks',
   'sedebug':()=>a==='ref-13-7-windows-privileges-don-t-stop-at-seimpersonate','seimpersonate':()=>/seimpersonate/.test(t),
   'gpo abuse':()=>a==='tool-pygpoabuse',
-  'shadow credentials':()=>/shadow credential/.test(t),
-  'dcsync':()=>/dcsync/.test(t),'laps':()=>/laps/.test(t),
+  'laps':()=>/laps/.test(t),
   'privesc':()=>/decision tree|attack trees|one place/.test(t),
   /* 24 Dec 2026 next-layer audit: canonical top hits. */
   'genericwrite':()=>a==='ref-9-10-acl-dacl-abuse','genericall':()=>a==='ref-9-10-acl-dacl-abuse',
@@ -231,7 +232,85 @@ function searchBoost(x,clean){
   'svn':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
   'rsync 873':()=>a==='ref-4-19-other-notable-services','rsync':()=>a==='ref-4-19-other-notable-services','873':()=>a==='ref-4-19-other-notable-services',
   'kubernetes 6443':()=>a==='ref-4-19-other-notable-services','kubernetes':()=>a==='ref-4-19-other-notable-services','6443':()=>a==='ref-4-19-other-notable-services',
-  'telnet':()=>a==='ref-4-19-other-notable-services','telnet 23':()=>a==='ref-4-19-other-notable-services'
+  'telnet':()=>a==='ref-4-19-other-notable-services','telnet 23':()=>a==='ref-4-19-other-notable-services',
+  /* 25 Dec 2026 fresh backlog (385-query audit): policy before spray —
+     spray/brute phrases land on the lockout/policy gate (sanity map),
+     never on Kerbrute/Hydra. Exact tool names (kerbrute, hydra) still
+     top their own card via the exact-name boost above. */
+  'password spray':()=>a==='ref-9-0b-ad-ten-case-sanity-map','spray':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  'password spraying':()=>a==='ref-9-0b-ad-ten-case-sanity-map','spraying':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  'credential spray':()=>a==='ref-9-0b-ad-ten-case-sanity-map','brute force':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  'brute-force':()=>a==='ref-9-0b-ad-ten-case-sanity-map','bruteforce':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  'password policy':()=>a==='ref-9-0b-ad-ten-case-sanity-map',
+  /* Technique phrases beat tool cards that merely mention them. */
+  'asrep':()=>a==='ref-9-4-kerberos-attacks','as-rep':()=>a==='ref-9-4-kerberos-attacks',
+  'as-rep roasting':()=>a==='ref-9-4-kerberos-attacks','asrep roasting':()=>a==='ref-9-4-kerberos-attacks',
+  'kerberoasting':()=>a==='ref-9-4-kerberos-attacks',
+  'golden ticket':()=>a==='ref-9-4-kerberos-attacks','silver ticket':()=>a==='ref-9-4-kerberos-attacks',
+  'constrained delegation':()=>a==='ref-9-8-acl-delegation-machine-account-methodology',
+  'unconstrained delegation':()=>a==='ref-9-8-acl-delegation-machine-account-methodology',
+  'delegation':()=>a==='ref-9-8-acl-delegation-machine-account-methodology',
+  'dcsync':()=>a==='d-dcsync'||a==='ref-9-0a-1-secretsdump-credential-extraction-gate',
+  'shadow credentials':()=>a==='u-gw'||/shadow credential/.test(t),'shadow creds':()=>a==='u-gw'||/shadow credential/.test(t),
+  'sudo':()=>a==='ref-12-13-sudo-configuration-escapes-cves',
+  'suid':()=>a==='ref-12-14-suid-sgid-binaries',
+  'capabilities':()=>a==='ref-12-18-linux-capabilities',
+  'vhost':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
+  'subdomain':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
+  'lfi':()=>a==='ref-6-3-lfi-rfi-full-exploitation-chain',
+  'path traversal':()=>a==='ref-6-3-lfi-rfi-full-exploitation-chain',
+  'local file inclusion':()=>a==='ref-6-3-lfi-rfi-full-exploitation-chain',
+  'cron':()=>a==='ref-12-16-cron-timers-scheduled-jobs',
+  'esc8':()=>a==='ref-9-7-ad-cs-esc1-esc17-decision-tree',
+  'gmsa':()=>a==='ref-9-6a-v16-impacket-013-ad-helpers',
+  'zerologon':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
+  'backup file':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
+  'backup files':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
+  'default credentials':()=>a==='ref-7-1-quick-win-priority-checklist',
+  'default credential':()=>a==='ref-7-1-quick-win-priority-checklist',
+  'oauth':()=>a==='ref-6-8-authentication-bypasses',
+  'xpath injection':()=>a==='ref-6-8-authentication-bypasses',
+  'webshell':()=>a==='ref-6-4-file-upload-every-bypass-technique',
+  'web shell':()=>a==='ref-6-4-file-upload-every-bypass-technique',
+  /* Nuclei: no card by design — surface the mass-scanner rule. */
+  'nuclei':()=>a==='ref-2026-exam-rules-read-before-using-any-tool',
+  'ssh':()=>a==='tool-ssh',
+  /* Bare generics land on the chapter/decision anchor, not a random tool. */
+  'web':()=>a==='ref-6-web-application-attacks',
+  'enumeration':()=>a==='ref-4-service-enumeration-every-port',
+  'linux':()=>a==='ref-post-shell-enumeration',
+  'windows':()=>a==='ref-post-shell-windows',
+  'group':()=>a==='ref-9-10-acl-dacl-abuse',
+  'admin':()=>a==='ref-9-9-domain-compromise-final-steps',
+  'service':()=>a==='ref-4-service-enumeration-every-port',
+  'cve':()=>a==='ref-5-vulnerability-identification',
+  'exploit':()=>a==='ref-7-exploitation-initial-access',
+  'foothold':()=>a==='ref-7-1-quick-win-priority-checklist',
+  'password':()=>a==='ref-8-password-attacks-credential-abuse',
+  'cracking':()=>a==='ref-8-2-offline-hash-cracking-complete-reference',
+  /* Numeric ports land on their port section (4.19 for the long tail). */
+  '21':()=>a==='ref-4-1-ftp-port-21','22':()=>a==='ref-4-2-ssh-port-22','23':()=>a==='ref-4-19-other-notable-services',
+  '25':()=>a==='ref-4-3-smtp-port-25-465-587','465':()=>a==='ref-4-3-smtp-port-25-465-587','587':()=>a==='ref-4-3-smtp-port-25-465-587',
+  '53':()=>a==='ref-4-4-dns-port-53','80':()=>a==='ref-4-5-http-https-ports-80-443-8080-8443-8000-8888',
+  '443':()=>a==='ref-4-5-http-https-ports-80-443-8080-8443-8000-8888','8080':()=>a==='ref-4-5-http-https-ports-80-443-8080-8443-8000-8888',
+  '8443':()=>a==='ref-4-5-http-https-ports-80-443-8080-8443-8000-8888','8000':()=>a==='ref-4-5-http-https-ports-80-443-8080-8443-8000-8888',
+  '8888':()=>a==='ref-4-5-http-https-ports-80-443-8080-8443-8000-8888',
+  '139':()=>a==='ref-4-6-smb-ports-139-445','445':()=>a==='ref-4-6-smb-ports-139-445',
+  '389':()=>a==='ref-4-7-ldap-ports-389-636-3268-3269','636':()=>a==='ref-4-7-ldap-ports-389-636-3268-3269',
+  '3268':()=>a==='ref-4-7-ldap-ports-389-636-3268-3269','3269':()=>a==='ref-4-7-ldap-ports-389-636-3268-3269',
+  '88':()=>a==='ref-9-2-unauthenticated-enumeration',
+  '2049':()=>a==='ref-4-8-nfs-port-2049','111':()=>a==='ref-4-9-rpc-ports-111-135','135':()=>a==='ref-4-9-rpc-ports-111-135',
+  '161':()=>a==='ref-4-10-snmp-port-161-udp','3306':()=>a==='ref-4-11-mysql-port-3306','1433':()=>a==='ref-4-12-mssql-port-1433',
+  '3389':()=>a==='ref-4-13-rdp-port-3389','5985':()=>a==='ref-4-14-winrm-ports-5985-5986','5986':()=>a==='ref-4-14-winrm-ports-5985-5986',
+  '6379':()=>a==='ref-4-15-redis-port-6379','1521':()=>a==='ref-4-16-oracle-tns-port-1521','27017':()=>a==='ref-4-17-mongodb-port-27017',
+  '5900':()=>a==='ref-4-18-vnc-ports-5900-5909',
+  '69':()=>a==='ref-4-19-other-notable-services','110':()=>a==='ref-4-19-other-notable-services',
+  '143':()=>a==='ref-4-19-other-notable-services','993':()=>a==='ref-4-19-other-notable-services',
+  '995':()=>a==='ref-4-19-other-notable-services','500':()=>a==='ref-4-19-other-notable-services',
+  '631':()=>a==='ref-4-19-other-notable-services','1099':()=>a==='ref-4-19-other-notable-services',
+  '3128':()=>a==='ref-4-19-other-notable-services','6667':()=>a==='ref-4-19-other-notable-services',
+  '8009':()=>a==='ref-4-19-other-notable-services','9042':()=>a==='ref-4-19-other-notable-services',
+  '9200':()=>a==='ref-4-19-other-notable-services','11211':()=>a==='ref-4-19-other-notable-services'
  };
  /* Error-decoder headings (Cockpit C10) must not outrank the technique
     section for a plain technique query; an explicit error/tag query
@@ -239,14 +318,23 @@ function searchBoost(x,clean){
  if(/^(ref-reverse-shell|ref-winrm|kerberos-heading)$/.test(a)&&!/error|\[/.test(q))b-=160;
  /* Exact [XX:YY] tag: the section carrying that exact tag is #1. */
  if(/^\[[a-z0-9:_.-]+\]$/.test(q)&&(x.tags||[]).some(tag=>String(tag).toLowerCase()===q))b+=/\d+\.\d/.test(t)?600:150; /* exact-tag section (numbered) beats chapter/tag-index headings that merely contain it */
- if(alias[q]&&alias[q]())b+=500;
+ if(alias[q]&&alias[q]())b+=1000; /* pin = canonical landing; must outrank tool situation boost + alias fuzzy pile-up */
  if(t===q)b+=200; else if(t.startsWith(q))b+=60;
  return b;
 }
+/* 25 Dec 2026 relevance floor: pins (+500) and exact tool names always
+   pass; everything else needs real evidence (search-core isRelevant).
+   Below the floor there are no results — did-you-mean instead of junk. */
+function searchRelevant(x,clean,boost){
+ if((boost===undefined?searchBoost(x,clean):boost)>=400)return true;
+ const core=window.OSCP_SEARCH_CORE;
+ return core?.isRelevant?core.isRelevant(x,clean):true;
+}
+window.OSCP_SEARCH_RELEVANT=searchRelevant;
 window.OSCP_COMBINED_SEARCH={
  search(q,limit){
   const clean=String(q||'').trim();if(!clean)return[];
-  return ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+searchBoost(x,clean)})).filter(x=>x.score>0)
+  return ensureSearchItems().map(x=>{const b=searchBoost(x,clean);return{...x,score:fuzzyScore(x,clean)+b,_boost:b}}).filter(x=>x.score>0&&searchRelevant(x,clean,x._boost))
    .sort((a,b)=>b.score-a.score||a.title.length-b.title.length).slice(0,limit||8);
  },
  open:openSearchItem
@@ -398,7 +486,7 @@ $('#globalSearch').addEventListener('input',e=>syncSearchInputs(e.target.value))
 const searchViewInputEl=$('#searchViewInput');
 if(searchViewInputEl){
  searchViewInputEl.addEventListener('input',e=>{const v=e.target.value;$('#globalSearch').value=v;syncSearchInputs(v);scheduleSearchInput(v)});
- searchViewInputEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const first=$('#searchResults [data-open]');if(first)first.click()}});
+ searchViewInputEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const q=searchViewInputEl.value.trim();if(q&&q!==window.__oscpRenderedQuery){clearTimeout(searchInputTimer);$('#globalSearch').value=q;renderSearch(q)}const first=$('#searchResults [data-open]');if(first)first.click()}});
 }
 const searchViewClearEl=$('#searchViewClear');if(searchViewClearEl)searchViewClearEl.onclick=()=>setSearchQuery('',searchViewInputEl);
 const globalSearchClearEl=$('#globalSearchClear');if(globalSearchClearEl)globalSearchClearEl.onclick=()=>setSearchQuery('',$('#globalSearch'));
@@ -733,7 +821,7 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
  if(!clean||!normCore(clean)){$('#searchStats').textContent='Type a tag, port, error, privilege, tool, or clue.';const rec=safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string').slice(0,8);$('#searchResults').replaceChildren();if(rec.length){const wrap=document.createElement('div');wrap.className='recentSearches';const lab=document.createElement('span');lab.className='tiny';lab.textContent='Recent searches:';wrap.append(lab);for(const r of rec){const b=document.createElement('button');b.className='chip click';b.type='button';b.dataset.recent=r;b.textContent=r;wrap.append(b)}$('#searchResults').append(wrap)}$$('[data-recent]').forEach(b=>b.onclick=()=>{$('#globalSearch').value=b.dataset.recent;renderSearch(b.dataset.recent)});return}
  if(!window.OSCP_REFERENCE_READY){ensureSearchItems();$('#searchStats').textContent='Preparing embedded reference for search…';const loading=document.createElement('div');loading.className='card muted';loading.textContent='Loading the offline methodology index once. Your query will run automatically when it is ready.';$('#searchResults').replaceChildren(loading);return}
  const _lim=window.OSCP_SEARCH_CORE?.SEARCH_RESULT_LIMIT||60;
- const _all=ensureSearchItems().map(x=>({...x,score:fuzzyScore(x,clean)+searchBoost(x,clean)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.title.length-b.title.length);
+ const _all=ensureSearchItems().map(x=>{const b=searchBoost(x,clean);return{...x,score:fuzzyScore(x,clean)+b,_boost:b}}).filter(x=>x.score>0&&searchRelevant(x,clean,x._boost)).sort((a,b)=>b.score-a.score||a.title.length-b.title.length); window.__oscpRenderedQuery=clean;
  const _total=_all.length; /* #869: count before slicing */
  let scored=_all.slice(0,_lim);
  const _long=clean.split(/\\s+/).filter(Boolean).length>8;
@@ -741,11 +829,17 @@ function renderSearch(q){q=q||'';let clean=String(q).trim();
  const bindTags=()=>$$('[data-tag]').forEach(c=>c.onclick=e=>{e.stopPropagation();const tag=c.dataset.tag;const hits=ensureSearchItems().filter(x=>(x.tags||[]).includes(tag));if(hits.length===1){openSearchItem(hits[0].anchor,hits[0].view);return}$('#globalSearch').value=tag;renderSearch(tag)});
  if(_total&&clean.length>=2){try{const rec=[clean,...safeStoredArray('oscp:recent-searches:v1').filter(x=>typeof x==='string'&&x!==clean)].slice(0,8);safeStoreSet('oscp:recent-searches:v1',JSON.stringify(rec))}catch(_){}}
  $('#searchStats').textContent=(_total?_total>_lim?`Showing ${_lim} of ${_total} best matches for "${clean}" — narrow the query`:`Showing ${_total} of ${_total} best matches for "${clean}"`:`No matches for "${clean}"`)+(_long?' — first 8 terms scored; paste a full error in the Output Analyzer':'');
- if(!_total){ /* #868: zero results get help, not an empty list. */
+ if(!_total){ /* #868 + 25 Dec 2026: ONE zero box — did-you-mean, closest
+   tags, and the two recovery routes. Below the relevance floor this is
+   also the junk-query landing; Enter has no [data-open] to open. */
    const firstTok=clean.split(/\s+/)[0].toLowerCase();
    const tags=[...new Set(ensureSearchItems().flatMap(x=>x.tags||[]))].filter(t=>t.toLowerCase().includes(firstTok)).slice(0,6);
-   $('#searchResults').innerHTML=`<div class="card"><b>No results for "${esc(clean)}".</b><div class="muted" style="margin:6px 0">${tags.length?'Closest tags: '+tags.map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join(' '):'Try a shorter term, a port number, or a [TAG:NAME] tag.'}</div><div class="row"><button class="btn zeroGoto" data-goto="serviceRouterView" type="button">Service Router →</button><button class="btn zeroGoto" data-goto="simpleExamView" type="button">Start — what do I have? →</button></div></div>`;
-   $$('.zeroGoto').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));bindTags();return}
+   const words=ensureSearchItems().flatMap(x=>[x.title,...(x.tags||[])]).concat(Object.keys(window.OSCP_SEARCH_CORE?.SEARCH_ALIASES||{}));
+   const sugg=window.OSCP_SEARCH_CORE?.didYouMean?window.OSCP_SEARCH_CORE.didYouMean(clean,words,3):[];
+   $('#searchResults').innerHTML=`<div class="card zeroResult"><b>No results for "${esc(clean)}".</b>${sugg.length?`<div class="muted" style="margin:6px 0">Did you mean: ${sugg.map(t=>`<button class="chip click" type="button" data-didyoumean="${esc(t)}">${esc(t)}</button>`).join(' ')}</div>`:''}<div class="muted" style="margin:6px 0">${tags.length?'Closest tags: '+tags.map(t=>`<button class="chip click" type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join(' '):'Try a shorter term, a port number, or a [TAG:NAME] tag.'}</div><div class="row"><button class="btn zeroGoto" data-goto="serviceRouterView" type="button">Service Router →</button><button class="btn zeroGoto" data-goto="simpleExamView" type="button">Start — what do I have? →</button></div></div>`;
+   $$('.zeroGoto').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));
+   $$('[data-didyoumean]').forEach(b=>b.onclick=()=>setSearchQuery(b.dataset.didyoumean,searchViewInputEl));
+   bindTags();return}
  $('#searchResults').innerHTML=scored.map(x=>{const snip=window.OSCP_SEARCH_CORE?.snippetFor?window.OSCP_SEARCH_CORE.snippetFor(x.text,clean):'';const raw=x.text.replace(/\s+/g,' ').trim();const tok=clean.split(/\s+/)[0].toLowerCase(),at=raw.toLowerCase().indexOf(tok);const fb=at<0?(raw.length>200?raw.slice(0,200)+'…':raw):(at>80?'…':'')+raw.slice(Math.max(0,at-80),at+120)+(at+120<raw.length?'…':'');const shown=snip||fb,e2=esc(shown),tk=esc(clean.split(/\s+/)[0]||''),p=tk?e2.toLowerCase().indexOf(tk.toLowerCase()):-1;const html=p>=0?e2.slice(0,p)+'<mark>'+e2.slice(p,p+tk.length)+'</mark>'+e2.slice(p+tk.length):e2;return`<div class="result" role="option" tabindex="-1"><div class="row" style="justify-content:space-between"><button class="resultTitleBtn" type="button" data-open="${esc(x.anchor)}" ${x.view?`data-view="${esc(x.view)}"`:''} title="${esc(x.path||x.title)}"><span class="resultTitle">${esc(x.title)}</span>${x.source?` <span class="resultSource">${esc(x.source)}</span>`:""}</button><button class="btn pinRef" type="button" data-pin="${esc(x.anchor)}" aria-label="Pin ${esc(x.title)}">${favorites.includes(x.anchor)?'★':'☆'} Pin</button></div><div class="resultText">${html}</div></div>`}).join('');
  $$('[data-open]').forEach(b=>b.onclick=()=>openSearchItem(b.dataset.open,b.dataset.view));$$('#searchResults .result').forEach((card,i)=>{card.style.cursor='pointer';card.onclick=e=>{if(e.target.closest('button'))return;const x=scored[i];if(x)openSearchItem(x.anchor,x.view)}});
  bindTags();$$('[data-pin]').forEach(b=>b.onclick=()=>toggleFavorite(b.dataset.pin))}
@@ -2237,20 +2331,32 @@ function renderToolArsenal(){
     auto-opens that card without narrowing the situation list. */
  const nameExact=x=>{const head=String(x.name||'').toLowerCase().split(/[\s(+]/)[0];return qt.length>=3&&(x.id===qt||head===qt||(qt.length>=4&&head.startsWith(qt)))};
  const findExact=x=>(x.find||[]).includes(qt);
- let rows,exactIds=new Set();
- if(q){
-  let scored=pool.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)+(nameExact(x)?500:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||(tierRank[a.x.tier]||9)-(tierRank[b.x.tier]||9)||a.x.name.length-b.x.name.length);
+ let rows,exactIds=new Set(),matchTotal=0;
+ /* 25 Dec 2026: nuclei has no card by design — surface the rule instead
+    of flooding the filter with unrelated web tools. */
+ let warnEl=document.getElementById('toolRuleWarning');
+ if(q==='nuclei'){
+  if(!warnEl){warnEl=document.createElement('div');warnEl.id='toolRuleWarning';warnEl.className='card';warnEl.setAttribute('role','alert');grid.before(warnEl)}
+  warnEl.hidden=false;
+  warnEl.textContent='Nuclei — rule warning, no card. OffSec prohibits mass vulnerability scanners and automatic exploitation; nuclei template scanning is scanner automation, so it is not a recommended or conditional tool here. Verify the exact use against the current OffSec guide before any use — the manual path is curl/Burp + targeted checks (Web methodology 6.1).';
+ }else if(warnEl)warnEl.hidden=true;
+ if(q&&q!=='nuclei'){
+  const core=window.OSCP_SEARCH_CORE;
+  let scored=pool.map(x=>{const item={title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')};return{x,score:fuzzyScore(item,qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)+(nameExact(x)?500:0),relevant:nameExact(x)||findExact(x)||!core?.isRelevant||core.isRelevant(item,qt)}}).filter(r=>r.score>0&&r.relevant).sort((a,b)=>b.score-a.score||(tierRank[a.x.tier]||9)-(tierRank[b.x.tier]||9)||a.x.name.length-b.x.name.length);
   const exact=scored.filter(r=>nameExact(r.x));
   if(exact.length&&scored.length){
    const floor=scored[0].score*0.25;
    scored=scored.filter(r=>nameExact(r.x)||r.score>=floor);
   }
   exactIds=new Set(scored.filter(r=>nameExact(r.x)||findExact(r.x)).map(r=>r.x.id));
-  rows=scored.map(r=>r.x);
+  matchTotal=scored.length;
+  rows=scored.slice(0,20).map(r=>r.x); /* cap: choosing is not the work */
+ }else if(q==='nuclei'){
+  rows=[];matchTotal=0;
  }else{
   rows=pool.filter(x=>scope==='all'||BEST_TOOL_IDS.has(x.id)).slice().sort((a,b)=>((phaseRank[a.category]||99)-(phaseRank[b.category]||99))||((tierRank[a.tier]||9)-(tierRank[b.tier]||9))||((nameRank[a.id]||50)-(nameRank[b.id]||50)));
  }
- count.textContent=q?`${rows.length} shown · searched all ${TOOL_ARSENAL.length} tools by problem`:`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
+ count.textContent=q==='nuclei'?'0 shown · nuclei is rule-blocked here (see warning)':q?`${rows.length} shown of ${matchTotal} matching · searched all ${TOOL_ARSENAL.length} tools by problem`:`${rows.length} shown · ${scope==='best'?BEST_TOOL_IDS.size+' recommended':TOOL_ARSENAL.length+' total'}`;
  /* 24 Dec 2026 backlog: cards collapse to a scannable summary (name,
     priority, use-when trigger, Copy). Command/fallback/rule expand on
     demand; a narrow search (<=3 hits) opens its cards so the answer is
