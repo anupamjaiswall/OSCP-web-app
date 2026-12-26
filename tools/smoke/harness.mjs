@@ -117,6 +117,13 @@ export function serveSmoke(req,res,html,root){
     res.end(html);return true;
   }
   const clean=String(req.url||'').split('?')[0];
+  // 26 Dec 2026: the pinned AD Mindmap view embeds this companion SVG;
+  // serve it like GitHub Pages does, or the render gate 404s in CI while
+  // the live site works (the inverse of the owner's screenshot bug).
+  if(clean==='/assets/ad-pentest-mindmap-2022-11-oscp-safe.svg'){
+    res.writeHead(200,{'content-type':'image/svg+xml','cache-control':'no-store'});
+    fs.createReadStream(path.join(root,'assets/ad-pentest-mindmap-2022-11-oscp-safe.svg')).pipe(res);return true;
+  }
   if(AD_FILES[clean]){
     res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
     fs.createReadStream(path.join(root,AD_FILES[clean])).pipe(res);return true;

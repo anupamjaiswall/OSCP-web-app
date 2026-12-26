@@ -224,7 +224,7 @@ if(unresolved.length) fail('Unresolved build marker(s): '+unresolved.join(' | ')
 const cspMeta=read('src/app/template.html').match(/<meta[^>]*http-equiv=["']Content-Security-Policy["'][^>]*content="([^"]+)"[^>]*>/i)
   || read('src/app/template.html').match(/<meta[^>]*content="([^"]+)"[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i);
 if(!cspMeta) fail('CSP meta tag missing from template');
-else for(const directive of ["default-src 'none'","connect-src 'none'","object-src 'none'","frame-src 'self'","form-action 'none'","base-uri 'none'"]){
+else for(const directive of ["default-src 'none'","connect-src 'none'","object-src 'none'","frame-src 'self'","form-action 'none'","base-uri 'none'","img-src 'self' data:"]){
   if(!cspMeta[1].includes(directive))fail('CSP directive missing from the meta tag content: '+directive);
 }
 // Roast #647 (Round 2): the same assertions against the BUILT artifact —
@@ -233,8 +233,20 @@ else for(const directive of ["default-src 'none'","connect-src 'none'","object-s
 const builtCspMeta=html.match(/<meta[^>]*http-equiv=["']Content-Security-Policy["'][^>]*content="([^"]+)"[^>]*>/i)
   || html.match(/<meta[^>]*content="([^"]+)"[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i);
 if(!builtCspMeta) fail('CSP meta tag missing from built index.html (template check passed — the minifier may have mangled it)');
-else for(const directive of ["default-src 'none'","connect-src 'none'","object-src 'none'","frame-src 'self'","form-action 'none'","base-uri 'none'"]){
+else for(const directive of ["default-src 'none'","connect-src 'none'","object-src 'none'","frame-src 'self'","form-action 'none'","base-uri 'none'","img-src 'self' data:"]){
   if(!builtCspMeta[1].includes(directive))fail('CSP directive missing from the built artifact meta tag: '+directive);
+}
+// 26 Dec 2026 regression (owner screenshot): the pinned AD Mindmap view
+// embeds the companion SVG with an <img>; a data:-only img-src made the
+// browser block the same-site file, so the graph never rendered. Every
+// same-site <img src> in the built artifact must resolve to a published
+// file, and SVG companions must parse as SVG with a viewBox.
+for(const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)){
+  const src=m[1];
+  if(/^(?:data:|https?:)/i.test(src))continue;
+  let asset='';try{asset=read(src)}catch(e){fail('Built <img> src does not resolve to a published file: '+src)}
+  if(src.endsWith('.svg')&&!(/<svg[\s>]/.test(asset.slice(0,4096))&&/viewBox=/.test(asset.slice(0,4096))))
+    fail('Companion SVG does not parse as SVG with a viewBox: '+src);
 }
 if(/<script\b[^>]*\bsrc\s*=/i.test(html)) fail('Runtime script source detected');
 if(/<link\b[^>]*\brel=["']stylesheet["'][^>]*\bhref\s*=/i.test(html)) fail('Runtime stylesheet detected');

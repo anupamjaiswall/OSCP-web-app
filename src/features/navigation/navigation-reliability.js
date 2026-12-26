@@ -1144,8 +1144,15 @@
       const box=document.getElementById('adMindmapScroll');
       try{const fp=box?.requestFullscreen?.();if(fp&&fp.catch)fp.catch(()=>window.open(img.src,'_blank'))}catch(_){window.open(img.src,'_blank')}
     });
-    img.addEventListener('error',()=>{if(missing)missing.hidden=false});
-    if(img.complete&&img.naturalWidth===0&&missing)missing.hidden=false;
+    /* 26 Dec 2026 fix: the CSP img-src was data:-only, so the browser
+       blocked this same-site companion SVG and the pinned view showed the
+       fallback banner over a black box (owner screenshot). img-src now
+       allows 'self'. On a genuine failure (offline copy without assets/)
+       hide the black scroll box too — banner only, no black void. */
+    const showMissing=()=>{if(missing)missing.hidden=false;const box=document.getElementById('adMindmapScroll');if(box)box.style.display='none'};
+    img.addEventListener('error',showMissing);
+    img.addEventListener('load',()=>{if(missing)missing.hidden=true;const box=document.getElementById('adMindmapScroll');if(box)box.style.display=''});
+    if(img.complete&&img.naturalWidth===0)showMissing();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{wireAdIframes();wireAdMindmap()},{once:true});
   else{wireAdIframes();wireAdMindmap()}
