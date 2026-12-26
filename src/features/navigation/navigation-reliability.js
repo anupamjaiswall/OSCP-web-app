@@ -1179,6 +1179,7 @@
           }catch(_){done(false)}
         });
         /* Make the affordance visible inside the graph document. */
+        frame.dataset.copyReady='1';
         const st=doc?.createElement('style');
         if(st){st.textContent='text{cursor:pointer}text:hover{text-decoration:underline}';doc.documentElement.appendChild(st)}
       }catch(e){/* file://: unreadable doc is not proof of failure */}

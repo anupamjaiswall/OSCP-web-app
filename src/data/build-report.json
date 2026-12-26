@@ -5,14 +5,14 @@
   "sourceDate": "2026-12-25",
   "builtAt": "2026-12-25T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2569040,
-  "sha256": "f6d0ed3818bac82dde90895511c0bd4334321c73a168719db84f02fab203affa",
-  "softHeadroom": 130960,
-  "hardHeadroom": 430960,
+  "bytes": 2569069,
+  "sha256": "d8c4dd88ba401ace77641f246906600e2991e0c432bbdcaa5cfcb13b6799df77",
+  "softHeadroom": 130931,
+  "hardHeadroom": 430931,
   "status": "ok",
   "shippable": true,
   "sections": {
-    "jsBytes": 1041315,
+    "jsBytes": 1041352,
     "cssBytes": 240513,
     "templateBytes": 174252,
     "payloadBytes": 780941,
@@ -20,7 +20,7 @@
     "adPayloadBytes": 500725
   },
   "minified": {
-    "jsBytes": 913974,
+    "jsBytes": 914003,
     "cssBytes": 215169,
     "payloadBytes": 777484,
     "adPayloadBytes": 492480
@@ -40,7 +40,7 @@
     "features/privesc/privesc-unified.js": 18047,
     "features/ad-tools/ad-hub.js": 19644,
     "features/access-truth/handoff-access-truth.js": 56307,
-    "features/navigation/navigation-reliability.js": 89365,
+    "features/navigation/navigation-reliability.js": 89402,
     "features/ad-tools/ad-username-generator.js": 9189,
     "features/service-router/service-router-core.js": 24183,
     "features/service-router/service-router.js": 10544,

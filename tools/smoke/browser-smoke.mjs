@@ -997,7 +997,7 @@ async function main(){
       window.switchView('adMindmapView',{history:false});
       const frame=document.getElementById('adMindmapFrame');
       let doc=null,texts=[];
-      for(let i=0;i<100;i++){try{doc=frame?.contentDocument;texts=doc?[...doc.querySelectorAll('text')]:[]}catch(_){}if(texts.length>100)break;await new Promise(r=>setTimeout(r,100))}
+      for(let i=0;i<300;i++){try{doc=frame?.contentDocument;texts=doc?[...doc.querySelectorAll('text')]:[]}catch(_){}if(texts.length>100&&frame?.dataset.copyReady==='1')break;await new Promise(r=>setTimeout(r,100))}
       const missing=document.getElementById('adMindmapMissing');
       const box=document.getElementById('adMindmapScroll');
       let selected='';

@@ -5994,6 +5994,7 @@ const p=navigator.clipboard?.writeText(text);
 if(p&&p.then)p.then(()=>done(true),()=>done(false));else done(false);
 }catch(_){done(false)}
 });
+frame.dataset.copyReady='1';
 const st=doc?.createElement('style');
 if(st){st.textContent='text{cursor:pointer}text:hover{text-decoration:underline}';doc.documentElement.appendChild(st)}
 }catch(e){}
