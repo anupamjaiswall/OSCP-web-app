@@ -1128,8 +1128,27 @@
       });
     }
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wireAdIframes,{once:true});
-  else wireAdIframes();
+  /* 26 Dec 2026 (owner: pin the mindmap graph separately in the AD left
+     menu so I can directly see the graph there): zoom/fullscreen wiring
+     for the AD Mindmap view; the graph is the OSCP-safe local SVG. */
+  function wireAdMindmap(){
+    const img=document.getElementById('adMindmapImg');if(!img)return;
+    const label=document.getElementById('adMindmapZoomLabel');
+    const missing=document.getElementById('adMindmapMissing');
+    let zoom=100;
+    const apply=()=>{img.style.width=zoom+'%';if(label)label.textContent=zoom+'%'};
+    document.getElementById('adMindmapZoomIn')?.addEventListener('click',()=>{zoom=Math.min(600,Math.round(zoom*1.4));apply()});
+    document.getElementById('adMindmapZoomOut')?.addEventListener('click',()=>{zoom=Math.max(25,Math.round(zoom/1.4));apply()});
+    document.getElementById('adMindmapZoomReset')?.addEventListener('click',()=>{zoom=100;apply()});
+    document.getElementById('adMindmapFullscreen')?.addEventListener('click',()=>{
+      const box=document.getElementById('adMindmapScroll');
+      try{const fp=box?.requestFullscreen?.();if(fp&&fp.catch)fp.catch(()=>window.open(img.src,'_blank'))}catch(_){window.open(img.src,'_blank')}
+    });
+    img.addEventListener('error',()=>{if(missing)missing.hidden=false});
+    if(img.complete&&img.naturalWidth===0&&missing)missing.hidden=false;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{wireAdIframes();wireAdMindmap()},{once:true});
+  else{wireAdIframes();wireAdMindmap()}
 
   /* #90: confirm before opening an external link during the attack window.
      Online resources are pre-exam only; the confirm names that. */

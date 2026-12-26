@@ -1702,4 +1702,20 @@ diff -u ~/oscp/exploits/candidate/original/exploit.py \
         ~/oscp/exploits/candidate/working/exploit.py \
   | tee ~/oscp/exploits/candidate/modifications.diff</code></pre>
 </details>
+<details id="ref-22-6-exploit-verification">
+<summary>5.7 Exploit / CVE Verification — Online References</summary>
+<p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All 3 links returned 200. Moved here from Online Resources 20.7 on 26 Dec 2026, next to the CVE triage sections (5.3–5.6) where the verification decision is made.</strong></p>
+<p><code>[ONLINE:CVE] [EXPLOIT:GATE]</code></p>
+<p>Online references for this category live here, where you are already working — not in chapter 20. Chapter 20 (Online Resources) keeps only the general desk: OffSec rules, the five-site shortlist, general references and the category index.</p>
+<table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
+<tr><td><strong>Exploit Database</strong></td><td>Find public PoCs and source references. Read the code and prerequisites before running anything.</td><td><a data-pre-exam-only href="https://www.exploit-db.com/" target="_blank" rel="noopener noreferrer">Exploit-DB ↗</a></td></tr>
+<tr><td><strong>Packet Storm</strong></td><td>Second-source exploit/advisory lookup when Exploit-DB or SearchSploit has nothing useful.</td><td><a data-pre-exam-only href="https://packetstorm.news/" target="_blank" rel="noopener noreferrer">Packet Storm ↗</a></td></tr>
+<tr><td><strong>NVD</strong></td><td>Confirm CVE description, affected product/version context and references. A CVE match is still only a hypothesis until prerequisites are proven.</td><td><a data-pre-exam-only href="https://nvd.nist.gov/vuln/search" target="_blank" rel="noopener noreferrer">NVD Search ↗</a></td></tr>
+</tbody></table>
+<pre class="ref-code"><code class="language-text">VERSION STRING → candidate only
+CVE PAGE → affected versions/configuration
+POC SOURCE → required arguments / architecture / authentication / module
+TARGET EVIDENCE → prove every prerequisite
+THEN test the smallest reversible path</code></pre>
+</details>
 <p class="muted"><strong>Next step:</strong> web service found → <strong>Web</strong> section. Domain found → <strong>AD</strong>. Got a shell → <strong>Linux</strong> or <strong>Windows</strong> section. Stuck → search your problem in words.</p>

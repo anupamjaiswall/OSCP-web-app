@@ -1350,3 +1350,15 @@ title.</p>
 </details>
 
 <p class="muted"><strong>Next step:</strong> SYSTEM/admin → proof.txt, then <strong>Finish</strong>. Domain creds found → <strong>AD</strong>. Internal network → <strong>Common</strong> (pivot &amp; transfer).</p>
+<details id="ref-11-17-windows-online-references">
+<summary>11.17 Windows Privilege Escalation — Online References</summary>
+<p><strong>Last checked: 29 Nov 2026 (LOLBAS 200); DonPAPI, LaZagne-side and Snaffler links added 21 Dec 2026; SigmaPotato added and checked 26 Dec 2026 (200) · Pre-exam only. Moved here from Online Resources 20.4/20.5 on 26 Dec 2026.</strong></p>
+<p><code>[ONLINE:PRIVESC] [WIN:LOLBAS] [WIN:SEIMPERSONATE] [CRED:HUNT]</code></p>
+<p>Online references for this category live here, where you are already working — not in chapter 20. Chapter 20 (Online Resources) keeps only the general desk: OffSec rules, the five-site shortlist, general references and the category index.</p>
+<table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
+<tr id="res-lolbas"><td><strong>LOLBAS</strong></td><td>Windows-native binary/script/library → understand legitimate features that may cross a security boundary.</td><td><a data-pre-exam-only href="https://lolbas-project.github.io/" target="_blank" rel="noopener noreferrer">LOLBAS ↗</a></td></tr>
+<tr id="res-sigmapotato"><td><strong>SigmaPotato</strong> (added 26 Dec 2026)</td><td>SeImpersonate privilege escalation, GodPotato fork for Windows 8–11 / Server 2012–2022: built-in <code>--revshell</code> and in-memory .NET reflection loading. Try GodPotato first, SigmaPotato second (full invocations in §11.8). Download from releases pre-exam and lab-test; checked 26 Dec 2026 (200).</td><td><a data-pre-exam-only href="https://github.com/tylerdotrar/SigmaPotato" target="_blank" rel="noopener noreferrer">SigmaPotato ↗</a></td></tr>
+<tr id="res-donpapi"><td><strong>DonPAPI</strong> (added 21 Dec 2026)</td><td>Remote DPAPI secret collection from Kali (browser, vault, Wi-Fi, certificates) once you have local-admin-level access. Use <code>-nr</code> to skip the noisy LSA dump; output is plaintext credentials — handle as loot. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/login-securite/DonPAPI" target="_blank" rel="noopener noreferrer">DonPAPI ↗</a></td></tr>
+<tr id="res-snaffler"><td><strong>Snaffler</strong> (added 21 Dec 2026)</td><td>Share secret hunting from a domain-joined Windows foothold: passwords, keys and config secrets across accessible SMB shares. Keep scope to the exam machines; read the log. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/SnaffCon/Snaffler" target="_blank" rel="noopener noreferrer">Snaffler ↗</a></td></tr>
+</tbody></table>
+</details>

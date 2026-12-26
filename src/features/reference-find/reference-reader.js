@@ -77,7 +77,12 @@
   'ref-1-3-tmux-setup-never-work-without-it':7,
   'ref-exam-operations':7,'ref-exam-tmux-operator-runbook':7,
   'ref-9-x-standalone-fast-path-foothold-root-without-wandering':6,
-  'ref-19-x-stuck-20-30-minutes-reset-procedure':0
+  'ref-19-x-stuck-20-30-minutes-reset-procedure':0,
+  /* 26 Dec 2026: category online resources moved into their chapters;
+     legacy ref-22 anchors group with their new category. */
+  'ref-22-6-exploit-verification':1,'ref-22-4-web-application':2,
+  'ref-22-3-active-directory':3,'ref-22-10-workflow-toolkits-ad-mindmap':3,
+  'ref-22-2-linux-windows-privesc':4,'ref-22-5-pivot-shell-transfer':6
  };
  /* Pure table-of-contents sections duplicate the index inside the index;
     content stays (searchable), navigation entries go. */

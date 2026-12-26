@@ -20,7 +20,7 @@ function buildSearchItems(){
   let firstCmd='';for(const c of context){const pre=c.matches?.('pre')?c:c.querySelector?.('pre');if(pre){firstCmd=(pre.textContent||'').split('\n').map(x=>x.trim()).find(x=>x&&!x.startsWith('#'))||'';if(firstCmd)break}}
   /* 21 Dec 2026 (user: dono search combine karo, result ke side me label
      dikhao ki kahan se aaya): every item carries a short source label. */
-  const source=/^(ref-22|res-)/.test(node.id)?'Online Resources':'Reference'; /* 23 Dec 2026 validation: hybrid restructure renamed Full Reference to Reference; search labels must match the sidebar. */
+  const source=['ref-22-online-resources','ref-22-1-offsec-official-rules','ref-22-8-five-resource-emergency-shortlist','ref-22-11-general-references','ref-22-7-local-first-lookup','ref-22-12-category-index'].includes(node.id)?'Online Resources':'Reference'; /* 26 Dec 2026: category resources moved into their chapters, so only chapter-20 sections label Online Resources; moved ref-22 anchors keep working but label Reference. */
   const phase=window.OSCP_REF_ORDER?.PHASES?.[window.OSCP_REF_ORDER.phaseOf(node.id)]||'';
   items.push({
    title:(summary?.textContent||node.textContent||node.id).trim(),
@@ -40,7 +40,7 @@ function buildSearchItems(){
   if(seen.has(row.id))continue;seen.add(row.id);
   const name=(row.querySelector('strong')?.textContent||row.id).trim();
   const text=(row.textContent||'').replace(/\s+/g,' ').trim();
-  items.push({title:name,anchor:row.id,tags:[],text,source:'Online Resources',path:'Online Resources',cmd:'',kind:'detail'});
+  const sec=row.closest('details[id]');const onlineSec=sec&&['ref-22-11-general-references'].includes(sec.id);const secTitle=sec?.querySelector(':scope > summary')?.textContent?.replace(/\s+/g,' ').trim()||'';items.push({title:name,anchor:row.id,tags:[],text,source:onlineSec?'Online Resources':'Reference',path:(onlineSec?'Online Resources':'Reference')+(secTitle?' › '+secTitle:''),cmd:'',kind:'detail'});
  }
  /* #459/#503: methodology/desks are static template sections outside
    #referenceRoot, never indexed; add one search item per section + heading,
@@ -57,6 +57,7 @@ function buildSearchItems(){
      stays findable by edge name without winning exact-name queries. */
   ['bloodhoundAclView','BloodHound ACL abuse — every edge','BloodHound ACL','WriteDacl GenericAll GenericWrite Owns AddMember ForceChangePassword GPO abuse pyGPOAbuse SharpGPOAbuse group policy scheduled task'],
   ['adCommandsQuickRefView','AD Commands quick reference','AD Commands'],
+  ['adMindmapView','AD Mindmap — attack graph','AD Mindmap','mindmap graph orange cyberdefense attack path branches'],
   ['toolArsenalView','Best Tools','Best Tools'],['workspaceView','Workspace per-target','Workspace'],
   ['reportsView','Evidence and Report','Evidence & Report'],['credentialsView','Credentials Matrix','Credentials'],
   ['debtView','Credentials untested debt','Credentials'],['vaultView','Evidence list','Evidence list'],
@@ -199,6 +200,7 @@ function searchBoost(x,clean){
   'john':()=>a==='tool-john','smb':()=>/^4\.6 smb/.test(t),
   'upload bypass':()=>/^6\.4 file upload/.test(t),
   'bloodhound':()=>a==='tool-bloodhound',
+  'mindmap':()=>a==='adMindmapView','ad mindmap':()=>a==='adMindmapView','attack graph':()=>a==='adMindmapView',
   'sharphound':()=>a==='ref-9-5-bloodhound-complete-workflow',
   'kerberoast':()=>a==='ref-9-4-kerberos-attacks',
   'sedebug':()=>a==='ref-13-7-windows-privileges-don-t-stop-at-seimpersonate','seimpersonate':()=>/seimpersonate/.test(t),
