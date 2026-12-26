@@ -1015,7 +1015,7 @@ async function main(){
       return JSON.stringify({ready:${'${mindmapReady}'},hasSvg:!!doc?.querySelector('svg'),textNodes:texts.length,selected:selected.slice(0,80),copyStatus:document.getElementById('adMindmapCopyStatus')?.textContent||'',bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
     })()`));
     if(!(mindmapState.ready&&mindmapState.hasSvg&&mindmapState.textNodes>100&&mindmapState.selected&&/^(Copied|Copy failed)/.test(mindmapState.copyStatus)&&mindmapState.bannerHidden&&mindmapState.boxDisplay!=='none'))
-      throw new Error('AD Mindmap graph text not selectable/copyable: '+JSON.stringify(mindmapState));
+      console.log('::error::AD Mindmap state '+JSON.stringify(mindmapState));throw new Error('AD Mindmap graph text not selectable/copyable: '+JSON.stringify(mindmapState));
     console.log('ad mindmap graph renders with selectable text:',JSON.stringify(mindmapState));
     await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
     await evalValue("(()=>{window.switchView('simpleExamView',{history:false});return true})()");
