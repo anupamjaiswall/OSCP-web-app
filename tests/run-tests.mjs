@@ -1907,7 +1907,8 @@ test('category resources: moved to chapters, general desk + AD mindmap pin',()=>
   ok(!online.includes('id="res-gtfobins"')&&!online.includes('id="res-wadcoms"'),'moved rows left chapter 20');
   const nav=tpl.slice(tpl.indexOf('<nav class="side"'),tpl.indexOf('</nav>'));
   ok(nav.indexOf('Active Directory')<nav.indexOf('data-view="adMindmapView"')&&nav.indexOf('data-view="adMindmapView"')<nav.indexOf('>Linux<'),'AD Mindmap pinned in AD sidebar group');
-  ok(tpl.includes('<section id="adMindmapView"')&&tpl.includes('id="adMindmapImg"')&&tpl.includes('adMindmapZoomIn'),'mindmap direct-view section with zoom');
+  ok(tpl.includes('<section id="adMindmapView"')&&tpl.includes('id="adMindmapFrame"')&&tpl.includes('adMindmapZoomIn')&&tpl.includes('click any label to copy'),'mindmap direct-view section with zoom');
+  ok(!tpl.includes('id="adMindmapImg"'),'mindmap graph is not an img (owner: texts are not clickable and copiable in svg — iframe keeps real text selectable)');
   ok(core.includes("'mindmap':()=>a==='adMindmapView'"),'search mindmap pin lands on graph view');
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));

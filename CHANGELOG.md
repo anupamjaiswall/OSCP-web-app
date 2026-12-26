@@ -2,6 +2,13 @@
 
 ## Unreleased — 2026-12-26
 
+### AD Mindmap graph text selectable + click-to-copy (26 Dec 2026, owner: "texts are not clickabale and copiable in svg")
+
+- The pinned graph rendered through an `<img>`, which shows the SVG as a picture — no text selection possible. It now loads in an iframe over the same OSCP-safe companion SVG, keeping its 889 real `<text>` nodes as real document text: drag to select, click any label to copy it (status line confirms), hover underlines labels. Zoom/fit/fullscreen unchanged; genuine missing-file failure still shows the banner only, no black box.
+- No fetch and no CSP change (`frame-src 'self'` already allowed the same-site file; OSCP-RULES rule 1 no-fetch preserved). Inlining the 5.6MB SVG into index.html was rejected: it would breach the 3,000,000-byte artifact hard limit. Reference 7.14 notes the selectable text; opening the SVG file in its own tab keeps the same selectable text.
+- Regression: run-tests asserts the graph is not an `<img>`; browser-smoke requires the frame document to hold the SVG text nodes, a programmatic selection returning label text, and a label click reporting Copied/Copy failed.
+- Validation: 10/10 gates, 215 tests / 3,129 assertions. Ratchets re-baselined to measured values for this owner-ordered fix only (artifact 2568918 bytes; see quality.json).
+
 ### AD Mindmap graph render fix (26 Dec 2026, owner screenshot: pinned view showed "Mindmap did not load" over a black box)
 
 - Root cause: the CSP meta had `img-src data:` only, so the browser blocked the same-site companion SVG (`assets/ad-pentest-mindmap-2022-11-oscp-safe.svg`, live HTTP 200) embedded by the pinned AD Mindmap view. CSP is now `img-src 'self' data:` — same-site and data images only, still no remote runtime resources.

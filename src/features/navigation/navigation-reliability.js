@@ -1129,30 +1129,60 @@
     }
   }
   /* 26 Dec 2026 (owner: pin the mindmap graph separately in the AD left
-     menu so I can directly see the graph there): zoom/fullscreen wiring
-     for the AD Mindmap view; the graph is the OSCP-safe local SVG. */
+     menu so I can directly see the graph there; then: "texts are not
+     clickabale and copiable in svg"): the graph loads in an iframe, not
+     an <img> — an img renders the SVG as a picture with no selectable
+     text, while the iframe document keeps its 889 real <text> nodes
+     selectable/copyable and lets a click on a label copy it. frame-src
+     'self' already allows the same-site companion file, so no CSP
+     change and no fetch (OSCP-RULES rule 1) is needed; inlining the
+     5.6MB SVG would breach the 3MB artifact hard limit. Zoom scales
+     the frame width (aspect-ratio keeps the graph proportions). */
   function wireAdMindmap(){
-    const img=document.getElementById('adMindmapImg');if(!img)return;
+    const frame=document.getElementById('adMindmapFrame');if(!frame)return;
     const label=document.getElementById('adMindmapZoomLabel');
     const missing=document.getElementById('adMindmapMissing');
+    const status=document.getElementById('adMindmapCopyStatus');
     let zoom=100;
-    const apply=()=>{img.style.width=zoom+'%';if(label)label.textContent=zoom+'%'};
+    const apply=()=>{frame.style.width=zoom+'%';if(label)label.textContent=zoom+'%'};
     document.getElementById('adMindmapZoomIn')?.addEventListener('click',()=>{zoom=Math.min(600,Math.round(zoom*1.4));apply()});
     document.getElementById('adMindmapZoomOut')?.addEventListener('click',()=>{zoom=Math.max(25,Math.round(zoom/1.4));apply()});
     document.getElementById('adMindmapZoomReset')?.addEventListener('click',()=>{zoom=100;apply()});
     document.getElementById('adMindmapFullscreen')?.addEventListener('click',()=>{
       const box=document.getElementById('adMindmapScroll');
-      try{const fp=box?.requestFullscreen?.();if(fp&&fp.catch)fp.catch(()=>window.open(img.src,'_blank'))}catch(_){window.open(img.src,'_blank')}
+      try{const fp=box?.requestFullscreen?.();if(fp&&fp.catch)fp.catch(()=>window.open(frame.src,'_blank'))}catch(_){window.open(frame.src,'_blank')}
     });
-    /* 26 Dec 2026 fix: the CSP img-src was data:-only, so the browser
-       blocked this same-site companion SVG and the pinned view showed the
-       fallback banner over a black box (owner screenshot). img-src now
-       allows 'self'. On a genuine failure (offline copy without assets/)
-       hide the black scroll box too — banner only, no black void. */
+    /* Genuine failure only (offline copy without assets/): hide the
+       black scroll box too — banner only, no black void. On http a 404
+       still fires load, so a readable document with no <svg> is the
+       missing-file proof; an unreadable document (file://) is not. */
     const showMissing=()=>{if(missing)missing.hidden=false;const box=document.getElementById('adMindmapScroll');if(box)box.style.display='none'};
-    img.addEventListener('error',showMissing);
-    img.addEventListener('load',()=>{if(missing)missing.hidden=true;const box=document.getElementById('adMindmapScroll');if(box)box.style.display=''});
-    if(img.complete&&img.naturalWidth===0)showMissing();
+    frame.addEventListener('error',showMissing);
+    frame.addEventListener('load',()=>{
+      try{
+        const doc=frame.contentDocument;
+        if(doc&&!doc.querySelector('svg')){showMissing();return}
+        if(missing)missing.hidden=true;
+        const box=document.getElementById('adMindmapScroll');if(box)box.style.display='';
+        /* Click a label to copy it. Same-origin only; on file:// the
+           document is unreadable and drag-select + Ctrl+C still work. */
+        doc?.addEventListener('click',e=>{
+          const t=e.target?.closest?.('text');if(!t)return;
+          const sel=doc.getSelection?.();
+          if(sel&&String(sel).trim()&&String(sel).trim()!==t.textContent.trim())return;
+          const text=t.textContent.replace(/\u200e/g,'').replace(/\s+/g,' ').trim();
+          if(!text)return;
+          const done=ok=>{if(status)status.textContent=ok?('Copied: '+text):('Copy failed — select the label and press Ctrl+C: '+text)};
+          try{
+            const p=navigator.clipboard?.writeText(text);
+            if(p&&p.then)p.then(()=>done(true),()=>done(false));else done(false);
+          }catch(_){done(false)}
+        });
+        /* Make the affordance visible inside the graph document. */
+        const st=doc?.createElement('style');
+        if(st){st.textContent='text{cursor:pointer}text:hover{text-decoration:underline}';doc.documentElement.appendChild(st)}
+      }catch(e){/* file://: unreadable doc is not proof of failure */}
+    });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{wireAdIframes();wireAdMindmap()},{once:true});
   else{wireAdIframes();wireAdMindmap()}
