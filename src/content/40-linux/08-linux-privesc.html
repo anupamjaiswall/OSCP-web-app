@@ -1354,3 +1354,13 @@ command -v tmux &amp;&amp; tmux new -s second || echo "no tmux — open a second
 # In the second shell/session: save proof gathered so far, note the exact
 # PackageKit version, and only then run the PoC from the first shell.</code></pre>
 </details>
+<details id="ref-22-2-linux-windows-privesc">
+<summary>9.33 Linux Privilege Escalation — Online References</summary>
+<p><strong>Last checked: 29 Nov 2026 (GTFOBins 200); lpehunt added and checked 20 Dec 2026 (200) · Pre-exam only. Moved here from Online Resources 20.5 on 26 Dec 2026; Windows rows went to 11.17, credential-hunting rows to 13.5, HackTricks to general 20.3.</strong></p>
+<p><code>[ONLINE:PRIVESC] [LINUX:SUDO] [LINUX:SUID] [LINUX:LPE-CVE]</code></p>
+<p>Online references for this category live here, where you are already working — not in chapter 20. Chapter 20 (Online Resources) keeps only the general desk: OffSec rules, the five-site shortlist, general references and the category index.</p>
+<table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
+<tr id="res-gtfobins"><td><strong>GTFOBins</strong></td><td>Known Unix binary → check sudo/SUID/capability/shell/file-read/write behavior. Validate the exact context before using an entry.</td><td><a data-pre-exam-only href="https://gtfobins.org/" target="_blank" rel="noopener noreferrer">GTFOBins ↗</a></td></tr>
+<tr id="res-lpehunt"><td><strong>lpehunt</strong> (ksmtp, added 20 Dec 2026)</td><td>Detection-only second opinion when LinPEAS flags a Linux LPE CVE: NVD ranges, distro backports and preconditions decide confirmed vs false positive. No exploit code. New, small repo — read it and lab-test first; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/lpehunt" target="_blank" rel="noopener noreferrer">lpehunt ↗</a></td></tr>
+</tbody></table>
+</details>

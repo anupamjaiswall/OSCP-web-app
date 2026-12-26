@@ -55,7 +55,13 @@ const required=[
 // commented-out <a> is not a link and must not count toward the repeat
 // budget or the isolation audit.
 const stripComments=s=>s.replace(/<!--[\s\S]*?-->/g,'');
-const links=[...stripComments(html).matchAll(/<a\s+[^>]*href="([^"]+)"[^>]*>/g)];
+// 26 Dec 2026 (owner: resources into their category): required URLs and
+// the link band now span the category sections across chapters, not only
+// chapter 20. Extract those sections by their (frozen/new) anchors.
+const allContent=(()=>{const out=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const q=path.join(d,e.name);if(e.isDirectory())walk(q);else if(e.name.endsWith('.html'))out.push(fs.readFileSync(q,'utf8'))}};walk(path.join(root,'src/content'));return out.join('\n')})();
+const resourceIds=['ref-22-1-offsec-official-rules','ref-22-11-general-references','ref-22-6-exploit-verification','ref-22-4-web-application','ref-22-3-active-directory','ref-22-10-workflow-toolkits-ad-mindmap','ref-22-2-linux-windows-privesc','ref-11-17-windows-online-references','ref-8-13-5-credential-online-references','ref-22-5-pivot-shell-transfer'];
+const resourceHtml=resourceIds.map(id=>{const m=allContent.match(new RegExp('<details id="'+id+'">[\\s\\S]*?</details>'));assert.ok(m,'resource section present: '+id);return m[0]}).join('\n');
+const links=[...stripComments(resourceHtml).matchAll(/<a\s+[^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)];
 
 test('online resources are part of the generated reference',()=>{
   assert.ok(manifest.files.some(f=>f.endsWith('12-online-resources.html')),'online resources must be part of the generated reference');
@@ -63,7 +69,7 @@ test('online resources are part of the generated reference',()=>{
 });
 
 test('all 27 required URLs are present, with no duplicates in the required set',()=>{
-  for(const url of required)assert.ok(html.includes(url),'missing required online resource: '+url);
+  for(const url of required)assert.ok(allContent.includes(url),'missing required online resource: '+url);
   assert.equal(new Set(required).size,required.length,'required URL list must not contain duplicates');
 });
 
@@ -197,8 +203,9 @@ test('GitHub Pages URL agrees across README and REPO-METADATA (roast #699)',()=>
 // substrings inside the embedded font base64 are not labels, so the
 // label checks use the full node texts.)
 test('OSCP-safe AD mindmap asset exists, is linked, and has no banned labels',()=>{
-  assert.ok(html.includes('assets/ad-pentest-mindmap-2022-11-oscp-safe.svg'),'OSCP-safe mindmap must be linked from Online Resources 20.9');
-  assert.ok(html.includes('OSCP-safe version (banned items removed)'),'OSCP-safe row label must stay explicit');
+  assert.ok(allContent.includes('assets/ad-pentest-mindmap-2022-11-oscp-safe.svg'),'OSCP-safe mindmap must be linked from AD 7.14');
+  assert.ok(fs.readFileSync(new URL('../src/app/template.html',import.meta.url),'utf8').includes('data-view="adMindmapView"'),'AD Mindmap pinned in AD left menu');
+  assert.ok(allContent.includes('OSCP-safe version (banned items removed)'),'OSCP-safe row label must stay explicit');
   const svg=fs.readFileSync(new URL('../assets/ad-pentest-mindmap-2022-11-oscp-safe.svg',import.meta.url),'utf8');
   for(const banned of ['responder','LLMNR','NBTNS','mitm6','bettercap','poisoning','Cobalt','sqlmap','Nessus','OpenVAS','Burp Pro','Metasploit Pro'])
     assert.ok(!svg.toLowerCase().includes(banned.toLowerCase()),'banned label must not appear in OSCP-safe mindmap: '+banned);

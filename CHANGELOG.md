@@ -2,6 +2,12 @@
 
 ## Unreleased — 2026-12-26
 
+### Category resources + AD Mindmap pinned in AD left menu (26 Dec 2026, owner: "don't keep everything in online resources, based on category move them into their category" + "pin it seperately in left menu of ad so that I can directly see the graph there")
+
+- All 42 Online Resources rows inventoried; 33 moved into their category chapter (Enumeration 5.7 Exploit/CVE verification ×3; Web 6.14 ×5; AD 7.13 ×10 + 7.14 mindmap ×3; Linux 9.33 ×2; Windows 11.17 ×4 incl. SigmaPotato; Common 13.5 ×2 + 15.5 ×4), 8 stay in chapter 20 (OffSec ×3, general ×5), HackTricks duplicate (Web + PrivEsc rows) merged into the single general row 20.3 — 41 rows after, zero lost. Chapter 20 is now the general desk: 20.1 OffSec, 20.2 five-site shortlist, 20.3 general references, 20.4 local-first, 20.5 category index. Anchors frozen (legacy ref-22/res- ids kept, index groups them under their new category; search labels moved rows Reference).
+- AD Mindmap pinned separately in the left menu under Active Directory (sidebar 49→50, AD group 5→6): direct-view graph page over the OSCP-safe local SVG with zoom in/out/fit, fullscreen and open-file; search "mindmap" pins to it. Classic external 2025.03 mindmap stays in AD 7.14.
+- Validation: 10/10 gates, 215 tests / 3,128 assertions (+1 regression test); numbering sequential; internal href targets all resolve; sampled moved links HTTP 200. Ratchets re-baselined to measured values for this owner-ordered change (views 26→27 for the mindmap view; see quality.json). Remaining ledger: dnsadmins technique still not added.
+
 ### SigmaPotato added to the potato family (26 Dec 2026, owner asked "does this application has sigma potato also, if required add it")
 
 - It was absent (0 mentions live) while GodPotato/PrintSpoofer/JuicyPotato/RoguePotato/SweetPotato were present. Added to §11.8 Token Impersonation / Potato Attacks in priority order: GodPotato first, SigmaPotato second (GodPotato fork, Windows 8–11 / Server 2012–2022, SeImpersonate/SeAssignPrimaryToken), with whoami-first validation, built-in `--revshell`, in-memory .NET reflection form, and the .NET-variant caution. Syntax verified against tylerdotrar/SigmaPotato README (repo checked 26 Dec 2026, HTTP 200).

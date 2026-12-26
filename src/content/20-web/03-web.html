@@ -1130,4 +1130,19 @@ phpggc Laravel/RCE1 system 'id'
 </details>
 <hr/>
 
+<details id="ref-22-4-web-application">
+<summary>6.14 Web — Online References</summary>
+<p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All links returned 200; lfihunt added and checked 20 Dec 2026 (200). Moved here from Online Resources 20.3 on 26 Dec 2026 (owner: resources belong in their category).</strong></p>
+<p><code>[ONLINE:WEB] [WEB:ENUM] [WEB:API]</code></p>
+<p>Online references for this category live here, where you are already working — not in chapter 20. Chapter 20 (Online Resources) keeps only the general desk: OffSec rules, the five-site shortlist, general references and the category index.</p>
+<table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
+<tr id="res-portswigger"><td><strong>PortSwigger Web Security Academy</strong></td><td>High-quality explanations and cheat sheets for SQLi, XSS, SSRF, XXE, request smuggling, access control, authentication, API testing and more.</td><td><a data-pre-exam-only href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">Web Security Academy ↗</a></td></tr>
+<tr id="res-payloadsallthethings"><td><strong>PayloadsAllTheThings</strong> (pinned reference commit <code>08ea40e</code>, HEAD checked 29 Nov 2026)</td><td>Payload families, bypass ideas and methodology references after you have identified a concrete web primitive.</td><td><a data-pre-exam-only href="https://github.com/swisskyrepo/PayloadsAllTheThings/tree/08ea40e" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings ↗</a></td></tr>
+<tr><td><strong>PHP2Shell (2026) research / official PHP advisory</strong></td><td>For WordPress, Joomla, Drupal or PHP apps: check the actual PHP runtime plus session-upload/LFI/deserialization prerequisites. Fixed 21 Oct 2026 (8.2.35 / 8.3.36 / 8.4.27 / 8.5.12); chain still conditional — see §6.9.1.</td><td><a data-pre-exam-only href="https://github.com/ikow/php2shell-poc/tree/caffb96" target="_blank" rel="noopener noreferrer">Research PoC ↗</a> · <a data-pre-exam-only href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener noreferrer">PHP vendor ↗</a></td></tr>
+<tr id="res-lfihunt"><td><strong>lfihunt</strong> (ksmtp, added 20 Dec 2026)</td><td>LFI / path-traversal finder and file reader for Linux and Windows targets. Self-described OSCP-safe (detection + reading only, no auto-shell) — author claim, not OffSec endorsement. New, small repo — read the code and lab-test first; see Best Tools.</td><td><a data-pre-exam-only href="https://github.com/ksmtp/lfihunt" target="_blank" rel="noopener noreferrer">lfihunt ↗</a></td></tr>
+<tr id="res-katana"><td><strong>katana</strong> (added 21 Dec 2026)</td><td>Web crawler for JavaScript-heavy apps: real routes/endpoints from pages and JS files when brute-forcing misses them. Low rate limit; AI/form-filling/secret-validation options stay off. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/projectdiscovery/katana" target="_blank" rel="noopener noreferrer">katana ↗</a></td></tr>
+</tbody></table>
+<p><strong>HackTricks</strong> (broad second reference) is general, not web-only — its single row lives in <a href="#res-hacktricks">Online Resources 20.3</a>.</p>
+<p><strong>Exam habit:</strong> identify the primitive first; use online references to validate it. Do not replace manual reasoning with prohibited automated exploitation.</p>
+</details>
 <p class="muted"><strong>Next step:</strong> got a shell → <strong>Linux</strong> or <strong>Windows</strong>. Got credentials → <strong>Common</strong> (passwords) or <strong>AD</strong>. Nothing worked → back to <strong>Enumeration</strong>, next service.</p>

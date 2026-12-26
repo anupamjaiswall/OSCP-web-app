@@ -620,6 +620,18 @@ ls loot/necessary/   # verify the copy is actually gone
 <p><strong>Do not use this as a collection/exfiltration checklist.</strong> Avoid recursive home/profile/share downloads, bulk archives, database dumps, or “grab everything and grep later” behavior. Retrieve the minimum exact artifact only when it is necessary for the compromise.</p>
 </details>
 <hr/>
+<details id="ref-22-5-pivot-shell-transfer">
+<summary>15.5 Pivoting, Shells &amp; Transfer — Online References</summary>
+<p><strong>Last checked: 29 Nov 2026 · Pre-exam only. All links returned 200; goshs added 21 Dec 2026. PayloadsAllTheThings pinned to commit 08ea40e. Moved here from Online Resources 20.6 on 26 Dec 2026.</strong></p>
+<p><code>[ONLINE:PIVOT] [PIVOT:LIGOLO] [SHELL:REVERSE]</code></p>
+<p>Online references for this category live here, where you are already working — not in chapter 20. Chapter 20 (Online Resources) keeps only the general desk: OffSec rules, the five-site shortlist, general references and the category index.</p>
+<table class="ref-table"><thead><tr><th>Resource</th><th>Best use</th><th>Link</th></tr></thead><tbody>
+<tr><td><strong>Ligolo-ng Docs</strong></td><td>Quickstart, routes/interfaces/listeners and troubleshooting when a pivot behaves differently from your notes.</td><td><a data-pre-exam-only href="https://docs.ligolo.ng/" target="_blank" rel="noopener noreferrer">Ligolo-ng Docs ↗</a></td></tr>
+<tr><td><strong>RevShells</strong></td><td>Generate/compare reverse-shell syntax for an already-validated command-execution primitive. Verify quoting and available binaries manually.</td><td><a data-pre-exam-only href="https://www.revshells.com/" target="_blank" rel="noopener noreferrer">RevShells ↗</a></td></tr>
+<tr id="res-goshs"><td><strong>goshs</strong> (added 21 Dec 2026)</td><td>Upload + download file server for foothold transfers when python http.server only gives one direction. Serve only the transfer folder; stop it when done. See Best Tools.</td><td><a data-pre-exam-only href="https://github.com/patrickhener/goshs" target="_blank" rel="noopener noreferrer">goshs ↗</a></td></tr>
+<tr><td><strong>PayloadsAllTheThings — Reverse Shells</strong> (pinned reference commit <code>08ea40e</code>, HEAD checked 29 Nov 2026)</td><td>Alternative shell and transfer patterns when the first payload family is incompatible with the target environment.</td><td><a data-pre-exam-only href="https://github.com/swisskyrepo/PayloadsAllTheThings/tree/08ea40e" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings ↗</a></td></tr>
+</tbody></table>
+</details>
 <h2 id="ref-16-execution-constraints-defensive-friction">16. Execution Constraints &amp; Defensive Friction</h2>
 <p><strong>Goal:</strong> determine <em>why</em> an otherwise valid action failed, then choose the smallest compatible path. Do not make “disable Defender / bypass AMSI” the default hypothesis. If you already have Administrator/SYSTEM, bank evidence before changing host security state.</p>
 <details id="ref-16-1-disable-bypass-windows-defender">

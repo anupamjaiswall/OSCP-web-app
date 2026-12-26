@@ -608,7 +608,7 @@ test('prose URLs are linkified and labelled pre-exam-only; 18.4 points at the si
    ok(links.length>0&&links.every(l=>l.includes('data-pre-exam-only')),'every external prose link in '+f+' must carry data-pre-exam-only');
  }
  const nine=(read('src/content/70-finish/11-reporting.html')+read('src/content/70-finish/13-appendices.html'));
- ok(nine.includes("Single source of truth for links")&&nine.includes("openRef('ref-22-online-resources')")&&nine.includes('16 of its links are not in that file'),'19.4 must label the 12 file as the single source of truth and justify keeping the short copy');
+ ok(nine.includes('Category links live in their category chapters')&&nine.includes("openRef('ref-22-online-resources')")&&nine.includes('16 of its links are not in that file'),'19.4 must label the 12 file as the single source of truth and justify keeping the short copy');
  const build=read('tools/build/build.mjs');
  ok(build.includes(".replaceAll('__OSCP_VERSION_LABEL__',meta.label)"),'the top-bar badge must render from build.json at build time');
  const meta=JSON.parse(read('src/data/build.json'));
@@ -1593,7 +1593,7 @@ test('chronology: chapters, cockpit, sidebar and step orders follow exam flow',(
   const priv=read('src/features/privesc/privesc-unified.js');
   ok(priv.indexOf("id:'privilege'")<priv.indexOf("id:'tools'"),'manual privilege check before automated pass');
   const online=read('src/content/70-finish/12-online-resources.html');
-  ok(online.indexOf('20.2 If You Only Remember Five Sites')<online.indexOf('20.3 Web Application'),'five sites early in online resources');
+  ok(online.indexOf('20.2 If You Only Remember Five Sites')<online.indexOf('20.3 General References'),'five sites early in online resources');
 });
 // 24 Dec 2026 friction walk fixes.
 test('friction: mobile router, target label refresh, chip labels, tool name rank, AD crack step',()=>{
@@ -1721,8 +1721,8 @@ test('batch3: start declutter, finish order, router, AD renumber',()=>{
   ok(ad.indexOf('<summary>7.11 secretsdump')<ad.indexOf('<summary>7.12 Domain Compromise'),'secretsdump gate (7.11) before domain compromise final steps (7.12)');
   ok(ad.includes('conditional — not a mainline step'),'Responder demoted to conditional');
   const online=read('src/content/70-finish/12-online-resources.html');
-  ok(!online.includes('then 37 after')&&online.includes('39 unique external links'),'online link count honest, no 39/38 contradiction');
-  ok((online.match(/Last checked: [^<]*·/g)||[]).length>=9,'online last-checked lines share one format');
+  ok(!online.includes('then 37 after')&&online.includes('39 unique external resource links'),'online link count honest, no 39/38 contradiction');
+  ok((online.match(/Last checked: [^<]*·/g)||[]).length>=3,'online last-checked lines share one format');
 });
 
 // 24 Dec 2026 batch 1 R1: C<n> link text must match the target heading
@@ -1886,6 +1886,29 @@ test('batch25: Aa/help, sidebar coverage, methodology, chronology, dedup',()=>{
   ok(adcmd.includes('Setup — before §1'),'AD Commands setup labelled before section 1');
   eq((adcmd.match(/grc nmap -p- -T4/g)||[]).length,1,'nmap scan block kept once (pointer in §2)');
   ok(tpl.includes('cheat-sheet.html')&&tpl.includes('tmux/'),'Start states companion files to copy offline');
+});
+
+// 26 Dec 2026 (owner: resources into their category + mindmap pinned in
+// AD left menu): category placement, general desk stays, sidebar pin.
+test('category resources: moved to chapters, general desk + AD mindmap pin',()=>{
+  const web=read('src/content/20-web/03-web.html'),ad=read('src/content/30-active-directory/04-active-directory.html');
+  const linux=read('src/content/40-linux/08-linux-privesc.html'),win=read('src/content/50-windows/09-windows-privesc.html');
+  const common=read('src/content/60-common/07-access-credentials.html')+read('src/content/60-common/10-pivot-transfer.html');
+  const en=read('src/content/10-enumerate/02-enumeration.html'),online=read('src/content/70-finish/12-online-resources.html');
+  const tpl=read('src/app/template.html'),core=read('src/app/core-app.js');
+  ok(web.includes('<summary>6.14 Web')&&web.includes('id="res-portswigger"')&&web.includes('id="res-katana"'),'web resources in Web 6.14');
+  ok(ad.includes('<summary>7.13 Active Directory')&&ad.includes('id="res-wadcoms"')&&ad.includes('id="res-pygpoabuse"'),'AD resources in AD 7.13');
+  ok(ad.includes('<summary>7.14 AD Mindmap')&&ad.includes('assets/ad-pentest-mindmap-2022-11-oscp-safe.svg'),'mindmap rows in AD 7.14');
+  ok(linux.includes('id="res-gtfobins"')&&linux.includes('id="res-lpehunt"'),'linux resources in Linux 9.33');
+  ok(win.includes('id="res-lolbas"')&&win.includes('id="res-sigmapotato"'),'windows resources in Windows 11.17');
+  ok(common.includes('id="res-credhunt"')&&common.includes('id="res-goshs"'),'common resources in Common 13.5/15.5');
+  ok(en.includes('<summary>5.7 Exploit / CVE Verification'),'exploit verification in Enumeration 5.7');
+  ok(online.includes('<summary>20.3 General References')&&online.includes('id="res-hacktricks"')&&online.includes('<summary>20.5 Where Each Category'),'general desk + index stay in chapter 20');
+  ok(!online.includes('id="res-gtfobins"')&&!online.includes('id="res-wadcoms"'),'moved rows left chapter 20');
+  const nav=tpl.slice(tpl.indexOf('<nav class="side"'),tpl.indexOf('</nav>'));
+  ok(nav.indexOf('Active Directory')<nav.indexOf('data-view="adMindmapView"')&&nav.indexOf('data-view="adMindmapView"')<nav.indexOf('>Linux<'),'AD Mindmap pinned in AD sidebar group');
+  ok(tpl.includes('<section id="adMindmapView"')&&tpl.includes('id="adMindmapImg"')&&tpl.includes('adMindmapZoomIn'),'mindmap direct-view section with zoom');
+  ok(core.includes("'mindmap':()=>a==='adMindmapView'"),'search mindmap pin lands on graph view');
 });
 console.log('run-tests passed: '+passed+' tests, '+assertions+' assertions'+(failures.length?' · '+failures.length+' FAILED':''));
 if(failures.length){for(const [n,m] of failures)console.log('  FAILED: '+n+' — '+m);process.exit(1)}

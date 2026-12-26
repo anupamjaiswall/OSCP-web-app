@@ -1,20 +1,20 @@
 # Generated inventory
 
-<!-- generated: V34.80.3 2026-12-25 manifest-sha:8969963d67d8c07f9247adfe582b9e9cdbc6c874049326f363554ccc87b3dd1d by tools/build/generate-inventory.mjs -->
+<!-- generated: V34.80.3 2026-12-25 manifest-sha:ebbba627c486e7d716d36882bd256cd51edeb77202da3bca2ee9f15d554b9240 by tools/build/generate-inventory.mjs -->
 
 > Generated from the tree at build time by `tools/build/generate-inventory.mjs` (Round 2 #600 / #800). Do not hand-edit; every number below is measured from the source files, `build-report.json`, and `build-manifest.json` at generation time. Together with `src/data/build-report.json` this file is the single source of truth for doc numbers — hand-quoted numbers elsewhere rot.
 
 ## Artifact & budgets (owner decision 30 Nov 2026)
 
-- Built artifact: 2,557,939 bytes (SHA-256 `d57fba732f737c5b271da710a288832ee5b63f99dac718285be7fb5ec03715ea`) — status ok.
-- Soft limit 2,700,000 bytes (headroom 142,061); hard limit 3,000,000 bytes (headroom 442,061). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
-- Ratchet cap `maxArtifactBytes` 2,557,939 bytes.
+- Built artifact: 2,567,408 bytes (SHA-256 `8491e50fd3f03051780cbdcaed8b02d33e423d4ac423b4e95522c2ef1a47603a`) — status ok.
+- Soft limit 2,700,000 bytes (headroom 132,592); hard limit 3,000,000 bytes (headroom 432,592). Owner decision 30 Nov 2026 raised both (soft 1,500,000 → 2,000,000, hard 1,750,000 → 2,500,000); owner decision 6 Dec 2026 raised both again for the AD inline (soft 2,000,000 → 2,700,000, hard 2,500,000 → 3,000,000); see `src/data/quality.json` `artifactSizeNote`.
+- Ratchet cap `maxArtifactBytes` 2,567,408 bytes.
 
 ## Load order — single source (roast #573)
 
 - 34 scripts in `src/data/load-order.json` (late tail: last 4, derived from the template markers — see roast #743); 19 styles in `src/data/style-order.json`.
 - Verified at generation time: `build-manifest.json` JS key order == load-order order and CSS key order == style-order order (modulo the `src/` prefix), and the template `@inject:script:` / `@inject:style:` marker order equals the same two lists. The built artifact inlines scripts without filename markers, so manifest + template order is the statically checkable form of "shipped order == audited order".
-- Total load-order JS: 1,036,143 bytes (cap 1,036,143); core-app.js 360,025 bytes (cap 360,025); template 171,546 bytes (cap 171,546); reference payload 775,713 bytes (cap 775,713).
+- Total load-order JS: 1,038,625 bytes (cap 1,038,625); core-app.js 360,772 bytes (cap 360,772); template 173,979 bytes (cap 173,979); reference payload 780,793 bytes (cap 780,793).
 
 ### Scripts (load order, bytes)
 
@@ -23,7 +23,7 @@
 - `features/search/search-core.js` — 28,169
 - `app/storage-guard.js` — 9,871
 - `app/state-migration.js` — 8,388
-- `app/core-app.js` — 360,025
+- `app/core-app.js` — 360,772
 - `features/command-layer/command-stability.js` — 14,201
 - `features/strategies/windows-strategy.js` — 10,946
 - `features/strategies/linux-strategy.js` — 10,340
@@ -32,7 +32,7 @@
 - `features/privesc/privesc-unified.js` — 18,047
 - `features/ad-tools/ad-hub.js` — 19,644
 - `features/access-truth/handoff-access-truth.js` — 56,307
-- `features/navigation/navigation-reliability.js` — 85,286
+- `features/navigation/navigation-reliability.js` — 86,675
 - `features/ad-tools/ad-username-generator.js` — 9,189
 - `features/service-router/service-router-core.js` — 24,183
 - `features/service-router/service-router.js` — 10,544
@@ -47,7 +47,7 @@
 - `features/diagnostics/exam-integration.js` — 27,099
 - `features/reference-find/reference-hydrator.js` — 4,135
 - `features/recovery/recovery-status.js` — 22,226
-- `features/reference-find/reference-reader.js` — 18,085
+- `features/reference-find/reference-reader.js` — 18,431
 - `features/reference-find/reference-find.js` — 13,047
 - `features/tooling/tooling-2026.js` — 37,468
 - `features/reliability-preflight/reliability-safety.js` — 19,682
