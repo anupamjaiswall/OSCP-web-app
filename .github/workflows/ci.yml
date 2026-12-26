@@ -43,10 +43,32 @@ jobs:
       # smoke step" is subsumed: the single step gets 10 minutes for
       # all seven smokes (Chrome startup dominates; per-smoke timeouts
       # live inside the smoke files, not here).
-      - name: Headless browser gates
+      # Split per smoke (26 Dec 2026) so a red gate names the failing
+      # smoke in the job step list instead of one opaque step.
+      - name: Headless browser gate — browser-smoke
         if: always()
         timeout-minutes: 10
-        run: time npm run test:browser
+        run: time npm run browser-smoke
+      - name: Headless browser gate — reference-find-smoke
+        if: always()
+        timeout-minutes: 10
+        run: time npm run reference-find-smoke
+      - name: Headless browser gate — tooling-smoke
+        if: always()
+        timeout-minutes: 10
+        run: time npm run tooling-smoke
+      - name: Headless browser gate — reliability-smoke
+        if: always()
+        timeout-minutes: 10
+        run: time npm run reliability-smoke
+      - name: Headless browser gate — import-safety-smoke
+        if: always()
+        timeout-minutes: 10
+        run: time npm run import-safety-smoke
+      - name: Headless browser gate — session-lifecycle-smoke
+        if: always()
+        timeout-minutes: 10
+        run: time npm run session-lifecycle-smoke
       # Round 2 #699: the link check is its own step (it used to be
       # reachable only via `npm run validate-links` locally) so a
       # rotting external URL fails CI, not just a pre-exam manual run.

@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.3 2026-12-25 manifest-sha:ebbba627c486e7d716d36882bd256cd51edeb77202da3bca2ee9f15d554b9240 -->
+<!-- generated: V34.80.3 2026-12-25 manifest-sha:d53033518d74593c61aba29caf3f1083f4daa0aa57d1d30f634954bbe479379e -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -10,7 +10,7 @@
 | `00-start-here/01-cockpit.html` | Start here — operating loop | Cockpit — the 20-second operating loop and exam-day state (32,397 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumeration — everything enumeration in one place | Enumeration — host discovery, service fingerprinting and scan discipline (112,707 bytes) |
 | `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (74,370 bytes) |
-| `30-active-directory/04-active-directory.html` | Active Directory (40 points) — everything AD in one place | Active Directory — full attack chain (40 points) (100,756 bytes) |
+| `30-active-directory/04-active-directory.html` | Active Directory (40 points) — everything AD in one place | Active Directory — full attack chain (40 points) (100,904 bytes) |
 | `40-linux/05-linux-post-shell.html` | Linux — post-shell + privesc in one place | Linux post-shell enumeration (8,640 bytes) |
 | `40-linux/08-linux-privesc.html` | Linux — post-shell + privesc in one place | Linux privilege escalation — every vector (95,912 bytes) |
 | `50-windows/06-windows-post-shell.html` | Windows — post-shell + privesc in one place | Windows post-shell enumeration (7,133 bytes) |
@@ -37,7 +37,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 | View | Scope | Size |
 |---|---|---|
 | `adStrategyView` | AD strategy desk (winning steps, edge planner, Rubeus router) | 15,165 bytes |
-| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 160,499 bytes |
+| `template-inline HTML` | All other view markup in src/app/template.html (non-script, non-style HTML) | 160,765 bytes |
 
 ## Size notes (roast #43/#44)
 

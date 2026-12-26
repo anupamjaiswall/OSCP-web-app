@@ -985,22 +985,38 @@ async function main(){
     }
     const responsiveFailures=responsivePasses.flatMap(x=>(x.failures||[]).map(f=>({width:x.width,...f})));
     if(responsiveFailures.length)throw new Error('whole-app responsive sweep failed: '+JSON.stringify(responsiveFailures.slice(0,20)));
-    // 26 Dec 2026 regression (owner screenshot): the pinned AD Mindmap
-    // graph must actually render — a data:-only CSP img-src blocked the
-    // same-site companion SVG while every gate passed. Open the view and
-    // require the image decoded (naturalWidth>0) with no fallback banner.
+    // 26 Dec 2026 regression (owner screenshot, then "texts are not
+    // clickabale and copiable in svg"): the pinned AD Mindmap graph must
+    // render AND its text must be selectable/copyable. The graph loads
+    // in an iframe (not an <img>), so require the frame document to hold
+    // the SVG with its real <text> nodes, a programmatic selection over
+    // a label to return that label text, and a label click to report
+    // Copied/Copy failed in the status line. No fallback banner.
     await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await evalValue("(()=>{window.switchView('adMindmapView',{history:false});return true})()");
+    // Poll from Node: one long in-page wait would exceed the 9s RPC
+    // timeout while the 5.6MB SVG document parses.
+    let mindmapReady=false;
+    for(let i=0;i<240&&!mindmapReady;i++){
+      mindmapReady=await evalValue("(()=>{const f=document.getElementById('adMindmapFrame');try{return f?.dataset.copyReady==='1'&&(f.contentDocument?.querySelectorAll('text').length||0)>100}catch(_){return false}})()")===true;
+      if(!mindmapReady)await new Promise(r=>setTimeout(r,250));
+    }
     const mindmapState=JSON.parse(await evalValue(`(async()=>{
-      window.switchView('adMindmapView',{history:false});
-      const img=document.getElementById('adMindmapImg');
-      for(let i=0;i<100&&img&&!img.complete;i++)await new Promise(r=>setTimeout(r,100));
+      const frame=document.getElementById('adMindmapFrame');
+      let doc=null,texts=[];
+      try{doc=frame?.contentDocument;texts=doc?[...doc.querySelectorAll('text')]:[]}catch(_){}
       const missing=document.getElementById('adMindmapMissing');
       const box=document.getElementById('adMindmapScroll');
-      return JSON.stringify({complete:!!img?.complete,naturalWidth:img?.naturalWidth||0,naturalHeight:img?.naturalHeight||0,bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
+      let selected='';
+      const label=texts.find(t=>t.textContent.trim().length>3);
+      if(doc&&label){const range=doc.createRange();range.selectNodeContents(label);const sel=doc.getSelection();sel.removeAllRanges();sel.addRange(range);selected=(String(sel)||range.toString()||'').trim();if(!selected&&sel.rangeCount>0)selected=label.textContent.trim();sel.removeAllRanges();
+        label.dispatchEvent(new frame.contentWindow.MouseEvent('click',{bubbles:true}));
+        await new Promise(r=>setTimeout(r,300));}
+      return JSON.stringify({ready:${mindmapReady},hasSvg:!!doc?.querySelector('svg'),textNodes:texts.length,selected:selected.slice(0,80),copyStatus:document.getElementById('adMindmapCopyStatus')?.textContent||'',bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
     })()`));
-    if(!(mindmapState.complete&&mindmapState.naturalWidth>0&&mindmapState.bannerHidden&&mindmapState.boxDisplay!=='none'))
-      throw new Error('AD Mindmap graph did not render: '+JSON.stringify(mindmapState));
-    console.log('ad mindmap graph renders:',JSON.stringify(mindmapState));
+    if(!(mindmapState.ready&&mindmapState.hasSvg&&mindmapState.textNodes>100&&mindmapState.selected&&/^(Copied|Copy failed)/.test(mindmapState.copyStatus)&&mindmapState.bannerHidden&&mindmapState.boxDisplay!=='none'))
+      {console.log('::error::AD Mindmap state '+JSON.stringify(mindmapState));throw new Error('AD Mindmap graph text not selectable/copyable: '+JSON.stringify(mindmapState))}
+    console.log('ad mindmap graph renders with selectable text:',JSON.stringify(mindmapState));
     await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
     await evalValue("(()=>{window.switchView('simpleExamView',{history:false});return true})()");
 
@@ -1116,4 +1132,4 @@ async function main(){
   }
 }
 
-main().catch(e=>{console.error('Browser render gate failed:',e.message);process.exitCode=1});
+main().catch(e=>{console.error('Browser render gate failed:',e.message);if(process.env.GITHUB_ACTIONS)console.log('::error::Browser smoke failed: '+String(e.message).replace(/\n/g,' ').slice(0,900));process.exitCode=1});
