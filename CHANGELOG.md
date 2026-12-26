@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-26
+
+### SigmaPotato added to the potato family (26 Dec 2026, owner asked "does this application has sigma potato also, if required add it")
+
+- It was absent (0 mentions live) while GodPotato/PrintSpoofer/JuicyPotato/RoguePotato/SweetPotato were present. Added to §11.8 Token Impersonation / Potato Attacks in priority order: GodPotato first, SigmaPotato second (GodPotato fork, Windows 8–11 / Server 2012–2022, SeImpersonate/SeAssignPrimaryToken), with whoami-first validation, built-in `--revshell`, in-memory .NET reflection form, and the .NET-variant caution. Syntax verified against tylerdotrar/SigmaPotato README (repo checked 26 Dec 2026, HTTP 200).
+- Search aliases: sigmapotato, "sigma potato" (plus missing godpotato/sweetpotato aliases, same class). Online Resources row added (39 unique external links).
+- Stale cross-references in §11.8 fixed: invocations pointed at 11.6 (Scheduled Tasks); now point below / 11.8.
+
 ## V34.80.3 — 2026-12-25
 
 ### 25-item backlog batch: search/landing/copy, chronology, sidebar (25 Dec 2026)

@@ -129,8 +129,8 @@
       "sha256": "eb2e407301e1ad6808a33e50d29d0e10eb202edad095bb2b7ef27f0377bf8548"
     },
     "50-windows/09-windows-privesc.html": {
-      "bytes": 94390,
-      "sha256": "2479400631d8e5fbdcaacb6daff265dc4148a3213794fb20fb90fe051716c28e"
+      "bytes": 95625,
+      "sha256": "4fce0201e0ba8cf4351164022d98e9a2355c39ed27da9832b4463448aa228217"
     },
     "60-common/07-access-credentials.html": {
       "bytes": 22878,
@@ -145,8 +145,8 @@
       "sha256": "60cf79ee6a4e92fc7d3894faeccbedbd49c2754cd7db9e38fc5ce1e61480b8ab"
     },
     "70-finish/12-online-resources.html": {
-      "bytes": 27832,
-      "sha256": "4d80a18145c130209257e0115d0aec8bff1cc653988edee4a68c1c666cff122b"
+      "bytes": 28445,
+      "sha256": "daca310ff6af1a81932dddbaf241080056c71456c0e0f6ddd817b764f572338a"
     },
     "70-finish/13-appendices.html": {
       "bytes": 43300,

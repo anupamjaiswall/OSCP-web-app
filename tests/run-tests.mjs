@@ -1721,7 +1721,7 @@ test('batch3: start declutter, finish order, router, AD renumber',()=>{
   ok(ad.indexOf('<summary>7.11 secretsdump')<ad.indexOf('<summary>7.12 Domain Compromise'),'secretsdump gate (7.11) before domain compromise final steps (7.12)');
   ok(ad.includes('conditional — not a mainline step'),'Responder demoted to conditional');
   const online=read('src/content/70-finish/12-online-resources.html');
-  ok(!online.includes('then 37 after')&&online.includes('38 unique external links'),'online link count honest, no 38/37 contradiction');
+  ok(!online.includes('then 37 after')&&online.includes('39 unique external links'),'online link count honest, no 39/38 contradiction');
   ok((online.match(/Last checked: [^<]*·/g)||[]).length>=9,'online last-checked lines share one format');
 });
 

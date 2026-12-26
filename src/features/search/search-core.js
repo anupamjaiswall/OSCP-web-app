@@ -172,8 +172,10 @@
     'evidence vault':['evidence','vault','screenshots'],
     'scope guard':['scope','rule guard','guard'],
     /* R2-443: common privesc/tool shorthands + ports candidates actually type. */
-    potato:['seimpersonate','juicypotato','roguepotato','printspoofer'],
+    potato:['seimpersonate','godpotato','sigmapotato','juicypotato','roguepotato','printspoofer','sweetpotato'],
     juicypotato:['seimpersonate','potato'],roguepotato:['seimpersonate','potato'],
+    godpotato:['seimpersonate','potato','sigmapotato'],sweetpotato:['seimpersonate','potato'],
+    sigmapotato:['seimpersonate','potato','godpotato'],'sigma potato':['sigmapotato','seimpersonate','potato'],
     printspoofer:['seimpersonate','potato'],unquoted:['unquoted service path','service','privilege escalation'],
     alwaysinstallelevated:['always install elevated','msi','privilege escalation'],
     gpo:['group policy','gpp','cpassword','gpo abuse','pygpoabuse','sharpgpoabuse'],
