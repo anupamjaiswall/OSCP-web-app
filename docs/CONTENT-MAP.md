@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.3 2026-12-25 manifest-sha:a29657df2dd327ac05d7f1e45dd10e6495af85c4f40514818ef223cd5c1544b7 -->
+<!-- generated: V34.80.3 2026-12-25 manifest-sha:8969963d67d8c07f9247adfe582b9e9cdbc6c874049326f363554ccc87b3dd1d -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -14,11 +14,11 @@
 | `40-linux/05-linux-post-shell.html` | Linux — post-shell + privesc in one place | Linux post-shell enumeration (8,640 bytes) |
 | `40-linux/08-linux-privesc.html` | Linux — post-shell + privesc in one place | Linux privilege escalation — every vector (94,291 bytes) |
 | `50-windows/06-windows-post-shell.html` | Windows — post-shell + privesc in one place | Windows post-shell enumeration (7,133 bytes) |
-| `50-windows/09-windows-privesc.html` | Windows — post-shell + privesc in one place | Windows privilege escalation — every vector (94,390 bytes) |
+| `50-windows/09-windows-privesc.html` | Windows — post-shell + privesc in one place | Windows privilege escalation — every vector (95,625 bytes) |
 | `60-common/07-access-credentials.html` | Common — access, passwords, shells, pivot, transfer | Initial access, shells, password attacks and credential abuse (cross-platform) (22,878 bytes) |
 | `60-common/10-pivot-transfer.html` | Common — access, passwords, shells, pivot, transfer | Pivot, transfer and execution — lateral movement (cross-platform) (50,477 bytes) |
 | `70-finish/11-reporting.html` | Finish — proof, report, online resources | Reporting and documentation, exam references (70,991 bytes) |
-| `70-finish/12-online-resources.html` | Finish — proof, report, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (27,832 bytes) |
+| `70-finish/12-online-resources.html` | Finish — proof, report, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (28,445 bytes) |
 | `70-finish/13-appendices.html` | Finish — proof, report, online resources | Appendices — tmux setup and 2026 CVE triage (reference tail, after chapter 20) (43,300 bytes) |
 
 ## Inlined into index.html — AD reference pages
