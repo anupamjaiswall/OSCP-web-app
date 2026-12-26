@@ -2,6 +2,13 @@
 
 ## Unreleased — 2026-12-26
 
+### AD Mindmap graph render fix (26 Dec 2026, owner screenshot: pinned view showed "Mindmap did not load" over a black box)
+
+- Root cause: the CSP meta had `img-src data:` only, so the browser blocked the same-site companion SVG (`assets/ad-pentest-mindmap-2022-11-oscp-safe.svg`, live HTTP 200) embedded by the pinned AD Mindmap view. CSP is now `img-src 'self' data:` — same-site and data images only, still no remote runtime resources.
+- Fallback: on a genuine load failure (offline copy without `assets/`) the black scroll box is hidden too — Parchment banner only, no black void; on load the banner hides.
+- Regression checks that would have caught this: validate.mjs requires `img-src 'self' data:` in template and built CSP, every same-site `<img src>` resolving to a published file, and companion SVGs carrying an `<svg>` root + viewBox; browser-smoke opens the AD Mindmap view and requires the graph decoded (`naturalWidth > 0`) with no fallback banner.
+- Validation: 10/10 gates. Ratchets re-baselined to measured values for this fix only (artifact 2567663 bytes; see quality.json).
+
 ### Category resources + AD Mindmap pinned in AD left menu (26 Dec 2026, owner: "don't keep everything in online resources, based on category move them into their category" + "pin it seperately in left menu of ad so that I can directly see the graph there")
 
 - All 42 Online Resources rows inventoried; 33 moved into their category chapter (Enumeration 5.7 Exploit/CVE verification ×3; Web 6.14 ×5; AD 7.13 ×10 + 7.14 mindmap ×3; Linux 9.33 ×2; Windows 11.17 ×4 incl. SigmaPotato; Common 13.5 ×2 + 15.5 ×4), 8 stay in chapter 20 (OffSec ×3, general ×5), HackTricks duplicate (Web + PrivEsc rows) merged into the single general row 20.3 — 41 rows after, zero lost. Chapter 20 is now the general desk: 20.1 OffSec, 20.2 five-site shortlist, 20.3 general references, 20.4 local-first, 20.5 category index. Anchors frozen (legacy ref-22/res- ids kept, index groups them under their new category; search labels moved rows Reference).

@@ -985,6 +985,22 @@ async function main(){
     }
     const responsiveFailures=responsivePasses.flatMap(x=>(x.failures||[]).map(f=>({width:x.width,...f})));
     if(responsiveFailures.length)throw new Error('whole-app responsive sweep failed: '+JSON.stringify(responsiveFailures.slice(0,20)));
+    // 26 Dec 2026 regression (owner screenshot): the pinned AD Mindmap
+    // graph must actually render — a data:-only CSP img-src blocked the
+    // same-site companion SVG while every gate passed. Open the view and
+    // require the image decoded (naturalWidth>0) with no fallback banner.
+    await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    const mindmapState=JSON.parse(await evalValue(`(async()=>{
+      window.switchView('adMindmapView',{history:false});
+      const img=document.getElementById('adMindmapImg');
+      for(let i=0;i<100&&img&&!img.complete;i++)await new Promise(r=>setTimeout(r,100));
+      const missing=document.getElementById('adMindmapMissing');
+      const box=document.getElementById('adMindmapScroll');
+      return JSON.stringify({complete:!!img?.complete,naturalWidth:img?.naturalWidth||0,naturalHeight:img?.naturalHeight||0,bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
+    })()`));
+    if(!(mindmapState.complete&&mindmapState.naturalWidth>0&&mindmapState.bannerHidden&&mindmapState.boxDisplay!=='none'))
+      throw new Error('AD Mindmap graph did not render: '+JSON.stringify(mindmapState));
+    console.log('ad mindmap graph renders:',JSON.stringify(mindmapState));
     await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
     await evalValue("(()=>{window.switchView('simpleExamView',{history:false});return true})()");
 
