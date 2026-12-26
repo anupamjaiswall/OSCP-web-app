@@ -1002,7 +1002,7 @@ async function main(){
       const box=document.getElementById('adMindmapScroll');
       let selected='';
       const label=texts.find(t=>t.textContent.trim().length>3);
-      if(doc&&label){const range=doc.createRange();range.selectNodeContents(label);const sel=doc.getSelection();sel.removeAllRanges();sel.addRange(range);selected=String(sel).trim();sel.removeAllRanges();
+      if(doc&&label){const range=doc.createRange();range.selectNodeContents(label);const sel=doc.getSelection();sel.removeAllRanges();sel.addRange(range);selected=String(sel).trim();if(!selected){range.selectNode(label);sel.removeAllRanges();sel.addRange(range);selected=String(sel).trim()}sel.removeAllRanges();
         label.dispatchEvent(new frame.contentWindow.MouseEvent('click',{bubbles:true}));
         await new Promise(r=>setTimeout(r,300));}
       return JSON.stringify({hasSvg:!!doc?.querySelector('svg'),textNodes:texts.length,selected:selected.slice(0,80),copyStatus:document.getElementById('adMindmapCopyStatus')?.textContent||'',bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
