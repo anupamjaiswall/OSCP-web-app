@@ -1158,7 +1158,7 @@
        missing-file proof; an unreadable document (file://) is not. */
     const showMissing=()=>{if(missing)missing.hidden=false;const box=document.getElementById('adMindmapScroll');if(box)box.style.display='none'};
     frame.addEventListener('error',showMissing);
-    frame.addEventListener('load',()=>{
+    const onFrameLoad=()=>{
       try{
         const doc=frame.contentDocument;
         if(doc&&!doc.querySelector('svg')){showMissing();return}
@@ -1182,7 +1182,13 @@
         const st=doc?.createElement('style');
         if(st){st.textContent='text{cursor:pointer}text:hover{text-decoration:underline}';doc.documentElement.appendChild(st)}
       }catch(e){/* file://: unreadable doc is not proof of failure */}
-    });
+    };
+    frame.addEventListener('load',onFrameLoad);
+    /* The frame may finish loading before this wiring runs (cached
+       companion file) — then no load event fires again and click-to-copy
+       would never attach. Run the same handler now if the SVG document
+       is already there. */
+    try{if(frame.contentDocument?.querySelector('svg'))onFrameLoad()}catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{wireAdIframes();wireAdMindmap()},{once:true});
   else{wireAdIframes();wireAdMindmap()}

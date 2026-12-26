@@ -5976,7 +5976,7 @@ try{const fp=box?.requestFullscreen?.();if(fp&&fp.catch)fp.catch(()=>window.open
 });
 const showMissing=()=>{if(missing)missing.hidden=false;const box=document.getElementById('adMindmapScroll');if(box)box.style.display='none'};
 frame.addEventListener('error',showMissing);
-frame.addEventListener('load',()=>{
+const onFrameLoad=()=>{
 try{
 const doc=frame.contentDocument;
 if(doc&&!doc.querySelector('svg')){showMissing();return}
@@ -5997,7 +5997,9 @@ if(p&&p.then)p.then(()=>done(true),()=>done(false));else done(false);
 const st=doc?.createElement('style');
 if(st){st.textContent='text{cursor:pointer}text:hover{text-decoration:underline}';doc.documentElement.appendChild(st)}
 }catch(e){}
-});
+};
+frame.addEventListener('load',onFrameLoad);
+try{if(frame.contentDocument?.querySelector('svg'))onFrameLoad()}catch(e){}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{wireAdIframes();wireAdMindmap()},{once:true});
 else{wireAdIframes();wireAdMindmap()}
