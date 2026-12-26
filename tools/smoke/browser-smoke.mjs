@@ -1012,7 +1012,7 @@ async function main(){
       if(doc&&label){const range=doc.createRange();range.selectNodeContents(label);const sel=doc.getSelection();sel.removeAllRanges();sel.addRange(range);selected=String(sel).trim();if(!selected){range.selectNode(label);sel.removeAllRanges();sel.addRange(range);selected=String(sel).trim()}sel.removeAllRanges();
         label.dispatchEvent(new frame.contentWindow.MouseEvent('click',{bubbles:true}));
         await new Promise(r=>setTimeout(r,300));}
-      return JSON.stringify({ready:${'${mindmapReady}'},hasSvg:!!doc?.querySelector('svg'),textNodes:texts.length,selected:selected.slice(0,80),copyStatus:document.getElementById('adMindmapCopyStatus')?.textContent||'',bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
+      return JSON.stringify({ready:${mindmapReady},hasSvg:!!doc?.querySelector('svg'),textNodes:texts.length,selected:selected.slice(0,80),copyStatus:document.getElementById('adMindmapCopyStatus')?.textContent||'',bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
     })()`));
     if(!(mindmapState.ready&&mindmapState.hasSvg&&mindmapState.textNodes>100&&mindmapState.selected&&/^(Copied|Copy failed)/.test(mindmapState.copyStatus)&&mindmapState.bannerHidden&&mindmapState.boxDisplay!=='none'))
       console.log('::error::AD Mindmap state '+JSON.stringify(mindmapState));throw new Error('AD Mindmap graph text not selectable/copyable: '+JSON.stringify(mindmapState));
