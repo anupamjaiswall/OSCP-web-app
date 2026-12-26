@@ -993,11 +993,18 @@ async function main(){
     // a label to return that label text, and a label click to report
     // Copied/Copy failed in the status line. No fallback banner.
     await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await evalValue("(()=>{window.switchView('adMindmapView',{history:false});return true})()");
+    // Poll from Node: one long in-page wait would exceed the 9s RPC
+    // timeout while the 5.6MB SVG document parses.
+    let mindmapReady=false;
+    for(let i=0;i<240&&!mindmapReady;i++){
+      mindmapReady=await evalValue("(()=>{const f=document.getElementById('adMindmapFrame');try{return f?.dataset.copyReady==='1'&&(f.contentDocument?.querySelectorAll('text').length||0)>100}catch(_){return false}})()")===true;
+      if(!mindmapReady)await new Promise(r=>setTimeout(r,250));
+    }
     const mindmapState=JSON.parse(await evalValue(`(async()=>{
-      window.switchView('adMindmapView',{history:false});
       const frame=document.getElementById('adMindmapFrame');
       let doc=null,texts=[];
-      for(let i=0;i<300;i++){try{doc=frame?.contentDocument;texts=doc?[...doc.querySelectorAll('text')]:[]}catch(_){}if(texts.length>100&&frame?.dataset.copyReady==='1')break;await new Promise(r=>setTimeout(r,100))}
+      try{doc=frame?.contentDocument;texts=doc?[...doc.querySelectorAll('text')]:[]}catch(_){}
       const missing=document.getElementById('adMindmapMissing');
       const box=document.getElementById('adMindmapScroll');
       let selected='';
@@ -1005,9 +1012,9 @@ async function main(){
       if(doc&&label){const range=doc.createRange();range.selectNodeContents(label);const sel=doc.getSelection();sel.removeAllRanges();sel.addRange(range);selected=String(sel).trim();if(!selected){range.selectNode(label);sel.removeAllRanges();sel.addRange(range);selected=String(sel).trim()}sel.removeAllRanges();
         label.dispatchEvent(new frame.contentWindow.MouseEvent('click',{bubbles:true}));
         await new Promise(r=>setTimeout(r,300));}
-      return JSON.stringify({hasSvg:!!doc?.querySelector('svg'),textNodes:texts.length,selected:selected.slice(0,80),copyStatus:document.getElementById('adMindmapCopyStatus')?.textContent||'',bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
+      return JSON.stringify({ready:${'${mindmapReady}'},hasSvg:!!doc?.querySelector('svg'),textNodes:texts.length,selected:selected.slice(0,80),copyStatus:document.getElementById('adMindmapCopyStatus')?.textContent||'',bannerHidden:!!missing?.hidden,boxDisplay:box?getComputedStyle(box).display:''});
     })()`));
-    if(!(mindmapState.hasSvg&&mindmapState.textNodes>100&&mindmapState.selected&&/^(Copied|Copy failed)/.test(mindmapState.copyStatus)&&mindmapState.bannerHidden&&mindmapState.boxDisplay!=='none'))
+    if(!(mindmapState.ready&&mindmapState.hasSvg&&mindmapState.textNodes>100&&mindmapState.selected&&/^(Copied|Copy failed)/.test(mindmapState.copyStatus)&&mindmapState.bannerHidden&&mindmapState.boxDisplay!=='none'))
       throw new Error('AD Mindmap graph text not selectable/copyable: '+JSON.stringify(mindmapState));
     console.log('ad mindmap graph renders with selectable text:',JSON.stringify(mindmapState));
     await rpc.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
