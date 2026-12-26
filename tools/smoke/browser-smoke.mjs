@@ -1132,4 +1132,4 @@ async function main(){
   }
 }
 
-main().catch(e=>{console.error('Browser render gate failed:',e.message);process.exitCode=1});
+main().catch(e=>{console.error('Browser render gate failed:',e.message);if(process.env.GITHUB_ACTIONS)console.log('::error::Browser smoke failed: '+String(e.message).replace(/\n/g,' ').slice(0,900));process.exitCode=1});
