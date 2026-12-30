@@ -176,6 +176,7 @@
     juicypotato:['seimpersonate','potato'],roguepotato:['seimpersonate','potato'],
     godpotato:['seimpersonate','potato','sigmapotato'],sweetpotato:['seimpersonate','potato'],
     sigmapotato:['seimpersonate','potato','godpotato'],'sigma potato':['sigmapotato','seimpersonate','potato'],
+    nemesiis:['iis','asp.net','cve-2026-142748','pre-auth rce'],'cve-2026-142748':['nemesiis','iis','asp.net'],'iis rce':['nemesiis','iis','asp.net'],'asp.net rce':['nemesiis','iis','asp.net'],
     printspoofer:['seimpersonate','potato'],unquoted:['unquoted service path','service','privilege escalation'],
     alwaysinstallelevated:['always install elevated','msi','privilege escalation'],
     gpo:['group policy','gpp','cpassword','gpo abuse','pygpoabuse','sharpgpoabuse'],

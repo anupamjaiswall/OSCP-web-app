@@ -5,30 +5,30 @@
   "sourceDate": "2026-12-25",
   "builtAt": "2026-12-25T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2569069,
-  "sha256": "d8c4dd88ba401ace77641f246906600e2991e0c432bbdcaa5cfcb13b6799df77",
-  "softHeadroom": 130931,
-  "hardHeadroom": 430931,
+  "bytes": 2576546,
+  "sha256": "29adc29de93b6768031f0c8efc8c4d894c1a9a64c1efba656c70224ed2eaa9e4",
+  "softHeadroom": 123454,
+  "hardHeadroom": 423454,
   "status": "ok",
   "shippable": true,
   "sections": {
-    "jsBytes": 1041352,
+    "jsBytes": 1042745,
     "cssBytes": 240513,
     "templateBytes": 174252,
-    "payloadBytes": 780941,
+    "payloadBytes": 787050,
     "templateInlineCssBytes": 4548,
     "adPayloadBytes": 500725
   },
   "minified": {
-    "jsBytes": 914003,
+    "jsBytes": 915390,
     "cssBytes": 215169,
-    "payloadBytes": 777484,
+    "payloadBytes": 783574,
     "adPayloadBytes": 492480
   },
   "jsByFile": {
     "app/build-meta.js": 874,
     "app/core-utils.js": 4633,
-    "features/search/search-core.js": 28169,
+    "features/search/search-core.js": 28363,
     "app/storage-guard.js": 9871,
     "app/state-migration.js": 8388,
     "app/core-app.js": 360772,
@@ -57,7 +57,7 @@
     "features/recovery/recovery-status.js": 22226,
     "features/reference-find/reference-reader.js": 18431,
     "features/reference-find/reference-find.js": 13047,
-    "features/tooling/tooling-2026.js": 37468,
+    "features/tooling/tooling-2026.js": 38667,
     "features/reliability-preflight/reliability-safety.js": 19682,
     "features/import-safety/import-safety.js": 33490
   }

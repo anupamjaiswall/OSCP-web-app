@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-31
+
+### NemesIIS (CVE-2026-142748) technique entry (31 Dec 2026, owner: RCE on Hutch via the public PoC, "add this in application")
+
+- Graduated from the Appendix B triage row to a real technique entry, Web §6.10.1 (under Application Server Attacks, numbering untouched): preconditions table (IIS 8–10, classic ASP.NET/.NET Framework, legacy path handling, VB.NET-compiled page, unpatched), fingerprint → `--check` (exit 0/3/1) → one `whoami` proof (app pool identity, not SYSTEM) → §11.8 potato / AD next steps, validation and cleanup. No exploit code in the app; repo linked pre-exam only (Lulztigre/nemesiis-CVE-2026-142748, checked 31 Dec 2026, HTTP 200) beside the Unit 42 disclosure.
+- Honest framing kept: patched by the 8 Dec 2026 .NET Framework update, so an exam box must predate/be unpatched; triage rule and 20-minute cap stated in the entry, the card and the triage row (now owner-confirmed in practice on Hutch, pointing at §6.10.1 with a PoC link).
+- Best Tools: conditional Web card "NemesIIS check" (109 → 110 cards), command is the detection check only; Online Resources row in Web §6.14; search aliases nemesiis / cve-2026-142748 / "iis rce" / "asp.net rce".
+- Validation: see PR; ratchets re-baselined to measured values for this owner-ordered addition (see quality.json). Remaining ledger: dnsadmins technique still not added.
+
 ## Unreleased — 2026-12-26
 
 ### AD Mindmap graph text selectable + click-to-copy (26 Dec 2026, owner: "texts are not clickabale and copiable in svg")

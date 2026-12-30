@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.3 2026-12-25 manifest-sha:d53033518d74593c61aba29caf3f1083f4daa0aa57d1d30f634954bbe479379e -->
+<!-- generated: V34.80.3 2026-12-25 manifest-sha:6167c2ae45fbd88d6c5486bcffe8d601eb2b043ab1b3030c17cf6d2e4fabad1e -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -9,7 +9,7 @@
 | `00-start-here/00-preface.html` | Start here — operating loop | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,123 bytes) |
 | `00-start-here/01-cockpit.html` | Start here — operating loop | Cockpit — the 20-second operating loop and exam-day state (32,397 bytes) |
 | `10-enumerate/02-enumeration.html` | Enumeration — everything enumeration in one place | Enumeration — host discovery, service fingerprinting and scan discipline (112,707 bytes) |
-| `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (74,370 bytes) |
+| `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (80,250 bytes) |
 | `30-active-directory/04-active-directory.html` | Active Directory (40 points) — everything AD in one place | Active Directory — full attack chain (40 points) (100,904 bytes) |
 | `40-linux/05-linux-post-shell.html` | Linux — post-shell + privesc in one place | Linux post-shell enumeration (8,640 bytes) |
 | `40-linux/08-linux-privesc.html` | Linux — post-shell + privesc in one place | Linux privilege escalation — every vector (95,912 bytes) |
@@ -19,7 +19,7 @@
 | `60-common/10-pivot-transfer.html` | Common — access, passwords, shells, pivot, transfer | Pivot, transfer and execution — lateral movement (cross-platform) (52,704 bytes) |
 | `70-finish/11-reporting.html` | Finish — proof, report, online resources | Reporting and documentation, exam references (71,014 bytes) |
 | `70-finish/12-online-resources.html` | Finish — proof, report, online resources | Online resources — curated exam reference desk (pre-exam only; link health: npm run validate-links) (10,972 bytes) |
-| `70-finish/13-appendices.html` | Finish — proof, report, online resources | Appendices — tmux setup and 2026 CVE triage (reference tail, after chapter 20) (43,300 bytes) |
+| `70-finish/13-appendices.html` | Finish — proof, report, online resources | Appendices — tmux setup and 2026 CVE triage (reference tail, after chapter 20) (43,529 bytes) |
 
 ## Inlined into index.html — AD reference pages
 

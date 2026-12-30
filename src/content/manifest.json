@@ -109,8 +109,8 @@
       "sha256": "6280ff618ca9281c2abeca280340347d21efd00b23bc82b5205f4d1c3c878ced"
     },
     "20-web/03-web.html": {
-      "bytes": 74370,
-      "sha256": "eee46cd7bf3567011930221f8d062b2b80ef01e8d7ebc7aa577533faefb62414"
+      "bytes": 80250,
+      "sha256": "ca1b4dab7b1999e16ebfb98e9c3bfca2f526e1c8ef1dcde85889289a99a68488"
     },
     "30-active-directory/04-active-directory.html": {
       "bytes": 100904,
@@ -149,8 +149,8 @@
       "sha256": "0018e21bf117983b31390ef7a03e09e7eaa66dc820c633e9e0dab2926d0b8117"
     },
     "70-finish/13-appendices.html": {
-      "bytes": 43300,
-      "sha256": "ea339283d840de00ce7fb9061bc37df3a1c8e80c7691c98ba5c5dadf8bc6c3b8"
+      "bytes": 43529,
+      "sha256": "9aa68a6c7862cc9a6ae1513aa66f11f017d91dbf79a5a9b64f03053c5314f689"
     },
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": {
       "bytes": 358167,

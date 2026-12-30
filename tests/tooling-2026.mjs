@@ -144,7 +144,7 @@ test('situation queries rank the right tool first',()=>{
  const appCtx={};vm.runInNewContext(seg+';globalThis.__tools=TOOL_ARSENAL;',appCtx);
  const tools=[...appCtx.__tools];const seen=new Set(tools.map(x=>x.id));
  for(const a of core.ADDITIONS)if(!seen.has(a.id))tools.push(a);
- assert.equal(tools.length,109,'tool card total drifted: '+tools.length); // 107 -> 109 on 23 Dec 2026: pyGPOAbuse + SharpGPOAbuse cards (user could not find either tool)
+ assert.equal(tools.length,110,'tool card total drifted: '+tools.length); // 107 -> 109 on 23 Dec 2026: pyGPOAbuse + SharpGPOAbuse cards (user could not find either tool); 109 -> 110 on 31 Dec 2026: NemesIIS check card (owner RCE on Hutch)
  const stop=new Set(['me','in','on','the','a','an','to','for','ka','ki','ke','hai','se','par','wala','wali','chahiye','need','want','how','kya','kuch']);
  const top=q=>{const qt=q.split(/\s+/).filter(t=>t&&!stop.has(t)).join(' ')||q;
   return tools.map(x=>({x,score:fuzzyScore({title:x.name,tags:[...(x.find||[]),x.category,x.tier],text:[x.trigger,x.command,x.fallback,x.rule].join(' ')},qt)+((x.find||[]).includes(qt)?300:(x.find||[]).some(a=>a.includes(qt))?150:0)}))

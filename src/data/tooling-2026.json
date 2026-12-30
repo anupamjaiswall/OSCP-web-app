@@ -1,6 +1,6 @@
 {
  "schema": "tooling-2026/v1",
- "note": "Source of truth for the reviewed 2026 tool additions (4 on 3 Oct 2026, the 4 ksmtp tools on 20 Dec 2026, plus 8 established tools reviewed 21 Dec 2026: DonPAPI, Snaffler, SOAPHound, adidnsdump, katana, goshs, mitm6, LaZagne). src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
+ "note": "Source of truth for the reviewed 2026 tool additions (4 on 3 Oct 2026, the 4 ksmtp tools on 20 Dec 2026, plus 8 established tools reviewed 21 Dec 2026: DonPAPI, Snaffler, SOAPHound, adidnsdump, katana, goshs, mitm6, LaZagne; NemesIIS check added 31 Dec 2026 after owner-confirmed RCE on Hutch (PG)). src/features/tooling/tooling-2026.js inlines the same list (offline build cannot fetch JSON); tests/tooling-2026.mjs asserts the JS literal matches this file entry-for-entry and that every entry has all decision fields. Add a tool here AND in the JS literal; the count test is >=4, not exact.",
  "additions": [
   {
    "id": "penelope",
@@ -324,6 +324,26 @@
     "gpo local admin",
     "edit gpo windows",
     "scheduled task gpo windows"
+   ]
+  },
+  {
+   "id": "nemesiis",
+   "reviewed": "2026-12-31",
+   "name": "NemesIIS check (IIS / ASP.NET RCE, CVE-2026-142748)",
+   "category": "Web",
+   "tier": "conditional",
+   "trigger": "Stack is proven IIS + classic ASP.NET (.NET Framework, .aspx surface) and the box may predate the 8 Dec 2026 patch: run the check before any command, 20-minute cap.",
+   "command": "python3 PoC-NemesIIS.py --target http://$IP --check\n# exit 0 = vulnerable, 3 = not confirmed, 1 = inconclusive; proof only after exit 0 (see §6.10.1)",
+   "fallback": "Normal IIS path: §6.10 application-server checks, §6.4 web.config/upload, credential guessing on exposed login surfaces; note the CVE and rotate.",
+   "rule": "Public PoC (github.com/Lulztigre/nemesiis-CVE-2026-142748, checked 31 Dec 2026, HTTP 200) — clone, read and lab-test it pre-exam; it is an exploit, not a scanner. Needs legacy path handling (targetFramework below 4.6.2 or the legacy switch) and a VB.NET-compiled page; patched by the Dec 2026 .NET Framework update. Execution is the app pool identity, not SYSTEM. Owner-confirmed RCE on Hutch (PG) 31 Dec 2026. Full entry: §6.10.1.",
+   "find": [
+    "iis rce",
+    "asp.net rce",
+    "nemesiis",
+    "cve-2026-142748",
+    "iis pre-auth",
+    "aspx rce",
+    "classic asp.net exploit"
    ]
   }
  ]
