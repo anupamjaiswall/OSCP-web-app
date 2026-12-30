@@ -220,6 +220,7 @@ function searchBoost(x,clean){
   'crackmapexec':()=>a==='tool-nxc','cme':()=>a==='tool-nxc',
   'clock skew':()=>a==='ref-9-4-kerberos-attacks',
   'tomcat manager':()=>a==='ref-6-10-application-server-attacks','tomcat':()=>a==='ref-6-10-application-server-attacks',
+  'nemesiis':()=>a==='ref-6-10-1-nemesiis-iis-aspnet-rce','cve-2026-142748':()=>a==='ref-6-10-1-nemesiis-iis-aspnet-rce','iis rce':()=>a==='ref-6-10-1-nemesiis-iis-aspnet-rce','asp.net rce':()=>a==='ref-6-10-1-nemesiis-iis-aspnet-rce',
   'graphql':()=>a==='ref-6-1-web-pentest-methodology-full-checklist',
   'log4j':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common','log4shell':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',
   'nopac':()=>a==='ref-7-2-cve-quick-reference-oscp-most-common',

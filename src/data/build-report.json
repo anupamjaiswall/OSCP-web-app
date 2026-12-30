@@ -5,14 +5,14 @@
   "sourceDate": "2026-12-25",
   "builtAt": "2026-12-25T00:00:00.000Z",
   "sessionSchema": 19,
-  "bytes": 2576546,
-  "sha256": "29adc29de93b6768031f0c8efc8c4d894c1a9a64c1efba656c70224ed2eaa9e4",
-  "softHeadroom": 123454,
-  "hardHeadroom": 423454,
+  "bytes": 2576780,
+  "sha256": "32cbe73827c84c5911417fd1cf952eb54fce8502bb91c12f6faf6fa3de304d68",
+  "softHeadroom": 123220,
+  "hardHeadroom": 423220,
   "status": "ok",
   "shippable": true,
   "sections": {
-    "jsBytes": 1042745,
+    "jsBytes": 1042981,
     "cssBytes": 240513,
     "templateBytes": 174252,
     "payloadBytes": 787050,
@@ -20,7 +20,7 @@
     "adPayloadBytes": 500725
   },
   "minified": {
-    "jsBytes": 915390,
+    "jsBytes": 915624,
     "cssBytes": 215169,
     "payloadBytes": 783574,
     "adPayloadBytes": 492480
@@ -31,7 +31,7 @@
     "features/search/search-core.js": 28363,
     "app/storage-guard.js": 9871,
     "app/state-migration.js": 8388,
-    "app/core-app.js": 360772,
+    "app/core-app.js": 361008,
     "features/command-layer/command-stability.js": 14201,
     "features/strategies/windows-strategy.js": 10946,
     "features/strategies/linux-strategy.js": 10340,

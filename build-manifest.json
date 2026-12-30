@@ -9,7 +9,7 @@
     "src/features/search/search-core.js": "40060bc1131ce2b5cc99ae660a839beb297f7cbd9dee805f9fb4c8d34c85e6fd",
     "src/app/storage-guard.js": "8e9f1dfb9797173da075b5d313de52ae99fd0312b48ac47a4871f9bc03a01265",
     "src/app/state-migration.js": "083c33d841e54fd57d229e342ae28d7599065a27fa2e20dffa1d4bd65a40e009",
-    "src/app/core-app.js": "53a44a18996d0c29e3c8f7c9604f3e97e20fa616cc5a13232aa46efd903defa0",
+    "src/app/core-app.js": "cd43ce59318398cdfbae27df8c7b0960ebfc07dc170ed9724f8ee2c11847a855",
     "src/features/command-layer/command-stability.js": "5ab426e9590ffb2c7ac24631dc3950574aec019b5549b11ef5a3e730a6c78056",
     "src/features/strategies/windows-strategy.js": "3a411f0207f547066f8b632712562fdf9d43bd6513cfbb456072e12d10fc2482",
     "src/features/strategies/linux-strategy.js": "c5539b00be4505603118b1167088beb0e92691c30c56be1b200f61d90638d9d1",
@@ -75,7 +75,7 @@
     "src/content/30-active-directory/bloodhound-acl-abuse-all-edges.html": "e20361479d0fbd2fa88c183d4a478f33b81b8d239b5972f4d45a5f4469ddc596",
     "src/content/30-active-directory/ad-commands-quick-reference.html": "d119ad0cbb5911a273456cf47c0ecac28a68d0621d745ed1f69abc7e91fdcbef",
     "src/data/build.json": "a0576037f4447eea47173c59c61d379b3b59f6856bada9faa445f9e8aa91d60d",
-    "src/data/quality.json": "a5dbe76c79c4f22b303dff01d3ef2e3d5eea0645dce8ee6c031b3456bc53cd99",
+    "src/data/quality.json": "fd24c75a2251bf5eacf1076eb4f766fead48d972a3b8dcdf5fa7b67dd8a9a02f",
     "src/data/load-order.json": "10dc8c0a0ccf0ce8cc36743825b1b9eb4e7e74dbb35da483a40e1550d987a0d4",
     "src/data/style-order.json": "3533fe36407025e11f1cd763977f9126eb30f64d8d16a0988a3fa08005247942"
   }
