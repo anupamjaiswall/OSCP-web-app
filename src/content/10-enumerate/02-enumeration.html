@@ -881,6 +881,16 @@ ldapdomaindump -u "$DOMAIN\$AUTH_USER" -p "$AUTH_PASS" $IP -o loot/ldap/
 # Always check description field — admins leave passwords here
 # Check for "password" in any attribute:
 ldapsearch -x -H ldap://$IP -b "$BASE_DN" "(objectClass=user)" | grep -i pass
+
+# ── NETEXEC DESCRIPTION HUNT (fastest password-in-description check) ──
+# Anonymous first, then authenticated with the first credential that works:
+netexec ldap $IP -u '' -p '' -M get-desc-users
+nxc ldap $IP -u "$AUTH_USER" -p "$AUTH_PASS" -d "$DOMAIN" -M get-desc-users
+# A password-shaped string in a description: validate it once on its own
+# account, check lockout policy (--pass-pol) before trying it anywhere else.
+# Full reading/validation guidance: AD 7.2. Also worth one line each once
+# authenticated: -M maq (MachineAccountQuota), --password-not-required,
+# --admin-count, --find-delegation (all in 7.2).
 </code></pre>
 </details>
 <details id="ref-4-8-nfs-port-2049">

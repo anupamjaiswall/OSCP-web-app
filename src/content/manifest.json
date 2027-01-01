@@ -105,16 +105,16 @@
       "sha256": "b60cbb68c95683f96450f769eca9d5d9f0121e348c4549b81ea49fb34fca19a6"
     },
     "10-enumerate/02-enumeration.html": {
-      "bytes": 112707,
-      "sha256": "6280ff618ca9281c2abeca280340347d21efd00b23bc82b5205f4d1c3c878ced"
+      "bytes": 113333,
+      "sha256": "50fcd9ea6a6c542ab234a1b5d9ef46d6f4630176cc02257fb96ff71e3fbc407a"
     },
     "20-web/03-web.html": {
-      "bytes": 80250,
-      "sha256": "ca1b4dab7b1999e16ebfb98e9c3bfca2f526e1c8ef1dcde85889289a99a68488"
+      "bytes": 82606,
+      "sha256": "0e8e61d0dceffc127831700cddd4dbc9ecb204bb4a88afa205a1f3fc2686cf2f"
     },
     "30-active-directory/04-active-directory.html": {
-      "bytes": 100904,
-      "sha256": "a948bc06f5ba4ad3d00641ee53c9de0e22e598c24f9327bc03de26e360b07155"
+      "bytes": 107030,
+      "sha256": "ce5554b23b66e63f727ab2c74eead5a6e87278ef1a919dadcfef3443092e4fbb"
     },
     "40-linux/05-linux-post-shell.html": {
       "bytes": 8640,

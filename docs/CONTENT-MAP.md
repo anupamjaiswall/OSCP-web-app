@@ -1,6 +1,6 @@
 # Reference Content Map
 
-<!-- generated: V34.80.3 2026-12-25 manifest-sha:6167c2ae45fbd88d6c5486bcffe8d601eb2b043ab1b3030c17cf6d2e4fabad1e -->
+<!-- generated: V34.80.3 2026-12-25 manifest-sha:a5dc2384fa02ea1fdaecc67c140494286b5a99416f3927ab7b26622483882557 -->
 
 > Generated from `src/content/manifest.json` by `tools/check/generate-content-map.mjs`. Do not hand-edit; edit the manifest or the fragments, then regenerate.
 
@@ -8,9 +8,9 @@
 |---|---|---|
 | `00-start-here/00-preface.html` | Start here — operating loop | ULTIMATE OSCP METHODOLOGY CHECKLIST — exam format, rules and operating loop (48,123 bytes) |
 | `00-start-here/01-cockpit.html` | Start here — operating loop | Cockpit — the 20-second operating loop and exam-day state (32,397 bytes) |
-| `10-enumerate/02-enumeration.html` | Enumeration — everything enumeration in one place | Enumeration — host discovery, service fingerprinting and scan discipline (112,707 bytes) |
-| `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (80,250 bytes) |
-| `30-active-directory/04-active-directory.html` | Active Directory (40 points) — everything AD in one place | Active Directory — full attack chain (40 points) (100,904 bytes) |
+| `10-enumerate/02-enumeration.html` | Enumeration — everything enumeration in one place | Enumeration — host discovery, service fingerprinting and scan discipline (113,333 bytes) |
+| `20-web/03-web.html` | Web — web attacks in one place | Web application attacks in one place (82,606 bytes) |
+| `30-active-directory/04-active-directory.html` | Active Directory (40 points) — everything AD in one place | Active Directory — full attack chain (40 points) (107,030 bytes) |
 | `40-linux/05-linux-post-shell.html` | Linux — post-shell + privesc in one place | Linux post-shell enumeration (8,640 bytes) |
 | `40-linux/08-linux-privesc.html` | Linux — post-shell + privesc in one place | Linux privilege escalation — every vector (95,912 bytes) |
 | `50-windows/06-windows-post-shell.html` | Windows — post-shell + privesc in one place | Windows post-shell enumeration (7,133 bytes) |
@@ -42,7 +42,7 @@ These views live in `src/app/template.html`, not in a content fragment, so they 
 ## Size notes (roast #43/#44)
 
 - Reference payload (manifest content, source bytes): the largest driver of artifact size — review content by bytes, not by section.
-- Most lopsided fragments: `10-enumerate/02-enumeration.html` (112,707 bytes) vs `50-windows/06-windows-post-shell.html` (7,133 bytes), a 15.8× spread. Do not add to `10-enumerate/02-enumeration.html` without a size check; splitting it is a content decision (roast #44).
+- Most lopsided fragments: `10-enumerate/02-enumeration.html` (113,333 bytes) vs `50-windows/06-windows-post-shell.html` (7,133 bytes), a 15.9× spread. Do not add to `10-enumerate/02-enumeration.html` without a size check; splitting it is a content decision (roast #44).
 - `40-linux/08-linux-privesc.html` (95,912 bytes) vs `40-linux/05-linux-post-shell.html` (8,640 bytes).
 
 ## The 48 views (roast #50 — the roast said 49, then 50; the true count is 48: two desk views were removed in the 29 Nov size cut, and simpleExamView carries class="view active" so a literal class="view" match undercounts by one)
