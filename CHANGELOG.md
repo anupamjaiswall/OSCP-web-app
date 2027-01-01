@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2027-01-02
+
+### get-desc-users + missed-command audit (2 Jan 2027, owner: "ha add kar do, port wale section me bhi add kar dena, aur bhi dekh lena jo kam ka ho add karne ko miss ho gaya ho")
+
+- `netexec ldap $IP -u '' -p '' -M get-desc-users` added where it belongs: AD §7.2 (anonymous + authenticated forms, sibling attributes info/userPassword/unixUserPassword, how to read output, validate-on-own-account + lockout-policy gate before any reuse) and the port section §4.7 LDAP 389/636 as asked; Service Router LDAP first step now names it. No new Best Tools card — NetExec already has the core nxc card; its situation tags gained get-desc-users / user description password instead (110 cards unchanged).
+- Audit additions, each verified absent from source + built artifact before adding: NetExec LDAP one-liners in §7.2 (`-M maq` MachineAccountQuota, `--password-not-required`, `--admin-count`, `--find-delegation`, `-M get-network`); WebDAV block in Web §6.4 (cadaver was only a Best Tools card mention, no reference content: davtest finds executable extensions, cadaver ls/put/move/get/delete, curl PUT fallback, MOVE bypass); DnsAdmins technique in AD §7.9 (was only a search alias — ServerLevelPluginDll via dnscmd, SMB-served DLL, DNS restart, immediate registry cleanup; backlog item closed).
+- Search: pins + aliases for get-desc-users / user description password / description password / ldap description / description me password → §7.2; dnsadmins / dnscmd / serverlevelplugindll → §7.9; cadaver / webdav / davtest → §6.4. Numbering untouched (blocks inside existing sections, anchors frozen).
+- Checked and already present (not duplicated): GPP/cpassword/SYSVOL, PetitPotam/coercion, targetedKerberoast, pre2k, spider_plus, pass-pol, MAQ concept in 7.8. Checked and deliberately not added: DFSCoerce/ShadowCoerce variants (coercion already covered, relay banned), timeroast, DCShadow, SIDHistory, ike-scan (low exam value / advanced).
+
 ## Unreleased — 2026-12-31
 
 ### NemesIIS (CVE-2026-142748) technique entry (31 Dec 2026, owner: RCE on Hutch via the public PoC, "add this in application")

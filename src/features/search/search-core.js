@@ -262,7 +262,18 @@
     writegplink:['gplink','gpo abuse','organizational unit'],
     'skeleton key':['mimikatz','lsass','sekurlsa'],
     skeletonkey:['mimikatz','lsass','sekurlsa'],
-    dnsadmins:['addmember','group','acl','bloodhound edge'],
+    dnsadmins:['dnscmd','serverlevelplugindll','dns plugin dll','system on dc','acl'],
+    dnscmd:['dnsadmins','serverlevelplugindll','dns'],
+    serverlevelplugindll:['dnsadmins','dnscmd','dns plugin dll'],
+    /* 2 Jan 2027 owner add: description-field passwords + WebDAV. */
+    'get-desc-users':['user description','description password','ldap description','netexec ldap'],
+    'user description':['get-desc-users','description password','ldap'],
+    'description password':['get-desc-users','user description','ldap description'],
+    'ldap description':['get-desc-users','description password','389'],
+    'description me password':['get-desc-users','description password'],
+    maq:['machineaccountquota','machine account quota','add computer','rbcd'],
+    cadaver:['webdav','davtest','put file webdav','webdav upload'],
+    webdav:['cadaver','davtest','put','move','file upload'],
     /* 25 Dec 2026 fresh backlog: policy-before-spray + rule surfacing.
        Spray/brute phrases expand to the lockout/policy gate first; the
        pin table in core-app decides the top hit. Nuclei has no card by
